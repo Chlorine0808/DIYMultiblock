@@ -12,6 +12,7 @@ import org.junit.jupiter.api.Test;
 
 import com.google.gson.JsonObject;
 
+import ruiseki.okmodular.common.recipe.capture.DraftEntry;
 import ruiseki.okmodular.common.recipe.capture.RecipeDraft;
 
 /**
@@ -51,22 +52,36 @@ class RecipeDraftChatTest {
         List<IChatComponent> lines = RecipeDraftChat.lines(draft);
         List<ClickEvent> clicks = clicks(lines.get(lines.size() - 1));
 
-        assertEquals(2, clicks.size());
+        assertEquals(3, clicks.size());
+        for (ClickEvent click : clicks) assertEquals(ClickEvent.Action.SUGGEST_COMMAND, click.getAction());
+        String at = "/okmodular recipe at " + draft.getRevision();
         assertEquals(
-            ClickEvent.Action.SUGGEST_COMMAND,
-            clicks.get(0)
-                .getAction());
-        assertEquals(
-            "/okmodular recipe at " + draft.getRevision() + " amount 3 ",
+            at + " amount 3 ",
             clicks.get(0)
                 .getValue());
         assertEquals(
-            ClickEvent.Action.SUGGEST_COMMAND,
-            clicks.get(1)
-                .getAction());
-        assertEquals(
-            "/okmodular recipe at " + draft.getRevision() + " remove 3",
+            at + " chance 3 ",
             clicks.get(1)
                 .getValue());
+        assertEquals(
+            at + " remove 3",
+            clicks.get(2)
+                .getValue());
+    }
+
+    @Test
+    void ore_names_follow_their_item_input_and_name_its_number() {
+        RecipeDraft draft = new RecipeDraft("default", 100);
+        draft.addInput(entry("fluid", "water", 1000));
+        draft.addInput(DraftEntry.item(entry("item", "minecraft:log", 1), null, false, List.of("logWood")));
+
+        List<IChatComponent> lines = RecipeDraftChat.lines(draft);
+
+        assertEquals(4, lines.size(), "header, water, log and its ore names");
+        assertEquals(
+            List.of("/okmodular recipe at " + draft.getRevision() + " ore 2 logWood"),
+            clicks(lines.get(3)).stream()
+                .map(ClickEvent::getValue)
+                .toList());
     }
 }
