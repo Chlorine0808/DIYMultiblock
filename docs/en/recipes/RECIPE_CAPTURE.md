@@ -1,7 +1,7 @@
 # Recipe Capture
 
-Recipe capture builds a recipe JSON from the items and fluids already sitting in a machine's
-ports, so you do not have to type ids by hand. You fill the ports, run a command, tweak the
+Recipe capture builds a recipe JSON from what already sits in a machine's ports (items,
+fluids, mana, gas, essentia and vis), so you do not have to type ids by hand. You fill the ports, run a command, tweak the
 draft in chat, and save.
 
 ## Flow
@@ -25,23 +25,66 @@ All commands live under `/okmodular recipe` and need permission level 2.
 | Command | What it does |
 |---|---|
 | `capture [duration] [energy] [group]` | Reads the ports of the controller you look at and starts a draft. `duration` is in ticks (default 100). `energy` is RF per tick (default 0, no energy). `group` defaults to the controller's recipe group; to give it, write the energy too, as 0 if none |
-| `show` | Prints the draft. Each entry has `[amount]` and `[remove]` buttons |
+| `show` | Prints the draft. Each entry has buttons for the edits below |
 | `amount <number> <amount>` | Sets the amount of entry `<number>` (items: count, fluids: mB) |
 | `remove <number>` | Removes entry `<number>` |
+| `chance <number> <chance>` | Gives output `<number>` a chance from 0 to 1 (`0.25` is 25%). `1` makes it certain again. Outputs only |
+| `catalyst <number>` | Makes input `<number>` a catalyst (`"consume": false`): it must be present but is not used up. Run it again to undo. Inputs only |
+| `ore <number> [name]` | Replaces item input `<number>` with an ore dictionary name. Without a name, goes back to the captured item |
+| `nbt <number> <exact\|ignore\|none>` | Sets how item `<number>` matches NBT. `none` is for inputs only |
+| `add <in\|out> mana <amount> [perTick]` | Adds mana by hand |
+| `add <in\|out> <gas\|essentia\|vis> <name> <amount> [perTick]` | Adds gas, essentia or vis by hand. `perTick` defaults to `false` |
 | `duration <ticks>` | Sets the recipe duration |
 | `energy <amount> [perTick]` | Sets the energy. `perTick` defaults to `true` (RF per tick); `false` means a total. `0` removes the energy |
 | `save` | Appends the draft to the group's file and reloads recipes only (structures and tiers are not reloaded) |
 | `discard` | Throws the draft away |
 
-Entries are numbered **inputs first, then outputs**. Energy has no number. Clicking `[amount]`
-or `[remove]` in `show` only puts the command in the chat box. You press Enter yourself.
-The button's command starts with `at <revision>`. After a `remove` or a new `capture` the
-numbers change, so a button from an older list is refused and the current list is printed.
+Entries are numbered **inputs first, then outputs**. Energy has no number. Clicking a button
+in `show` only puts the command in the chat box. You press Enter yourself.
+The button's command starts with `at <revision>`. After a `remove`, an `add` or a new `capture`
+the numbers may change, so a button from an older list is refused and the current list is printed.
+
+## Chance, catalysts and ore names
+
+- An output with a chance is saved as a `bonus` decorator of its own, so each chanced output
+  is drawn independently. If every output has a chance, `outputs` is empty. See
+  [Decorators](./DECORATORS.md).
+- Under each item input, `show` lists the ore names the item belongs to (up to 6). Click one
+  to replace the item with it. Any ore name with at least one item is accepted, even one the
+  captured item is not in. An ore name drops the item's NBT, since it stands for any item
+  under that name.
 
 ## What is captured
 
-- Items merge by id and meta. Fluids merge by name.
-- Item amounts may exceed 64. Fluid amounts are in mB.
+- Items merge by id, meta and NBT. Fluids and gases merge by name, essentia and vis by aspect.
+- Item amounts may exceed 64. Fluid and gas amounts are in mB.
+- Mana, gas, essentia and vis are read from their ports. Filling a port to an exact amount is
+  often hard, so fix the amount with `amount` or type the entry in with `add`.
+- Energy is not read from ports; set it with `energy`.
+
+## Item NBT
+
+An item with NBT is saved with `nbt` assignments that rebuild its tag, and matched exactly:
+
+```json
+{
+  "item": "minecraft:paper",
+  "nbtMatch": "exact",
+  "nbt": [ "nbt('display.Name') = 'Ticket'", "nbt('uses') = 3i" ]
+}
+```
+
+| Mode | Meaning |
+|---|---|
+| `exact` (default) | Only the captured tag is accepted. On an output, the item gets that tag and stacks only with the same tag |
+| `ignore` | NBT is not written or looked at |
+| `none` | Only items with no NBT are accepted (inputs only) |
+
+Some NBT cannot be written as assignments: lists of compounds (enchantments in `ench` or
+`StoredEnchantments`, inventories in `Items`), int and byte arrays, empty compounds, negative
+numbers other than doubles, keys with `.` or `'`, and strings with both `'` and `"`. An item
+with any of these is captured **without** NBT and marked "NBT (not writable)" in `show`.
+To match enchantments, add `nbtList` to the JSON by hand after saving.
 
 ## Where it is saved
 
@@ -69,8 +112,7 @@ numbers change, so a button from an older list is refused and the current list i
 
 Add these by hand in the JSON after saving. See [Recipe JSON Format](./JSON_FORMAT.md).
 
-- NBT and NBT matching
-- Ore dictionary entries
+- NBT that cannot be written as assignments (see above)
 - Port index
-- Other resource types (mana, gas, essentia, vis, blocks, structures)
-- Chance and catalyst
+- Blocks and structures
+- Conditions, tiers and priority
