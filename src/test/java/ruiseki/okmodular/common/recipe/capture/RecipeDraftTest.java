@@ -393,6 +393,8 @@ public class RecipeDraftTest {
 
         assertThrows(IllegalArgumentException.class, () -> draft.setNbtMode(2, "none"));
         assertThrows(IllegalArgumentException.class, () -> draft.setNbtMode(1, "partial"));
+        assertThrows(IllegalArgumentException.class, () -> draft.setNbtMode(9, "ignore"));
+        assertThrows(IllegalArgumentException.class, () -> draft.setNbtMode(0, "ignore"));
     }
 
     @Test

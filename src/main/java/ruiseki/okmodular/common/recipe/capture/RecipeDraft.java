@@ -141,7 +141,8 @@ public final class RecipeDraft {
 
     /** @param mode exact, ignore or none */
     public void setNbtMode(int number, String mode) {
-        at(number).setNbtMode(mode, isOutput(number));
+        boolean output = isOutput(number);
+        at(number).setNbtMode(mode, output);
     }
 
     public String getNbtMode(int number) {
