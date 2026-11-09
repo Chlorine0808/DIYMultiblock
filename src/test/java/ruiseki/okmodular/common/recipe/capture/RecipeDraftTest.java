@@ -17,8 +17,8 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 
 import ruiseki.okmodular.api.recipe.core.IModularRecipe;
-import ruiseki.okmodular.api.recipe.decorator.BonusOutputDecorator;
 import ruiseki.okmodular.api.recipe.core.ModularRecipe;
+import ruiseki.okmodular.api.recipe.decorator.BonusOutputDecorator;
 import ruiseki.okmodular.api.recipe.io.EnergyInput;
 import ruiseki.okmodular.api.recipe.io.IModularRecipeInput;
 import ruiseki.okmodular.api.recipe.io.IRecipeInput;
@@ -288,7 +288,10 @@ public class RecipeDraftTest {
 
         JsonObject json = draft.toRecipeJson();
 
-        assertEquals(0, json.getAsJsonArray("outputs").size());
+        assertEquals(
+            0,
+            json.getAsJsonArray("outputs")
+                .size());
         assertEquals(
             new JsonParser().parse(
                 ("[{'type':'bonus','chance':0.25,'outputs':[{'mana':100}]},"
@@ -307,7 +310,10 @@ public class RecipeDraftTest {
         JsonObject json = draft.toRecipeJson();
 
         assertFalse(json.has("decorators"));
-        assertEquals(1, json.getAsJsonArray("outputs").size());
+        assertEquals(
+            1,
+            json.getAsJsonArray("outputs")
+                .size());
         assertEquals(1.0, draft.getChance(1));
     }
 
@@ -361,8 +367,14 @@ public class RecipeDraftTest {
         draft.addInput(ticket());
 
         JsonObject entry = draft.entry(1);
-        assertEquals("exact", entry.get("nbtMatch").getAsString());
-        assertEquals(1, entry.getAsJsonArray("nbt").size());
+        assertEquals(
+            "exact",
+            entry.get("nbtMatch")
+                .getAsString());
+        assertEquals(
+            1,
+            entry.getAsJsonArray("nbt")
+                .size());
         assertEquals("exact", draft.getNbtMode(1));
     }
 
@@ -459,6 +471,9 @@ public class RecipeDraftTest {
             kinds.add(((IModularRecipeInput) input).getPortType() + (input.isPerTick() ? "/t" : ""));
         }
         assertEquals(List.of("MANA/t", "GAS", "ESSENTIA", "VIS/t"), kinds);
-        assertEquals(1, recipe.getOutputs().size());
+        assertEquals(
+            1,
+            recipe.getOutputs()
+                .size());
     }
 }

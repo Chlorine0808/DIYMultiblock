@@ -4,8 +4,6 @@ import java.io.File;
 import java.io.IOException;
 import java.util.Map;
 
-import com.google.gson.JsonObject;
-
 import ruiseki.okmodular.MachineryModule;
 import ruiseki.okmodular.OKModular;
 import ruiseki.okmodular.api.modular.IModularPort;
@@ -31,12 +29,12 @@ public final class RecipeCapture {
             .entrySet()) {
             for (IModularPort port : controller.getPortManager()
                 .getInputPorts(e.getKey())) {
-                for (JsonObject entry : e.getValue()
+                for (DraftEntry entry : e.getValue()
                     .capture(port, false)) draft.addInput(entry);
             }
             for (IModularPort port : controller.getPortManager()
                 .getOutputPorts(e.getKey())) {
-                for (JsonObject entry : e.getValue()
+                for (DraftEntry entry : e.getValue()
                     .capture(port, true)) draft.addOutput(entry);
             }
         }

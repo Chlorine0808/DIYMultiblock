@@ -31,8 +31,8 @@ public final class DraftEntry {
     /**
      * An item with what ore and NBT edits need. Captured NBT is matched exactly by default.
      *
-     * @param nbt         the captured NBT as scripts, null or empty when there is nothing to write
-     * @param unwritable  true when the item had NBT that has no script form
+     * @param nbt        the captured NBT as scripts, null or empty when there is nothing to write
+     * @param unwritable true when the item had NBT that has no script form
      */
     public static DraftEntry item(JsonObject io, List<String> nbt, boolean unwritable, List<String> oreNames) {
         DraftEntry entry = of(io);

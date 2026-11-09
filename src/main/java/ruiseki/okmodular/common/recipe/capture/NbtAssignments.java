@@ -58,8 +58,7 @@ public final class NbtAssignments {
         for (int i = 0; copy.tagCount() > 0; i++) {
             NBTBase element = copy.removeTag(0);
             if (element instanceof NBTTagList) return null;
-            String literal = element instanceof NBTTagString string ? quote(string.func_150285_a_())
-                : number(element);
+            String literal = element instanceof NBTTagString string ? quote(string.func_150285_a_()) : number(element);
             // A list element is typed by inference, so even a negative double loses its type.
             if (literal != null && literal.startsWith("-")) return null;
             if (literal == null) return null;
