@@ -6,7 +6,6 @@ import java.util.concurrent.atomic.AtomicInteger;
 
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
-import com.google.gson.JsonParser;
 
 import ruiseki.okmodular.api.recipe.io.EnergyInput;
 
@@ -21,8 +20,8 @@ public final class RecipeDraft {
 
     private final String group;
     private int duration;
-    private final List<JsonObject> inputs = new ArrayList<>();
-    private final List<JsonObject> outputs = new ArrayList<>();
+    private final List<DraftEntry> inputs = new ArrayList<>();
+    private final List<DraftEntry> outputs = new ArrayList<>();
     private int energy;
     private boolean energyPerTick;
     private int revision = REVISIONS.incrementAndGet();
@@ -51,10 +50,18 @@ public final class RecipeDraft {
     }
 
     public void addInput(JsonObject entry) {
-        merge(inputs, entry);
+        addInput(DraftEntry.of(entry));
     }
 
     public void addOutput(JsonObject entry) {
+        addOutput(DraftEntry.of(entry));
+    }
+
+    public void addInput(DraftEntry entry) {
+        merge(inputs, entry);
+    }
+
+    public void addOutput(DraftEntry entry) {
         merge(outputs, entry);
     }
 
@@ -69,13 +76,13 @@ public final class RecipeDraft {
 
     public JsonObject entry(int number) {
         check(number);
-        return copy(at(number));
+        return at(number).json();
     }
 
     public void setAmount(int number, int amount) {
         check(number);
         if (amount <= 0) throw new IllegalArgumentException("amount must be positive: " + amount);
-        at(number).addProperty("amount", amount);
+        at(number).setAmount(amount);
     }
 
     public void remove(int number) {
@@ -109,7 +116,7 @@ public final class RecipeDraft {
         JsonObject json = new JsonObject();
         json.addProperty("duration", duration);
         JsonArray in = new JsonArray();
-        for (JsonObject e : inputs) in.add(copy(e));
+        for (DraftEntry e : inputs) in.add(e.json());
         if (energy > 0) {
             JsonObject e = new JsonObject();
             new EnergyInput(energy, energyPerTick).write(e);
@@ -117,7 +124,7 @@ public final class RecipeDraft {
         }
         json.add("inputs", in);
         JsonArray out = new JsonArray();
-        for (JsonObject e : outputs) out.add(copy(e));
+        for (DraftEntry e : outputs) out.add(e.json());
         json.add("outputs", out);
         return json;
     }
@@ -128,37 +135,20 @@ public final class RecipeDraft {
         }
     }
 
-    private JsonObject at(int number) {
+    private DraftEntry at(int number) {
         return number <= inputs.size() ? inputs.get(number - 1) : outputs.get(number - inputs.size() - 1);
     }
 
     /** Adds the entry, or adds its amount to an entry that differs only in amount. Throws IAE on int overflow. */
-    private static void merge(List<JsonObject> list, JsonObject entry) {
-        JsonObject added = copy(entry);
-        int amount = amountOf(added);
-        added.remove("amount");
-        for (JsonObject existing : list) {
-            int existingAmount = amountOf(existing);
-            JsonObject key = copy(existing);
-            key.remove("amount");
-            if (key.equals(added)) {
-                long sum = (long) existingAmount + amount;
+    private static void merge(List<DraftEntry> list, DraftEntry entry) {
+        for (DraftEntry existing : list) {
+            if (existing.sameExceptAmount(entry)) {
+                long sum = (long) existing.amount() + entry.amount();
                 if (sum > Integer.MAX_VALUE) throw new IllegalArgumentException("amount overflows int: " + sum);
-                existing.addProperty("amount", (int) sum);
+                existing.setAmount((int) sum);
                 return;
             }
         }
-        added.addProperty("amount", amount);
-        list.add(added);
-    }
-
-    private static int amountOf(JsonObject entry) {
-        return entry.has("amount") ? entry.get("amount")
-            .getAsInt() : 1;
-    }
-
-    private static JsonObject copy(JsonObject source) {
-        return new JsonParser().parse(source.toString())
-            .getAsJsonObject();
+        list.add(entry);
     }
 }

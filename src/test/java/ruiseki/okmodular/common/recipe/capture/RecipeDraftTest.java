@@ -67,6 +67,21 @@ public class RecipeDraftTest {
         assertEquals(2000, amountOf(draft, 1));
     }
 
+    // Mana writes its amount under "mana", not "amount".
+    @Test
+    public void manaMergesAndEditsUnderItsOwnKey() {
+        RecipeDraft draft = new RecipeDraft("g", 20);
+        draft.addInput(json("{'mana':300}"));
+        draft.addInput(json("{'mana':200}"));
+
+        assertEquals(1, draft.size());
+        assertEquals(json("{'mana':500}"), draft.entry(1));
+
+        draft.setAmount(1, 50);
+
+        assertEquals(json("{'mana':50}"), draft.entry(1));
+    }
+
     @Test
     public void mergeThatOverflowsIntIsRefusedAndLeavesTheDraftAlone() {
         RecipeDraft draft = new RecipeDraft("g", 20);
