@@ -35,7 +35,7 @@ public final class RecipeDraft {
         return group;
     }
 
-    /** Changes whenever entry numbers may shift: on creation and on remove. */
+    /** Changes whenever entry numbers may shift: on creation, add and remove. */
     public int getRevision() {
         return revision;
     }
@@ -63,6 +63,13 @@ public final class RecipeDraft {
 
     public void addOutput(DraftEntry entry) {
         merge(outputs, entry);
+    }
+
+    /** Adds an entry typed in by hand. It may shift the output numbers, so the revision changes. */
+    public void add(boolean output, JsonObject entry) {
+        if (output) addOutput(entry);
+        else addInput(entry);
+        revision = REVISIONS.incrementAndGet();
     }
 
     public int size() {

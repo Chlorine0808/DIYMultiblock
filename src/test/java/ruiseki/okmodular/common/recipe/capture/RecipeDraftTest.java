@@ -20,6 +20,7 @@ import ruiseki.okmodular.api.recipe.core.IModularRecipe;
 import ruiseki.okmodular.api.recipe.decorator.BonusOutputDecorator;
 import ruiseki.okmodular.api.recipe.core.ModularRecipe;
 import ruiseki.okmodular.api.recipe.io.EnergyInput;
+import ruiseki.okmodular.api.recipe.io.IModularRecipeInput;
 import ruiseki.okmodular.api.recipe.io.IRecipeInput;
 import ruiseki.okmodular.api.recipe.parser.DecoratorParser;
 import ruiseki.okmodular.api.recipe.parser.RecipeParserRegistry;
@@ -423,5 +424,41 @@ public class RecipeDraftTest {
 
         assertThrows(IllegalArgumentException.class, () -> draft.setOre(1, "x"));
         assertThrows(IllegalArgumentException.class, () -> draft.setOre(2, "x"));
+    }
+
+    @Test
+    public void addAppendsMergesAndShiftsTheRevision() {
+        RecipeDraft draft = new RecipeDraft("g", 20);
+        draft.addInput(json("{'item':'a'}"));
+        draft.addOutput(json("{'item':'c'}"));
+        int listed = draft.getRevision();
+
+        draft.add(false, ResourceEntries.json("mana", null, 100, false, false));
+        draft.add(false, ResourceEntries.json("mana", null, 50, false, false));
+
+        assertEquals(3, draft.size());
+        assertFalse(draft.isOutput(2), "an added input goes before the outputs");
+        assertEquals(json("{'mana':150}"), draft.entry(2));
+        assertFalse(listed == draft.getRevision());
+    }
+
+    // The keys must be the ones the recipe parsers read.
+    @Test
+    public void addedKindsRoundTripThroughTheParser() {
+        RecipeDraft draft = new RecipeDraft("g", 20);
+        draft.add(false, ResourceEntries.json("mana", null, 100, true, false));
+        draft.add(false, ResourceEntries.json("gas", "hydrogen", 5, false, false));
+        draft.add(false, ResourceEntries.json("essentia", "ignis", 8, false, false));
+        draft.add(false, ResourceEntries.json("vis", "aer", 2, true, false));
+        draft.add(true, ResourceEntries.json("mana", null, 10, false, true));
+
+        IModularRecipe recipe = parse(draft.toRecipeJson());
+
+        List<String> kinds = new ArrayList<>();
+        for (IRecipeInput input : recipe.getInputs()) {
+            kinds.add(((IModularRecipeInput) input).getPortType() + (input.isPerTick() ? "/t" : ""));
+        }
+        assertEquals(List.of("MANA/t", "GAS", "ESSENTIA", "VIS/t"), kinds);
+        assertEquals(1, recipe.getOutputs().size());
     }
 }
