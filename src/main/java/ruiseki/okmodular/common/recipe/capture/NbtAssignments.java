@@ -53,6 +53,8 @@ public final class NbtAssignments {
     }
 
     private static String list(NBTTagList list) {
+        // An empty list keeps its element type, which [] cannot carry.
+        if (list.tagCount() == 0) return null;
         StringBuilder out = new StringBuilder("[");
         NBTTagList copy = (NBTTagList) list.copy();
         for (int i = 0; copy.tagCount() > 0; i++) {

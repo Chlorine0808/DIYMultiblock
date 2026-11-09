@@ -109,6 +109,7 @@ public class NbtAssignmentsTest {
         outer.appendTag(new NBTTagList());
         assertUnwritable("list of lists", t -> t.setTag("a", outer));
         assertUnwritable("empty compound", t -> t.setTag("display", new NBTTagCompound()));
+        assertUnwritable("empty list", t -> t.setTag("a", new NBTTagList()));
         assertUnwritable("dot in key", t -> t.setInteger("a.b", 1));
         assertUnwritable("quote in key", t -> t.setInteger("a'b", 1));
         assertUnwritable("both quotes", t -> t.setString("a", "'\""));
