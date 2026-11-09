@@ -13,9 +13,11 @@ import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.util.IChatComponent;
 import net.minecraft.util.MovingObjectPosition;
 import net.minecraft.util.Vec3;
+import net.minecraftforge.oredict.OreDictionary;
 
 import com.mojang.brigadier.Command;
 import com.mojang.brigadier.arguments.BoolArgumentType;
+import com.mojang.brigadier.arguments.DoubleArgumentType;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
@@ -29,11 +31,13 @@ import ruiseki.okmodular.common.recipe.capture.CapturedRecipeFile;
 import ruiseki.okmodular.common.recipe.capture.RecipeCapture;
 import ruiseki.okmodular.common.recipe.capture.RecipeDraft;
 import ruiseki.okmodular.common.recipe.capture.RecipeDraftManager;
+import ruiseki.okmodular.common.recipe.capture.ResourceEntries;
 import ruiseki.okmodular.common.tile.TEMachineController;
 
 /**
  * Captures the ports of the machine in view into a draft, edits it and saves it as a recipe.
- * Builds: /&lt;modid&gt; recipe &lt;capture|show|amount|remove|duration|energy|save|discard&gt;
+ * Builds: /&lt;modid&gt; recipe
+ * &lt;capture|show|amount|remove|chance|catalyst|ore|nbt|add|duration|energy|save|discard&gt;
  */
 public class CommandModularRecipe extends CommandMod {
 
@@ -61,11 +65,20 @@ public class CommandModularRecipe extends CommandMod {
             .then(literal("show").executes(ctx -> edit(ctx, draft -> {})))
             .then(amountNode(false))
             .then(removeNode(false))
+            .then(chanceNode(false))
+            .then(catalystNode(false))
+            .then(oreNode(false))
+            .then(nbtNode(false))
+            .then(addNode())
             // What the chat buttons suggest: the revision makes a button from an older list refuse to run.
             .then(
                 literal("at").then(
                     intArg(REVISION).then(amountNode(true))
-                        .then(removeNode(true))))
+                        .then(removeNode(true))
+                        .then(chanceNode(true))
+                        .then(catalystNode(true))
+                        .then(oreNode(true))
+                        .then(nbtNode(true))))
             .then(
                 literal("duration").then(
                     RequiredArgumentBuilder.<ICommandSender, Integer>argument("ticks", IntegerArgumentType.integer(1))
@@ -95,6 +108,98 @@ public class CommandModularRecipe extends CommandMod {
         return literal("remove").then(
             intArg("number").executes(
                 ctx -> edit(ctx, checked, draft -> draft.remove(IntegerArgumentType.getInteger(ctx, "number")))));
+    }
+
+    private LiteralArgumentBuilder<ICommandSender> chanceNode(boolean checked) {
+        return literal("chance").then(
+            intArg("number").then(
+                RequiredArgumentBuilder.<ICommandSender, Double>argument("chance", DoubleArgumentType.doubleArg(0, 1))
+                    .executes(
+                        ctx -> edit(
+                            ctx,
+                            checked,
+                            draft -> draft.setChance(
+                                IntegerArgumentType.getInteger(ctx, "number"),
+                                DoubleArgumentType.getDouble(ctx, "chance"))))));
+    }
+
+    private LiteralArgumentBuilder<ICommandSender> catalystNode(boolean checked) {
+        return literal("catalyst").then(
+            intArg("number").executes(
+                ctx -> edit(
+                    ctx,
+                    checked,
+                    draft -> draft.toggleCatalyst(IntegerArgumentType.getInteger(ctx, "number")))));
+    }
+
+    /** ore &lt;number&gt; [name]; without a name the entry goes back to the captured item. */
+    private LiteralArgumentBuilder<ICommandSender> oreNode(boolean checked) {
+        return literal("ore").then(
+            intArg("number").executes(
+                ctx -> edit(ctx, checked, draft -> draft.setOre(IntegerArgumentType.getInteger(ctx, "number"), null)))
+                .then(
+                    RequiredArgumentBuilder.<ICommandSender, String>argument("name", StringArgumentType.word())
+                        .executes(ctx -> edit(ctx, checked, draft -> {
+                            String name = StringArgumentType.getString(ctx, "name");
+                            // A name with no items would leave the recipe unable to ever run.
+                            if (OreDictionary.getOres(name)
+                                .isEmpty())
+                                throw new IllegalArgumentException(
+                                    LangHelpers.localize("command.okmodular.recipe_unknown_ore", name));
+                            draft.setOre(IntegerArgumentType.getInteger(ctx, "number"), name);
+                        }))));
+    }
+
+    private LiteralArgumentBuilder<ICommandSender> nbtNode(boolean checked) {
+        return literal("nbt").then(
+            intArg("number").then(
+                RequiredArgumentBuilder.<ICommandSender, String>argument("mode", StringArgumentType.word())
+                    .executes(
+                        ctx -> edit(
+                            ctx,
+                            checked,
+                            draft -> draft.setNbtMode(
+                                IntegerArgumentType.getInteger(ctx, "number"),
+                                StringArgumentType.getString(ctx, "mode"))))));
+    }
+
+    /**
+     * add &lt;in|out&gt; mana &lt;amount&gt; [perTick] and add &lt;in|out&gt; &lt;gas|essentia|vis&gt; &lt;name&gt;
+     * &lt;amount&gt; [perTick].
+     */
+    private LiteralArgumentBuilder<ICommandSender> addNode() {
+        LiteralArgumentBuilder<ICommandSender> add = literal("add");
+        for (String side : new String[] { "in", "out" }) {
+            boolean output = side.equals("out");
+            LiteralArgumentBuilder<ICommandSender> sideNode = literal(side);
+            sideNode.then(literal("mana").then(addAmount("mana", output, false)));
+            for (String kind : ResourceEntries.NAMED_KINDS) {
+                sideNode.then(
+                    literal(kind).then(
+                        RequiredArgumentBuilder.<ICommandSender, String>argument("name", StringArgumentType.word())
+                            .then(addAmount(kind, output, true))));
+            }
+            add.then(sideNode);
+        }
+        return add;
+    }
+
+    private RequiredArgumentBuilder<ICommandSender, Integer> addAmount(String kind, boolean output, boolean named) {
+        return RequiredArgumentBuilder.<ICommandSender, Integer>argument("amount", IntegerArgumentType.integer(1))
+            .executes(ctx -> add(ctx, kind, output, named, false))
+            .then(
+                RequiredArgumentBuilder.<ICommandSender, Boolean>argument("perTick", BoolArgumentType.bool())
+                    .executes(ctx -> add(ctx, kind, output, named, BoolArgumentType.getBool(ctx, "perTick"))));
+    }
+
+    private int add(CommandContext<ICommandSender> ctx, String kind, boolean output, boolean named, boolean perTick) {
+        String name = named ? StringArgumentType.getString(ctx, "name") : null;
+        return edit(ctx, draft -> {
+            ResourceNames.check(kind, name);
+            draft.add(
+                output,
+                ResourceEntries.json(kind, name, IntegerArgumentType.getInteger(ctx, "amount"), perTick, output));
+        });
     }
 
     /** capture [duration] [energy] [group]; energy is RF per tick, 0 for none. */

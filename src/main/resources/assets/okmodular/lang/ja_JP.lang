@@ -375,7 +375,7 @@ waila.me.no_channel=ME チャンネルがありません
 waila.me.offline=ME ネットワークに接続していません
 
 # --- /okmodular recipe ---
-command.okmodular.recipe_usage=使い方: /okmodular recipe <capture|show|amount|remove|duration|energy|save|discard>
+command.okmodular.recipe_usage=使い方: /okmodular recipe <capture|show|amount|remove|chance|catalyst|ore|nbt|add|duration|energy|save|discard>
 command.okmodular.recipe_player_only=このコマンドはプレイヤーが実行してください。
 command.okmodular.recipe_header=レシピ下書き: グループ %s，%s tick，エネルギー %s
 command.okmodular.recipe_energy_none=なし
@@ -399,3 +399,14 @@ command.okmodular.recipe_saved=レシピを保存しました: %s
 command.okmodular.recipe_save_failed=レシピを保存できません: %s
 command.okmodular.recipe_reload_failed=%s に保存しましたが，レシピの再読み込みに失敗しました: %s
 command.okmodular.recipe_discarded=下書きを破棄しました。
+command.okmodular.recipe_click_chance=[確率]
+command.okmodular.recipe_click_catalyst=[触媒]
+command.okmodular.recipe_click_nbt=[NBT]
+command.okmodular.recipe_click_ore_undo=[アイテムに戻す]
+command.okmodular.recipe_mark_catalyst=触媒
+command.okmodular.recipe_mark_nbt=NBT: %s
+command.okmodular.recipe_mark_nbt_unwritable=NBT（書けない）
+command.okmodular.recipe_ore_names=鉱石辞書:
+command.okmodular.recipe_kind_unavailable=%s は使えません。対応する Mod が入っていません。
+command.okmodular.recipe_unknown_name=%s の名前 "%s" が見つかりません。
+command.okmodular.recipe_unknown_ore=鉱石辞書名 "%s" に登録されたアイテムがありません。

@@ -149,6 +149,11 @@ public final class RecipeDraft {
         return at(number).nbtMode();
     }
 
+    public boolean hasCapturedNbt(int number) {
+        check(number);
+        return at(number).hasCapturedNbt();
+    }
+
     /** True when the item had NBT that could not be written, so it was captured without. */
     public boolean isNbtUnwritable(int number) {
         check(number);

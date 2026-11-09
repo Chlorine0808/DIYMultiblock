@@ -372,7 +372,7 @@ waila.me.no_channel=No ME channel
 waila.me.offline=ME network offline
 
 # --- /okmodular recipe ---
-command.okmodular.recipe_usage=Usage: /okmodular recipe <capture|show|amount|remove|duration|energy|save|discard>
+command.okmodular.recipe_usage=Usage: /okmodular recipe <capture|show|amount|remove|chance|catalyst|ore|nbt|add|duration|energy|save|discard>
 command.okmodular.recipe_player_only=This command must be run by a player.
 command.okmodular.recipe_header=Recipe draft: group %s, %s ticks, energy %s
 command.okmodular.recipe_energy_none=none
@@ -396,3 +396,14 @@ command.okmodular.recipe_saved=Saved the recipe to %s
 command.okmodular.recipe_save_failed=Cannot save the recipe: %s
 command.okmodular.recipe_reload_failed=Saved to %s, but reloading recipes failed: %s
 command.okmodular.recipe_discarded=Draft discarded.
+command.okmodular.recipe_click_chance=[chance]
+command.okmodular.recipe_click_catalyst=[catalyst]
+command.okmodular.recipe_click_nbt=[NBT]
+command.okmodular.recipe_click_ore_undo=[back to item]
+command.okmodular.recipe_mark_catalyst=catalyst
+command.okmodular.recipe_mark_nbt=NBT: %s
+command.okmodular.recipe_mark_nbt_unwritable=NBT (not writable)
+command.okmodular.recipe_ore_names=Ore names:
+command.okmodular.recipe_kind_unavailable=%s is not available: its mod is not installed.
+command.okmodular.recipe_unknown_name=Unknown %s: "%s"
+command.okmodular.recipe_unknown_ore=No item is registered under the ore name "%s".

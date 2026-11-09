@@ -110,6 +110,10 @@ public final class DraftEntry {
         return nbtMode;
     }
 
+    boolean hasCapturedNbt() {
+        return nbt != null;
+    }
+
     boolean nbtUnwritable() {
         return nbtUnwritable;
     }
