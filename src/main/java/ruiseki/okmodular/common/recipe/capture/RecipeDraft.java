@@ -105,6 +105,49 @@ public final class RecipeDraft {
         return at(number).io.has("consume");
     }
 
+    /**
+     * Replaces an item input with an ore name, or goes back to the item. Ore names match no NBT.
+     *
+     * @param name null to go back to the captured item
+     */
+    public void setOre(int number, String name) {
+        if (isOutput(number)) throw new IllegalArgumentException("an ore name is for inputs only");
+        at(number).setOre(name);
+    }
+
+    /** @return the ore name, or null when the entry names an item */
+    public String getOre(int number) {
+        check(number);
+        return at(number).ore();
+    }
+
+    /** The ore names the captured item belongs to. */
+    public List<String> getOreNames(int number) {
+        check(number);
+        return at(number).oreNames();
+    }
+
+    public boolean isItem(int number) {
+        check(number);
+        return at(number).isItem();
+    }
+
+    /** @param mode exact, ignore or none */
+    public void setNbtMode(int number, String mode) {
+        at(number).setNbtMode(mode, isOutput(number));
+    }
+
+    public String getNbtMode(int number) {
+        check(number);
+        return at(number).nbtMode();
+    }
+
+    /** True when the item had NBT that could not be written, so it was captured without. */
+    public boolean isNbtUnwritable(int number) {
+        check(number);
+        return at(number).nbtUnwritable();
+    }
+
     public double getChance(int number) {
         check(number);
         return at(number).chance;

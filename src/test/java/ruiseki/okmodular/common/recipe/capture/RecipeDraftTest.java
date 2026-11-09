@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 
 import org.junit.jupiter.api.Test;
@@ -345,5 +346,82 @@ public class RecipeDraftTest {
         assertEquals(json("{'item':'a','amount':1}"), draft.entry(1));
 
         assertThrows(IllegalArgumentException.class, () -> draft.toggleCatalyst(2));
+    }
+
+    private static final List<String> TICKET = List.of("nbt('display.Name') = 'Ticket'");
+
+    private static DraftEntry ticket() {
+        return DraftEntry.item(json("{'item':'minecraft:paper','meta':2}"), TICKET, false, List.of("paperAny"));
+    }
+
+    @Test
+    public void capturedNbtIsMatchedExactlyByDefault() {
+        RecipeDraft draft = new RecipeDraft("g", 20);
+        draft.addInput(ticket());
+
+        JsonObject entry = draft.entry(1);
+        assertEquals("exact", entry.get("nbtMatch").getAsString());
+        assertEquals(1, entry.getAsJsonArray("nbt").size());
+        assertEquals("exact", draft.getNbtMode(1));
+    }
+
+    @Test
+    public void nbtModesRewriteNbtAndNbtMatch() {
+        RecipeDraft draft = new RecipeDraft("g", 20);
+        draft.addInput(ticket());
+        draft.addOutput(ticket());
+
+        draft.setNbtMode(1, "ignore");
+        assertEquals(json("{'item':'minecraft:paper','meta':2,'amount':1}"), draft.entry(1));
+        draft.setNbtMode(1, "none");
+        assertEquals(json("{'item':'minecraft:paper','meta':2,'amount':1,'nbtMatch':'none'}"), draft.entry(1));
+        draft.setNbtMode(1, "exact");
+        assertEquals(ticket().json(), draft.entry(1));
+
+        assertThrows(IllegalArgumentException.class, () -> draft.setNbtMode(2, "none"));
+        assertThrows(IllegalArgumentException.class, () -> draft.setNbtMode(1, "partial"));
+    }
+
+    @Test
+    public void exactNeedsCapturedNbt() {
+        RecipeDraft draft = new RecipeDraft("g", 20);
+        draft.addInput(DraftEntry.item(json("{'item':'a'}"), null, true, List.of()));
+        draft.addInput(json("{'fluid':'water'}"));
+
+        assertTrue(draft.isNbtUnwritable(1));
+        assertEquals("ignore", draft.getNbtMode(1));
+        assertThrows(IllegalArgumentException.class, () -> draft.setNbtMode(1, "exact"));
+        draft.setNbtMode(1, "none");
+        assertThrows(IllegalArgumentException.class, () -> draft.setNbtMode(2, "none"));
+    }
+
+    @Test
+    public void oreReplacesTheItemAndItsNbtAndCanBeUndone() {
+        RecipeDraft draft = new RecipeDraft("g", 20);
+        draft.addInput(ticket());
+        draft.setAmount(1, 3);
+        draft.toggleCatalyst(1);
+
+        draft.setOre(1, "paperAny");
+        assertEquals(json("{'ore':'paperAny','amount':3,'consume':false}"), draft.entry(1));
+        assertEquals("paperAny", draft.getOre(1));
+        assertThrows(IllegalArgumentException.class, () -> draft.setNbtMode(1, "ignore"));
+
+        draft.setOre(1, null);
+        JsonObject back = ticket().json();
+        back.addProperty("amount", 3);
+        back.addProperty("consume", false);
+        assertEquals(back, draft.entry(1));
+        assertEquals(List.of("paperAny"), draft.getOreNames(1));
+    }
+
+    @Test
+    public void oreIsForItemInputsOnly() {
+        RecipeDraft draft = new RecipeDraft("g", 20);
+        draft.addInput(json("{'fluid':'water'}"));
+        draft.addOutput(ticket());
+
+        assertThrows(IllegalArgumentException.class, () -> draft.setOre(1, "x"));
+        assertThrows(IllegalArgumentException.class, () -> draft.setOre(2, "x"));
     }
 }
