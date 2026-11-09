@@ -40,6 +40,8 @@ public class ItemInput extends AbstractModularRecipeInput {
     private List<IExpression> nbtExpressions;
     private NBTListOperation nbtListOp;
     private NBTMatchMode nbtMatchMode = NBTMatchMode.IGNORE;
+    /** The tag the nbt assignments build, for exact matching; built on first use. */
+    private NBTTagCompound exactReference;
 
     public ItemInput(ItemStack required) {
         this.required = required != null ? required.copy() : null;
@@ -255,12 +257,36 @@ public class ItemInput extends AbstractModularRecipeInput {
      * @return The effective NBT match mode to use
      */
     private NBTMatchMode determineEffectiveMatchMode() {
+        // exact with only assignments names the whole tag: the one the assignments build
+        if (nbtMatchMode == NBTMatchMode.EXACT && nbtListOp == null && onlyAssignments()) {
+            return NBTMatchMode.EXACT;
+        }
         // If expression-based NBT conditions exist, use PARTIAL mode
         if ((nbtExpressions != null && !nbtExpressions.isEmpty()) || nbtListOp != null) {
             return NBTMatchMode.PARTIAL;
         }
         // Otherwise use the explicitly set mode
         return nbtMatchMode;
+    }
+
+    private boolean onlyAssignments() {
+        if (nbtExpressions == null || nbtExpressions.isEmpty()) return false;
+        for (IExpression expr : nbtExpressions) {
+            if (!(expr instanceof INBTWriteExpression)) return false;
+        }
+        return true;
+    }
+
+    private NBTTagCompound exactReference() {
+        if (exactReference == null) {
+            NBTTagCompound reference = new NBTTagCompound();
+            ConditionContext ctx = new ConditionContext(null, 0, 0, 0);
+            for (IExpression expr : nbtExpressions) {
+                ((INBTWriteExpression) expr).applyToNBT(reference, ctx);
+            }
+            exactReference = reference;
+        }
+        return exactReference;
     }
 
     /**
@@ -273,6 +299,9 @@ public class ItemInput extends AbstractModularRecipeInput {
      * @return true if NBT matches exactly, false otherwise
      */
     private boolean matchesExactNBT(ItemStack input) {
+        if (nbtExpressions != null && !nbtExpressions.isEmpty()) {
+            return exactReference().equals(input.getTagCompound());
+        }
         if (required != null) {
             // Compare against required stack's NBT
             return ItemStack.areItemStackTagsEqual(required, input);
@@ -324,52 +353,7 @@ public class ItemInput extends AbstractModularRecipeInput {
                 .getAsBoolean();
         }
 
-        // Read NBTMatchMode
-        if (json.has("nbtMatch")) {
-            String modeStr = json.get("nbtMatch")
-                .getAsString();
-            this.nbtMatchMode = NBTMatchMode.fromString(modeStr);
-        }
-
-        // Read NBT expressions
-        if (json.has("nbt")) {
-            JsonElement nbtElement = json.get("nbt");
-            this.nbtExpressions = new ArrayList<>();
-
-            if (nbtElement.isJsonArray()) {
-                JsonArray nbtArray = nbtElement.getAsJsonArray();
-                for (JsonElement element : nbtArray) {
-                    if (element.isJsonPrimitive() && element.getAsJsonPrimitive()
-                        .isString()) {
-                        String exprStr = element.getAsString();
-                        try {
-                            IExpression expr = ExpressionParser.parseExpression(exprStr);
-                            this.nbtExpressions.add(expr);
-                        } catch (Exception e) {
-                            Logger.error("Failed to parse NBT expression: " + exprStr + " - " + e.getMessage());
-                        }
-                    }
-                }
-            } else if (nbtElement.isJsonPrimitive() && nbtElement.getAsJsonPrimitive()
-                .isString()) {
-                    String exprStr = nbtElement.getAsString();
-                    try {
-                        IExpression expr = ExpressionParser.parseExpression(exprStr);
-                        this.nbtExpressions.add(expr);
-                    } catch (Exception e) {
-                        Logger.error("Failed to parse NBT expression: " + exprStr + " - " + e.getMessage());
-                    }
-                }
-        }
-
-        // Read NBT list operation
-        if (json.has("nbtList")) {
-            try {
-                this.nbtListOp = NBTListOperation.fromJson(json);
-            } catch (Exception e) {
-                Logger.error("Failed to parse NBT list operation: " + e.getMessage());
-            }
-        }
+        readNbt(json);
 
         // Common amount/meta expression parsing
         if (json.has("amount")) {
@@ -426,6 +410,57 @@ public class ItemInput extends AbstractModularRecipeInput {
                 this.required = null;
                 this.oreDict = null;
                 Logger.warn("ItemInput failed to resolve item: {}", json);
+            }
+        }
+    }
+
+    /** Reads nbtMatch, nbt and nbtList; split from {@link #read} so matching can be tested without a registry. */
+    void readNbt(JsonObject json) {
+        exactReference = null;
+        // Read NBTMatchMode
+        if (json.has("nbtMatch")) {
+            String modeStr = json.get("nbtMatch")
+                .getAsString();
+            this.nbtMatchMode = NBTMatchMode.fromString(modeStr);
+        }
+
+        // Read NBT expressions
+        if (json.has("nbt")) {
+            JsonElement nbtElement = json.get("nbt");
+            this.nbtExpressions = new ArrayList<>();
+
+            if (nbtElement.isJsonArray()) {
+                JsonArray nbtArray = nbtElement.getAsJsonArray();
+                for (JsonElement element : nbtArray) {
+                    if (element.isJsonPrimitive() && element.getAsJsonPrimitive()
+                        .isString()) {
+                        String exprStr = element.getAsString();
+                        try {
+                            IExpression expr = ExpressionParser.parseExpression(exprStr);
+                            this.nbtExpressions.add(expr);
+                        } catch (Exception e) {
+                            Logger.error("Failed to parse NBT expression: " + exprStr + " - " + e.getMessage());
+                        }
+                    }
+                }
+            } else if (nbtElement.isJsonPrimitive() && nbtElement.getAsJsonPrimitive()
+                .isString()) {
+                    String exprStr = nbtElement.getAsString();
+                    try {
+                        IExpression expr = ExpressionParser.parseExpression(exprStr);
+                        this.nbtExpressions.add(expr);
+                    } catch (Exception e) {
+                        Logger.error("Failed to parse NBT expression: " + exprStr + " - " + e.getMessage());
+                    }
+                }
+        }
+
+        // Read NBT list operation
+        if (json.has("nbtList")) {
+            try {
+                this.nbtListOp = NBTListOperation.fromJson(json);
+            } catch (Exception e) {
+                Logger.error("Failed to parse NBT list operation: " + e.getMessage());
             }
         }
     }

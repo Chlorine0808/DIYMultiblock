@@ -173,8 +173,18 @@
 | `none` | NBT を持っていないアイテムだけ受け付ける |
 
 ```json
-{ "item": "minecraft:diamond_sword", "nbtMatch": "exact", "nbt": [ ... ] }
+{
+  "item": "minecraft:paper",
+  "nbtMatch": "exact",
+  "nbt": [ "nbt('display.Name') = 'Ticket'", "nbt('uses') = 3i" ]
+}
 ```
+
+`exact` のとき、`nbt` の代入式はタグ全体を表します。空のタグに代入式を当てたものと、入力のタグが完全に一致する必要があります。
+型も比べるので、`3i`（int）は short の `3s` と一致しません。数値には[型サフィックス](./EXPRESSION_REFERENCE.md)を付けてください。
+タグを作る時点では機械が無いので、代入する値は定数にします。
+`nbt` が無い `exact` は、NBT を持たないアイテムだけを受け付けます。
+`nbt` に代入式以外の式があるときや、`nbtList` があるときは、式による照合になります。
 
 > [!WARNING]
 > **既定は `ignore` です**。`nbtMatch` を書かなければ、NBT はまったく照合されません。
