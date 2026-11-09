@@ -85,6 +85,18 @@ public final class RecipeDraft {
         at(number).setAmount(amount);
     }
 
+    /** @param chance in (0, 1]; 1 makes the output certain again */
+    public void setChance(int number, double chance) {
+        if (!isOutput(number)) throw new IllegalArgumentException("only an output can have a chance");
+        if (!(chance > 0 && chance <= 1)) throw new IllegalArgumentException("chance must be in (0, 1]: " + chance);
+        at(number).chance = chance;
+    }
+
+    public double getChance(int number) {
+        check(number);
+        return at(number).chance;
+    }
+
     public void remove(int number) {
         check(number);
         if (number <= inputs.size()) inputs.remove(number - 1);
@@ -124,8 +136,22 @@ public final class RecipeDraft {
         }
         json.add("inputs", in);
         JsonArray out = new JsonArray();
-        for (DraftEntry e : outputs) out.add(e.json());
+        JsonArray decorators = new JsonArray();
+        for (DraftEntry e : outputs) {
+            if (e.chance >= 1) {
+                out.add(e.json());
+                continue;
+            }
+            JsonObject bonus = new JsonObject();
+            bonus.addProperty("type", "bonus");
+            bonus.addProperty("chance", e.chance);
+            JsonArray bonusOutputs = new JsonArray();
+            bonusOutputs.add(e.json());
+            bonus.add("outputs", bonusOutputs);
+            decorators.add(bonus);
+        }
         json.add("outputs", out);
+        if (decorators.size() > 0) json.add("decorators", decorators);
         return json;
     }
 

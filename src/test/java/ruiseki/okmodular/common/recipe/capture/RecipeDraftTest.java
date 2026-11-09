@@ -16,9 +16,11 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 
 import ruiseki.okmodular.api.recipe.core.IModularRecipe;
+import ruiseki.okmodular.api.recipe.decorator.BonusOutputDecorator;
 import ruiseki.okmodular.api.recipe.core.ModularRecipe;
 import ruiseki.okmodular.api.recipe.io.EnergyInput;
 import ruiseki.okmodular.api.recipe.io.IRecipeInput;
+import ruiseki.okmodular.api.recipe.parser.DecoratorParser;
 import ruiseki.okmodular.api.recipe.parser.RecipeParserRegistry;
 
 /**
@@ -259,5 +261,74 @@ public class RecipeDraftTest {
         assertTrue(input instanceof EnergyInput);
         assertEquals(50, ((EnergyInput) input).getAmount());
         assertTrue(input.isPerTick());
+    }
+
+    private static IModularRecipe parse(JsonObject json) {
+        ModularRecipe.Builder builder = ModularRecipe.builder()
+            .recipeGroup("g")
+            .registryName("x");
+        for (Map.Entry<String, JsonElement> e : new ArrayList<>(json.entrySet())) {
+            if (!e.getKey()
+                .equals("decorators")) RecipeParserRegistry.parse(builder, e.getKey(), e.getValue());
+        }
+        return DecoratorParser.parse(builder.build(), json.get("decorators"));
+    }
+
+    // Each chance output gets its own bonus, so outputs are drawn independently.
+    @Test
+    public void chanceOutputsMoveToOneBonusEach() {
+        RecipeDraft draft = new RecipeDraft("g", 20);
+        draft.addInput(json("{'mana':10}"));
+        draft.addOutput(json("{'mana':100}"));
+        draft.addOutput(json("{'gas':'hydrogen','amount':5}"));
+        draft.setChance(2, 0.25);
+        draft.setChance(3, 0.5);
+
+        JsonObject json = draft.toRecipeJson();
+
+        assertEquals(0, json.getAsJsonArray("outputs").size());
+        assertEquals(
+            new JsonParser().parse(
+                ("[{'type':'bonus','chance':0.25,'outputs':[{'mana':100}]},"
+                    + "{'type':'bonus','chance':0.5,'outputs':[{'gas':'hydrogen','amount':5}]}]").replace('\'', '"')),
+            json.get("decorators"));
+        assertTrue(parse(json) instanceof BonusOutputDecorator);
+    }
+
+    @Test
+    public void chanceOfOneIsAPlainOutputAgain() {
+        RecipeDraft draft = new RecipeDraft("g", 20);
+        draft.addOutput(json("{'mana':100}"));
+        draft.setChance(1, 0.5);
+        draft.setChance(1, 1);
+
+        JsonObject json = draft.toRecipeJson();
+
+        assertFalse(json.has("decorators"));
+        assertEquals(1, json.getAsJsonArray("outputs").size());
+        assertEquals(1.0, draft.getChance(1));
+    }
+
+    @Test
+    public void chanceIsRefusedOnInputsAndOutsideTheRange() {
+        RecipeDraft draft = new RecipeDraft("g", 20);
+        draft.addInput(json("{'mana':10}"));
+        draft.addOutput(json("{'mana':100}"));
+
+        assertThrows(IllegalArgumentException.class, () -> draft.setChance(1, 0.5));
+        assertThrows(IllegalArgumentException.class, () -> draft.setChance(2, 0));
+        assertThrows(IllegalArgumentException.class, () -> draft.setChance(2, 1.5));
+        assertThrows(IllegalArgumentException.class, () -> draft.setChance(2, Double.NaN));
+        assertEquals(1.0, draft.getChance(2));
+    }
+
+    @Test
+    public void outputsWithDifferentChancesDoNotMerge() {
+        RecipeDraft draft = new RecipeDraft("g", 20);
+        draft.addOutput(json("{'mana':100}"));
+        draft.setChance(1, 0.5);
+        draft.addOutput(json("{'mana':100}"));
+
+        assertEquals(2, draft.size());
     }
 }

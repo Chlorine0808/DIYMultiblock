@@ -7,6 +7,8 @@ import com.google.gson.JsonParser;
 public final class DraftEntry {
 
     final JsonObject io;
+    /** Below 1 the output is saved as its own bonus decorator. */
+    double chance = 1;
 
     private DraftEntry(JsonObject io) {
         this.io = io;
@@ -40,7 +42,7 @@ public final class DraftEntry {
         a.remove(amountKey());
         JsonObject b = copy(other.io);
         b.remove(other.amountKey());
-        return a.equals(b);
+        return a.equals(b) && chance == other.chance;
     }
 
     public JsonObject json() {
