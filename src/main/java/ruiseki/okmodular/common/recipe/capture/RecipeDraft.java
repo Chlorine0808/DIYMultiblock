@@ -92,6 +92,19 @@ public final class RecipeDraft {
         at(number).chance = chance;
     }
 
+    /** Switches an input between consumed and catalyst ({@code "consume": false}). */
+    public void toggleCatalyst(int number) {
+        if (isOutput(number)) throw new IllegalArgumentException("only an input can be a catalyst");
+        JsonObject io = at(number).io;
+        if (io.has("consume")) io.remove("consume");
+        else io.addProperty("consume", false);
+    }
+
+    public boolean isCatalyst(int number) {
+        check(number);
+        return at(number).io.has("consume");
+    }
+
     public double getChance(int number) {
         check(number);
         return at(number).chance;

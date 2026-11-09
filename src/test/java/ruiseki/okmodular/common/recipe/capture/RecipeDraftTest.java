@@ -331,4 +331,19 @@ public class RecipeDraftTest {
 
         assertEquals(2, draft.size());
     }
+
+    @Test
+    public void catalystTogglesConsumeOnInputsOnly() {
+        RecipeDraft draft = new RecipeDraft("g", 20);
+        draft.addInput(json("{'item':'a'}"));
+        draft.addOutput(json("{'item':'c'}"));
+
+        draft.toggleCatalyst(1);
+        assertEquals(json("{'item':'a','amount':1,'consume':false}"), draft.entry(1));
+
+        draft.toggleCatalyst(1);
+        assertEquals(json("{'item':'a','amount':1}"), draft.entry(1));
+
+        assertThrows(IllegalArgumentException.class, () -> draft.toggleCatalyst(2));
+    }
 }
