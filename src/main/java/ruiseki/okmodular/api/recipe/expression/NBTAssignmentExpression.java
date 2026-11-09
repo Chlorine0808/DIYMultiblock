@@ -137,4 +137,8 @@ public class NBTAssignmentExpression implements IAction, IExpression, INBTWriteE
     public String getOperation() {
         return operation;
     }
+
+    public IExpression getValueExpression() {
+        return valueExpression;
+    }
 }

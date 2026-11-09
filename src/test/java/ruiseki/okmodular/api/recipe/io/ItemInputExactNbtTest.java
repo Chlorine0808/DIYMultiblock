@@ -73,6 +73,13 @@ public class ItemInputExactNbtTest {
         assertFalse(input.stacksMatch(stack(named("Ticket", 3)), null));
     }
 
+    // A value read from the machine cannot form a fixed tag, so such scripts keep the old matching.
+    @Test
+    public void exactWithAMachineValueDoesNotBuildAReference() {
+        ItemInput input = input("{\"nbtMatch\":\"exact\",\"nbt\":[\"nbt('uses') = tier\"]}");
+        assertFalse(input.usesExactReference());
+    }
+
     @Test
     public void ignoreAcceptsAnyTag() {
         assertTrue(input("{}").stacksMatch(stack(named("Ticket", 3)), null));

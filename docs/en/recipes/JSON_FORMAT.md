@@ -182,10 +182,11 @@ An item input can **match** on NBT, and an item input or output can **rewrite** 
 
 With `exact`, the assignments in `nbt` describe the whole tag: they are applied to an empty
 tag, and the input must carry exactly that tag. Types count, so `3i` (int) does not match a
-short `3s`; give every number its [type suffix](./EXPRESSION_REFERENCE.md). The assigned values
-must be constants, since there is no machine to read when the tag is built.
-Without `nbt`, `exact` accepts only items with no NBT. If `nbt` holds anything other than
-assignments, or `nbtList` is present, the input matches by the expressions instead.
+short `3s`; give every number its [type suffix](./EXPRESSION_REFERENCE.md).
+Without `nbt`, `exact` accepts only items with no NBT. The tag is built only from plain `=`
+assignments of literal values (numbers, strings and lists of them), since nothing about a machine
+is known when it is built. If `nbt` holds anything else (`+=`, a value such as `tier`, or a
+condition), or `nbtList` is present, the input matches by the expressions instead.
 
 > [!WARNING]
 > **The default is `ignore`.** Leave it out and NBT is not consulted at all, so an input

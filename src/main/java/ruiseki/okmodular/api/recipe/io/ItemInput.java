@@ -21,10 +21,15 @@ import ruiseki.okmodular.api.modular.IPortType;
 import ruiseki.okmodular.api.modular.port.IItemPort;
 import ruiseki.okmodular.api.recipe.core.RecipeTickResult;
 import ruiseki.okmodular.api.recipe.expression.ArithmeticExpression;
+import ruiseki.okmodular.api.recipe.expression.ArrayLiteralExpression;
+import ruiseki.okmodular.api.recipe.expression.ConstantExpression;
 import ruiseki.okmodular.api.recipe.expression.ExpressionParser;
 import ruiseki.okmodular.api.recipe.expression.IExpression;
 import ruiseki.okmodular.api.recipe.expression.INBTWriteExpression;
+import ruiseki.okmodular.api.recipe.expression.NBTAssignmentExpression;
 import ruiseki.okmodular.api.recipe.expression.NBTListOperation;
+import ruiseki.okmodular.api.recipe.expression.NbtLiteralExpression;
+import ruiseki.okmodular.api.recipe.expression.StringLiteralExpression;
 import ruiseki.okmodular.api.recipe.visitor.IRecipeVisitor;
 import ruiseki.okmodular.json.ItemJson;
 import ruiseki.okmodular.util.Logger;
@@ -269,12 +274,33 @@ public class ItemInput extends AbstractModularRecipeInput {
         return nbtMatchMode;
     }
 
+    /**
+     * True when every expression is a plain "=" of a literal. Only then does the tag they build
+     * not depend on a machine, so it can stand as the one tag exact accepts.
+     */
     private boolean onlyAssignments() {
         if (nbtExpressions == null || nbtExpressions.isEmpty()) return false;
         for (IExpression expr : nbtExpressions) {
-            if (!(expr instanceof INBTWriteExpression)) return false;
+            if (!(expr instanceof NBTAssignmentExpression assignment)) return false;
+            if (!"=".equals(assignment.getOperation()) || !isLiteral(assignment.getValueExpression())) return false;
         }
         return true;
+    }
+
+    private static boolean isLiteral(IExpression value) {
+        if (value instanceof ArrayLiteralExpression array) {
+            for (IExpression element : array.getElements()) {
+                if (!isLiteral(element)) return false;
+            }
+            return true;
+        }
+        return value instanceof NbtLiteralExpression || value instanceof ConstantExpression
+            || value instanceof StringLiteralExpression;
+    }
+
+    /** Whether exact matching compares against the tag the assignments build. */
+    boolean usesExactReference() {
+        return determineEffectiveMatchMode() == NBTMatchMode.EXACT && onlyAssignments();
     }
 
     private NBTTagCompound exactReference() {
