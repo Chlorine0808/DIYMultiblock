@@ -97,7 +97,7 @@ final class Observer {
             obs.conditionFailure = failure != null ? failure : rig.lastConditionFailure;
         }
         countDrops(site, obs.droppedItems);
-        readErrorFiles(obs.files);
+        readCheckedFiles(obs.files);
     }
 
     private static String conditionFailure(TEMachineController c) {
@@ -162,18 +162,23 @@ final class Observer {
         }
     }
 
-    /** Every *error* file under config/okmodular, keyed by its path relative to that folder. */
-    private static void readErrorFiles(Map<String, String> out) {
+    /** Every *error* file and captured recipe file under config/okmodular, keyed by its relative path. */
+    private static void readCheckedFiles(Map<String, String> out) {
         File dir = StructureManager.getInstance()
             .getConfigDir();
         if (dir == null || !dir.isDirectory()) return;
         Path root = dir.toPath();
         try (Stream<Path> paths = Files.walk(root)) {
             paths.filter(Files::isRegularFile)
+                // Error reports, and the recipe files a capture saved, whose shape scenarios check.
                 .filter(
                     p -> p.getFileName()
                         .toString()
-                        .contains("error"))
+                        .contains("error")
+                        || p.getParent()
+                            .getFileName()
+                            .toString()
+                            .equals("captured"))
                 .forEach(p -> {
                     try {
                         out.put(

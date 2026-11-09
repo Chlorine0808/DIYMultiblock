@@ -213,7 +213,7 @@ public final class ScenarioParser {
                     .getAsInt());
         }
         int amount = intOr(i, "amount", 1);
-        if (i.has("item")) return new InputSpec(InputSpec.Kind.ITEM, str(i, "item"), amount);
+        if (i.has("item")) return new InputSpec(InputSpec.Kind.ITEM, str(i, "item"), amount, str(i, "name"));
         if (i.has("fluid")) return new InputSpec(InputSpec.Kind.FLUID, str(i, "fluid"), amount);
         throw new ScenarioParseException("input needs item, fluid or energy");
     }

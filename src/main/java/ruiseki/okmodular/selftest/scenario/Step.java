@@ -25,7 +25,9 @@ public final class Step {
             "putOutput",
             "recipeCapture",
             "recipeAmountOf",
-            "recipeSave"));
+            "recipeEdit",
+            "recipeSave",
+            "clearInputs"));
 
     public final int at;
     public final String action;

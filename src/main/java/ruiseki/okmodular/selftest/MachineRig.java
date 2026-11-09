@@ -153,7 +153,7 @@ final class MachineRig {
         for (InputSpec in : inputs) {
             switch (in.kind) {
                 case ITEM:
-                    insertItem(in.id, in.amount);
+                    insertItem(in.id, in.amount, in.name);
                     break;
                 case FLUID:
                     insertFluid(in.id, in.amount);
@@ -192,6 +192,15 @@ final class MachineRig {
         throw new IllegalStateException(item + " did not fit the item outputs");
     }
 
+    void clearInputs() {
+        for (AbstractItemIOPortTE port : ports(true, IPortType.Type.ITEM, AbstractItemIOPortTE.class)) {
+            for (int slot = 0; slot < port.getSizeInventory(); slot++) port.setInventorySlotContents(slot, null);
+        }
+        for (AbstractFluidPortTE port : ports(true, IPortType.Type.FLUID, AbstractFluidPortTE.class)) {
+            port.internalDrain(Integer.MAX_VALUE, true);
+        }
+    }
+
     void clearOutputs() {
         for (AbstractItemIOPortTE port : ports(false, IPortType.Type.ITEM, AbstractItemIOPortTE.class)) {
             for (int slot = 0; slot < port.getSizeInventory(); slot++) port.setInventorySlotContents(slot, null);
@@ -220,8 +229,9 @@ final class MachineRig {
         return out;
     }
 
-    private void insertItem(String item, int amount) {
+    private void insertItem(String item, int amount, String name) {
         ItemStack proto = stack(item, 1);
+        if (name != null) proto.setStackDisplayName(name);
         int remaining = amount;
         for (AbstractItemIOPortTE port : ports(true, IPortType.Type.ITEM, AbstractItemIOPortTE.class)) {
             int limit = Math.min(proto.getMaxStackSize(), port.getInventoryStackLimit());

@@ -69,6 +69,9 @@ final class WorldActions {
             case "clearOutputs":
                 machine(rig, step).clearOutputs();
                 break;
+            case "clearInputs":
+                machine(rig, step).clearInputs();
+                break;
             case "fillOutputs":
                 machine(rig, step).fillOutputs(str(a, "item"));
                 break;
@@ -83,6 +86,9 @@ final class WorldActions {
                 break;
             case "recipeAmountOf":
                 recipeAmountOf(a);
+                break;
+            case "recipeEdit":
+                recipeEdit(a);
                 break;
             case "recipeSave":
                 recipeSave();
@@ -137,6 +143,43 @@ final class WorldActions {
             }
         }
         throw new IllegalStateException("the draft has no entry for " + key + " " + name);
+    }
+
+    /** Applies one edit (ore, catalyst or chance) to the first draft entry naming the item. */
+    private static void recipeEdit(JsonObject a) {
+        RecipeDraft draft = captured();
+        int n = entryNaming(draft, str(a, "item"));
+        switch (str(a, "op")) {
+            case "ore":
+                draft.setOre(n, str(a, "name"));
+                break;
+            case "catalyst":
+                draft.toggleCatalyst(n);
+                break;
+            case "chance":
+                draft.setChance(
+                    n,
+                    a.get("chance")
+                        .getAsDouble());
+                break;
+            default:
+                throw new IllegalArgumentException("unknown recipeEdit op " + str(a, "op"));
+        }
+    }
+
+    /** Matches the id with or without its meta, as in "minecraft:log" or "minecraft:log:0". */
+    private static int entryNaming(RecipeDraft draft, String item) {
+        for (int n = 1; n <= draft.size(); n++) {
+            JsonObject entry = draft.entry(n);
+            if (!entry.has("item")) continue;
+            String id = entry.get("item")
+                .getAsString();
+            String withMeta = id + ":"
+                + (entry.has("meta") ? entry.get("meta")
+                    .getAsInt() : 0);
+            if (item.equals(id) || item.equals(withMeta)) return n;
+        }
+        throw new IllegalStateException("the draft has no entry for item " + item);
     }
 
     private static void recipeSave() {
