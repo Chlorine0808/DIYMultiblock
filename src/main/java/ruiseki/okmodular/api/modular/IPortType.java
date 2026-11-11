@@ -41,17 +41,19 @@ public interface IPortType {
         GAS,
         ESSENTIA,
         VIS,
+        /** A redstone output port. A signal, not an amount, so it is not storable. */
+        REDSTONE,
         BLOCK,
         NONE;
 
         /**
          * Whether this type names a resource the machine holds an amount of.
          *
-         * BLOCK addresses world blocks and NONE is the absence of a type, so
-         * neither has a stored amount or a capacity. Everything else does.
+         * BLOCK addresses world blocks, REDSTONE is a signal and NONE is the absence of a
+         * type, so none of them has a stored amount or a capacity. Everything else does.
          */
         public boolean isStorable() {
-            return this != BLOCK && this != NONE;
+            return this != BLOCK && this != REDSTONE && this != NONE;
         }
 
         /**

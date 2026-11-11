@@ -30,6 +30,7 @@ public final class TunableMachine implements IRecipeContext, ITieredMachine {
     public double energyMultiplier = 1.0;
     public long energy = 0;
     public int batch = 1;
+    public int redstoneOutput = 0;
     public final Map<String, Integer> components = new HashMap<>();
     public final List<String> variableErrors = new java.util.ArrayList<>();
     public final MachineVariables variables = new MachineVariables(variableErrors::add);
@@ -118,6 +119,11 @@ public final class TunableMachine implements IRecipeContext, ITieredMachine {
 
     /** 性能と energy だけを答える機械状態。残りは 0 / false。 */
     private final class State implements IMachineState {
+
+        @Override
+        public int getRedstoneOutput() {
+            return redstoneOutput;
+        }
 
         @Override
         public long getStoredEnergy() {

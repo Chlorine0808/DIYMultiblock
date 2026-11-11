@@ -20,6 +20,7 @@ import net.minecraftforge.oredict.OreDictionary;
 
 import ruiseki.okmodular.api.modular.IModularPort;
 import ruiseki.okmodular.api.modular.IPortType;
+import ruiseki.okmodular.api.modular.port.IRedstoneOutputPort;
 import ruiseki.okmodular.api.recipe.core.IMachineState;
 import ruiseki.okmodular.api.recipe.core.IModularRecipe;
 import ruiseki.okmodular.common.recipe.ProcessAgent;
@@ -96,6 +97,16 @@ public class MachineStateAgent implements IMachineState {
     @Override
     public int getEnergyPerTick() {
         return processAgent.getEnergyPerTick();
+    }
+
+    @Override
+    public int getRedstoneOutput() {
+        int strongest = 0;
+        for (IModularPort port : controller.getPortManager()
+            .getOutputPorts(IPortType.Type.REDSTONE)) {
+            if (port instanceof IRedstoneOutputPort redstone) strongest = Math.max(strongest, redstone.getRedstoneLevel());
+        }
+        return strongest;
     }
 
     @Override

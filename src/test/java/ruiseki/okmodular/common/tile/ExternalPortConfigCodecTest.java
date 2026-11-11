@@ -140,7 +140,7 @@ public class ExternalPortConfigCodecTest {
      * これが飛ぶとチャンクごと失われる。codec は捨てる側に倒す。
      */
     @ParameterizedTest(name = "type=\"{0}\"")
-    @ValueSource(strings = { "REDSTONE", "item", "", "  ", "FLUID " })
+    @ValueSource(strings = { "LASER", "item", "", "  ", "FLUID " })
     @DisplayName("未知の type 名は捨てる（throw しない）")
     public void test未知のtype名を捨てる(String unknown) {
         Map<ChunkCoordinates, Map<IPortType.Type, EnumIO>> result = read(

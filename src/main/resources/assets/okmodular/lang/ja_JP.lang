@@ -297,6 +297,7 @@ gui.port_type.MANA=マナ
 gui.port_type.GAS=ガス
 gui.port_type.ESSENTIA=エッセンシア
 gui.port_type.VIS=ビス
+gui.port_type.REDSTONE=レッドストーン
 gui.port_type.BLOCK=ブロック
 gui.port_type.NONE=なし
 

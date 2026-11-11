@@ -88,13 +88,15 @@ public class MachineStateCapacityTest {
     public void test量を持たない種() {
         assertEquals(0L, capacityOf(IPortType.Type.BLOCK));
         assertEquals(0L, capacityOf(IPortType.Type.NONE));
+        assertEquals(0L, capacityOf(IPortType.Type.REDSTONE));
     }
 
     @Test
     @DisplayName("isStorable は量を持つ種だけ true")
     public void test述語() {
         for (IPortType.Type kind : IPortType.Type.values()) {
-            boolean storable = kind != IPortType.Type.BLOCK && kind != IPortType.Type.NONE;
+            boolean storable = kind != IPortType.Type.BLOCK && kind != IPortType.Type.NONE
+                && kind != IPortType.Type.REDSTONE;
             assertEquals(storable, kind.isStorable(), kind + " の isStorable");
         }
 

@@ -226,6 +226,11 @@ public interface IMachineState {
         return 0;
     }
 
+    /** The strongest signal this machine's redstone output ports give out now (0-15). */
+    default int getRedstoneOutput() {
+        return 0;
+    }
+
     /**
      * Whether the machine is currently running a recipe.
      */

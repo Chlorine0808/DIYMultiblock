@@ -76,6 +76,7 @@ public final class StubMachineContext {
     public static final long ENERGY_STORED = 100L;
     public static final long ENERGY_CAPACITY = 1000L;
     public static final int ENERGY_PER_TICK = 7;
+    public static final int REDSTONE_OUTPUT = 13;
 
     // --- mana: 方向も名前指定も持たない ---
     public static final long MANA_STORED = 200L;
@@ -240,6 +241,11 @@ public final class StubMachineContext {
         @Override
         public int getEnergyPerTick() {
             return ENERGY_PER_TICK;
+        }
+
+        @Override
+        public int getRedstoneOutput() {
+            return REDSTONE_OUTPUT;
         }
 
         // --- progress / lifecycle ---
