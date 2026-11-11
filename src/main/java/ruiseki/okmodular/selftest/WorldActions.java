@@ -94,6 +94,9 @@ final class WorldActions {
             case "recordNbt":
                 Observer.recordNbt(machine(rig, step), str(a, "label"), obs);
                 break;
+            case "recordRedstone":
+                Observer.recordRedstone(machine(rig, step), str(a, "label"), obs);
+                break;
             case "snapshot": {
                 String name = str(a, "name");
                 Region r = a.has("from") ? new Region(triple(a, "from"), triple(a, "to"))

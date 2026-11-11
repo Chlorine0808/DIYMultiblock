@@ -38,6 +38,7 @@ public final class ExpectationJudge {
                 "densityFallsOutward",
                 "uniformAlong",
                 "nbtEqual",
+                "nbtValue",
                 "outputMatchesPayout",
                 "chunkReloaded",
                 "conditionFailure",
@@ -105,6 +106,8 @@ public final class ExpectationJudge {
                 return uniformAlong(e, o);
             case "nbtEqual":
                 return nbtEqual(e, o);
+            case "nbtValue":
+                return nbtValue(e, o);
             case "outputMatchesPayout":
                 return outputMatchesPayout(e, o);
             case "chunkReloaded":
@@ -406,6 +409,30 @@ public final class ExpectationJudge {
             }
         }
         return new CheckResult(e.kind, true, expected, "equal");
+    }
+
+    /** One key recorded under a label: equal to {@code value}, within {@code min}/{@code max}, or {@code absent}. */
+    private static CheckResult nbtValue(Expectation e, Observation o) {
+        String label = str(e.args, "label"), key = str(e.args, "key");
+        Map<String, String> n = o.nbt.get(label);
+        if (n == null) return new CheckResult(e.kind, false, key + " recorded under " + label, "no NBT recorded");
+        String got = n.get(key);
+        if (e.args.has("absent")) {
+            return new CheckResult(e.kind, got == null, key + " absent in " + label, key + " = " + got);
+        }
+        if (got == null) return new CheckResult(e.kind, false, key + " present in " + label, "absent");
+        double v = Double.parseDouble(got);
+        if (e.args.has("value")) {
+            double want = num(e.args, "value");
+            return new CheckResult(e.kind, v == want, key + " = " + want + " in " + label, key + " = " + got);
+        }
+        double min = numOr(e.args, "min", Double.NEGATIVE_INFINITY);
+        double max = numOr(e.args, "max", Double.POSITIVE_INFINITY);
+        return new CheckResult(
+            e.kind,
+            v >= min && v <= max,
+            key + " in [" + min + ", " + max + "] in " + label,
+            key + " = " + got);
     }
 
     private static CheckResult outputMatchesPayout(Expectation e, Observation o) {

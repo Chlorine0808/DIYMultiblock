@@ -1,0 +1,18 @@
+{
+  "group": "SelftestVars",
+  "recipes": [
+    {
+      "registryName": "selftest_vars_cobble",
+      "name": "Selftest Vars: cobblestone to stone",
+      "duration": 20,
+      "inputs": [
+        { "item": "minecraft:cobblestone", "amount": 1 }
+      ],
+      "outputs": [
+        { "item": "minecraft:stone", "amount": 1 }
+      ],
+      "onStart": "var('started') += 1",
+      "onComplete": ["var('runs') += 1"]
+    }
+  ]
+}

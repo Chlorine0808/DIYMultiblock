@@ -1,0 +1,87 @@
+[
+  {
+    "id": "sMV-recipe-actions",
+    "section": "MV",
+    "title": "onStart and onComplete run once per recipe, and periodic keeps counting",
+    "source": "docs/superpowers/specs/2026-11-11-machine-variables-design.md §3.6-§3.7; selftest/config/okmodular/structures/selftest_vars.json (heat starts at 5, +1 every 10 ticks)",
+    "machine": { "structure": "selftest_vars" },
+    "inputs": [ { "item": "minecraft:cobblestone", "amount": 2 } ],
+    "ticks": 100,
+    "steps": [
+      { "at": 99, "action": "recordNbt", "label": "end" }
+    ],
+    "expect": [
+      { "kind": "formed", "value": true },
+      { "kind": "outputCount", "item": "minecraft:stone", "min": 2, "max": 2 },
+      { "kind": "nbtValue", "label": "end", "key": "variables.started", "value": 2 },
+      { "kind": "nbtValue", "label": "end", "key": "variables.runs", "value": 2 },
+      { "kind": "nbtValue", "label": "end", "key": "variables.heat", "min": 12, "max": 15 }
+    ]
+  },
+  {
+    "id": "sMV-persist",
+    "section": "MV",
+    "title": "Machine variables survive a chunk reload",
+    "source": "spec §3.5; TEMachineController#writeCommon / readCommon (variables read last)",
+    "machine": { "structure": "selftest_vars" },
+    "inputs": [ { "item": "minecraft:cobblestone", "amount": 1 } ],
+    "ticks": 80,
+    "steps": [
+      { "at": 50, "action": "unloadReload" },
+      { "at": 52, "action": "recordNbt", "label": "after" }
+    ],
+    "expect": [
+      { "kind": "chunkReloaded" },
+      {
+        "kind": "nbtEqual",
+        "a": "before-unload",
+        "b": "after-reload",
+        "keys": [ "variables.heat", "variables.runs", "variables.started" ]
+      },
+      { "kind": "nbtValue", "label": "after", "key": "variables.runs", "value": 1 },
+      { "kind": "formed", "value": true }
+    ]
+  },
+  {
+    "id": "sMV-break-clears",
+    "section": "MV",
+    "title": "Breaking the structure clears the variables; re-forming starts them from their initial values",
+    "source": "spec §3.5; TEMachineController#setFormed",
+    "machine": { "structure": "selftest_vars" },
+    "ticks": 70,
+    "steps": [
+      { "at": 29, "action": "recordNbt", "label": "formed" },
+      { "at": 30, "action": "setBlock", "pos": [1, 1, 0], "block": "minecraft:air" },
+      { "at": 36, "action": "recordNbt", "label": "broken" },
+      { "at": 40, "action": "setBlock", "pos": [1, 1, 0], "block": "okmodular:casing_plain:0" },
+      { "at": 52, "action": "recordNbt", "label": "reformed" }
+    ],
+    "expect": [
+      { "kind": "nbtValue", "label": "formed", "key": "variables.heat", "min": 6, "max": 8 },
+      { "kind": "nbtValue", "label": "broken", "key": "variables.heat", "absent": true },
+      { "kind": "nbtValue", "label": "reformed", "key": "variables.heat", "min": 5, "max": 6 },
+      { "kind": "formed", "value": true }
+    ]
+  },
+  {
+    "id": "sMV-redstone-output",
+    "section": "MV",
+    "title": "The redstone output port gives the strength its expression says, readable as redstone, and falls to 0 once the machine breaks",
+    "source": "spec §4.2-§4.4; selftest_vars redstoneOutputs: min(var('heat'), 15), strong. World#getIndirectPowerLevelTo / isBlockProvidingPowerTo read the port as vanilla does",
+    "machine": { "structure": "selftest_vars" },
+    "ticks": 75,
+    "steps": [
+      { "at": 40, "action": "recordRedstone", "label": "lit" },
+      { "at": 45, "action": "recordNbt", "label": "seen" },
+      { "at": 50, "action": "setBlock", "pos": [1, 1, 0], "block": "minecraft:air" },
+      { "at": 70, "action": "recordRedstone", "label": "dark" }
+    ],
+    "expect": [
+      { "kind": "nbtValue", "label": "lit", "key": "weak", "min": 8, "max": 10 },
+      { "kind": "nbtValue", "label": "lit", "key": "strong", "min": 8, "max": 10 },
+      { "kind": "nbtValue", "label": "seen", "key": "variables.seen", "min": 7, "max": 10 },
+      { "kind": "nbtValue", "label": "dark", "key": "weak", "value": 0 },
+      { "kind": "nbtValue", "label": "dark", "key": "strong", "value": 0 }
+    ]
+  }
+]

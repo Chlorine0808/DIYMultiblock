@@ -5,6 +5,7 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
@@ -81,6 +82,20 @@ final class Observer {
 
     static void recordNbt(MachineRig rig, String label, Observation obs) {
         obs.nbt.put(label, NbtFlat.flatten(TestSites.nbtOf(rig.controller())));
+    }
+
+    /**
+     * What vanilla reads from the machine's first redstone output port, under {@code weak} and
+     * {@code strong}: World's own power queries, not the port's fields.
+     */
+    static void recordRedstone(MachineRig rig, String label, Observation obs) {
+        int[] p = rig.firstPortCell(false, IPortType.Type.REDSTONE);
+        if (p == null) throw new IllegalStateException("the machine has no redstone output port");
+        World w = rig.world();
+        Map<String, String> values = new LinkedHashMap<>();
+        values.put("weak", Integer.toString(w.getIndirectPowerLevelTo(p[0], p[1], p[2], 1)));
+        values.put("strong", Integer.toString(w.isBlockProvidingPowerTo(p[0], p[1], p[2], 1)));
+        obs.nbt.put(label, values);
     }
 
     /** Fills everything the judge reads at the end of a run; rig is null for a scenario without a machine. */
