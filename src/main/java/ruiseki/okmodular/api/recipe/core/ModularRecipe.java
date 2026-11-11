@@ -11,6 +11,7 @@ import ruiseki.okmodular.api.condition.ICondition;
 import ruiseki.okmodular.api.modular.IModularPort;
 import ruiseki.okmodular.api.modular.IPortType;
 import ruiseki.okmodular.api.recipe.expression.IExpression;
+import ruiseki.okmodular.api.recipe.expression.VariableAssignment;
 import ruiseki.okmodular.api.recipe.io.IModularRecipeInput;
 import ruiseki.okmodular.api.recipe.io.IModularRecipeOutput;
 import ruiseki.okmodular.api.recipe.io.IRecipeInput;
@@ -31,6 +32,8 @@ public class ModularRecipe implements IModularRecipe {
     private final List<ICondition> conditions;
     private final ConditionPolicy conditionPolicy;
     private final Map<String, Integer> requiredComponentTiers;
+    private final List<VariableAssignment> startActions;
+    private final List<VariableAssignment> completeActions;
 
     private ModularRecipe(Builder builder) {
         this.registryName = builder.registryName;
@@ -44,6 +47,18 @@ public class ModularRecipe implements IModularRecipe {
         this.conditions = Collections.unmodifiableList(new ArrayList<>(builder.conditions));
         this.conditionPolicy = builder.conditionPolicy;
         this.requiredComponentTiers = Collections.unmodifiableMap(new HashMap<>(builder.requiredComponentTiers));
+        this.startActions = Collections.unmodifiableList(new ArrayList<>(builder.startActions));
+        this.completeActions = Collections.unmodifiableList(new ArrayList<>(builder.completeActions));
+    }
+
+    @Override
+    public List<VariableAssignment> getStartActions() {
+        return startActions;
+    }
+
+    @Override
+    public List<VariableAssignment> getCompleteActions() {
+        return completeActions;
     }
 
     public String getRegistryName() {
@@ -298,6 +313,18 @@ public class ModularRecipe implements IModularRecipe {
 
         private List<ICondition> conditions = new ArrayList<>();
         private ConditionPolicy conditionPolicy = ConditionPolicy.PAUSE;
+        private final List<VariableAssignment> startActions = new ArrayList<>();
+        private final List<VariableAssignment> completeActions = new ArrayList<>();
+
+        public Builder addStartActions(List<VariableAssignment> actions) {
+            this.startActions.addAll(actions);
+            return this;
+        }
+
+        public Builder addCompleteActions(List<VariableAssignment> actions) {
+            this.completeActions.addAll(actions);
+            return this;
+        }
 
         public Builder addCondition(ICondition condition) {
             this.conditions.add(condition);
