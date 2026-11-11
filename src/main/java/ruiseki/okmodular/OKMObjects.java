@@ -24,6 +24,7 @@ public enum OKMObjects {
     blockModularEssentiaInputME("modular_essentia_input_me"),
     blockModularVisInput("modular_vis_input"),
     blockModularVisOutput("modular_vis_output"),
+    blockModularRedstoneOutput("modular_redstone_output"),
     blockVisBridge("vis_bridge"),
     MODULAR_MACHINE_CONTROLLER("modular_machine_controller"),
 

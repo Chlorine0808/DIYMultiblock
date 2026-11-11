@@ -152,6 +152,7 @@ public class PortManager {
         if (lower.contains("gas")) return IPortType.Type.GAS;
         if (lower.contains("essentia")) return IPortType.Type.ESSENTIA;
         if (lower.contains("vis")) return IPortType.Type.VIS;
+        if (lower.contains("redstone")) return IPortType.Type.REDSTONE;
         return null;
     }
 }
