@@ -25,7 +25,7 @@ public class RedstoneOutputAssignmentTest {
 
     private final TunableMachine machine = new TunableMachine();
 
-    private static final class FakePort implements IModularPort, IRedstoneOutputPort {
+    private static class FakePort implements IModularPort, IRedstoneOutputPort {
 
         final int index;
         final PortColor color;
@@ -121,6 +121,31 @@ public class RedstoneOutputAssignmentTest {
         FakePort port = new FakePort(3, PortColor.NONE);
         tickTwice(new MachineLogicTicker(), logic("{ \"redstoneOutputs\": [ { \"signal\": 9, \"index\": 1 } ] }"), List.of(port));
         assertEquals(0, port.level);
+    }
+
+    @Test
+    @DisplayName("強度を渡した先がポートの一覧を作り直しても落ちない")
+    public void survivesThePortListBeingRebuilt() {
+        List<IModularPort> listed = new java.util.ArrayList<>();
+        FakePort first = new FakePort(-1, PortColor.NONE) {
+
+            @Override
+            public void setRedstoneLevel(int level, boolean strong) {
+                super.setRedstoneLevel(level, strong);
+                // What a neighbour notification does: the controller re-checks and refills its ports.
+                listed.clear();
+                listed.add(this);
+            }
+        };
+        FakePort second = new FakePort(-1, PortColor.NONE);
+        listed.add(first);
+        listed.add(second);
+
+        MachineLogicTicker ticker = new MachineLogicTicker();
+        MachineLogic logic = logic("{ \"redstoneOutputs\": [ { \"signal\": 4 } ] }");
+        ticker.tick(logic, machine::context, listed);
+        ticker.tick(logic, machine::context, listed);
+        assertEquals(4, second.level);
     }
 
     @Test

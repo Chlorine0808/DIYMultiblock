@@ -1,5 +1,6 @@
 package ruiseki.okmodular.common.tile;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Supplier;
 
@@ -43,8 +44,14 @@ public final class MachineLogicTicker {
         }
 
         if (redstonePorts.isEmpty() || formedTicks % SIGNAL_INTERVAL != 0) return;
+        // Copied first: a port that changes notifies its neighbours, the controller among them, and
+        // the structure check that triggers rebuilds the very list being walked.
+        List<IModularPort> ports = new ArrayList<>();
         for (IModularPort port : redstonePorts) {
-            if (!(port instanceof IRedstoneOutputPort output)) continue;
+            if (port instanceof IRedstoneOutputPort) ports.add(port);
+        }
+        for (IModularPort port : ports) {
+            IRedstoneOutputPort output = (IRedstoneOutputPort) port;
             RedstoneOutputRule rule = ruleFor(logic.getRedstoneOutputs(), port);
             if (rule == null) {
                 output.setRedstoneLevel(0, false);
