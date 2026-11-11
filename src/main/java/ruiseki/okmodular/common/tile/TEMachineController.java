@@ -166,6 +166,7 @@ public class TEMachineController extends AbstractTE implements IAlignment, IGuiH
 
     // var('name'). Lives while the structure is formed; see setFormed.
     private final MachineVariables variables = new MachineVariables(this::reportVariableMisuse);
+    private final MachineLogicTicker logicTicker = new MachineLogicTicker();
 
     // External Port Configurations
     private final Map<ChunkCoordinates, Map<IPortType.Type, EnumIO>> externalPortConfigs = new HashMap<>();
@@ -546,6 +547,14 @@ public class TEMachineController extends AbstractTE implements IAlignment, IGuiH
             int[] offset = StructureOffsets.forTier(getOffSet(), getTier());
             structureCheck(getStructurePieceName(), offset[0], offset[1], offset[2]);
         }
+
+        // Before the pause and the machine conditions: a condition such as var('heat') < 100 must
+        // keep cooling while it holds the machine stopped, or it never lets go.
+        IStructureEntry formedEntry = getStructureEntry();
+        if (formedEntry != null) {
+            logicTicker.tick(formedEntry.getMachineLogic(), this::getConditionContext);
+        }
+
         // Check Redstone signal for suspension
         if (!isRedstoneActive()) {
             processError.set(ErrorReason.PAUSED);
