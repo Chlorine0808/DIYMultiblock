@@ -29,6 +29,7 @@ public final class TunableMachine implements IRecipeContext, ITieredMachine {
     public double speed = 1.0;
     public double energyMultiplier = 1.0;
     public long energy = 0;
+    public int batch = 1;
     public final Map<String, Integer> components = new HashMap<>();
     public final List<String> variableErrors = new java.util.ArrayList<>();
     public final MachineVariables variables = new MachineVariables(variableErrors::add);
@@ -72,12 +73,12 @@ public final class TunableMachine implements IRecipeContext, ITieredMachine {
 
     @Override
     public int getBatchMin() {
-        return 1;
+        return batch;
     }
 
     @Override
     public int getBatchMax() {
-        return 1;
+        return batch;
     }
 
     @Override

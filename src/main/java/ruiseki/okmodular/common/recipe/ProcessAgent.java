@@ -17,6 +17,8 @@ import ruiseki.okmodular.api.recipe.core.DurationPolicy;
 import ruiseki.okmodular.api.recipe.core.IModularRecipe;
 import ruiseki.okmodular.api.recipe.core.ITieredMachine;
 import ruiseki.okmodular.api.recipe.core.MachinePerformance;
+import ruiseki.okmodular.api.recipe.expression.VariableActions;
+import ruiseki.okmodular.api.recipe.expression.VariableAssignment;
 import ruiseki.okmodular.api.recipe.core.RecipeTickResult;
 import ruiseki.okmodular.api.recipe.io.BlockInput;
 import ruiseki.okmodular.api.recipe.io.IModularRecipeInput;
@@ -174,7 +176,18 @@ public class ProcessAgent extends AbstractRecipeProcess {
         // totalled for reporting.
         recomputePerTickTotals(context);
 
+        // Last, so the conditions, the batch and the amounts above all saw the values from before.
+        runVariableActions(recipe.getStartActions(), context);
+
         return true;
+    }
+
+    /** Once per item of the batch, the way a batch of n is n runs everywhere else. */
+    private void runVariableActions(List<VariableAssignment> actions, ConditionContext context) {
+        if (actions.isEmpty() || context == null) return;
+        for (int i = 0; i < currentBatchSize; i++) {
+            VariableActions.run(actions, context.forDraw(i));
+        }
     }
 
     /**
@@ -456,6 +469,8 @@ public class ProcessAgent extends AbstractRecipeProcess {
         // right: the run did finish, and answering false would leave the machine waiting for
         // output space it does not need, forever. See IRecipe#producesOutput.
         if (currentRecipe != null && !payoutSucceeds(context)) {
+            // The run did finish, so its onComplete still runs.
+            runVariableActions(currentRecipe.getCompleteActions(), context);
             return true;
         }
 
@@ -486,6 +501,8 @@ public class ProcessAgent extends AbstractRecipeProcess {
         // because completion pays out the cached copies rather than asking the recipe.
         if (currentRecipe != null) {
             currentRecipe.produceExtraOutputs(outputPorts, context);
+            // Only here, after everything landed: a full port returns false above and retries.
+            runVariableActions(currentRecipe.getCompleteActions(), context);
         }
 
         return true;
