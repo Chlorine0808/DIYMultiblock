@@ -552,7 +552,8 @@ public class TEMachineController extends AbstractTE implements IAlignment, IGuiH
         // keep cooling while it holds the machine stopped, or it never lets go.
         IStructureEntry formedEntry = getStructureEntry();
         if (formedEntry != null) {
-            logicTicker.tick(formedEntry.getMachineLogic(), this::getConditionContext);
+            // The whole output list, which costs no copy; the ticker picks the redstone ports out.
+            logicTicker.tick(formedEntry.getMachineLogic(), this::getConditionContext, getOutputPorts());
         }
 
         // Check Redstone signal for suspension

@@ -41,7 +41,7 @@ public class MachineLogicTickerTest {
                 + " { \"interval\": 6, \"actions\": \"var('b') += 1\" } ] }");
         MachineLogicTicker ticker = new MachineLogicTicker();
 
-        for (int i = 0; i < 12; i++) ticker.tick(logic, context);
+        for (int i = 0; i < 12; i++) ticker.tick(logic, context, Collections.emptyList());
 
         assertEquals(3, machine.variables.get("a"));
         assertEquals(2, machine.variables.get("b"));
@@ -54,9 +54,9 @@ public class MachineLogicTickerTest {
         MachineLogicTicker ticker = new MachineLogicTicker();
         MachineLogic logic = logic("{ \"periodic\": [ { \"interval\": 20, \"actions\": \"var('a') += 1\" } ] }");
 
-        for (int i = 0; i < 19; i++) ticker.tick(logic, context);
+        for (int i = 0; i < 19; i++) ticker.tick(logic, context, Collections.emptyList());
         assertEquals(0, contextsBuilt);
-        ticker.tick(logic, context);
+        ticker.tick(logic, context, Collections.emptyList());
         assertEquals(1, contextsBuilt);
     }
 
@@ -64,7 +64,7 @@ public class MachineLogicTickerTest {
     @DisplayName("ロジックの無い構造は何もしない")
     public void noLogicIsFree() {
         MachineLogicTicker ticker = new MachineLogicTicker();
-        for (int i = 0; i < 40; i++) ticker.tick(MachineLogic.NONE, context);
+        for (int i = 0; i < 40; i++) ticker.tick(MachineLogic.NONE, context, Collections.emptyList());
         assertEquals(0, contextsBuilt);
     }
 }
