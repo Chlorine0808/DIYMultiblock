@@ -51,6 +51,7 @@ public class StructureEntry implements IStructureEntry {
     private final List<TierStructureRef> tierStructures;
     private final List<ICondition> conditions;
     private final ConditionPolicy conditionPolicy;
+    private final MachineLogic machineLogic;
 
     /**
      * Build instances through {@link StructureEntryBuilder}. This constructor is
@@ -64,7 +65,8 @@ public class StructureEntry implements IStructureEntry {
         double energyMultiplier, IExpression energyMultiplierExpr, double batchMin, IExpression batchMinExpr,
         double batchMax, IExpression batchMaxExpr, boolean dynamic, DurationPolicy durationPolicy, int tier,
         String defaultFacing, Set<Character> externalPorts, Map<Character, EnumIO> fixedExternalPorts,
-        List<TierStructureRef> tierStructures, List<ICondition> conditions, ConditionPolicy conditionPolicy) {
+        List<TierStructureRef> tierStructures, List<ICondition> conditions, ConditionPolicy conditionPolicy,
+        MachineLogic machineLogic) {
         this.name = name;
         this.displayName = displayName;
         this.layers = Collections.unmodifiableList(new ArrayList<>(layers));
@@ -98,6 +100,7 @@ public class StructureEntry implements IStructureEntry {
         this.conditions = conditions != null ? Collections.unmodifiableList(new ArrayList<>(conditions))
             : Collections.emptyList();
         this.conditionPolicy = conditionPolicy != null ? conditionPolicy : ConditionPolicy.PAUSE;
+        this.machineLogic = machineLogic != null ? machineLogic : MachineLogic.NONE;
     }
 
     @Override
@@ -240,6 +243,11 @@ public class StructureEntry implements IStructureEntry {
     }
 
     @Override
+    public MachineLogic getMachineLogic() {
+        return machineLogic;
+    }
+
+    @Override
     public void accept(IStructureVisitor visitor) {
         visitor.visit(this);
         for (IStructureRequirement req : requirements) {
@@ -314,6 +322,8 @@ public class StructureEntry implements IStructureEntry {
                     .serialize());
         }
         json.add("mappings", mappingsObj);
+
+        machineLogic.writeTo(json);
 
         if (!conditions.isEmpty()) {
             // ICondition fills an object rather than returning one, so each gets its own.

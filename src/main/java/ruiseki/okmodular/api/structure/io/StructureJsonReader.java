@@ -28,6 +28,7 @@ import ruiseki.okmodular.api.structure.core.ConditionPolicy;
 import ruiseki.okmodular.api.structure.core.IStructureEntry;
 import ruiseki.okmodular.api.structure.core.IStructureLayer;
 import ruiseki.okmodular.api.structure.core.ISymbolMapping;
+import ruiseki.okmodular.api.structure.core.MachineLogic;
 import ruiseki.okmodular.api.structure.core.StructureEntryBuilder;
 import ruiseki.okmodular.api.structure.core.StructureLayer;
 import ruiseki.okmodular.api.structure.core.TierStructureRef;
@@ -358,6 +359,11 @@ public class StructureJsonReader extends AbstractJsonReader<StructureJsonReader.
             builder.setConditionPolicy(
                 MachineConditionsParser.parsePolicy(json.get("conditionPolicy"), ConditionPolicy.PAUSE));
         }
+
+        builder.setMachineLogic(
+            MachineLogic.fromJson(
+                json,
+                message -> Logger.error("{} in {}", message, ParsingContext.getCurrentFileName())));
 
         if (json.has("durationPolicy")) {
             String policyName = json.get("durationPolicy")

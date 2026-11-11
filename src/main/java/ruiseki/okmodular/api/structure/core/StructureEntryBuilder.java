@@ -44,6 +44,7 @@ public class StructureEntryBuilder {
     private final List<TierStructureRef> tierStructures = new ArrayList<>();
     private final List<ICondition> conditions = new ArrayList<>();
     private ConditionPolicy conditionPolicy = ConditionPolicy.PAUSE;
+    private MachineLogic machineLogic = MachineLogic.NONE;
 
     public StructureEntryBuilder setName(String name) {
         this.name = name;
@@ -198,6 +199,12 @@ public class StructureEntryBuilder {
         return this;
     }
 
+    /** The machine's variables, periodic assignments and redstone outputs. */
+    public StructureEntryBuilder setMachineLogic(MachineLogic logic) {
+        if (logic != null) this.machineLogic = logic;
+        return this;
+    }
+
     public IStructureEntry build() {
         if (name == null) {
             throw new IllegalStateException("Structure name must be set");
@@ -227,6 +234,7 @@ public class StructureEntryBuilder {
             fixedExternalPorts,
             tierStructures,
             conditions,
-            conditionPolicy);
+            conditionPolicy,
+            machineLogic);
     }
 }
