@@ -109,7 +109,8 @@ public class ExpressionRegistry {
             String name = stringArgument(args.get(0), parser, "var() name");
             if (!MachineVariables.isValidName(name)) {
                 throw parser.error(
-                    "var() name must be lowercase letters, digits and '_', starting with a letter - got '" + name + "'");
+                    "var() name must be lowercase letters, digits and '_', starting with a letter - got '" + name
+                        + "'");
             }
             return new VariableExpression(name);
         });

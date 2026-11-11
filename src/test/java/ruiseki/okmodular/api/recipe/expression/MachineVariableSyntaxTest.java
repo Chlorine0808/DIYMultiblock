@@ -34,14 +34,23 @@ public class MachineVariableSyntaxTest {
     @DisplayName("var('x') は機械の変数を読む")
     public void readsTheMachineVariable() {
         ConditionContext context = declared("heat", 7);
-        assertEquals(14, ExpressionParser.parseExpression("var('heat') * 2").evaluateDouble(context));
+        assertEquals(
+            14,
+            ExpressionParser.parseExpression("var('heat') * 2")
+                .evaluateDouble(context));
     }
 
     @Test
     @DisplayName("機械の無い文脈では 0")
     public void zeroWithoutMachine() {
-        assertEquals(0, ExpressionParser.parseExpression("var('heat')").evaluateDouble(null));
-        assertEquals(0, ExpressionParser.parseExpression("var('heat')").evaluateDouble(new ConditionContext(null, 0, 0, 0)));
+        assertEquals(
+            0,
+            ExpressionParser.parseExpression("var('heat')")
+                .evaluateDouble(null));
+        assertEquals(
+            0,
+            ExpressionParser.parseExpression("var('heat')")
+                .evaluateDouble(new ConditionContext(null, 0, 0, 0)));
     }
 
     @Test
@@ -70,9 +79,15 @@ public class MachineVariableSyntaxTest {
     @DisplayName("代入の直後に読むと新しい値（キャッシュしない）")
     public void readAfterWriteInOneContext() {
         ConditionContext context = declared("heat", 1);
-        assertEquals(1, ExpressionParser.parseExpression("var('heat')").evaluateDouble(context));
+        assertEquals(
+            1,
+            ExpressionParser.parseExpression("var('heat')")
+                .evaluateDouble(context));
         run("var('heat') = 4", context);
-        assertEquals(4, ExpressionParser.parseExpression("var('heat')").evaluateDouble(context));
+        assertEquals(
+            4,
+            ExpressionParser.parseExpression("var('heat')")
+                .evaluateDouble(context));
     }
 
     @Test
@@ -80,7 +95,10 @@ public class MachineVariableSyntaxTest {
     public void toStringParsesBack() {
         Object parsed = new ExpressionParser("var('heat') += 2").parse();
         assertEquals("var('heat') += 2", parsed.toString());
-        assertEquals("var('heat')", ExpressionParser.parseExpression("var('heat')").toString());
+        assertEquals(
+            "var('heat')",
+            ExpressionParser.parseExpression("var('heat')")
+                .toString());
     }
 
     @Test

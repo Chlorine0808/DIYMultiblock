@@ -369,13 +369,19 @@ class ExpectationJudgeTest {
         Observation o = obs();
         o.nbt.put("run", new HashMap<>(Collections.singletonMap("variables.heat", "7")));
         assertTrue(judge("{\"kind\":\"nbtValue\",\"label\":\"run\",\"key\":\"variables.heat\",\"value\":7}", o).passed);
-        assertFalse(judge("{\"kind\":\"nbtValue\",\"label\":\"run\",\"key\":\"variables.heat\",\"value\":8}", o).passed);
+        assertFalse(
+            judge("{\"kind\":\"nbtValue\",\"label\":\"run\",\"key\":\"variables.heat\",\"value\":8}", o).passed);
         assertTrue(
-            judge("{\"kind\":\"nbtValue\",\"label\":\"run\",\"key\":\"variables.heat\",\"min\":5,\"max\":7}", o).passed);
+            judge(
+                "{\"kind\":\"nbtValue\",\"label\":\"run\",\"key\":\"variables.heat\",\"min\":5,\"max\":7}",
+                o).passed);
         assertFalse(judge("{\"kind\":\"nbtValue\",\"label\":\"run\",\"key\":\"variables.heat\",\"min\":8}", o).passed);
-        assertTrue(judge("{\"kind\":\"nbtValue\",\"label\":\"run\",\"key\":\"variables.cold\",\"absent\":true}", o).passed);
-        assertFalse(judge("{\"kind\":\"nbtValue\",\"label\":\"run\",\"key\":\"variables.heat\",\"absent\":true}", o).passed);
-        assertFalse(judge("{\"kind\":\"nbtValue\",\"label\":\"nope\",\"key\":\"variables.heat\",\"value\":7}", o).passed);
+        assertTrue(
+            judge("{\"kind\":\"nbtValue\",\"label\":\"run\",\"key\":\"variables.cold\",\"absent\":true}", o).passed);
+        assertFalse(
+            judge("{\"kind\":\"nbtValue\",\"label\":\"run\",\"key\":\"variables.heat\",\"absent\":true}", o).passed);
+        assertFalse(
+            judge("{\"kind\":\"nbtValue\",\"label\":\"nope\",\"key\":\"variables.heat\",\"value\":7}", o).passed);
     }
 
     @Test

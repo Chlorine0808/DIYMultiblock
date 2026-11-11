@@ -43,15 +43,24 @@ public class MachineLogicTest {
     @DisplayName("variables は名前と数値の初期値")
     public void readsVariables() {
         MachineLogic logic = read("{ \"variables\": { \"heat\": 0, \"stage\": 1.5 } }");
-        assertEquals(0.0, logic.getVariables().get("heat"));
-        assertEquals(1.5, logic.getVariables().get("stage"));
+        assertEquals(
+            0.0,
+            logic.getVariables()
+                .get("heat"));
+        assertEquals(
+            1.5,
+            logic.getVariables()
+                .get("stage"));
     }
 
     @Test
     @DisplayName("不正な名前と数値でない初期値は捨てて警告する")
     public void dropsBadDeclarations() {
         MachineLogic logic = read("{ \"variables\": { \"Heat\": 0, \"x\": \"tier\", \"ok\": 2 } }");
-        assertEquals(1, logic.getVariables().size());
+        assertEquals(
+            1,
+            logic.getVariables()
+                .size());
         assertEquals(2, warnings.size());
     }
 
@@ -61,19 +70,46 @@ public class MachineLogicTest {
         MachineLogic logic = read(
             "{ \"periodic\": [ { \"actions\": \"var('heat') -= 1\" },"
                 + " { \"interval\": 1, \"actions\": [\"var('a') = 1\", \"var('b') = 2\"] } ] }");
-        assertEquals(2, logic.getPeriodic().size());
-        assertEquals(20, logic.getPeriodic().get(0).getInterval());
-        assertEquals(1, logic.getPeriodic().get(0).getActions().size());
-        assertEquals(2, logic.getPeriodic().get(1).getInterval());
-        assertEquals(2, logic.getPeriodic().get(1).getActions().size());
+        assertEquals(
+            2,
+            logic.getPeriodic()
+                .size());
+        assertEquals(
+            20,
+            logic.getPeriodic()
+                .get(0)
+                .getInterval());
+        assertEquals(
+            1,
+            logic.getPeriodic()
+                .get(0)
+                .getActions()
+                .size());
+        assertEquals(
+            2,
+            logic.getPeriodic()
+                .get(1)
+                .getInterval());
+        assertEquals(
+            2,
+            logic.getPeriodic()
+                .get(1)
+                .getActions()
+                .size());
         assertEquals(1, warnings.size(), "interval 1 is raised to 2 with a warning");
     }
 
     @Test
     @DisplayName("var() への代入でない行は捨てて警告する")
     public void rejectsNonVariableActions() {
-        MachineLogic logic = read("{ \"periodic\": [ { \"actions\": [\"tier + 1\", \"nbt('x') = 1\", \"var('a') = 1\"] } ] }");
-        assertEquals(1, logic.getPeriodic().get(0).getActions().size());
+        MachineLogic logic = read(
+            "{ \"periodic\": [ { \"actions\": [\"tier + 1\", \"nbt('x') = 1\", \"var('a') = 1\"] } ] }");
+        assertEquals(
+            1,
+            logic.getPeriodic()
+                .get(0)
+                .getActions()
+                .size());
         assertEquals(2, warnings.size());
     }
 
@@ -85,19 +121,38 @@ public class MachineLogicTest {
                 + " { \"signal\": \"var('heat')\", \"color\": \"red\", \"strong\": true }, { \"signal\": 3 } ] }");
         List<RedstoneOutputRule> rules = logic.getRedstoneOutputs();
         assertEquals(3, rules.size());
-        assertEquals(Integer.valueOf(1), rules.get(0).getIndex());
-        assertNull(rules.get(0).getColor());
-        assertFalse(rules.get(0).isStrong());
-        assertEquals(PortColor.RED, rules.get(1).getColor());
-        assertTrue(rules.get(1).isStrong());
-        assertEquals(3, rules.get(2).getSignal().evaluateDouble(null));
+        assertEquals(
+            Integer.valueOf(1),
+            rules.get(0)
+                .getIndex());
+        assertNull(
+            rules.get(0)
+                .getColor());
+        assertFalse(
+            rules.get(0)
+                .isStrong());
+        assertEquals(
+            PortColor.RED,
+            rules.get(1)
+                .getColor());
+        assertTrue(
+            rules.get(1)
+                .isStrong());
+        assertEquals(
+            3,
+            rules.get(2)
+                .getSignal()
+                .evaluateDouble(null));
     }
 
     @Test
     @DisplayName("signal の無い行・知らない色は捨てて警告する")
     public void dropsBadRules() {
-        MachineLogic logic = read("{ \"redstoneOutputs\": [ { \"index\": 1 }, { \"signal\": 1, \"color\": \"teal\" } ] }");
-        assertTrue(logic.getRedstoneOutputs().isEmpty());
+        MachineLogic logic = read(
+            "{ \"redstoneOutputs\": [ { \"index\": 1 }, { \"signal\": 1, \"color\": \"teal\" } ] }");
+        assertTrue(
+            logic.getRedstoneOutputs()
+                .isEmpty());
         assertEquals(2, warnings.size());
     }
 
@@ -110,7 +165,11 @@ public class MachineLogicTest {
                     + " \"redstoneOutputs\": [ { \"signal\": \"var('heat')\" } ] }")
             .getAsJsonObject();
         IStructureEntry entry = ruiseki.okmodular.api.structure.io.StructureJsonReader.readEntry(structure);
-        assertEquals(4.0, entry.getMachineLogic().getVariables().get("heat"));
+        assertEquals(
+            4.0,
+            entry.getMachineLogic()
+                .getVariables()
+                .get("heat"));
 
         JsonObject written = entry.serialize();
         assertEquals(structure.get("variables"), written.get("variables"));
@@ -124,8 +183,6 @@ public class MachineLogicTest {
             + " \"redstoneOutputs\": [ { \"signal\": \"var('heat')\" } ] }";
         JsonObject out = new JsonObject();
         read(source).writeTo(out);
-        assertEquals(
-            new JsonParser().parse(source),
-            out);
+        assertEquals(new JsonParser().parse(source), out);
     }
 }

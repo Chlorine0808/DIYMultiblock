@@ -104,7 +104,8 @@ public class MachineStateAgent implements IMachineState {
         int strongest = 0;
         for (IModularPort port : controller.getPortManager()
             .getOutputPorts(IPortType.Type.REDSTONE)) {
-            if (port instanceof IRedstoneOutputPort redstone) strongest = Math.max(strongest, redstone.getRedstoneLevel());
+            if (port instanceof IRedstoneOutputPort redstone)
+                strongest = Math.max(strongest, redstone.getRedstoneLevel());
         }
         return strongest;
     }

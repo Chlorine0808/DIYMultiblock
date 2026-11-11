@@ -23,7 +23,10 @@ public class RedstoneNameSourceTest {
 
         TunableMachine machine = new TunableMachine();
         machine.redstoneOutput = 11;
-        assertEquals(11, ExpressionParser.parseExpression("redstone").evaluateDouble(machine.context()));
+        assertEquals(
+            11,
+            ExpressionParser.parseExpression("redstone")
+                .evaluateDouble(machine.context()));
     }
 
     @Test

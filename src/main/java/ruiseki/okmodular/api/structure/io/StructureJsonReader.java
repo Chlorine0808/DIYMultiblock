@@ -361,9 +361,8 @@ public class StructureJsonReader extends AbstractJsonReader<StructureJsonReader.
         }
 
         builder.setMachineLogic(
-            MachineLogic.fromJson(
-                json,
-                message -> Logger.error("{} in {}", message, ParsingContext.getCurrentFileName())));
+            MachineLogic
+                .fromJson(json, message -> Logger.error("{} in {}", message, ParsingContext.getCurrentFileName())));
 
         if (json.has("durationPolicy")) {
             String policyName = json.get("durationPolicy")

@@ -119,7 +119,10 @@ public class RedstoneOutputAssignmentTest {
     @DisplayName("どの行にも当てはまらないポートは 0")
     public void unmatchedPortGetsZero() {
         FakePort port = new FakePort(3, PortColor.NONE);
-        tickTwice(new MachineLogicTicker(), logic("{ \"redstoneOutputs\": [ { \"signal\": 9, \"index\": 1 } ] }"), List.of(port));
+        tickTwice(
+            new MachineLogicTicker(),
+            logic("{ \"redstoneOutputs\": [ { \"signal\": 9, \"index\": 1 } ] }"),
+            List.of(port));
         assertEquals(0, port.level);
     }
 

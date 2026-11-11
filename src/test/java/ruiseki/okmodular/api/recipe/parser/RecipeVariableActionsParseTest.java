@@ -32,16 +32,26 @@ public class RecipeVariableActionsParseTest {
             .parse(builder, "onComplete", new JsonParser().parse("[\"var('runs') += 1\", \"var('heat') = 0\"]"));
         ModularRecipe recipe = builder.build();
 
-        assertEquals(1, recipe.getStartActions().size());
-        assertEquals(2, recipe.getCompleteActions().size());
+        assertEquals(
+            1,
+            recipe.getStartActions()
+                .size());
+        assertEquals(
+            2,
+            recipe.getCompleteActions()
+                .size());
     }
 
     @Test
     @DisplayName("書かなければ空")
     public void emptyByDefault() {
         ModularRecipe recipe = base().build();
-        assertTrue(recipe.getStartActions().isEmpty());
-        assertTrue(recipe.getCompleteActions().isEmpty());
+        assertTrue(
+            recipe.getStartActions()
+                .isEmpty());
+        assertTrue(
+            recipe.getCompleteActions()
+                .isEmpty());
     }
 
     @Test
@@ -50,6 +60,9 @@ public class RecipeVariableActionsParseTest {
         ModularRecipe.Builder builder = base();
         RecipeParserRegistry.parse(builder, "onComplete", new JsonParser().parse("\"var('runs') += 1\""));
         IModularRecipe decorated = new ChanceRecipeDecorator(builder.build(), new ConstantExpression(0.5));
-        assertEquals(1, decorated.getCompleteActions().size());
+        assertEquals(
+            1,
+            decorated.getCompleteActions()
+                .size());
     }
 }

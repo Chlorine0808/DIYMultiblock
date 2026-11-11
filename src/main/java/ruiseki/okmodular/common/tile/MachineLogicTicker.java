@@ -58,7 +58,11 @@ public final class MachineLogicTicker {
                 continue;
             }
             if (context == null) context = contextSupplier.get();
-            output.setRedstoneLevel(strength(rule.getSignal().evaluateDouble(context)), rule.isStrong());
+            output.setRedstoneLevel(
+                strength(
+                    rule.getSignal()
+                        .evaluateDouble(context)),
+                rule.isStrong());
         }
     }
 

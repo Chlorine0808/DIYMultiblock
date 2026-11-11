@@ -64,7 +64,8 @@ public final class MachineVariables {
         if (!values.containsKey(name)) {
             report(
                 name,
-                "Machine variable '" + name + "' is not declared in the structure's \"variables\"; the write is dropped");
+                "Machine variable '" + name
+                    + "' is not declared in the structure's \"variables\"; the write is dropped");
             return;
         }
         if (Double.isNaN(value) || Double.isInfinite(value)) {
