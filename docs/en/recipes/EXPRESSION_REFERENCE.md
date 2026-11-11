@@ -90,8 +90,8 @@ Retrieve information about the world where the machine is located.
 - `progress_tick`: Raw tick progress value of the current recipe
 
 #### Miscellaneous
-- `redstone_signal`: Redstone signal strength received by the controller (0 - 15)
-  - The bare name `redstone` is reserved for a future redstone port and is not a variable
+- `redstone_signal`: Redstone signal strength received by the controller (0 - 15).
+  What the machine gives out is `redstone`, under the machine properties
 - `random_seed`: Seed value for the recipe evaluation session (used for reproducible `random()` / `chance()`)
 - `world_seed`: Seed of the world
 - `facing`: Direction the machine is facing (0:Down, 1:Up, 2:North, 3:South, 4:West, 5:East)
@@ -174,6 +174,8 @@ means something where the kind holds more than one:
 - `tier`: Current machine Tier
 - `is_running`: Whether the machine is running (1 or 0)
 - `is_waiting`: Whether the machine is held up waiting for output room (1 or 0)
+- `redstone`: The strongest signal the machine's redstone output ports give out (0 - 15).
+  It is the strength last handed to the ports, so reading it in a port's own `signal` is not a cycle
 - `timeplaced`: Cumulative time since the machine was placed (ticks)
 - `timecontinue`: Continuous uptime of the machine (ticks)
 
@@ -265,6 +267,46 @@ Performance multipliers provided by the structure definition.
 > `can_see_void`). The controller itself is a solid cube, so including its own position
 > would make the answer always false.
 
+### Machine Variables
+
+- `var('name')`: Read one of the machine's own variables
+- `var('name') = value` (also `+=` `-=` `*=` `/=`): Write one
+
+A machine keeps the variables its structure declares under `variables`, each starting at its
+initial value. They are saved with the machine and survive a reload, and they are cleared when
+the structure breaks; forming it again starts them from their initial values.
+See [the structure JSON format](../structures/JSON_FORMAT.md#9-machine-variables-and-redstone-outputs).
+
+```json
+"variables": { "heat": 0, "stage": 1 }
+```
+
+Assignments are written in three places, and only there:
+
+| Where | Key | When |
+|---|---|---|
+| Recipe | `onStart` | After the recipe starts |
+| Recipe | `onComplete` | After its outputs are handed over |
+| Structure | `periodic` | Every `interval` ticks while the machine is formed |
+
+```json
+"onStart": "var('heat') += 10",
+"onComplete": ["var('runs') += 1", "var('stage') = (var('stage') % 4) + 1"]
+```
+
+Reading works anywhere an expression does: amounts, conditions, a structure's modifiers and its
+`redstoneOutputs`.
+
+- **The name is one string literal**: lowercase letters, digits and `_`, starting with a letter.
+  Other forms (`var('net', 'heat')`, `var('net:heat')`) are reserved for variables shared between
+  machines and are rejected.
+- **A name the structure does not declare reads 0, and writing it does nothing.** Each such name is
+  reported once in `logs/latest.log`. A recipe can run on several structures, so this is not
+  checked at load time.
+- **Values are numbers.** An assignment that would store NaN or infinity is dropped, keeping the
+  old value. `/=` by zero keeps the value, as `nbt('k') /= 0` does.
+- Writes happen on the server only.
+
 ### NBT Access
 
 - `nbt('key')`: Retrieve NBT from the machine itself
@@ -330,6 +372,10 @@ Long is uppercase only — a lowercase `l` reads too easily as a `1`.
 | The structure's `speedMultiplier` | Every tick while running |
 | The structure's `batchMin` / `batchMax` | When a recipe starts |
 | The structure's `energyMultiplier` | When a recipe reads `energy_multi` |
+| A recipe's `onStart` | Once per item of the batch, after the recipe has started. The conditions, the batch size and the amounts saw the values from before |
+| A recipe's `onComplete` | Once per item of the batch, after the outputs are handed over, with performance as it was at the start. Also when the `chance` draw was lost; not when the recipe was aborted |
+| The structure's `periodic` | Every `interval` ticks while formed, including while paused by redstone or by the machine's conditions |
+| The structure's `redstoneOutputs` | Every 2 ticks while formed, right after `periodic` |
 
 > [!NOTE]
 > **What a recipe pays out is decided by the machine's performance when the recipe started.**
@@ -343,8 +389,9 @@ Long is uppercase only — a lowercase `l` reads too easily as a `1`.
 > a `random_block_output`'s `count`, and so on). The starting performance survives a save
 > and reload.
 >
-> Stored resources (`energy`, `energy_p` and the like) are not copied at the start; an
-> expression reads their current amount. `perTick` resources, `condition` and the
+> Stored resources (`energy`, `energy_p` and the like) and machine variables (`var('...')`) are
+> not copied at the start; an expression reads their current value. An output amount is settled at
+> the start, before `onStart` runs, so a `var()` in it reads the value from before `onStart`. `perTick` resources, `condition` and the
 > structure's `speedMultiplier` are evaluated every tick and fall outside this rule.
 
 A structure's performance modifiers see the machine just as a recipe does, so

@@ -35,6 +35,8 @@ machine's ports, see [Recipe Capture](./RECIPE_CAPTURE.md).
 | `conditions` | array or object | Conditions → [CONDITIONS.md](./CONDITIONS.md) |
 | `conditionPolicy` | string | What happens to this recipe when `conditions` stop holding mid-run (`pause` / `abort`, default: `pause`) |
 | `decorators` | array | Extended behaviour → [DECORATORS.md](./DECORATORS.md) |
+| `onStart` | string or array | `var()` assignments run after the recipe starts → [Machine Variables](./EXPRESSION_REFERENCE.md#machine-variables) |
+| `onComplete` | string or array | `var()` assignments run after the outputs are handed over → same |
 | `tiers` | object | Required component tiers (e.g. `{"glass": 1, "casing": 3}`) |
 | `priority` | number | Priority |
 | `name` | string | Display name |

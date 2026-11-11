@@ -41,6 +41,9 @@
 | `durationPolicy` | 文字列 | 式で書かれたレシピの `duration` をいつ評価するか（`onStart` / `perTick`、デフォルト: `onStart`） |
 | `conditions` | 配列/オブジェクト | [機械の稼働条件](../machinery/MACHINE_CONDITIONS.md) |
 | `conditionPolicy` | 文字列 | 稼働中に `conditions` が崩れたときの挙動（`pause` / `abort`、デフォルト: `pause`） |
+| `variables` | オブジェクト | 機械の変数と初期値。→ [§9](#9-機械の変数とレッドストーン出力) |
+| `periodic` | 配列 | 数 tick ごとに実行する変数の代入。→ [§9](#9-機械の変数とレッドストーン出力) |
+| `redstoneOutputs` | 配列 | レッドストーン出力ポートが出す強度。→ [§9](#9-機械の変数とレッドストーン出力) |
 
 ## 3. 性能係数
 
@@ -165,7 +168,7 @@
 ## 5. 要件 (Requirements)
 要件は、マシンが備えていなければならない内部コンポーネント（ポート）を定義します。
 
-利用可能なタイプ: `itemInput`, `itemOutput`, `fluidInput`, `fluidOutput`, `energyInput`, `energyOutput`, `manaInput`, `manaOutput`, `gasInput`, `gasOutput`, `essentiaInput`, `essentiaOutput`, `visInput`, `visOutput`
+利用可能なタイプ: `itemInput`, `itemOutput`, `fluidInput`, `fluidOutput`, `energyInput`, `energyOutput`, `manaInput`, `manaOutput`, `gasInput`, `gasOutput`, `essentiaInput`, `essentiaOutput`, `visInput`, `visOutput`, `redstoneOutput`
 
 ### 配列形式
 ```json
@@ -291,3 +294,66 @@
 ## 8. コマンド
 - `/okmodular reload`: 構造体定義、レシピ定義、Tier定義をリロードします。
 - `/okmodular recipe ...`: 完成した機械のポートからレシピを作ります。[レシピのキャプチャ](../recipes/RECIPE_CAPTURE.md) を参照してください。
+
+## 9. 機械の変数とレッドストーン出力
+
+### `variables` — 機械の変数を宣言する
+
+```json
+"variables": { "heat": 0, "stage": 1 }
+```
+
+キーが名前、値が初期値（数値）です。宣言した名前だけが存在し、宣言していない名前を `var('name')` で読むと 0 を返して 1 回だけログに出ます。
+読み書きのしかたは [式リファレンス](../recipes/EXPRESSION_REFERENCE.md#機械の変数) を参照してください。
+
+| できごと | 変数はどうなるか |
+|---|---|
+| 構造が完成する | 初期値から始まる |
+| ワールドを保存して読み込み直す | 残る |
+| 構造が崩れる | 消える |
+| `/okmodular reload` で `variables` を書き換える | 宣言に残った名前は値を保ち、増えた名前は初期値になり、消えた名前は捨てられる |
+
+### `periodic` — 数 tick ごとに代入する
+
+```json
+"periodic": [
+  { "interval": 20, "actions": ["var('heat') = max(0, var('heat') - 1)"] }
+]
+```
+
+| キー | 既定値 | 意味 |
+|---|---|---|
+| `interval` | `20` | 実行する間隔（tick）。最小は `2` で、それより小さい値は警告を出して `2` に上げます |
+| `actions` | 必須 | `var()` の代入 1 個、またはその配列。書いた順に実行します |
+
+`periodic` は機械が完成している間、**赤石や[機械の稼働条件](../machinery/MACHINE_CONDITIONS.md)で止まっている間も**動きます。
+止まっている間に動かないと、`var('heat') < 100` のような条件で止めた機械が二度と動かなくなるからです。
+
+レシピの稼働中だけ加熱したいときは、機械の状態を読みます（`"var('heat') += is_running * 2"`）。
+レシピごとに加熱量を変えたいときは、レシピの `onStart` で変数に入れ、`periodic` からその変数を読みます。
+
+### `redstoneOutputs` — レッドストーン出力ポートが出す強度
+
+```json
+"redstoneOutputs": [
+  { "signal": "var('heat') > 80 ? 15 : 0", "index": 1 },
+  { "signal": "floor(energy_p * 15)", "color": "red", "strong": true },
+  { "signal": "is_running * 15" }
+]
+```
+
+| キー | 既定値 | 意味 |
+|---|---|---|
+| `signal` | 必須 | 強度を表す式。切り捨てて 0 - 15 に収めます |
+| `index` | 指定なし | マッピングの `index` がこの値のポートだけに当てはまります |
+| `color` | 指定なし | この色に塗ったポートだけに当てはまります（`red`、`light_blue` など） |
+| `strong` | `false` | `true` なら強い信号も出し、ポートに接したブロック越しにも届きます |
+
+レッドストーン出力ポート（`okmodular:modular_redstone_output`）は、**当てはまる最初の要素**を使います。どの要素にも当てはまらないポートは 0 を出します。
+`index` も `color` も無い要素はすべてのポートに当てはまるので、最後に置くと「その他」になります。
+
+- 完成している間、2 tick ごとに `periodic` の直後で評価します。止まっている間も評価します
+- ポートは 6 面すべてにバニラの弱い信号を出します。ProjectRed のワイヤーのように、バニラの信号を読む他 Mod の配線にも同じ強度が届きます
+- 機械がポートに強度を渡さなくなる（壊れる、アンロードされる、ポートが構造から外れる）と、ポートは 10 tick 以内に 0 に落ちます
+- 機械が出している最大の強度は `redstone` で読めます
+- 要件の `redstoneOutput` で、ポートを必須にできます

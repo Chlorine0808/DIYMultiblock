@@ -124,3 +124,26 @@ Assignment expressions in a `symbol` output's `nbt` advance a value every time t
 
 The reading side names the symbol with `nbt('C', 'stage')`. The writing side cannot name a
 symbol (the destination is the NBT of the output the expression is written on).
+
+## 6. A machine that keeps state and signals out
+
+A purifier that heats while it works, cools while idle, refuses to start when hot and lights a
+lamp above 80. The structure:
+
+```json
+"variables": { "heat": 0 },
+"periodic": [
+  { "interval": 20, "actions": ["var('heat') = max(0, var('heat') + (is_running ? 4 : -2))"] }
+],
+"conditions": [ { "expression": "var('heat') < 100" } ],
+"redstoneOutputs": [ { "signal": "var('heat') > 80 ? 15 : 0" } ]
+```
+
+A recipe that counts the batches it has finished and pays more every tenth one:
+
+```json
+"onComplete": "var('runs') += 1",
+"outputs": [ { "item": "minecraft:diamond", "amount": "1 + (var('runs') % 10 == 9)" } ]
+```
+
+`runs` has to be declared in the structure's `variables` too.

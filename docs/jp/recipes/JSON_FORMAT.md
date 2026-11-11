@@ -34,6 +34,8 @@
 | `outputs` | 配列 | 出力 |
 | `conditions` | 配列またはオブジェクト | 条件 → [CONDITIONS.md](./CONDITIONS.md) |
 | `conditionPolicy` | 文字列 | 稼働中に `conditions` が崩れたときの挙動（`pause` / `abort`、デフォルト: `pause`） |
+| `onStart` | 文字列または配列 | レシピの開始後に実行する `var()` の代入 → [機械の変数](./EXPRESSION_REFERENCE.md#機械の変数) |
+| `onComplete` | 文字列または配列 | 出力を渡し終えた後に実行する `var()` の代入 → 同上 |
 | `decorators` | 配列 | 挙動の拡張 → [DECORATORS.md](./DECORATORS.md) |
 | `tiers` | オブジェクト | 要求されるコンポーネントの Tier（例: `{"glass": 1, "casing": 3}`） |
 | `priority` | 数値 | 優先度 |
