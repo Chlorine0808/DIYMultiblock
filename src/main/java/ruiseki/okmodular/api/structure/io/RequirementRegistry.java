@@ -29,6 +29,7 @@ public class RequirementRegistry {
         register("essentiaOutput", EssentiaRequirement::fromJson);
         register("visInput", VisRequirement::fromJson);
         register("visOutput", VisRequirement::fromJson);
+        register("redstoneOutput", RedstoneRequirement::fromJson);
     }
 
     /**
