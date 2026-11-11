@@ -8,6 +8,7 @@ import java.util.function.Function;
 
 import ruiseki.okmodular.api.modular.IPortType.Direction;
 import ruiseki.okmodular.api.modular.IPortType.Type;
+import ruiseki.okmodular.api.recipe.core.MachineVariables;
 import ruiseki.okmodular.api.recipe.expression.ResourceFunctionExpression.Mode;
 
 /**
@@ -96,6 +97,22 @@ public class ExpressionRegistry {
         registerFunction(
             "has_nbt",
             (args, parser) -> new NbtPresenceExpression(readNbtAccess(args, parser, "has_nbt")));
+
+        // var('name') - the machine's own variables. A call rather than a bare name, so a pack's
+        // variable can never collide with a name registered here later. One argument only: the
+        // two-argument form is kept free for variables shared between machines.
+        registerFunction("var", (args, parser) -> {
+            if (args.size() != 1) {
+                throw parser.error(
+                    "var() takes one name, e.g. var('heat'). Other forms are reserved for variables shared between machines");
+            }
+            String name = stringArgument(args.get(0), parser, "var() name");
+            if (!MachineVariables.isValidName(name)) {
+                throw parser.error(
+                    "var() name must be lowercase letters, digits and '_', starting with a letter - got '" + name + "'");
+            }
+            return new VariableExpression(name);
+        });
 
         // Named resource reads. Each row is (function name, kind, direction, amount
         // or space); the expression itself no longer needs a constant per
