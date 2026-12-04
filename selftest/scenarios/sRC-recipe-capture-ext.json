@@ -3,7 +3,7 @@
     "id": "sRC-ext-ore-catalyst-nbt-chance",
     "section": "RC",
     "title": "A captured recipe with an ore name, a catalyst, exact NBT and a chance output saves in that shape and runs only on matching NBT",
-    "source": "docs/superpowers/specs/2026-10-31-recipe-capture-design.md 拡張（2026-11-10 設計）テスト; src/main/java/ruiseki/okmodular/common/recipe/capture/RecipeDraft.java; ItemInput exact matching against the tag the nbt assignments build; selftest/config/okmodular/structures/selftest_capture_ext.json (group selftest_capture_ext has no recipe file until the save)",
+    "source": "docs/superpowers/specs/2026-10-31-recipe-capture-design.md 拡張（2026-11-10 設計）テスト; src/main/java/chlorine/okmodular/common/recipe/capture/RecipeDraft.java; ItemInput exact matching against the tag the nbt assignments build; selftest/config/okmodular/structures/selftest_capture_ext.json (group selftest_capture_ext has no recipe file until the save)",
     "machine": {
       "structure": "selftest_capture_ext"
     },

@@ -1,0 +1,114 @@
+package chlorine.okmodular.api.recipe.decorator;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+
+import chlorine.okmodular.api.condition.ConditionContext;
+import chlorine.okmodular.api.modular.IModularPort;
+import chlorine.okmodular.api.recipe.core.IModularRecipe;
+import chlorine.okmodular.api.recipe.expression.ExpressionsParser;
+import chlorine.okmodular.api.recipe.expression.IExpression;
+import chlorine.okmodular.api.recipe.expression.SeedMixer;
+import chlorine.okmodular.api.recipe.io.BlockOutput;
+import chlorine.okmodular.api.recipe.io.IRecipeOutput;
+
+/**
+ * BlockOutput-specific decorator for applying outputs with probability.
+ * Similar to BonusOutputDecorator but uses IRecipeContext instead of IModularPort.
+ */
+public class BonusBlockOutputDecorator extends RecipeDecorator {
+
+    private final IExpression chanceExpr;
+    private final List<BlockOutput> bonusOutputs;
+
+    public BonusBlockOutputDecorator(IModularRecipe internal, IExpression chanceExpr, List<BlockOutput> bonusOutputs) {
+        super(internal);
+        this.chanceExpr = chanceExpr;
+        this.bonusOutputs = bonusOutputs;
+    }
+
+    @Override
+    public void produceExtraOutputs(List<IModularPort> outputPorts, ConditionContext context) {
+        super.produceExtraOutputs(outputPorts, context);
+
+        int times = timesFiring(ownDraw(context));
+        for (int fired = 0; fired < times; fired++) {
+            for (BlockOutput output : bonusOutputs) {
+                output.apply(outputPorts, 1, context);
+            }
+        }
+    }
+
+    /**
+     * Whether the bonus fires.
+     * <p>
+     * See {@link BonusOutputDecorator#rolls} for why a shared {@link java.util.Random} field
+     * had to go. This draws from its own stream rather than that one's: a recipe may carry
+     * both decorators, and sharing a stream would make them fire and skip in lockstep.
+     */
+    boolean rolls(ConditionContext context) {
+        double chance = chanceExpr.evaluateDouble(context);
+        long seed = context != null ? context.getEvaluationSeed() : 0L;
+        return SeedMixer.toUnitInterval(seed, SeedMixer.BONUS_BLOCK_OUTPUT) < chance;
+    }
+
+    /** How many times the bonus fires. See {@link BonusOutputDecorator#timesFiring}. */
+    int timesFiring(ConditionContext context) {
+        return timesFiring(context, batchSizeOf(context));
+    }
+
+    /** The same, with the batch size supplied rather than read from the machine. */
+    int timesFiring(ConditionContext context, int batch) {
+        int fired = 0;
+        for (int draw = 0; draw < batch; draw++) {
+            if (rolls(context != null ? context.forDraw(draw) : null)) fired++;
+        }
+        return fired;
+    }
+
+    @Override
+    public List<DecoratorDescription> describe() {
+        return Collections
+            .singletonList(new DecoratorDescription("okmodular.nei.decorator.bonus_block_output", percent(chanceExpr)));
+    }
+
+    @Override
+    public List<IRecipeOutput> getPossibleOutputs() {
+        return new ArrayList<>(bonusOutputs);
+    }
+
+    /**
+     * Create decorator from JSON.
+     *
+     * Expected format:
+     * {
+     * "type": "bonus_block_output",
+     * "chance": { "type": "constant", "value": 0.5 },
+     * "outputs": [
+     * { "type": "block", "symbol": "L", "block": "modid:blockname:meta", "count": 4 }
+     * ]
+     * }
+     */
+    public static IModularRecipe fromJson(IModularRecipe recipe, JsonObject json) {
+        IExpression chance = ExpressionsParser.parse(json.get("chance"));
+
+        List<BlockOutput> outputs = new ArrayList<>();
+        JsonArray outputsArray = json.getAsJsonArray("outputs");
+        for (JsonElement elem : outputsArray) {
+            JsonObject outputObj = elem.getAsJsonObject();
+            // Only accept block type outputs
+            if ("block".equals(
+                outputObj.get("type")
+                    .getAsString())) {
+                outputs.add(BlockOutput.fromJson(outputObj));
+            }
+        }
+
+        return new BonusBlockOutputDecorator(recipe, chance, outputs);
+    }
+}

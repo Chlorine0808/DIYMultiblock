@@ -3,7 +3,7 @@
     "id": "sRC-capture-save-run",
     "section": "RC",
     "title": "A recipe captured from the ports, edited and saved runs on the same machine",
-    "source": "docs/superpowers/specs/2026-10-31-recipe-capture-design.md テスト; src/main/java/ruiseki/okmodular/common/recipe/capture/RecipeCapture.java; selftest/config/okmodular/structures/selftest_capture.json (group selftest_capture has no recipe file until the save)",
+    "source": "docs/superpowers/specs/2026-10-31-recipe-capture-design.md テスト; src/main/java/chlorine/okmodular/common/recipe/capture/RecipeCapture.java; selftest/config/okmodular/structures/selftest_capture.json (group selftest_capture has no recipe file until the save)",
     "machine": {
       "structure": "selftest_capture"
     },
