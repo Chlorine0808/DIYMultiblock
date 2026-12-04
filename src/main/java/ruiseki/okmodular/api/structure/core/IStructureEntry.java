@@ -104,6 +104,11 @@ public interface IStructureEntry extends IStructureSerializable {
         return ConditionPolicy.PAUSE;
     }
 
+    /** The machine's {@code variables}, {@code periodic} and {@code redstoneOutputs}; never null. */
+    default MachineLogic getMachineLogic() {
+        return MachineLogic.NONE;
+    }
+
     /**
      * Returns the static base speed multiplier for this structure.
      * This is the non-contextual, predefined value.

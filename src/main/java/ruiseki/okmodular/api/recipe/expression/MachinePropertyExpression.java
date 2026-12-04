@@ -195,6 +195,9 @@ public class MachinePropertyExpression implements IExpression {
         register("progress", ctx -> new EvaluationValue(machine(ctx).getProgressPercent()));
         register("is_running", ctx -> new EvaluationValue(machine(ctx).isRunning()));
         register("is_waiting", ctx -> new EvaluationValue(machine(ctx).isWaitingForOutput()));
+        // The name Type.REDSTONE kept free (redstone_signal is what the controller receives). The
+        // last strength handed to the ports, so a signal expression reading it cannot recurse.
+        register("redstone", ctx -> new EvaluationValue(machine(ctx).getRedstoneOutput()));
         alias("progress_percent", "progress");
 
         // --- structure ---

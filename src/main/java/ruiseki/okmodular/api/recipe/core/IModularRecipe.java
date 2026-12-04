@@ -7,6 +7,7 @@ import java.util.Map;
 import ruiseki.okmodular.api.condition.ConditionContext;
 import ruiseki.okmodular.api.modular.IModularPort;
 import ruiseki.okmodular.api.modular.IPortType;
+import ruiseki.okmodular.api.recipe.expression.VariableAssignment;
 import ruiseki.okmodular.api.recipe.io.IRecipeOutput;
 
 /**
@@ -71,6 +72,16 @@ public interface IModularRecipe extends IRecipe {
      * would take the materials and hand back nothing.
      */
     default void beforeOutputsApplied(List<IModularPort> outputPorts, ConditionContext context) {}
+
+    /** {@code var()} assignments run once per batch item after the recipe starts. */
+    default List<VariableAssignment> getStartActions() {
+        return Collections.emptyList();
+    }
+
+    /** {@code var()} assignments run once per batch item after the outputs are handed over. */
+    default List<VariableAssignment> getCompleteActions() {
+        return Collections.emptyList();
+    }
 
     boolean matchesInput(List<IModularPort> inputPorts);
 

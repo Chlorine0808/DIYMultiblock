@@ -9,6 +9,7 @@ import net.minecraftforge.common.util.ForgeDirection;
 import ruiseki.okmodular.api.condition.ConditionContext;
 import ruiseki.okmodular.api.modular.IModularPort;
 import ruiseki.okmodular.api.recipe.core.IMachineState;
+import ruiseki.okmodular.api.recipe.core.MachineVariables;
 import ruiseki.okmodular.api.recipe.expression.WorldReadCache;
 import ruiseki.okmodular.api.structure.core.IStructureEntry;
 
@@ -116,6 +117,11 @@ public interface IRecipeContext {
      * Get the machine state for this context, if applicable.
      */
     default IMachineState getMachineState() {
+        return null;
+    }
+
+    /** The variables {@code var('name')} reads and writes, or null where there is no machine. */
+    default MachineVariables getVariables() {
         return null;
     }
 

@@ -6,12 +6,15 @@ import java.util.Map;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 
+import ruiseki.okcore.json.ParsingContext;
 import ruiseki.okmodular.api.recipe.core.ModularRecipe;
+import ruiseki.okmodular.api.recipe.expression.VariableActions;
 import ruiseki.okmodular.api.recipe.parser.impl.ConditionPropertyParser;
 import ruiseki.okmodular.api.recipe.parser.impl.DurationParser;
 import ruiseki.okmodular.api.recipe.parser.impl.InputPropertyParser;
 import ruiseki.okmodular.api.recipe.parser.impl.OutputPropertyParser;
 import ruiseki.okmodular.api.structure.core.ConditionPolicy;
+import ruiseki.okmodular.util.Logger;
 
 /**
  * Registry for recipe property parsers.
@@ -53,6 +56,16 @@ public class RecipeParserRegistry {
             }
         });
 
+        // var() assignments run when the recipe starts and when it completes
+        register(
+            "onStart",
+            (builder, element) -> builder
+                .addStartActions(VariableActions.parse(element, "\"onStart\"", RecipeParserRegistry::warn)));
+        register(
+            "onComplete",
+            (builder, element) -> builder
+                .addCompleteActions(VariableActions.parse(element, "\"onComplete\"", RecipeParserRegistry::warn)));
+
         // Tiers
         register("tiers", (builder, element) -> {
             if (element.isJsonObject()) {
@@ -65,6 +78,10 @@ public class RecipeParserRegistry {
                 }
             }
         });
+    }
+
+    private static void warn(String message) {
+        Logger.error("{} in {}", message, ParsingContext.getCurrentFileName());
     }
 
     /**

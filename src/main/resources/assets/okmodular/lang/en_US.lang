@@ -60,6 +60,7 @@ tile.modular_fluid_input.name=Fluid Input Port Tier %d
 tile.modular_fluid_output.name=Fluid Output Port Tier %d
 tile.modular_energy_input.name=Energy Input Port Tier %d
 tile.modular_energy_output.name=Energy Output Port Tier %d
+tile.modular_redstone_output.name=Redstone Output Port Tier %d
 tile.modular_gas_input.name=Gas Input Port Tier %d
 tile.modular_gas_output.name=Gas Output Port Tier %d
 tile.modular_mana_input.name=Mana Input Port Tier %d
@@ -299,6 +300,7 @@ gui.port_type.MANA=Mana
 gui.port_type.GAS=Gas
 gui.port_type.ESSENTIA=Essentia
 gui.port_type.VIS=Vis
+gui.port_type.REDSTONE=Redstone
 gui.port_type.BLOCK=Block
 gui.port_type.NONE=None
 

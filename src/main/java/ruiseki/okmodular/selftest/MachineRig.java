@@ -11,6 +11,7 @@ import net.minecraft.inventory.InventoryBasic;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.tileentity.TileEntity;
+import net.minecraft.world.World;
 import net.minecraft.world.WorldServer;
 import net.minecraftforge.common.util.FakePlayerFactory;
 import net.minecraftforge.common.util.ForgeDirection;
@@ -227,6 +228,16 @@ final class MachineRig {
             if (cls.isInstance(t)) out.add(cls.cast(t));
         }
         return out;
+    }
+
+    World world() {
+        return site.world;
+    }
+
+    /** Where the first port of this kind and direction stood when the machine was built, or null. */
+    int[] firstPortCell(boolean input, IPortType.Type type) {
+        List<int[]> cells = portCells.get(input + ":" + type);
+        return cells == null || cells.isEmpty() ? null : cells.get(0);
     }
 
     private void insertItem(String item, int amount, String name) {

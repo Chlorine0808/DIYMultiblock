@@ -12,6 +12,7 @@ import ruiseki.okmodular.common.block.BlockItemInputPort;
 import ruiseki.okmodular.common.block.BlockItemOutputPort;
 import ruiseki.okmodular.common.block.BlockMachineCasing;
 import ruiseki.okmodular.common.block.BlockMachineController;
+import ruiseki.okmodular.common.block.BlockRedstoneOutputPort;
 import ruiseki.okmodular.core.block.BlockOK;
 import ruiseki.okmodular.core.block.IBlock;
 import ruiseki.okmodular.util.Logger;
@@ -41,6 +42,7 @@ public enum MachineryBlocks {
     FLUID_OUTPUT_PORT(BlockFluidOutputPort.create()),
     ENERGY_INPUT_PORT(BlockEnergyInputPort.create()),
     ENERGY_OUTPUT_PORT(BlockEnergyOutputPort.create()),
+    REDSTONE_OUTPUT_PORT(BlockRedstoneOutputPort.create()),
 
     // Optional mod blocks (initialized in preInit via helper classes)
     ITEM_OUTPUT_PORT_ME,

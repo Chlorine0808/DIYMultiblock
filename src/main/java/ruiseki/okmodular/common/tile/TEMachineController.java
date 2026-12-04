@@ -49,6 +49,7 @@ import ruiseki.okmodular.api.recipe.core.DurationPolicy;
 import ruiseki.okmodular.api.recipe.core.IMachineState;
 import ruiseki.okmodular.api.recipe.core.IModularRecipe;
 import ruiseki.okmodular.api.recipe.core.ITieredMachine;
+import ruiseki.okmodular.api.recipe.core.MachineVariables;
 import ruiseki.okmodular.api.recipe.error.ErrorReason;
 import ruiseki.okmodular.api.recipe.expression.SeedMixer;
 import ruiseki.okmodular.api.recipe.expression.WorldReadCache;
@@ -162,6 +163,10 @@ public class TEMachineController extends AbstractTE implements IAlignment, IGuiH
     // Performance modifiers from the structure definition, and the guard that keeps a
     // self-referencing expression from recursing back into the getters below.
     private final MachineModifiers modifiers = new MachineModifiers(this::reportModifierCycle);
+
+    // var('name'). Lives while the structure is formed; see setFormed.
+    private final MachineVariables variables = new MachineVariables(this::reportVariableMisuse);
+    private final MachineLogicTicker logicTicker = new MachineLogicTicker();
 
     // External Port Configurations
     private final Map<ChunkCoordinates, Map<IPortType.Type, EnumIO>> externalPortConfigs = new HashMap<>();
@@ -515,6 +520,7 @@ public class TEMachineController extends AbstractTE implements IAlignment, IGuiH
             processAgent.abort();
             // A cycle already reported belonged to the previous definition.
             modifiers.reset();
+            variables.resetReports();
             markDirty();
 
             if (blueprintName != null && !blueprintName.isEmpty()) {
@@ -541,6 +547,15 @@ public class TEMachineController extends AbstractTE implements IAlignment, IGuiH
             int[] offset = StructureOffsets.forTier(getOffSet(), getTier());
             structureCheck(getStructurePieceName(), offset[0], offset[1], offset[2]);
         }
+
+        // Before the pause and the machine conditions: a condition such as var('heat') < 100 must
+        // keep cooling while it holds the machine stopped, or it never lets go.
+        IStructureEntry formedEntry = getStructureEntry();
+        if (formedEntry != null) {
+            // The whole output list, which costs no copy; the ticker picks the redstone ports out.
+            logicTicker.tick(formedEntry.getMachineLogic(), this::getConditionContext, getOutputPorts());
+        }
+
         // Check Redstone signal for suspension
         if (!isRedstoneActive()) {
             processError.set(ErrorReason.PAUSED);
@@ -795,6 +810,7 @@ public class TEMachineController extends AbstractTE implements IAlignment, IGuiH
         // formation re-derives them - but telling them apart would mean tracking
         // where each entry came from, which costs more than the bytes do.
         ExternalPortConfigCodec.write(nbt, externalPortConfigs);
+        variables.writeToNBT(nbt);
     }
 
     @Override
@@ -845,6 +861,9 @@ public class TEMachineController extends AbstractTE implements IAlignment, IGuiH
 
         // Load External Port Configs
         ExternalPortConfigCodec.read(nbt, externalPortConfigs);
+
+        // Last, because updateStructureFromBlueprint above may un-form the machine, which clears them.
+        variables.readFromNBT(nbt);
 
         if (worldObj != null && worldObj.isRemote && !Objects.equals(previousFacing, extendedFacing)) {
             worldObj.markBlockRangeForRenderUpdate(xCoord, yCoord, zCoord, xCoord, yCoord, zCoord);
@@ -1044,8 +1063,32 @@ public class TEMachineController extends AbstractTE implements IAlignment, IGuiH
         return isFormed;
     }
 
+    /**
+     * Also where the variables live and die: each successful check reconciles them with the
+     * declaration (so a reload that adds a name takes effect), and breaking the structure clears them.
+     */
     public void setFormed(boolean formed) {
+        boolean wasFormed = this.isFormed;
         this.isFormed = formed;
+        if (worldObj == null || worldObj.isRemote) return;
+
+        if (formed) {
+            IStructureEntry entry = getStructureEntry();
+            variables.reconcile(
+                entry != null ? entry.getMachineLogic()
+                    .getVariables() : Collections.emptyMap());
+        } else if (wasFormed) {
+            variables.clear();
+        }
+    }
+
+    @Override
+    public MachineVariables getVariables() {
+        return variables;
+    }
+
+    private void reportVariableMisuse(String message) {
+        Logger.error("{} (structure '{}' at {}, {}, {})", message, getCustomStructureName(), xCoord, yCoord, zCoord);
     }
 
     // ========== IRecipeContext Implementation ==========

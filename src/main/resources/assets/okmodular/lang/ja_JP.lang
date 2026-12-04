@@ -60,6 +60,7 @@ tile.modular_fluid_input.name=液体搬入口 ティア%d
 tile.modular_fluid_output.name=液体搬出口 ティア%d
 tile.modular_energy_input.name=エネルギー搬入口 ティア%d
 tile.modular_energy_output.name=エネルギー搬出口 ティア%d
+tile.modular_redstone_output.name=レッドストーン出力口 ティア%d
 tile.modular_gas_input.name=ガス搬入口 ティア%d
 tile.modular_gas_output.name=ガス搬出口 ティア%d
 tile.modular_mana_input.name=マナ搬入口 ティア%d
@@ -297,6 +298,7 @@ gui.port_type.MANA=マナ
 gui.port_type.GAS=ガス
 gui.port_type.ESSENTIA=エッセンシア
 gui.port_type.VIS=ビス
+gui.port_type.REDSTONE=レッドストーン
 gui.port_type.BLOCK=ブロック
 gui.port_type.NONE=なし
 

@@ -13,6 +13,7 @@ import ruiseki.okmodular.api.recipe.core.IMachineState;
 import ruiseki.okmodular.api.recipe.core.IModularRecipe;
 import ruiseki.okmodular.api.recipe.expression.ConstantExpression;
 import ruiseki.okmodular.api.recipe.expression.IExpression;
+import ruiseki.okmodular.api.recipe.expression.VariableAssignment;
 import ruiseki.okmodular.api.recipe.io.IRecipeInput;
 import ruiseki.okmodular.api.recipe.io.IRecipeOutput;
 import ruiseki.okmodular.api.recipe.visitor.IRecipeVisitor;
@@ -189,6 +190,16 @@ public abstract class RecipeDecorator implements IModularRecipe {
     @Override
     public void beforeOutputsApplied(List<IModularPort> outputPorts, ConditionContext context) {
         internal.beforeOutputsApplied(outputPorts, context);
+    }
+
+    @Override
+    public List<VariableAssignment> getStartActions() {
+        return internal.getStartActions();
+    }
+
+    @Override
+    public List<VariableAssignment> getCompleteActions() {
+        return internal.getCompleteActions();
     }
 
     @Override

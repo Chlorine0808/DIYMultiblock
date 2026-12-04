@@ -70,6 +70,12 @@ Conditions in a structure definition that stop the machine itself, whatever reci
 
 **Audience**: anyone building their own machine
 
+#### [Machine Variables and Redstone Outputs](../structures/JSON_FORMAT.md#9-machine-variables-and-redstone-outputs)
+Variables a machine keeps (`var('heat')`), assigned when a recipe starts or completes or every few
+ticks, and a port that gives out a redstone signal decided by an expression.
+
+**Audience**: anyone building their own machine
+
 #### [Port Colours](./PORT_COLORS.md)
 Painting a machine's ports so that only ports of the same colour are treated as one group.
 

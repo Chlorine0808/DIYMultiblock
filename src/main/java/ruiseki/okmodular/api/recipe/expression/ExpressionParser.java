@@ -287,7 +287,12 @@ public class ExpressionParser {
                 operation);
         }
 
-        throw error("Assignment target must be an NBT access, e.g. nbt('display.Name') = 'Sword'");
+        if (left instanceof VariableExpression variable) {
+            return new VariableAssignment(variable.getName(), asExpression(right), operation);
+        }
+
+        throw error(
+            "Assignment target must be nbt('...') or var('...'), e.g. nbt('display.Name') = 'Sword' or var('heat') += 1");
     }
 
     /**

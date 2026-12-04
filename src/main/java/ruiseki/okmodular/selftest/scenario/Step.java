@@ -21,6 +21,7 @@ public final class Step {
             "fillOutputs",
             "unloadReload",
             "recordNbt",
+            "recordRedstone",
             "snapshot",
             "putOutput",
             "recipeCapture",

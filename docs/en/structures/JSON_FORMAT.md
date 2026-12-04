@@ -42,6 +42,9 @@ A special object named `default` can be used to define shared mappings.
 | `durationPolicy` | String | When an expression-valued recipe `duration` is evaluated (`onStart` / `perTick`, default: `onStart`) |
 | `conditions` | Array/Object | [Machine Conditions](../machinery/MACHINE_CONDITIONS.md) |
 | `conditionPolicy` | String | What happens to a running recipe when `conditions` stop holding (`pause` / `abort`, default: `pause`) |
+| `variables` | Object | The machine's variables and their initial values. → [§9](#9-machine-variables-and-redstone-outputs) |
+| `periodic` | Array | Variable assignments run every few ticks. → [§9](#9-machine-variables-and-redstone-outputs) |
+| `redstoneOutputs` | Array | What the redstone output ports give out. → [§9](#9-machine-variables-and-redstone-outputs) |
 
 ## 3. Performance Modifiers
 
@@ -172,7 +175,7 @@ still forms the machine.
 ## 5. Requirements
 Requirements define the internal components (ports) the machine must have.
 
-Available types: `itemInput`, `itemOutput`, `fluidInput`, `fluidOutput`, `energyInput`, `energyOutput`, `manaInput`, `manaOutput`, `gasInput`, `gasOutput`, `essentiaInput`, `essentiaOutput`, `visInput`, `visOutput`
+Available types: `itemInput`, `itemOutput`, `fluidInput`, `fluidOutput`, `energyInput`, `energyOutput`, `manaInput`, `manaOutput`, `gasInput`, `gasOutput`, `essentiaInput`, `essentiaOutput`, `visInput`, `visOutput`, `redstoneOutput`
 
 ### Array Format
 ```json
@@ -299,3 +302,71 @@ Either form with fewer than three entries is **skipped silently, that entry only
 ## 8. Commands
 - `/okmodular reload`: Reloads structure definitions, recipe definitions and tier definitions.
 - `/okmodular recipe ...`: Builds a recipe from the ports of a formed machine. See [Recipe Capture](../recipes/RECIPE_CAPTURE.md).
+
+## 9. Machine Variables and Redstone Outputs
+
+### `variables` — declaring the machine's variables
+
+```json
+"variables": { "heat": 0, "stage": 1 }
+```
+
+Each key is a name and its value is the initial value (a number). Only declared names exist:
+`var('name')` on an undeclared name reads 0 and is reported once. How to read and write them is in
+the [Expression Reference](../recipes/EXPRESSION_REFERENCE.md#machine-variables).
+
+| Event | What happens to the variables |
+|---|---|
+| The structure forms | Each starts at its initial value |
+| Saving and reloading the world | Kept |
+| The structure breaks | Cleared |
+| `/okmodular reload` changes `variables` | Names still declared keep their value, new names take their initial value, removed names are dropped |
+
+### `periodic` — assigning every few ticks
+
+```json
+"periodic": [
+  { "interval": 20, "actions": ["var('heat') = max(0, var('heat') - 1)"] }
+]
+```
+
+| Key | Default | Meaning |
+|---|---|---|
+| `interval` | `20` | Ticks between runs. The least is `2`; a smaller value is raised to it with a warning |
+| `actions` | required | One `var()` assignment or an array of them, run in order |
+
+`periodic` runs while the machine is formed, **including while it is paused** by redstone or by its
+[conditions](../machinery/MACHINE_CONDITIONS.md). A condition such as `var('heat') < 100` would
+otherwise hold the machine stopped forever.
+
+To heat only while a recipe runs, read the machine's state: `"var('heat') += is_running * 2"`.
+A recipe that wants its own rate can set it in `onStart` for `periodic` to read.
+
+### `redstoneOutputs` — what the redstone output ports give out
+
+```json
+"redstoneOutputs": [
+  { "signal": "var('heat') > 80 ? 15 : 0", "index": 1 },
+  { "signal": "floor(energy_p * 15)", "color": "red", "strong": true },
+  { "signal": "is_running * 15" }
+]
+```
+
+| Key | Default | Meaning |
+|---|---|---|
+| `signal` | required | The strength, as an expression. Floored and clamped to 0 - 15 |
+| `index` | any | Applies only to ports whose mapping `index` is this |
+| `color` | any | Applies only to ports painted this colour (`red`, `light_blue`, ...) |
+| `strong` | `false` | `true` gives the strong signal too, which powers through the block the port touches |
+
+Each redstone output port (`okmodular:modular_redstone_output`) takes **the first entry that
+applies to it**; a port no entry applies to gives 0. An entry with neither `index` nor `color`
+applies to every port, so put it last as the fallback.
+
+- Evaluated every 2 ticks while formed, right after `periodic`, and also while paused.
+- The port gives the vanilla weak signal on every face. Wires from other mods that read vanilla
+  power, such as ProjectRed's, see the same strength.
+- When the machine stops feeding a port (broken, unloaded, the port left the structure), the port
+  falls to 0 within 10 ticks.
+- `redstone` reads the strongest signal the machine's ports give out.
+- A structure can require the port with the `redstoneOutput` requirement.

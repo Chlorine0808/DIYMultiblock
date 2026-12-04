@@ -68,10 +68,12 @@ public class DocumentedJsonKeyTest {
      * キーが決まる（`ench` なら `id` と `lvl`、インベントリなら `Slot` と `Count`）ので、
      * `NBTPattern` はキーを列挙せず、来たものをそのまま読む。
      *
+     * Machine variable names under `variables` (`heat`, `stage`, ...) are named by the author too.
+     *
      * 1 文字の大文字は記号として機械で除くが、それ以外はここに書く。
      */
     private static final List<String> AUTHOR_NAMED = Arrays
-        .asList("casing", "glass", "energyInput", "fluidInput", "itemOutput", "id", "lvl");
+        .asList("casing", "glass", "energyInput", "fluidInput", "itemOutput", "id", "lvl", "heat", "stage", "runs");
 
     /**
      * パーサが読むのに docs に一言も無いキー。**今は 2 つだけで、どちらも書く必要が無い。**

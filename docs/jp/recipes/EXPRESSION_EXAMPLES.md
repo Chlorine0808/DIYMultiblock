@@ -120,3 +120,25 @@ Tier が高いほど作業量が減り、最低 20 で止まります。
 
 値を読む側は `nbt('C', 'stage')` のようにシンボルを指定します。
 書く側にシンボルは指定できません（書き込み先はその式を書いた出力自身の NBT です）。
+
+## 6. 状態を持ち、外へ信号を出す機械
+
+稼働中は加熱し、止まっている間は冷え、熱いときは開始せず、80 を超えるとランプを点ける浄水器です。構造体側：
+
+```json
+"variables": { "heat": 0 },
+"periodic": [
+  { "interval": 20, "actions": ["var('heat') = max(0, var('heat') + (is_running ? 4 : -2))"] }
+],
+"conditions": [ { "expression": "var('heat') < 100" } ],
+"redstoneOutputs": [ { "signal": "var('heat') > 80 ? 15 : 0" } ]
+```
+
+完成した回数を数え、10 回に 1 回多く出すレシピ：
+
+```json
+"onComplete": "var('runs') += 1",
+"outputs": [ { "item": "minecraft:diamond", "amount": "1 + (var('runs') % 10 == 9)" } ]
+```
+
+`runs` も構造体の `variables` で宣言しておく必要があります。
