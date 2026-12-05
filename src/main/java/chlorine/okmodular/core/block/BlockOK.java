@@ -37,7 +37,6 @@ import cpw.mods.fml.common.registry.GameRegistry;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 import lombok.experimental.Delegate;
-import ruiseki.okcore.helper.TileHelpers;
 
 public class BlockOK extends Block implements IBlockPropertyProvider, IBlock {
 
@@ -231,7 +230,8 @@ public class BlockOK extends Block implements IBlockPropertyProvider, IBlock {
         if (this instanceof IOrientableBlock) {
             return ((IOrientableBlock) this).getOrientable(world, x, y, z);
         }
-        return TileHelpers.getSafeTile(world, x, y, z, IOrientable.class);
+        TileEntity tile = world == null ? null : world.getTileEntity(x, y, z);
+        return tile instanceof IOrientable orientable ? orientable : null;
     }
 
     // Block Destroy
