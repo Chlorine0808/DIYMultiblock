@@ -5,13 +5,10 @@ import net.minecraft.tileentity.TileEntity;
 import net.minecraft.world.World;
 
 import ruiseki.okcore.datastructure.BlockPos;
-import ruiseki.okcore.datastructure.DimPos;
 
 public interface ITile {
 
     BlockPos getPos();
-
-    DimPos getDimPos();
 
     public World getWorld();
 

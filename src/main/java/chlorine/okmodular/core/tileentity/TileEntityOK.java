@@ -22,7 +22,6 @@ import chlorine.okmodular.core.persist.nbt.NBTPersist;
 import chlorine.okmodular.core.persist.nbt.NBTProviderComponent;
 import lombok.experimental.Delegate;
 import ruiseki.okcore.datastructure.BlockPos;
-import ruiseki.okcore.datastructure.DimPos;
 
 public abstract class TileEntityOK extends TileEntity implements ITile, INBTProvider, CapabilityProvider, IOrientable {
 
@@ -208,11 +207,6 @@ public abstract class TileEntityOK extends TileEntity implements ITile, INBTProv
             cachedPos = new BlockPos(this);
         }
         return cachedPos;
-    }
-
-    @Override
-    public DimPos getDimPos() {
-        return DimPos.of(worldObj, getPos());
     }
 
     @Override

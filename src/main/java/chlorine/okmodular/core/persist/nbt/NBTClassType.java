@@ -8,13 +8,10 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-import net.minecraft.client.Minecraft;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.nbt.NBTTagList;
-import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.Vec3;
-import net.minecraft.world.World;
 import net.minecraftforge.common.util.ForgeDirection;
 import net.minecraftforge.fluids.Fluid;
 import net.minecraftforge.fluids.FluidRegistry;
@@ -30,10 +27,7 @@ import com.mojang.authlib.GameProfile;
 
 import chlorine.okmodular.OKModular;
 import chlorine.okmodular.util.Logger;
-import cpw.mods.fml.relauncher.Side;
-import cpw.mods.fml.relauncher.SideOnly;
 import ruiseki.okcore.datastructure.BlockPos;
-import ruiseki.okcore.datastructure.DimPos;
 import ruiseki.okcore.datastructure.EnumFacingMap;
 import ruiseki.okcore.helper.MinecraftHelpers;
 import ruiseki.okcore.helper.PlayerHelpers;
@@ -514,63 +508,6 @@ public abstract class NBTClassType<T> {
             @Override
             public EnumFacingMap getDefaultValue() {
                 return EnumFacingMap.newMap();
-            }
-        });
-
-        NBTYPES.put(DimPos.class, new NBTClassType<DimPos>() {
-
-            @Override
-            public void writePersistedField(String name, DimPos object, NBTTagCompound tag) {
-                NBTTagCompound dimPos = new NBTTagCompound();
-                dimPos.setDouble("dim", object.getWorld().provider.dimensionId);
-                dimPos.setInteger(
-                    "x",
-                    object.getBlockPos()
-                        .getX());
-                dimPos.setInteger(
-                    "y",
-                    object.getBlockPos()
-                        .getY());
-                dimPos.setInteger(
-                    "z",
-                    object.getBlockPos()
-                        .getZ());
-                tag.setTag(name, dimPos);
-            }
-
-            @SideOnly(Side.CLIENT)
-            protected World getClientWorld() {
-                return Minecraft.getMinecraft().theWorld;
-            }
-
-            @Override
-            public DimPos readPersistedField(String name, NBTTagCompound tag) {
-                NBTTagCompound dimPos = tag.getCompoundTag(name);
-                int dim = dimPos.getInteger("dim");
-                World world;
-                if (!MinecraftHelpers.isClientSide()) {
-                    if (MinecraftServer.getServer().worldServers.length >= dim) {
-                        dim = 0;
-                    }
-                    world = MinecraftServer.getServer().worldServers[dim];
-                } else {
-                    world = getClientWorld();
-                    if (world.provider.dimensionId != dim) {
-                        Logger.warn(
-                            String.format(
-                                "Tried to fetch dimension %s at client-side while dimension %s was loaded.",
-                                dim,
-                                world.provider.dimensionId));
-                    }
-                }
-                return DimPos.of(
-                    world.provider.dimensionId,
-                    new BlockPos(dimPos.getInteger("x"), dimPos.getInteger("y"), dimPos.getInteger("z")));
-            }
-
-            @Override
-            public DimPos getDefaultValue() {
-                return null;
             }
         });
 

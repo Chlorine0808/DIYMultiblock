@@ -19,7 +19,6 @@ import chlorine.okmodular.api.recipe.visitor.IRecipeVisitor;
 import chlorine.okmodular.common.tile.TEMachineController;
 import chlorine.okmodular.util.LangHelpers;
 import ruiseki.okcore.datastructure.BlockPos;
-import ruiseki.okcore.datastructure.DimPos;
 
 /**
  * Abstract base class for external port proxies.
@@ -160,13 +159,6 @@ public abstract class AbstractExternalProxy implements IExternalPortProxy {
     @Override
     public BlockPos getPos() {
         return new BlockPos(getX(), getY(), getZ());
-    }
-
-    @Override
-    public DimPos getDimPos() {
-        World w = getWorld();
-        if (w == null) return DimPos.of(0, getPos());
-        return DimPos.of(w, getPos());
     }
 
     @Override
