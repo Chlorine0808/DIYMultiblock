@@ -12,6 +12,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.nbt.NBTTagList;
 import net.minecraft.util.Vec3;
+import net.minecraftforge.common.util.Constants;
 import net.minecraftforge.common.util.ForgeDirection;
 import net.minecraftforge.fluids.Fluid;
 import net.minecraftforge.fluids.FluidRegistry;
@@ -26,7 +27,6 @@ import com.mojang.authlib.GameProfile;
 
 import chlorine.okmodular.util.BlockPos;
 import chlorine.okmodular.util.Logger;
-import ruiseki.okcore.helper.MinecraftHelpers;
 import ruiseki.okcore.helper.PlayerHelpers;
 
 /**
@@ -277,7 +277,7 @@ public abstract class NBTClassType<T> {
             public Map readPersistedField(String name, NBTTagCompound tag) {
                 NBTTagCompound mapTag = tag.getCompoundTag(name);
                 Map map = Maps.newHashMap();
-                NBTTagList list = mapTag.getTagList("map", MinecraftHelpers.NBTTag_Types.NBTTagCompound.getId());
+                NBTTagList list = mapTag.getTagList("map", Constants.NBT.TAG_COMPOUND);
                 if (list.tagCount() > 0) {
                     NBTClassType keyNBTClassType;
                     NBTClassType valueNBTClassType = null; // Remains null when all map values are null.
@@ -560,8 +560,7 @@ public abstract class NBTClassType<T> {
                 @Override
                 public Object[] readPersistedField(String name, NBTTagCompound tag) {
                     NBTTagCompound arrayTag = tag.getCompoundTag(name);
-                    NBTTagList list = arrayTag
-                        .getTagList("array", MinecraftHelpers.NBTTag_Types.NBTTagCompound.getId());
+                    NBTTagList list = arrayTag.getTagList("array", Constants.NBT.TAG_COMPOUND);
 
                     try {
                         Class<?> componentType = Class.forName(arrayTag.getString("componentType"));
@@ -785,8 +784,7 @@ public abstract class NBTClassType<T> {
         public C readPersistedField(String name, NBTTagCompound tag) {
             NBTTagCompound collectionTag = tag.getCompoundTag(name);
             C collection = createNewCollection();
-            NBTTagList list = collectionTag
-                .getTagList("collection", MinecraftHelpers.NBTTag_Types.NBTTagCompound.getId());
+            NBTTagList list = collectionTag.getTagList("collection", Constants.NBT.TAG_COMPOUND);
             if (list.tagCount() > 0) {
                 NBTClassType elementNBTClassType;
                 try {

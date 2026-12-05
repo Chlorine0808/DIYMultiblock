@@ -35,10 +35,10 @@ import chlorine.okmodular.structure.BlockResolver;
 import chlorine.okmodular.structure.CustomStructureRegistry;
 import chlorine.okmodular.structure.StructureManager;
 import chlorine.okmodular.structure.pattern.StructurePatternLoader;
+import chlorine.okmodular.util.MinecraftHelpers;
 import cpw.mods.fml.common.event.FMLInitializationEvent;
 import cpw.mods.fml.common.event.FMLPostInitializationEvent;
 import cpw.mods.fml.common.event.FMLPreInitializationEvent;
-import ruiseki.okcore.helper.MinecraftHelpers;
 import ruiseki.okcore.init.ModModuleBase;
 import ruiseki.okcore.proxy.ICommonProxy;
 

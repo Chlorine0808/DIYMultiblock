@@ -25,9 +25,9 @@ import chlorine.okmodular.config.MachineryConfig;
 import chlorine.okmodular.core.block.BlockOK;
 import chlorine.okmodular.core.item.ItemBlockOK;
 import chlorine.okmodular.util.LangHelpers;
+import chlorine.okmodular.util.MinecraftHelpers;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
-import ruiseki.okcore.helper.MinecraftHelpers;
 
 /**
  * Machine Casing block.

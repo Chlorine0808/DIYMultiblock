@@ -22,6 +22,7 @@ import chlorine.okmodular.config.MachineryConfig;
 import chlorine.okmodular.config.WorldGenConfig;
 import chlorine.okmodular.integration.waila.BlockProvider;
 import chlorine.okmodular.selftest.SelfTest;
+import chlorine.okmodular.util.MinecraftHelpers;
 import chlorine.okmodular.util.Mods;
 import cpw.mods.fml.common.Mod;
 import cpw.mods.fml.common.Mod.EventHandler;
@@ -35,7 +36,6 @@ import cpw.mods.fml.common.event.FMLServerStartedEvent;
 import cpw.mods.fml.common.event.FMLServerStartingEvent;
 import cpw.mods.fml.common.event.FMLServerStoppedEvent;
 import cpw.mods.fml.common.event.FMLServerStoppingEvent;
-import ruiseki.okcore.helper.MinecraftHelpers;
 import ruiseki.okcore.init.ModBase;
 import ruiseki.okcore.proxy.ICommonProxy;
 
