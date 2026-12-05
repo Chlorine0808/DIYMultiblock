@@ -9,7 +9,7 @@ import net.minecraft.nbt.NBTTagCompound;
 
 import org.apache.logging.log4j.Level;
 
-import chlorine.okmodular.OKModular;
+import chlorine.okmodular.util.Logger;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 
@@ -85,7 +85,7 @@ public interface INBTSerializable {
                 if (tag.hasKey(name)) {
                     method.invoke(obj, tag.getTag(name));
                 } else {
-                    OKModular.okLog(
+                    Logger.log(
                         Level.WARN,
                         String.format("The tag %s did not contain the key %s, skipping " + "reading.", tag, name));
                 }

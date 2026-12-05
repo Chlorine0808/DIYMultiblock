@@ -7,8 +7,8 @@ import org.apache.logging.log4j.Level;
 
 import com.gtnewhorizon.gtnhlib.client.model.color.IBlockColor;
 
-import chlorine.okmodular.OKModular;
 import chlorine.okmodular.core.tileentity.AbstractTE;
+import chlorine.okmodular.util.Logger;
 import cpw.mods.fml.common.registry.GameRegistry;
 
 public abstract class AbstractTieredBlock<T extends AbstractTE> extends AbstractBlock<T> implements IBlockColor {
@@ -38,8 +38,7 @@ public abstract class AbstractTieredBlock<T extends AbstractTE> extends Abstract
                 return teClasses[meta].getDeclaredConstructor()
                     .newInstance();
             } catch (Exception e) {
-                OKModular
-                    .okLog(Level.ERROR, "Could not create tile entity for block " + name + " for class " + teClass);
+                Logger.log(Level.ERROR, "Could not create tile entity for block " + name + " for class " + teClass);
             }
         }
         return null;

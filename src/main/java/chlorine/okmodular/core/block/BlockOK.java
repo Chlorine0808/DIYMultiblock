@@ -21,7 +21,6 @@ import net.minecraft.world.World;
 import org.apache.logging.log4j.Level;
 import org.jetbrains.annotations.Nullable;
 
-import chlorine.okmodular.OKModular;
 import chlorine.okmodular.Reference;
 import chlorine.okmodular.common.init.OKModularCreativeTab;
 import chlorine.okmodular.core.block.orientable.IOrientableBlock;
@@ -33,6 +32,7 @@ import chlorine.okmodular.core.tileentity.TileEntityNBTStorage;
 import chlorine.okmodular.core.tileentity.TileEntityOK;
 import chlorine.okmodular.util.BlockPos;
 import chlorine.okmodular.util.InventoryHelpers;
+import chlorine.okmodular.util.Logger;
 import cpw.mods.fml.common.registry.GameRegistry;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
@@ -160,8 +160,7 @@ public class BlockOK extends Block implements IBlockPropertyProvider, IBlock {
                 tile.setRotatable(isRotatable());
                 return tile;
             } catch (Exception e) {
-                OKModular.instance
-                    .log(Level.ERROR, "Could not create tile entity for block " + name + " for class " + teClass);
+                Logger.log(Level.ERROR, "Could not create tile entity for block " + name + " for class " + teClass);
             }
             return null;
         }
