@@ -111,15 +111,8 @@ public class DocumentedJsonExampleTest {
         // okmodular が okmachinery になっているような取り違えはここで落ちる。
         List<String> unknown = new ArrayList<>();
         // `modid` は「あなたの mod の ID」を表す docs の書き方。実在しないのが正しい。
-        List<String> known = Arrays.asList(
-            "minecraft",
-            "okmodular",
-            "okcore",
-            "modid",
-            "Thaumcraft",
-            "Botania",
-            "Mekanism",
-            "appliedenergistics2");
+        List<String> known = Arrays
+            .asList("minecraft", "okmodular", "modid", "Thaumcraft", "Botania", "Mekanism", "appliedenergistics2");
 
         for (Path file : markdownFiles()) {
             for (String block : jsonBlocksOf(JavaSource.read(file))) {

@@ -1,9 +1,8 @@
 // Add any additional repositories for your dependencies here.
 
 repositories {
-    // Lets a locally published OKCore (`./gradlew publishToMavenLocal` in the OKCore project)
-    // win when both mods are being worked on at once. CI has an empty ~/.m2 and falls through
-    // to JitPack, which serves OKCore as com.github.Shigure-Ruiseki:OKCore.
+    // mavenLocal lets a locally published library win while both are being worked on.
+    // JitPack serves the GitHub-hosted dependencies such as GTNHLib.
     mavenLocal()
     maven { url 'https://jitpack.io' }
 }
