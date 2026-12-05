@@ -7,6 +7,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.UUID;
 
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
@@ -17,6 +18,7 @@ import net.minecraftforge.common.util.ForgeDirection;
 import net.minecraftforge.fluids.Fluid;
 import net.minecraftforge.fluids.FluidRegistry;
 
+import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.tuple.Pair;
 import org.joml.Vector3i;
 
@@ -27,7 +29,6 @@ import com.mojang.authlib.GameProfile;
 
 import chlorine.okmodular.util.BlockPos;
 import chlorine.okmodular.util.Logger;
-import ruiseki.okcore.helper.PlayerHelpers;
 
 /**
  * @author rubensworks
@@ -485,14 +486,14 @@ public abstract class NBTClassType<T> {
             @Override
             public void writePersistedField(String name, GameProfile object, NBTTagCompound tag) {
                 if (object != null) {
-                    tag.setTag(name, PlayerHelpers.proifleToNBT(object));
+                    tag.setTag(name, profileToNBT(object));
                 }
             }
 
             @Override
             public GameProfile readPersistedField(String name, NBTTagCompound tag) {
                 if (!tag.hasKey(name)) return null;
-                return PlayerHelpers.profileFromNBT(tag.getCompoundTag(name));
+                return profileFromNBT(tag.getCompoundTag(name));
             }
 
             @Override
@@ -806,4 +807,27 @@ public abstract class NBTClassType<T> {
         }
     }
 
+    // Adapted from OKCore 26.10.31.1 PlayerHelpers (https://github.com/Shigure-Ruiseki/OKCore),
+    // licensed under LGPL-3.0. Modified for OK Modular on 2026-12-06.
+    private static NBTTagCompound profileToNBT(GameProfile profile) {
+        NBTTagCompound tag = new NBTTagCompound();
+        tag.setString("Name", profile.getName());
+        UUID id = profile.getId();
+        if (id != null) {
+            tag.setLong("UUIDL", id.getLeastSignificantBits());
+            tag.setLong("UUIDU", id.getMostSignificantBits());
+        }
+        return tag;
+    }
+
+    private static GameProfile profileFromNBT(NBTTagCompound tag) {
+        String name = tag.getString("Name");
+        UUID uuid = null;
+        if (tag.hasKey("UUIDL")) {
+            uuid = new UUID(tag.getLong("UUIDU"), tag.getLong("UUIDL"));
+        } else if (StringUtils.isBlank(name)) {
+            return null;
+        }
+        return new GameProfile(uuid, name);
+    }
 }
