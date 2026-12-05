@@ -8,16 +8,15 @@ import java.util.Map;
 import net.minecraftforge.fluids.Fluid;
 import net.minecraftforge.fluids.FluidRegistry;
 
-import chlorine.okmodular.OKModular;
 import chlorine.okmodular.common.block.BlockFluidBase;
 import chlorine.okmodular.common.block.BlockLiquidBase;
 import chlorine.okmodular.common.item.ItemBlockFluid;
+import chlorine.okmodular.common.world.gen.SimpleMinableWorldGenerator;
+import chlorine.okmodular.common.world.gen.WorldGenGasPocket;
+import chlorine.okmodular.common.world.gen.WorldGenMinableExtended;
 import chlorine.okmodular.config.WorldGenConfig;
 import chlorine.okmodular.util.Logger;
 import cpw.mods.fml.common.registry.GameRegistry;
-import ruiseki.okcore.world.gen.SimpleMinableWorldGenerator;
-import ruiseki.okcore.world.gen.WorldGenGasPocket;
-import ruiseki.okcore.world.gen.WorldGenMinableExtended;
 
 /**
  * Registration class for all fluid materials.
@@ -71,7 +70,7 @@ public class ModFluidGases {
         addGasPocket(generators, EnumFluidMaterial.FLUORINE, WorldGenConfig.fluorine);
 
         if (!generators.isEmpty()) {
-            GameRegistry.registerWorldGenerator(new SimpleMinableWorldGenerator(OKModular.instance, generators), 10);
+            GameRegistry.registerWorldGenerator(new SimpleMinableWorldGenerator(generators), 10);
         }
     }
 
