@@ -44,7 +44,6 @@ import chlorine.okmodular.integration.waila.WailaUtils;
 import chlorine.okmodular.util.LangHelpers;
 import mcp.mobius.waila.api.IWailaConfigHandler;
 import mcp.mobius.waila.api.IWailaDataAccessor;
-import ruiseki.okcore.enums.EnumDye;
 
 public abstract class AbstractPortBlock<T extends AbstractTE> extends AbstractTieredBlock<T>
     implements IModularBlock, IModularBlockTint {
@@ -203,8 +202,7 @@ public abstract class AbstractPortBlock<T extends AbstractTE> extends AbstractTi
         if (held == null) return null;
         if (held.getItem() == Items.water_bucket) return PortColor.NONE;
 
-        EnumDye dye = EnumDye.getColorFromDye(held);
-        return dye == null ? null : PortColor.fromDye(dye);
+        return PortColor.fromDye(held);
     }
 
     private static void consumeOne(EntityPlayer player, ItemStack held) {

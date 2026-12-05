@@ -17,8 +17,6 @@ import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.EnumSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
-import ruiseki.okcore.enums.EnumDye;
-
 /**
  * ポートの色の検証。
  *
@@ -42,15 +40,13 @@ import ruiseki.okcore.enums.EnumDye;
  * （`ToolColorApplicator:364`）ので、この一致がスプレー互換の全体。
  *
  * ============================================
- * OKCore の EnumDye とは名前で対応づける
+ * Dyes are matched by ore dictionary name
  * ============================================
  *
- * `ruiseki.okcore.enums.EnumDye` の並びは OKCore の都合で変わる。
- * 26.10.10.0 までは染料のダメージ値順（BLACK=0 … WHITE=15）、
- * 26.10.31.1 からは上の 3 つと同じ順（WHITE=0 … BLACK=15, 16=TRANSPARENT）になった。
- * OKCore は改変しない（SSOT D-2）ので、`PortColor` は ordinal ではなく**名前**で対応づける。
- *
- * **ここを間違えると色が入れ替わる。** 白を塗ったら黒群に入る、という壊れ方をする。
+ * Each colour holds its {@code dyeXxx} ore name. OKCore's EnumDye used to sit in
+ * between and changed its order between releases, so nothing here depends on an
+ * outside order any more. A wrong pairing swaps colours instead of failing, so the
+ * names are pinned below.
  *
  * ============================================
  * NONE は AEColor.Transparent と同じ番号にしてある
@@ -191,50 +187,52 @@ public class PortColorTest {
         assertSame(PortColor.NONE, PortColor.fromName(null), "キーが無いのは「塗っていない」と同じ");
     }
 
-    // ========== EnumDye との対応（名前） ==========
+    // ========== Dye ore names ==========
 
-    /**
-     * EnumDye の並びは OKCore の版で変わるので、名前が一致することだけを求める。
-     *
-     * この不変式が崩れると色が入れ替わる。白を塗ったら黒として扱われる。
-     */
-    @ParameterizedTest(name = "{0}")
-    @EnumSource(value = PortColor.class, names = "NONE", mode = EnumSource.Mode.EXCLUDE)
-    @DisplayName("EnumDye と同じ名前の色に対応する")
-    public void testEnumDyeとは名前で対応する(PortColor color) {
-        EnumDye dye = color.toDye();
-
-        assertEquals(color.name(), dye.name(), () -> color + " と " + dye + " の対応がずれている");
+    /** dyeWhite, dyeLightBlue, ...: "dye" followed by the constant name in camel case. */
+    private static String expectedOreName(PortColor color) {
+        StringBuilder sb = new StringBuilder("dye");
+        for (String part : color.name()
+            .split("_")) {
+            sb.append(part.charAt(0))
+                .append(
+                    part.substring(1)
+                        .toLowerCase());
+        }
+        return sb.toString();
     }
 
     @ParameterizedTest(name = "{0}")
     @EnumSource(value = PortColor.class, names = "NONE", mode = EnumSource.Mode.EXCLUDE)
-    @DisplayName("EnumDye と往復できる")
-    public void testEnumDyeと往復できる(PortColor color) {
-        assertSame(color, PortColor.fromDye(color.toDye()));
+    @DisplayName("each colour holds the dye ore name of the same colour")
+    public void testDyeOreName(PortColor color) {
+        assertEquals(expectedOreName(color), color.getDyeOreName());
     }
 
     @ParameterizedTest(name = "{0}")
-    @EnumSource(value = EnumDye.class, names = "TRANSPARENT", mode = EnumSource.Mode.EXCLUDE)
-    @DisplayName("すべての染料に対応する色がある")
-    public void test全EnumDyeに対応がある(EnumDye dye) {
-        PortColor color = PortColor.fromDye(dye);
-
-        assertTrue(color.isColored(), () -> dye + " に対応する色が無い");
-        assertSame(dye, color.toDye());
+    @EnumSource(value = PortColor.class, names = "NONE", mode = EnumSource.Mode.EXCLUDE)
+    @DisplayName("a dye's ore name gives back its colour")
+    public void testFromDyeOreNames(PortColor color) {
+        assertSame(color, PortColor.fromDyeOreNames(Arrays.asList("dye", color.getDyeOreName())));
     }
 
     @Test
-    @DisplayName("EnumDye.TRANSPARENT は塗っていない扱いになる")
-    public void testTransparentはNone() {
-        assertSame(PortColor.NONE, PortColor.fromDye(EnumDye.TRANSPARENT));
+    @DisplayName("NONE has no dye")
+    public void testNoneHasNoDye() {
+        assertNull(PortColor.NONE.getDyeOreName());
     }
 
     @Test
-    @DisplayName("NONE に対応する染料は無い")
-    public void testNoneに染料は無い() {
-        assertNull(PortColor.NONE.toDye(), "塗っていない状態に対応する染料は存在しない");
-        assertSame(PortColor.NONE, PortColor.fromDye(null));
+    @DisplayName("items that are not dyes give null")
+    public void testNotADye() {
+        assertNull(PortColor.fromDyeOreNames(new ArrayList<>()));
+        assertNull(PortColor.fromDyeOreNames(Arrays.asList("dye", "ingotIron")));
+    }
+
+    @Test
+    @DisplayName("an item under several dye names takes the first in declaration order, as OKCore did")
+    public void testSeveralDyes() {
+        assertSame(PortColor.ORANGE, PortColor.fromDyeOreNames(Arrays.asList("dyeBlack", "dyeOrange")));
     }
 
     // ========== 描画用の色 ==========

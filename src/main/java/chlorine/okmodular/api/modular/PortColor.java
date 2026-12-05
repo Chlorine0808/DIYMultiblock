@@ -1,6 +1,11 @@
 package chlorine.okmodular.api.modular;
 
-import ruiseki.okcore.enums.EnumDye;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.List;
+
+import net.minecraft.item.ItemStack;
+import net.minecraftforge.oredict.OreDictionary;
 
 /**
  * A colour a player can put on a port, used to divide one machine's ports into
@@ -24,12 +29,11 @@ import ruiseki.okcore.enums.EnumDye;
  * which is how the Color Applicator clears a colour. Without that, a painted
  * port could never be unpainted with the same tool.
  *
- * <h2>OKCore's EnumDye is matched by name</h2>
+ * <h2>Dyes are matched by ore dictionary name</h2>
  *
- * {@link EnumDye}'s order belongs to OKCore and has changed between releases, so
- * each colour holds its dye constant and nothing here reads the dye's ordinal.
- * Getting the pairing wrong swaps colours rather than failing, which is why it is
- * pinned by a test.
+ * Each colour holds its {@code dyeXxx} ore name, so no outside enum order is
+ * involved. Getting the pairing wrong swaps colours rather than failing, which is
+ * why it is pinned by a test.
  *
  * <h2>Adding or renaming</h2>
  *
@@ -40,22 +44,22 @@ import ruiseki.okcore.enums.EnumDye;
 public enum PortColor {
 
     // spotless:off
-    WHITE      (0xF0F0F0, EnumDye.WHITE),
-    ORANGE     (0xEB8844, EnumDye.ORANGE),
-    MAGENTA    (0xC354CD, EnumDye.MAGENTA),
-    LIGHT_BLUE (0x6689D3, EnumDye.LIGHT_BLUE),
-    YELLOW     (0xDECF2A, EnumDye.YELLOW),
-    LIME       (0x41CD34, EnumDye.LIME),
-    PINK       (0xD88198, EnumDye.PINK),
-    GRAY       (0x434343, EnumDye.GRAY),
-    LIGHT_GRAY (0xABABAB, EnumDye.LIGHT_GRAY),
-    CYAN       (0x287697, EnumDye.CYAN),
-    PURPLE     (0x7B2FBE, EnumDye.PURPLE),
-    BLUE       (0x253192, EnumDye.BLUE),
-    BROWN      (0x51301A, EnumDye.BROWN),
-    GREEN      (0x3B511A, EnumDye.GREEN),
-    RED        (0xB3312C, EnumDye.RED),
-    BLACK      (0x1E1B1B, EnumDye.BLACK),
+    WHITE      (0xF0F0F0, "dyeWhite"),
+    ORANGE     (0xEB8844, "dyeOrange"),
+    MAGENTA    (0xC354CD, "dyeMagenta"),
+    LIGHT_BLUE (0x6689D3, "dyeLightBlue"),
+    YELLOW     (0xDECF2A, "dyeYellow"),
+    LIME       (0x41CD34, "dyeLime"),
+    PINK       (0xD88198, "dyePink"),
+    GRAY       (0x434343, "dyeGray"),
+    LIGHT_GRAY (0xABABAB, "dyeLightGray"),
+    CYAN       (0x287697, "dyeCyan"),
+    PURPLE     (0x7B2FBE, "dyePurple"),
+    BLUE       (0x253192, "dyeBlue"),
+    BROWN      (0x51301A, "dyeBrown"),
+    GREEN      (0x3B511A, "dyeGreen"),
+    RED        (0xB3312C, "dyeRed"),
+    BLACK      (0x1E1B1B, "dyeBlack"),
 
     /** Not painted. Numbered to match {@code AEColor.Transparent}. */
     NONE       (0xFFFFFF, null);
@@ -68,11 +72,11 @@ public enum PortColor {
     private static final PortColor[] VALUES = values();
 
     private final int rgb;
-    private final EnumDye dye;
+    private final String dyeOreName;
 
-    PortColor(int rgb, EnumDye dye) {
+    PortColor(int rgb, String dyeOreName) {
         this.rgb = rgb;
-        this.dye = dye;
+        this.dyeOreName = dyeOreName;
     }
 
     /**
@@ -144,18 +148,31 @@ public enum PortColor {
         return NONE;
     }
 
-    /** The dye that produces this colour, or null for {@link #NONE}. */
-    public EnumDye toDye() {
-        return dye;
+    /** The ore dictionary name of the dye for this colour, or null for {@link #NONE}. */
+    public String getDyeOreName() {
+        return dyeOreName;
     }
 
-    /** The colour a dye produces. A null dye means {@link #NONE}. */
-    public static PortColor fromDye(EnumDye dye) {
-        if (dye == null) return NONE;
+    /**
+     * The colour a dye item applies, or null if the item is not a dye. An item under
+     * several dye names takes the first colour in declaration order.
+     */
+    public static PortColor fromDyeOreNames(Collection<String> oreNames) {
         for (PortColor color : VALUES) {
-            if (color.dye == dye) return color;
+            if (color.dyeOreName != null && oreNames.contains(color.dyeOreName)) return color;
         }
-        return NONE;
+        return null;
+    }
+
+    /** The colour a dye item applies, or null if the item is not a dye. */
+    public static PortColor fromDye(ItemStack stack) {
+        if (stack == null || stack.getItem() == null) return null;
+        int[] ids = OreDictionary.getOreIDs(stack);
+        List<String> names = new ArrayList<>(ids.length);
+        for (int id : ids) {
+            names.add(OreDictionary.getOreName(id));
+        }
+        return fromDyeOreNames(names);
     }
 
     public String getUnlocalizedName() {
