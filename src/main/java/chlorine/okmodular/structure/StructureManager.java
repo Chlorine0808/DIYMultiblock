@@ -14,7 +14,6 @@ import chlorine.okmodular.api.structure.io.StructureJsonReader;
 import chlorine.okmodular.api.structure.io.StructureJsonWriter;
 import chlorine.okmodular.api.structure.visitor.StructureValidationVisitor;
 import chlorine.okmodular.util.Logger;
-import ruiseki.okcore.json.JsonErrorCollector;
 
 /**
  * Main manager for the custom structure system.
@@ -125,8 +124,6 @@ public class StructureManager {
 
     public void notifyPlayerIfNeeded(EntityPlayer player) {
         errorCollector.notifyPlayer(player);
-        JsonErrorCollector.getInstance()
-            .notifyPlayer(player);
     }
 
     /**

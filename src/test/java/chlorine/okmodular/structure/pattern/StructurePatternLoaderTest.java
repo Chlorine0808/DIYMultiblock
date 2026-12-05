@@ -44,10 +44,9 @@ import org.junit.jupiter.api.io.TempDir;
  * なぜローダがエラーを溜めて返すのか
  * ============================================
  *
- * `StructureErrorCollector.collect` は OKCore の `JsonErrorCollector` へ流し、その先が
- * `OKCore.instance` を触る。**ゲーム外では null なので、報告した瞬間に NPE で落ちる**
- * （OKCore は D-2 で 1 行も変えない）。つまり収集器を直接呼ぶ設計だと、
- * **ローダの失敗経路がテストから一切触れない**。
+ * Returning the errors keeps the loader's failure paths testable without a running
+ * game. When this was written, the collector forwarded to OKCore's `JsonErrorCollector`,
+ * which threw outside the game; OK Modular no longer depends on OKCore.
  *
  * 溜めて呼び出し側に渡す形は `StructureValidationVisitor` が既に採っている形でもある。
  */

@@ -15,7 +15,6 @@ import chlorine.okmodular.api.recipe.core.IModularRecipe;
 import chlorine.okmodular.api.recipe.parser.JsonKeyRenames;
 import chlorine.okmodular.util.ErrorsFile;
 import chlorine.okmodular.util.Logger;
-import ruiseki.okcore.json.JsonErrorCollector;
 
 public class RecipeLoader {
 
@@ -88,12 +87,6 @@ public class RecipeLoader {
     }
 
     public void reload(File configDir) {
-        // Clear errors before reloading
-        JsonErrorCollector.getInstance()
-            .clear();
-        JsonErrorCollector.getInstance()
-            .setConfigDir(configDir);
-
         Logger.info("Reloading recipes...");
         // Warnings reset per reload, not per loadAll: at startup scanGroupNames has already
         // read the files, and loadAll resetting would make every old key warn a second time.

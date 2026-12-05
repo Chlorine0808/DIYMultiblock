@@ -17,7 +17,6 @@ import net.minecraft.util.EnumChatFormatting;
 
 import chlorine.okmodular.Reference;
 import chlorine.okmodular.util.Logger;
-import ruiseki.okcore.json.JsonErrorCollector;
 
 /**
  * Collector that gathers and reports structure-system errors.
@@ -52,12 +51,6 @@ public class StructureErrorCollector {
     public void collect(StructureException e) {
         errors.add(e);
         Logger.error("[Structure] " + e.getFormattedMessage());
-
-        // Also report to the unified JSON error collector
-        JsonErrorCollector.getInstance()
-            .collect(
-                "Structure-" + e.getType(),
-                e.getFormattedMessage() + (e.getFileName() != null ? " in " + e.getFileName() : ""));
 
         // Log the underlying cause when present
         if (e.getCause() != null) {

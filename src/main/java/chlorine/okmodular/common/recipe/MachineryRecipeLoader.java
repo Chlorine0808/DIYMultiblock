@@ -17,7 +17,6 @@ import chlorine.okmodular.api.recipe.parser.DecoratorParser;
 import chlorine.okmodular.api.recipe.parser.JsonKeyRenames;
 import chlorine.okmodular.api.recipe.parser.RecipeParserRegistry;
 import chlorine.okmodular.util.Logger;
-import ruiseki.okcore.json.JsonErrorCollector;
 import ruiseki.okcore.json.ParsingContext;
 
 /**
@@ -163,25 +162,10 @@ public class MachineryRecipeLoader {
         }
     }
 
-    /**
-     * Records a message with the JSON error collector without letting the report
-     * itself abort loading.
-     * <p>
-     * The collector logs through OKCore's mod instance, which only exists once FML
-     * has constructed it. Outside a running game — unit tests, standalone tooling —
-     * that call throws, and since these reports are made from inside a catch block,
-     * the throw would escape past it and kill the whole load. The message has
-     * already reached the log by the time we get here.
-     */
+    /** Records a message for recipes/errors.txt. The message has already reached the log. */
     private static void collectQuietly(String message) {
         RecipeLoader.getInstance()
             .recordError(message);
-        try {
-            JsonErrorCollector.getInstance()
-                .collect("MachineryRecipeLoader", message);
-        } catch (Throwable t) {
-            Logger.warn("Could not record the message in the JSON error collector: {}", t.toString());
-        }
     }
 
     /**
