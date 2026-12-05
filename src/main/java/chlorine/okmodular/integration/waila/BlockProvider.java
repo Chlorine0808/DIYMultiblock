@@ -23,12 +23,12 @@ import mcp.mobius.waila.api.IWailaRegistrar;
  * <b>This half went missing when the machinery became its own mod.</b> The split brought
  * across {@code IWaila*InfoProvider} and {@code WailaUtils}, and around fifteen blocks
  * implement {@code getWailaInfo} against them - but the class that registers with WAILA and
- * calls those methods stayed behind in the parent. Nothing in this mod or in OKCore ever
+ * calls those methods stayed behind in the parent. Nothing in this mod ever
  * reached them, so every tooltip this mod meant to draw was simply absent. Not wrong: absent,
  * which is far harder to notice than wrong.
  * <p>
- * OKCore ships a provider of its own, and it does not help: it registers for
- * {@code ruiseki.okcore.addon.waila.IWailaBlockInfoProvider}, a different type from the one
+ * OKCore, which this mod used to depend on, shipped a provider of its own that did not help:
+ * it registered for OKCore's own {@code IWailaBlockInfoProvider}, a different type from the one
  * these blocks implement, and WAILA matches providers by class. Two interfaces with the same
  * simple name in different packages answer separately - {@code PortWailaOverrideTest} was
  * green the whole time, holding {@code super} calls in code nobody called.

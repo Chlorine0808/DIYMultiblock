@@ -321,7 +321,6 @@ public class ItemWrench extends ItemOK implements IToolHammer {
         return IPortType.SUPPORTED_TYPES[0];
     }
 
-    // ItemOK.registerIcons prefixes the OKCore domain; register under okmodular instead
     @Override
     public void registerIcons(IIconRegister register) {
         itemIcon = register

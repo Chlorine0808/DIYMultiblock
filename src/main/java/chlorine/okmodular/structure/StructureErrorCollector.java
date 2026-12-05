@@ -114,7 +114,7 @@ public class StructureErrorCollector {
         try (PrintWriter writer = new PrintWriter(new FileWriter(errorsFile))) {
             SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
 
-            writer.println("=== OKCore Structure Errors ===");
+            writer.println("=== OKModular Structure Errors ===");
             writer.println("Generated: " + sdf.format(new Date()));
             writer.println("Error count: " + errors.size());
             writer.println();
@@ -174,7 +174,7 @@ public class StructureErrorCollector {
         // Header
         player.addChatMessage(
             new ChatComponentText(
-                EnumChatFormatting.RED + "[OKCore] "
+                EnumChatFormatting.RED + "[OKModular] "
                     + EnumChatFormatting.YELLOW
                     + "Structure config has "
                     + errors.size()

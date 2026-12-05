@@ -6,7 +6,7 @@ import chlorine.okmodular.core.tileentity.ISidedIO;
 /**
  * A modular port that participates in recipe execution. Recipe visitation,
  * sided IO and sided textures are machinery-specific, so they live here
- * rather than on OKCore's IModularPort.
+ * rather than on IModularPort.
  */
 public interface IVisitablePort extends IModularPort, ISidedIO, ISidedTexture {
 
