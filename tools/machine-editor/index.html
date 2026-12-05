@@ -1,0 +1,1208 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>OKModular 機械エディタ（試作）</title>
+<style>
+:root {
+  --bg: #f6f3ec; --panel: #fffdf8; --line: #d9d2c3; --ink: #2b2a27; --mute: #7a7466;
+  --teal: #1f7a74; --ochre: #b7791f; --err: #b3261e; --warn: #a15c00; --ok: #2e7d32;
+}
+* { box-sizing: border-box; }
+body { margin: 0; font: 13px/1.5 "Segoe UI", "Yu Gothic UI", sans-serif; color: var(--ink); background: var(--bg); }
+header { display: flex; gap: 8px; align-items: center; padding: 6px 12px; background: #2b2a27; color: #f6f3ec; }
+header h1 { font-size: 14px; margin: 0 12px 0 0; font-weight: 600; }
+header .sp { flex: 1; }
+header .note { color: #c9c2b2; font-size: 12px; }
+button { font: inherit; padding: 3px 9px; border: 1px solid var(--line); border-radius: 4px; background: #fff; color: var(--ink); cursor: pointer; }
+button:hover { border-color: var(--teal); }
+button.pri { background: var(--teal); color: #fff; border-color: var(--teal); }
+button.mini { padding: 0 6px; font-size: 12px; }
+button.del { color: var(--err); }
+header button { background: #44423c; color: #f6f3ec; border-color: #5c594f; }
+#app { display: grid; grid-template-columns: 250px 1fr 380px; height: calc(100vh - 38px); }
+aside, main, #preview { overflow: auto; }
+aside { border-right: 1px solid var(--line); background: var(--panel); padding: 8px; }
+main { padding: 12px 16px 60px; }
+#preview { border-left: 1px solid var(--line); background: var(--panel); display: flex; flex-direction: column; }
+.tree h3 { font-size: 12px; color: var(--mute); margin: 12px 0 4px; display: flex; justify-content: space-between; align-items: center; }
+.tree .file { margin: 6px 0 2px; font-size: 12px; color: var(--mute); display: flex; gap: 4px; align-items: center; }
+.tree .item { padding: 2px 6px 2px 14px; border-radius: 3px; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tree .item:hover { background: #efe9dc; }
+.tree .item.sel { background: var(--teal); color: #fff; }
+.badge { font-size: 10px; padding: 0 5px; border-radius: 8px; background: #efe9dc; color: var(--mute); }
+.badge.cap { background: #f5e3c3; color: #7a4f0c; }
+.dirty { color: var(--ochre); }
+section.card { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; margin: 0 0 12px; }
+section.card > h2 { font-size: 13px; margin: 0 0 8px; display: flex; gap: 8px; align-items: center; }
+section.card > h2 .hint { font-weight: normal; color: var(--mute); font-size: 12px; }
+.grid2 { display: grid; grid-template-columns: 130px 1fr; gap: 5px 10px; align-items: center; }
+.grid2 > label { color: var(--mute); text-align: right; }
+input, select, textarea { font: inherit; padding: 2px 5px; border: 1px solid var(--line); border-radius: 3px; background: #fff; color: var(--ink); }
+input:focus, select:focus, textarea:focus { outline: 2px solid #9fd3cd; border-color: var(--teal); }
+textarea { width: 100%; font-family: Consolas, monospace; font-size: 12px; }
+input.expr { font-family: Consolas, monospace; width: 260px; }
+.exprwrap { display: inline-flex; gap: 6px; align-items: center; position: relative; }
+.st { font-size: 11px; white-space: nowrap; }
+.st.ok { color: var(--ok); } .st.warn { color: var(--warn); } .st.err { color: var(--err); }
+.ioc { border: 1px solid var(--line); border-left: 4px solid var(--teal); border-radius: 4px; padding: 6px 8px; margin: 6px 0; background: #fff; display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; }
+.ioc.out { border-left-color: var(--ochre); }
+.ioc .f { display: inline-flex; gap: 4px; align-items: center; }
+.ioc .f > span:first-child { color: var(--mute); font-size: 12px; }
+.ioc .tail { margin-left: auto; display: flex; gap: 4px; }
+.ioc .extra { width: 100%; font-size: 11px; color: var(--mute); }
+.cols { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.row { display: flex; gap: 6px; align-items: center; margin: 4px 0; flex-wrap: wrap; }
+.mute { color: var(--mute); }
+.small { font-size: 12px; }
+/* shape editor */
+.shape { display: grid; grid-template-columns: auto 1fr; gap: 14px; }
+.layers { display: flex; flex-direction: column; gap: 3px; min-width: 120px; }
+.layers .ly { padding: 2px 6px; border: 1px solid var(--line); border-radius: 3px; cursor: pointer; background: #fff; display: flex; justify-content: space-between; }
+.layers .ly.sel { border-color: var(--teal); background: #e3f1ef; }
+.palette { display: flex; flex-wrap: wrap; gap: 4px; margin: 6px 0; }
+.palette .sw { min-width: 30px; height: 26px; border: 2px solid transparent; border-radius: 4px; cursor: pointer; font: 600 13px Consolas, monospace; display: flex; align-items: center; justify-content: center; padding: 0 5px; }
+.palette .sw.sel { border-color: var(--ink); }
+table.paint { border-collapse: collapse; user-select: none; }
+table.paint td { width: 26px; height: 26px; border: 1px solid #cfc8b8; text-align: center; font: 600 12px Consolas, monospace; cursor: crosshair; }
+canvas.iso { background: #ebe6da; border-radius: 6px; border: 1px solid var(--line); }
+.map { display: grid; grid-template-columns: 40px 110px 1fr 24px; gap: 6px; align-items: start; padding: 6px 0; border-top: 1px dashed var(--line); }
+.map .sym { font: 600 16px Consolas, monospace; width: 32px; height: 28px; border-radius: 4px; display: flex; align-items: center; justify-content: center; }
+.probs { margin: 0; padding-left: 18px; }
+.probs li.err { color: var(--err); } .probs li.warn { color: var(--warn); } .probs li.info { color: var(--mute); }
+#preview .bar { display: flex; gap: 6px; padding: 8px; border-bottom: 1px solid var(--line); align-items: center; flex-wrap: wrap; }
+#preview pre { margin: 0; padding: 8px 10px; font: 12px/1.45 Consolas, monospace; white-space: pre; flex: 1; overflow: auto; }
+.nei { background: #c6c6c6; border: 2px solid #555; border-radius: 3px; padding: 8px; font: 12px Consolas, monospace; color: #222; }
+.nei .slot { display: inline-block; background: #8b8b8b; color: #fff; padding: 1px 5px; margin: 2px; border-radius: 2px; }
+.nei .arrow { font-size: 18px; margin: 0 8px; }
+.ac { position: absolute; top: 100%; left: 0; z-index: 10; background: #fff; border: 1px solid var(--teal); border-radius: 3px; box-shadow: 0 3px 10px #0002; min-width: 260px; max-height: 220px; overflow: auto; }
+.ac div { padding: 2px 8px; font: 12px Consolas, monospace; cursor: pointer; display: flex; justify-content: space-between; gap: 12px; }
+.ac div.on { background: #e3f1ef; }
+.ac div span { color: var(--mute); font-family: "Segoe UI", sans-serif; }
+.help { font-size: 12px; color: var(--mute); background: #efe9dc; border-radius: 4px; padding: 6px 8px; margin: 8px 0; }
+.toast { position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); background: #2b2a27; color: #fff; padding: 6px 14px; border-radius: 4px; opacity: 0; transition: opacity .2s; pointer-events: none; }
+.toast.on { opacity: 1; }
+</style>
+</head>
+<body>
+<header>
+  <h1>OKModular 機械エディタ <span class="note">試作</span></h1>
+  <button id="b-open" title="config/okmodular を選ぶ（Chrome / Edge）">フォルダを開く</button>
+  <button id="b-reload" title="開いたフォルダを読み直す（ゲームで capture → save した後に）">再読込</button>
+  <button id="b-files">JSON を読む</button>
+  <button id="b-items" title="1 行 1 ID のテキスト，または ID の配列の JSON">アイテム一覧を読む</button>
+  <button id="b-sample">サンプル</button>
+  <span class="sp"></span>
+  <span class="note" id="dir-note">フォルダ未選択</span>
+  <button id="b-saveall">全部保存</button>
+</header>
+<div id="app">
+  <aside><div class="tree" id="tree"></div></aside>
+  <main id="editor"></main>
+  <section id="preview">
+    <div class="bar">
+      <b id="pv-title">JSON</b>
+      <span class="sp" style="flex:1"></span>
+      <button id="b-copy">コピー</button>
+      <button id="b-dl">ダウンロード</button>
+      <button id="b-save" class="pri">保存</button>
+    </div>
+    <div class="bar small">
+      <label><input type="radio" name="pvmode" value="obj" checked> 選んだ物だけ</label>
+      <label><input type="radio" name="pvmode" value="file"> ファイル全体</label>
+    </div>
+    <pre id="pv"></pre>
+  </section>
+</div>
+<input type="file" id="f-json" accept=".json" multiple hidden>
+<input type="file" id="f-items" accept=".txt,.json" hidden>
+<datalist id="dl-items"></datalist>
+<datalist id="dl-patterns"></datalist>
+<div class="toast" id="toast"></div>
+
+<script>
+'use strict';
+// ---------------------------------------------------------------- reference data (docs/jp)
+const RESERVED = { Q: 'コントローラ', _: '空気（必須）', ' ': '任意（判定しない）' };
+const PORT_TYPES = ['itemInput', 'itemOutput', 'fluidInput', 'fluidOutput', 'energyInput', 'energyOutput',
+  'manaInput', 'manaOutput', 'gasInput', 'gasOutput', 'essentiaInput', 'essentiaOutput', 'visInput', 'visOutput', 'redstoneOutput'];
+const IO_TYPES = ['item', 'ore', 'fluid', 'gas', 'energy', 'mana', 'essentia', 'vis', 'symbol', 'structure'];
+const IO_LABEL = { item: 'アイテム', ore: '鉱石辞書', fluid: '液体', gas: 'ガス', energy: 'エネルギー', mana: 'マナ',
+  essentia: 'エッセンチア', vis: 'ヴィス', symbol: 'ブロック', structure: '配置' };
+const DYE = ['white', 'orange', 'magenta', 'light_blue', 'yellow', 'lime', 'pink', 'gray', 'silver', 'cyan', 'purple', 'blue', 'brown', 'green', 'red', 'black'];
+
+const VAR_DESC = {
+  day: '経過日数', time: '時刻 0-23999', tick: 'ワールド総 tick', moon_phase: '月齢 0-7', x: 'X 座標', y: 'Y 座標', z: 'Z 座標',
+  cell_x: 'パターン内のずれ', cell_y: 'パターン内のずれ', cell_z: 'パターン内のずれ', dimension: 'ディメンション ID',
+  is_day: '昼なら 1', is_night: '夜なら 1', is_raining: '雨なら 1', is_thundering: '雷雨なら 1', temp: 'バイオーム温度', humidity: 'バイオーム湿度',
+  light: '明るさ 0-15', light_block: 'ブロック光', light_sky: '空の光', can_see_sky: '空が見えるか', can_see_void: '真下が奈落か',
+  recipe_tick: 'レシピ開始からの tick', progress_tick: '進捗の生 tick', redstone_signal: '受けている赤石強度', random_seed: '評価シード',
+  world_seed: 'ワールドシード', facing: '向き 0-5', pi: 'π', e: 'ネイピア数',
+  tier: '機械の Tier', is_running: '稼働中なら 1', is_waiting: '出力待ちなら 1', redstone: '出している赤石強度の最大',
+  timeplaced: '設置からの tick', timecontinue: '連続稼働 tick', batch: 'バッチサイズ', speed_multi: '速度倍率', energy_multi: 'エネルギー倍率',
+  progress: '進行度 0-1', recipe_count: '処理したレシピ数', recipe_types_count: '処理したレシピの種類数', energy_per_tick: '1 tick の消費',
+  energy_p: 'エネルギー充填率', fluid_p: '液体充填率', mana_p: 'マナ充填率', power: 'energy の別名', power_p: 'energy_p の別名',
+};
+const VARS = new Set(['day', 'total_days', 'time', 'tick', 'moon', 'moon_phase', 'x', 'y', 'z', 'cell_x', 'cell_y', 'cell_z', 'dimension',
+  'is_day', 'is_night', 'is_raining', 'is_thundering', 'temp', 'humidity', 'light', 'light_block', 'light_sky', 'can_see_sky', 'can_see_void',
+  'recipe_tick', 'progress_tick', 'redstone_signal', 'random_seed', 'world_seed', 'facing', 'pi', 'e',
+  'power', 'power_p', 'energy_per_tick', 'recipe_count', 'count_recipe', 'recipe_types_count', 'count_recipe_type', 'progress', 'progress_percent',
+  'tier', 'is_running', 'is_waiting', 'redstone', 'timeplaced', 'timecontinue', 'batch', 'speed_multi', 'energy_multi']);
+const FUNCS = new Set(['abs', 'sqrt', 'cbrt', 'pow', 'min', 'max', 'sin', 'cos', 'tan', 'asin', 'acos', 'atan', 'atan2', 'rad', 'deg',
+  'floor', 'ceil', 'ceiling', 'round', 'clamp', 'sign', 'exp', 'log', 'ln', 'log10', 'fact', 'tetrate', 'perm', 'npr', 'permu', 'permutation',
+  'combi', 'ncr', 'combination', 'random', 'noise', 'chance', 'can_see_sky', 'can_see_void', 'count_blocks', 'var', 'nbt', 'has_nbt',
+  'item_slot', 'item_slot_in', 'item_slot_out', 'item_slot_empty', 'essentia', 'vis']);
+for (const k of ['item', 'fluid', 'gas', 'energy', 'mana', 'essentia', 'vis']) {
+  for (const s of ['', '_stored', '_total', '_max', '_capacity', '_f', '_free', '_space', '_p', '_percent']) VARS.add(k + s);
+  VARS.add('total_' + k); VARS.add('total_' + k + '_max'); VARS.add('total_' + k + '_capacity');
+  if (['item', 'fluid', 'gas'].includes(k)) for (const s of ['', '_in', '_out', '_f_in', '_f_out', '_f']) { VARS.add(k + s); FUNCS.add(k + s); }
+}
+const COMPLETIONS = [...[...VARS].map(w => ({ w, d: VAR_DESC[w] || '' })), ...[...FUNCS].map(w => ({ w: w + '(', d: '関数' }))]
+  .sort((a, b) => a.w.localeCompare(b.w));
+
+const BUILTIN_ITEMS = ['minecraft:cobblestone', 'minecraft:stone', 'minecraft:gravel', 'minecraft:sand', 'minecraft:glass', 'minecraft:iron_ore',
+  'minecraft:gold_ore', 'minecraft:coal', 'minecraft:iron_ingot', 'minecraft:gold_ingot', 'minecraft:diamond', 'minecraft:redstone',
+  'minecraft:flint', 'minecraft:furnace', 'minecraft:obsidian', 'minecraft:netherrack', 'minecraft:paper', 'minecraft:lava', 'minecraft:water',
+  ...[0, 1, 2, 3, 4, 5].map(m => 'okmodular:casing_plain:' + m), 'okmodular:casing_plain:*', 'okmodular:casing_reinforced:0', 'okmodular:casing_vented:0',
+  'okmodular:casing_circuitry:0', 'okmodular:modular_item_input:*', 'okmodular:modular_item_output:*', 'okmodular:modular_energy_input:*',
+  'okmodular:modular_fluid_input:*', 'okmodular:modular_fluid_output:*', 'okmodular:modular_redstone_output:*', 'okmodular:dust:26', 'okmodular:plate', 'okmodular:gear', 'okmodular:ingot'];
+
+// ---------------------------------------------------------------- state
+// file: { path, kind: 'structure'|'recipe', data, single?, handle?, dirty, captured }
+const S = { files: [], sel: null, dir: null, root: null, items: new Set(BUILTIN_ITEMS), patterns: new Set(), rot: 0, layer: 0, brush: 'C', painting: false };
+window.addEventListener('mouseup', () => { S.painting = false; });
+
+// ---------------------------------------------------------------- dom helpers
+const $ = (s, r = document) => r.querySelector(s);
+function h(tag, props, ...kids) {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(props || {})) {
+    if (v == null || v === false) continue;
+    if (k === 'class') el.className = v;
+    else if (k === 'style') el.style.cssText = v;
+    else if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
+    else if (k === 'value') el.value = v;
+    else if (k === 'checked') el.checked = v;
+    else el.setAttribute(k, v === true ? '' : v);
+  }
+  for (const c of kids.flat(9)) if (c != null && c !== false) el.append(c instanceof Node ? c : document.createTextNode(String(c)));
+  return el;
+}
+function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('on'), 1800); }
+function setKey(o, k, v) { if (v === undefined || v === '' || v === null) delete o[k]; else o[k] = v; }
+function numOrStr(v) { const t = String(v).trim(); if (t === '') return undefined; return /^-?\d+(\.\d+)?$/.test(t) ? Number(t) : t; }
+function symColor(c) {
+  if (c === 'Q') return '#d4a017';
+  if (c === '_') return '#cfd8dc';
+  if (c === ' ') return '#ffffff';
+  const hue = (c.charCodeAt(0) * 47) % 360;
+  return `hsl(${hue} 45% 62%)`;
+}
+function curFile() { return S.sel ? S.files[S.sel.fi] : null; }
+function curObj() {
+  const f = curFile(); if (!f) return null;
+  return f.kind === 'structure' ? f.data[S.sel.i] : f.data.recipes[S.sel.i];
+}
+function changed(opt = {}) {
+  const f = curFile(); if (f) f.dirty = true;
+  renderTree(); renderPreview(); renderProblems();
+  if (opt.editor) renderEditor();
+}
+
+// ---------------------------------------------------------------- expression check
+const OPS = ['^^', '==', '!=', '<=', '>=', '&&', '||', '+=', '-=', '*=', '/=', '+', '-', '*', '/', '%', '^', '<', '>', '!', '?', ':', '=', '(', ')', '{', '}', ','];
+class ExprError extends Error { constructor(m, p) { super(m); this.pos = p; } }
+function tokenize(s) {
+  const t = []; let i = 0, m;
+  while (i < s.length) {
+    const c = s[i], rest = s.slice(i);
+    if (/\s/.test(c)) { i++; continue; }
+    if ((m = /^(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?[isbLlfFdD]?/.exec(rest))) { t.push({ k: 'num', v: m[0], p: i }); i += m[0].length; continue; }
+    if ((m = /^[A-Za-z_][A-Za-z0-9_]*(\.[A-Za-z_][A-Za-z0-9_]*)*/.exec(rest))) { t.push({ k: 'id', v: m[0], p: i }); i += m[0].length; continue; }
+    if (c === "'" || c === '"') { const j = s.indexOf(c, i + 1); if (j < 0) throw new ExprError('文字列が閉じていない', i); t.push({ k: 'str', v: s.slice(i + 1, j), p: i }); i = j + 1; continue; }
+    const op = OPS.find(o => s.startsWith(o, i));
+    if (op) { t.push({ k: 'op', v: op, p: i }); i += op.length; continue; }
+    throw new ExprError(`使えない文字「${c}」`, i);
+  }
+  return t;
+}
+function parseExpr(src, mode) {
+  const toks = tokenize(src); let i = 0; const unknown = new Set();
+  const is = v => toks[i] && toks[i].k === 'op' && toks[i].v === v;
+  const pos = () => (toks[i] ? toks[i].p : src.length);
+  const expect = v => { if (!is(v)) throw new ExprError(`「${v}」が要る`, pos()); i++; };
+  function primary() {
+    const t = toks[i++];
+    if (!t) throw new ExprError('式が途中で終わっている', src.length);
+    if (t.k === 'num' || t.k === 'str') return { k: t.k };
+    if (t.k === 'id') {
+      if (is('(')) {
+        i++;
+        if (!is(')')) { do { ternary(); } while (is(',') && ++i); }
+        expect(')');
+        if (!FUNCS.has(t.v)) unknown.add(t.v + '()');
+        return { k: 'call', name: t.v };
+      }
+      if (!VARS.has(t.v) && !/^tier\.\w+$/.test(t.v) && t.v !== 'true' && t.v !== 'false') unknown.add(t.v);
+      return { k: 'var' };
+    }
+    if (t.k === 'op' && (t.v === '(' || t.v === '{')) { ternary(); expect(t.v === '(' ? ')' : '}'); return { k: 'group' }; }
+    throw new ExprError(`ここに「${t.v}」は置けない`, t.p);
+  }
+  function unary() { if (is('-') || is('+') || is('!')) { i++; return unary(); } return power(); }
+  function power() { primary(); if (is('^') || is('^^')) { i++; unary(); } }
+  function bin(sub, ops) { return () => { sub(); while (toks[i] && toks[i].k === 'op' && ops.includes(toks[i].v)) { i++; sub(); } }; }
+  const mul = bin(unary, ['*', '/', '%']);
+  const add = bin(mul, ['+', '-']);
+  const cmp = bin(add, ['<', '>', '<=', '>=', '==', '!=']);
+  const and = bin(cmp, ['&&']);
+  const or = bin(and, ['||']);
+  function ternary() { or(); if (is('?')) { i++; ternary(); expect(':'); ternary(); } }
+  if (mode === 'action') {
+    const lhs = primary();
+    if (lhs.k !== 'call' || !['var', 'nbt'].includes(lhs.name)) throw new ExprError('左辺は var(\'名前\') か nbt(\'キー\')', 0);
+    if (!['=', '+=', '-=', '*=', '/='].some(is)) throw new ExprError('代入（= += -= *= /=）が要る', pos());
+    i++;
+  }
+  ternary();
+  if (i < toks.length) {
+    if (is('=')) throw new ExprError('比較は ==（= は代入）', pos());
+    throw new ExprError(`余分な「${toks[i].v}」`, pos());
+  }
+  return { unknown: [...unknown] };
+}
+function checkExpr(src, mode) {
+  const s = String(src ?? '').trim();
+  if (s === '') return { level: '', msg: '' };
+  if (mode !== 'action' && /^-?\d+(\.\d+)?$/.test(s)) return { level: '', msg: '' };
+  try {
+    const r = parseExpr(s, mode);
+    if (r.unknown.length) return { level: 'warn', msg: '⚠ 知らない名前: ' + r.unknown.join(', '), detail: 'docs に無い名前．打ち間違いでなければ無視してよい' };
+    return { level: 'ok', msg: '式 ✓' };
+  } catch (e) {
+    if (e instanceof ExprError) return { level: 'err', msg: `✕ ${e.message}（${e.pos + 1} 文字目）` };
+    throw e;
+  }
+}
+
+// ---------------------------------------------------------------- autocomplete for expression inputs
+function attachComplete(inp) {
+  let box = null, list = [], on = 0;
+  const close = () => { if (box) box.remove(); box = null; };
+  const word = () => { const m = /[A-Za-z_][\w.]*$/.exec(inp.value.slice(0, inp.selectionStart)); return m ? m[0] : ''; };
+  const apply = c => {
+    const w = word(), p = inp.selectionStart;
+    inp.value = inp.value.slice(0, p - w.length) + c.w + inp.value.slice(p);
+    const np = p - w.length + c.w.length; inp.setSelectionRange(np, np);
+    close(); inp.dispatchEvent(new Event('input'));
+  };
+  const show = () => {
+    const w = word(); close();
+    if (w.length < 1) return;
+    list = COMPLETIONS.filter(c => c.w.startsWith(w) && c.w !== w).slice(0, 10);
+    if (!list.length) return;
+    on = 0;
+    box = h('div', { class: 'ac' }, list.map((c, k) => h('div', { class: k === 0 ? 'on' : '', onmousedown: e => { e.preventDefault(); apply(c); } }, c.w, h('span', null, c.d))));
+    inp.parentElement.append(box);
+  };
+  inp.addEventListener('input', e => { if (e.isTrusted) show(); });
+  inp.addEventListener('blur', close);
+  inp.addEventListener('keydown', e => {
+    if (!box) return;
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault(); on = (on + (e.key === 'ArrowDown' ? 1 : list.length - 1)) % list.length;
+      [...box.children].forEach((d, k) => d.classList.toggle('on', k === on));
+    } else if (e.key === 'Enter' || e.key === 'Tab') { e.preventDefault(); apply(list[on]); }
+    else if (e.key === 'Escape') close();
+  });
+}
+
+// ---------------------------------------------------------------- field builders
+function textField(o, k, opt = {}) {
+  return h('input', { value: o[k] ?? '', placeholder: opt.ph || '', list: opt.list, style: opt.w ? `width:${opt.w}px` : null,
+    oninput: e => { setKey(o, k, opt.num ? numOrStr(e.target.value) : (e.target.value || undefined)); changed(); } });
+}
+function selectField(o, k, options, opt = {}) {
+  const cur = o[k] === undefined ? '' : String(o[k]);
+  return h('select', { onchange: e => { const v = e.target.value; setKey(o, k, opt.num ? numOrStr(v) : (v || undefined)); changed(opt); } },
+    options.map(([v, l]) => h('option', { value: v, selected: String(v) === cur }, l ?? v)));
+}
+function boolField(o, k, label, onVal = true) {
+  return h('label', { class: 'f' }, h('input', { type: 'checkbox', checked: o[k] === onVal, onchange: e => { setKey(o, k, e.target.checked ? onVal : undefined); changed(); } }), label);
+}
+function exprField(o, k, opt = {}) {
+  const inp = h('input', { class: 'expr', value: o[k] ?? '', placeholder: opt.ph || '', style: opt.w ? `width:${opt.w}px` : null });
+  const st = h('span', { class: 'st' });
+  const check = () => { const r = checkExpr(inp.value, opt.mode); st.className = 'st ' + r.level; st.textContent = r.msg; st.title = r.detail || ''; };
+  inp.addEventListener('input', () => { setKey(o, k, opt.raw ? (inp.value || undefined) : numOrStr(inp.value)); check(); changed(); });
+  attachComplete(inp); check();
+  return h('span', { class: 'exprwrap' }, inp, st);
+}
+// a key that holds one expression string or an array of them
+function exprListField(o, k, mode, ph) {
+  const wasString = typeof o[k] === 'string';
+  const arr = o[k] == null ? [] : Array.isArray(o[k]) ? [...o[k]] : [o[k]];
+  const box = h('div');
+  const sync = () => { if (!arr.length) delete o[k]; else o[k] = arr.length === 1 && wasString ? arr[0] : [...arr]; changed(); };
+  const draw = () => {
+    box.replaceChildren(...arr.map((_, j) => {
+      const holder = { v: arr[j] };
+      const f = exprField(holder, 'v', { mode, raw: true, ph, w: 330 });
+      f.querySelector('input').addEventListener('input', () => { arr[j] = holder.v ?? ''; sync(); });
+      return h('div', { class: 'row' }, f, h('button', { class: 'mini del', onclick: () => { arr.splice(j, 1); sync(); draw(); } }, '×'));
+    }), h('button', { class: 'mini', onclick: () => { arr.push(''); draw(); } }, '+ 追加'));
+  };
+  draw();
+  return box;
+}
+function rawJsonField(get, set, rows = 4) {
+  const ta = h('textarea', { rows, value: JSON.stringify(get(), null, 2) });
+  const st = h('div', { class: 'st small' });
+  ta.addEventListener('input', () => {
+    try { set(JSON.parse(ta.value)); st.className = 'st ok small'; st.textContent = 'JSON ✓'; changed(); }
+    catch (e) { st.className = 'st err small'; st.textContent = '✕ ' + e.message; }
+  });
+  return h('div', null, ta, st);
+}
+
+// ---------------------------------------------------------------- structure helpers
+function getRows(layer) { return Array.isArray(layer) ? layer : (layer && layer.rows) || []; }
+function setRows(st, li, rows) { const l = st.layers[li]; if (Array.isArray(l)) st.layers[li] = rows; else l.rows = rows; }
+function dims(st) {
+  let W = 0, D = 0;
+  for (const l of st.layers || []) { const r = getRows(l); D = Math.max(D, r.length); for (const row of r) W = Math.max(W, row.length); }
+  return [W, D];
+}
+function allStructures() { return S.files.filter(f => f.kind === 'structure').flatMap(f => f.data); }
+function defaultMappings() { const d = allStructures().find(s => s.name === 'default'); return (d && d.mappings) || {}; }
+function groupsOf(st) { const g = st.recipeGroup; return g == null ? [] : Array.isArray(g) ? g : [g]; }
+function structuresForGroup(group) { return allStructures().filter(s => groupsOf(s).includes(group)); }
+function symbolsForGroup(group) {
+  const set = new Set(['Q', '_']);
+  for (const st of structuresForGroup(group)) { for (const l of st.layers || []) for (const r of getRows(l)) for (const c of r) if (c !== ' ') set.add(c); }
+  return [...set];
+}
+function componentsForGroup(group) {
+  const set = new Set();
+  for (const st of structuresForGroup(group)) {
+    for (const m of Object.values(st.mappings || {})) if (m && m.component) set.add(m.component);
+    for (const t of st.tierStructures || []) set.add(t.component || 'structure');
+  }
+  return [...set];
+}
+
+// ---------------------------------------------------------------- iso preview
+function drawIso(cv, st, rot, hi) {
+  const ctx = cv.getContext('2d');
+  const layers = (st.layers || []).map(getRows), n = layers.length;
+  const [W, D] = dims(st);
+  const cells = [];
+  layers.forEach((rows, li) => rows.forEach((row, z) => [...row].forEach((c, x) => { if (c !== ' ') cells.push({ x, y: n - 1 - li, z, c, li }); })));
+  const R = (x, z) => [[x, z], [D - 1 - z, x], [W - 1 - x, D - 1 - z], [z, W - 1 - x]][rot & 3];
+  for (const o of cells) [o.rx, o.rz] = R(o.x, o.z);
+  cells.sort((a, b) => (a.rx + a.rz) - (b.rx + b.rz) || a.y - b.y);
+  const span = Math.max(W, D) * 1.8 + n;
+  const s = Math.max(8, Math.min(34, (cv.width - 20) / Math.max(1, span)));
+  const P = (x, y, z) => [cv.width / 2 + (x - z) * s * 0.866, cv.height / 2 + (x + z) * s * 0.5 - y * s - (Math.max(W, D) * s * 0.5 - n * s * 0.5)];
+  ctx.clearRect(0, 0, cv.width, cv.height);
+  const poly = (pts, fill, alpha, stroke) => {
+    ctx.beginPath(); pts.forEach(([a, b], k) => (k ? ctx.lineTo(a, b) : ctx.moveTo(a, b))); ctx.closePath();
+    ctx.globalAlpha = alpha; if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+    ctx.strokeStyle = stroke || '#0004'; ctx.lineWidth = 1; ctx.stroke(); ctx.globalAlpha = 1;
+  };
+  for (const o of cells) {
+    const { rx: x, y, rz: z } = o;
+    const alpha = hi >= 0 && o.li !== hi ? 0.18 : 1;
+    if (o.c === '_') { poly([P(x, y + 1, z), P(x + 1, y + 1, z), P(x + 1, y + 1, z + 1), P(x, y + 1, z + 1)], null, alpha * 0.7, '#7a9aa6'); continue; }
+    const col = symColor(o.c);
+    poly([P(x, y + 1, z), P(x + 1, y + 1, z), P(x + 1, y + 1, z + 1), P(x, y + 1, z + 1)], col, alpha);
+    poly([P(x + 1, y + 1, z), P(x + 1, y + 1, z + 1), P(x + 1, y, z + 1), P(x + 1, y, z)], shade(col, 0.82), alpha);
+    poly([P(x, y + 1, z + 1), P(x + 1, y + 1, z + 1), P(x + 1, y, z + 1), P(x, y, z + 1)], shade(col, 0.66), alpha);
+    if (s >= 14 && alpha === 1) {
+      const [cx, cy] = P(x + 0.5, y + 1, z + 0.5);
+      ctx.fillStyle = '#0009'; ctx.font = `600 ${Math.round(s * 0.42)}px Consolas`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(o.c, cx, cy);
+    }
+  }
+}
+function shade(col, k) {
+  const m = /hsl\((\d+) (\d+)% (\d+)%\)/.exec(col);
+  if (m) return `hsl(${m[1]} ${m[2]}% ${Math.round(m[3] * k)}%)`;
+  const v = parseInt(col.slice(1), 16); const r = (v >> 16) & 255, g = (v >> 8) & 255, b = v & 255;
+  return `rgb(${r * k | 0},${g * k | 0},${b * k | 0})`;
+}
+
+// ---------------------------------------------------------------- tree
+function renderTree() {
+  const t = $('#tree'); t.replaceChildren();
+  const isSel = (fi, i) => S.sel && S.sel.fi === fi && S.sel.i === i;
+  const pick = (fi, i) => () => { S.sel = { fi, i }; S.layer = 0; renderAll(); };
+  t.append(h('h3', null, '構造体', h('button', { class: 'mini', onclick: newStructure }, '+ 新規')));
+  S.files.forEach((f, fi) => {
+    if (f.kind !== 'structure') return;
+    t.append(h('div', { class: 'file' }, f.dirty ? h('span', { class: 'dirty' }, '●') : null, f.path));
+    f.data.forEach((st, i) => t.append(h('div', { class: 'item' + (isSel(fi, i) ? ' sel' : ''), onclick: pick(fi, i) }, st.displayName || st.name || '(名前なし)')));
+  });
+  t.append(h('h3', null, 'レシピ', h('button', { class: 'mini', onclick: () => newRecipe() }, '+ 新規')));
+  S.files.forEach((f, fi) => {
+    if (f.kind !== 'recipe') return;
+    t.append(h('div', { class: 'file' }, f.dirty ? h('span', { class: 'dirty' }, '●') : null, f.path, f.captured ? h('span', { class: 'badge cap', title: 'ゲームの /okmodular recipe save が作ったファイル' }, 'capture') : null));
+    f.data.recipes.forEach((r, i) => t.append(h('div', { class: 'item' + (isSel(fi, i) ? ' sel' : ''), onclick: pick(fi, i) },
+      r.abstract ? h('span', { class: 'badge' }, '継承元') : null, ' ', r.name || r.registryName || `#${i + 1}`)));
+  });
+  t.append(h('div', { class: 'help' },
+    h('b', null, 'ゲームから取り込む（C）'), h('br'),
+    '1. 機械のポートに材料と成果物を入れる', h('br'),
+    '2. /okmodular recipe capture → save', h('br'),
+    '3. ここで「再読込」→ captured/ に出る', h('br'),
+    '4. 条件や式を足すなら「手書きファイルへ移す」'));
+}
+
+// ---------------------------------------------------------------- editor
+function renderEditor() {
+  const ed = $('#editor'); ed.replaceChildren();
+  const f = curFile();
+  if (!f) {
+    ed.append(h('section', { class: 'card' }, h('h2', null, 'はじめに'),
+      h('p', null, '左の一覧から構造体かレシピを選ぶ．「フォルダを開く」で config/okmodular を選ぶと，そのまま読み書きできる（Chrome / Edge）．'),
+      h('p', null, 'フォルダを開けないブラウザでは「JSON を読む」で読み込み，右の「コピー」か「ダウンロード」で持ち出す．'),
+      h('p', null, h('button', { class: 'pri', onclick: loadSample }, 'サンプルで試す'))));
+    return;
+  }
+  if (f.kind === 'structure') renderStructure(ed, f.data[S.sel.i]);
+  else renderRecipe(ed, f, f.data.recipes[S.sel.i]);
+}
+
+function problemsCard() { return h('section', { class: 'card', id: 'probs-card' }, h('h2', null, '確認'), h('ul', { class: 'probs', id: 'probs' })); }
+
+// ----- structure
+function renderStructure(ed, st) {
+  if (!st.layers) st.layers = [];
+  if (!st.mappings) st.mappings = {};
+  ed.append(problemsCard());
+  ed.append(h('section', { class: 'card' }, h('h2', null, '基本'), h('div', { class: 'grid2' },
+    h('label', null, 'name'), textField(st, 'name', { ph: '識別子（必須・一意）' }),
+    h('label', null, '表示名'), textField(st, 'displayName'),
+    h('label', null, 'レシピグループ'), h('input', { value: groupsOf(st).join(', '), placeholder: 'カンマ区切り',
+      oninput: e => { const g = e.target.value.split(',').map(s => s.trim()).filter(Boolean); setKey(st, 'recipeGroup', g.length ? g : undefined); changed(); } }),
+    h('label', null, '色'), h('span', { class: 'row' }, h('input', { type: 'color', value: st.tintColor || '#888888', oninput: e => { st.tintColor = e.target.value.toUpperCase(); changed(); } }),
+      h('button', { class: 'mini', onclick: () => { delete st.tintColor; changed({ editor: true }); } }, '外す')),
+    h('label', null, 'Tier'), textField(st, 'tier', { num: true, w: 60 }),
+    h('label', null, '向き'), selectField(st, 'defaultFacing', [['', '横（既定）'], ['UP'], ['DOWN']]),
+    h('label', null, '速度倍率'), exprField(st, 'speedMultiplier', { ph: '1.0 / 例: 1 + tier * 0.25' }),
+    h('label', null, 'エネルギー倍率'), exprField(st, 'energyMultiplier', { ph: '1.0' }),
+    h('label', null, 'バッチ最小・最大'), h('span', { class: 'row' }, exprField(st, 'batchMin', { ph: '1', w: 120 }), exprField(st, 'batchMax', { ph: '1', w: 160 })),
+    h('label', null, 'duration の評価'), selectField(st, 'durationPolicy', [['', 'onStart（既定）'], ['perTick', 'perTick（毎 tick）']]),
+  )));
+  const shapeCard = h('section', { class: 'card' });
+  ed.append(shapeCard); renderShape(shapeCard, st);
+  ed.append(mappingsCard(st));
+  ed.append(requirementsCard(st));
+  ed.append(portsCard(st));
+  ed.append(variablesCard(st));
+  ed.append(h('section', { class: 'card' }, h('h2', null, '稼働条件', h('span', { class: 'hint' }, 'conditions（試作では JSON のまま）')),
+    h('div', { class: 'grid2' }, h('label', null, '崩れたとき'), selectField(st, 'conditionPolicy', [['', 'pause（既定）'], ['abort', 'abort（材料は返らない）']])),
+    rawJsonField(() => st.conditions ?? [], v => setKey(st, 'conditions', Array.isArray(v) && !v.length ? undefined : v), 3)));
+}
+
+function renderShape(card, st) {
+  card.replaceChildren();
+  const n = st.layers.length;
+  if (S.layer >= n) S.layer = Math.max(0, n - 1);
+  const [W, D] = dims(st);
+  const symbols = ['Q', '_', ' ', ...Object.keys(st.mappings || {}).filter(c => !(c in RESERVED))];
+  if (!symbols.includes(S.brush)) S.brush = symbols[3] || 'Q';
+  const redraw = () => { renderShape(card, st); changed(); };
+
+  const resize = (w, d) => {
+    w = Math.max(1, w); d = Math.max(1, d);
+    st.layers.forEach((l, li) => {
+      const rows = getRows(l).map(r => r.padEnd(w, ' ').slice(0, w));
+      while (rows.length < d) rows.push(' '.repeat(w));
+      setRows(st, li, rows.slice(0, d));
+    });
+    redraw();
+  };
+  const addLayer = (at, copy) => {
+    const rows = copy && n ? [...getRows(st.layers[S.layer])] : Array.from({ length: Math.max(D, 1) }, () => ' '.repeat(Math.max(W, 1)));
+    const useObj = n === 0 || !Array.isArray(st.layers[0]);
+    st.layers.splice(at, 0, useObj ? { name: '', rows } : rows);
+    S.layer = at; redraw();
+  };
+
+  const layerList = h('div', { class: 'layers' },
+    h('div', { class: 'small mute' }, '層（上から下）'),
+    st.layers.map((l, li) => h('div', { class: 'ly' + (li === S.layer ? ' sel' : ''), onclick: () => { S.layer = li; renderShape(card, st); } },
+      h('span', null, (l && l.name) || `層 ${li + 1}`), h('span', { class: 'mute small' }, li === 0 ? '上' : li === n - 1 ? '下' : ''))),
+    h('div', { class: 'row' }, h('button', { class: 'mini', onclick: () => addLayer(S.layer, false), title: '選んだ層の上に追加' }, '+ 上'),
+      h('button', { class: 'mini', onclick: () => addLayer(n ? S.layer + 1 : 0, false), title: '選んだ層の下に追加' }, '+ 下')),
+    h('div', { class: 'row' }, h('button', { class: 'mini', onclick: () => addLayer(S.layer + 1, true) }, '複製'),
+      h('button', { class: 'mini del', onclick: () => { if (n) { st.layers.splice(S.layer, 1); redraw(); } } }, '削除')),
+    n && !Array.isArray(st.layers[S.layer]) ? h('div', null, h('span', { class: 'small mute' }, '層の名前'), h('br'),
+      h('input', { value: st.layers[S.layer].name || '', style: 'width:110px', oninput: e => { st.layers[S.layer].name = e.target.value; changed(); } })) : null,
+    h('div', { class: 'small mute', style: 'margin-top:8px' }, '広さ（横 × 奥）'),
+    h('div', { class: 'row' },
+      h('input', { type: 'number', min: 1, value: W || 3, style: 'width:48px', onchange: e => resize(+e.target.value, D || 3) }), '×',
+      h('input', { type: 'number', min: 1, value: D || 3, style: 'width:48px', onchange: e => resize(W || 3, +e.target.value) })),
+  );
+
+  const palette = h('div', { class: 'palette' }, symbols.map(c => h('div', {
+    class: 'sw' + (c === S.brush ? ' sel' : ''), style: `background:${symColor(c)}`, title: RESERVED[c] || describeMapping(st.mappings[c]),
+    onclick: () => { S.brush = c; renderShape(card, st); },
+  }, c === ' ' ? '·' : c)), h('button', { class: 'mini', onclick: () => { const c = nextSymbol(st); st.mappings[c] = ''; S.brush = c; changed({ editor: true }); } }, '+ 記号'));
+
+  const paint = (x, z, td) => {
+    const rows = [...getRows(st.layers[S.layer])];
+    const row = rows[z].padEnd(x + 1, ' ');
+    if (row[x] === S.brush) return;
+    rows[z] = row.slice(0, x) + S.brush + row.slice(x + 1);
+    setRows(st, S.layer, rows);
+    td.textContent = S.brush === ' ' ? '' : S.brush; td.style.background = symColor(S.brush);
+    drawIso(iso, st, S.rot, S.hi ? S.layer : -1); changed();
+  };
+  const rows = n ? getRows(st.layers[S.layer]) : [];
+  const table = h('table', { class: 'paint', oncontextmenu: e => e.preventDefault() },
+    rows.map((row, z) => h('tr', null, Array.from({ length: W }, (_, x) => {
+      const c = row[x] ?? ' ';
+      const td = h('td', { style: `background:${symColor(c)}` }, c === ' ' ? '' : c);
+      td.addEventListener('mousedown', e => {
+        if (e.button === 2) { S.brush = (getRows(st.layers[S.layer])[z][x] ?? ' '); renderShape(card, st); return; }
+        S.painting = true; paint(x, z, td);
+      });
+      td.addEventListener('mouseenter', () => { if (S.painting) paint(x, z, td); });
+      return td;
+    }))));
+
+  const iso = h('canvas', { class: 'iso', width: 340, height: 280 });
+  const isoBox = h('div', null, iso, h('div', { class: 'row' },
+    h('button', { class: 'mini', onclick: () => { S.rot = (S.rot + 1) & 3; drawIso(iso, st, S.rot, S.hi ? S.layer : -1); } }, '⟳ 回す'),
+    h('label', { class: 'small' }, h('input', { type: 'checkbox', checked: !!S.hi, onchange: e => { S.hi = e.target.checked; drawIso(iso, st, S.rot, S.hi ? S.layer : -1); } }), '選んだ層を強調')));
+
+  card.append(h('h2', null, '形', h('span', { class: 'hint' }, '左クリックで塗る・右クリックで色を拾う．Q はちょうど 1 個')),
+    h('div', { class: 'shape' }, layerList, h('div', null, palette,
+      h('div', { style: 'display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap' },
+        n ? table : h('div', { class: 'mute' }, '層がない．「+ 下」で作る'), isoBox))));
+  drawIso(iso, st, S.rot, S.hi ? S.layer : -1);
+}
+function nextSymbol(st) {
+  for (const c of 'ABCDEFGHIJKLMNOPRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789') if (!(c in st.mappings) && !(c in RESERVED)) return c;
+  return '#';
+}
+function describeMapping(m) {
+  if (m == null) return '（未定義）';
+  if (typeof m === 'string') return m || '（未入力）';
+  if (m.component) return `Tier 部品 ${m.component}`;
+  if (m.blocks) return `候補 ${m.blocks.length} 個`;
+  return JSON.stringify(m);
+}
+function mappingMode(m) { return typeof m === 'string' ? 'single' : m && m.component ? 'tier' : m && m.blocks ? 'cands' : 'raw'; }
+
+function mappingsCard(st) {
+  const card = h('section', { class: 'card' }, h('h2', null, 'マッピング', h('span', { class: 'hint' }, '記号 → ブロック．ID の :* はメタ問わず')));
+  const used = new Set(); for (const l of st.layers) for (const r of getRows(l)) for (const c of r) used.add(c);
+  for (const [c, m] of Object.entries(st.mappings)) {
+    const mode = mappingMode(m);
+    const body = h('div');
+    if (mode === 'single') body.append(h('input', { value: m, list: 'dl-items', style: 'width:320px', placeholder: 'modid:block:meta',
+      oninput: e => { st.mappings[c] = e.target.value; changed(); } }));
+    else if (mode === 'cands') {
+      const ids = m.blocks.map(b => (typeof b === 'string' ? b : b.id || '(id なし)'));
+      body.append(h('textarea', { rows: Math.max(2, ids.length), value: ids.join('\n'), placeholder: '1 行に 1 つ',
+        oninput: e => { m.blocks = e.target.value.split('\n').map(s => s.trim()).filter(Boolean); changed(); } }),
+        m.blocks.some(b => typeof b === 'object' && !b.id) ? h('div', { class: 'st err' }, '✕ id の無い候補は黙って消える') : null);
+    } else if (mode === 'tier') {
+      const tiers = m.tiers || (m.tiers = {});
+      body.append(h('div', { class: 'row' }, h('span', { class: 'mute small' }, '部品名'), textField(m, 'component', { w: 120 })),
+        h('textarea', { rows: Math.max(2, Object.keys(tiers).length), value: Object.entries(tiers).map(([id, t]) => `${id} = ${t}`).join('\n'),
+          placeholder: 'okmodular:glass:1 = 1',
+          oninput: e => {
+            const o = {};
+            for (const line of e.target.value.split('\n')) { const mm = /^\s*(\S+)\s*=\s*(\d+)\s*$/.exec(line); if (mm) o[mm[1]] = +mm[2]; }
+            m.tiers = o; changed();
+          } }));
+    } else body.append(rawJsonField(() => m, v => { st.mappings[c] = v; }, 3));
+    card.append(h('div', { class: 'map' },
+      h('div', { class: 'sym', style: `background:${symColor(c)}`, title: used.has(c) ? '' : '形で使っていない' }, c),
+      h('select', { onchange: e => {
+        const v = e.target.value, first = describeFirst(m);
+        st.mappings[c] = v === 'single' ? first : v === 'cands' ? { blocks: first ? [first] : [] } : v === 'tier' ? { component: '', tiers: first ? { [first]: 1 } : {} } : m;
+        changed({ editor: true });
+      } }, [['single', '単体'], ['cands', '候補から'], ['tier', 'Tier 部品'], ['raw', 'JSON']].map(([v, l]) => h('option', { value: v, selected: v === mode }, l))),
+      body,
+      h('button', { class: 'mini del', title: '記号を消す（形の中の記号はそのまま）', onclick: () => { delete st.mappings[c]; changed({ editor: true }); } }, '×')));
+  }
+  return card;
+}
+function describeFirst(m) {
+  if (typeof m === 'string') return m;
+  if (m && m.blocks && m.blocks[0]) return typeof m.blocks[0] === 'string' ? m.blocks[0] : m.blocks[0].id;
+  if (m && m.tiers) return Object.keys(m.tiers)[0] || '';
+  return '';
+}
+
+function requirementsCard(st) {
+  // edit as array; the object form is converted on first edit
+  const toArr = () => {
+    const r = st.requirements;
+    if (Array.isArray(r)) return r;
+    if (r && typeof r === 'object') return Object.entries(r).map(([type, v]) => (typeof v === 'number' ? { type, min: v } : { type, ...v }));
+    return [];
+  };
+  const arr = toArr();
+  const sync = () => { if (arr.length) st.requirements = arr; else delete st.requirements; changed(); };
+  return h('section', { class: 'card' }, h('h2', null, '必要なポート', h('span', { class: 'hint' }, 'requirements')),
+    arr.map((r, j) => h('div', { class: 'row' },
+      h('select', { onchange: e => { r.type = e.target.value; sync(); } }, PORT_TYPES.map(t => h('option', { value: t, selected: t === r.type }, t))),
+      h('span', { class: 'mute small' }, '最小'), h('input', { type: 'number', min: 0, value: r.min ?? '', style: 'width:56px', oninput: e => { setKey(r, 'min', numOrStr(e.target.value)); sync(); } }),
+      h('span', { class: 'mute small' }, '最大'), h('input', { type: 'number', min: 0, value: r.max ?? '', style: 'width:56px', oninput: e => { setKey(r, 'max', numOrStr(e.target.value)); sync(); } }),
+      h('button', { class: 'mini del', onclick: () => { arr.splice(j, 1); sync(); renderEditor(); } }, '×'))),
+    h('button', { class: 'mini', onclick: () => { arr.push({ type: 'itemInput', min: 1 }); sync(); renderEditor(); } }, '+ 追加'));
+}
+
+function portsCard(st) {
+  const syms = Object.keys(st.mappings).filter(c => !(c in RESERVED));
+  const lists = [['externalPorts', '外と繋げる'], ['inputOnly', '搬入固定'], ['outputOnly', '搬出固定'], ['bothOnly', '双方向固定']];
+  return h('section', { class: 'card' }, h('h2', null, '外部接続', h('span', { class: 'hint' }, '固定する記号は「外と繋げる」にも入れる')),
+    h('table', { class: 'small' }, h('tr', null, h('th'), lists.map(([, l]) => h('th', { style: 'padding:0 8px' }, l))),
+      syms.map(c => h('tr', null, h('td', null, h('b', null, c)), lists.map(([k]) => h('td', { style: 'text-align:center' },
+        h('input', { type: 'checkbox', checked: (st[k] || []).includes(c), onchange: e => {
+          const a = new Set(st[k] || []); e.target.checked ? a.add(c) : a.delete(c);
+          setKey(st, k, a.size ? [...a] : undefined); changed({ editor: true });
+        } })))))),
+    ['inputOnly', 'outputOnly', 'bothOnly'].some(k => (st[k] || []).some(c => !(st.externalPorts || []).includes(c)))
+      ? h('div', { class: 'st warn' }, '⚠ 固定した記号が「外と繋げる」に入っていない') : null);
+}
+
+function variablesCard(st) {
+  const vars = st.variables || {};
+  const card = h('section', { class: 'card' }, h('h2', null, '変数と赤石出力', h('span', { class: 'hint' }, "var('名前') で読み書き")));
+  card.append(h('div', { class: 'small mute' }, '変数（名前 = 初期値）'));
+  for (const [k, v] of Object.entries(vars)) card.append(h('div', { class: 'row' },
+    h('input', { value: k, style: 'width:120px', onchange: e => {
+      const nk = e.target.value.trim(); if (!/^[a-z][a-z0-9_]*$/.test(nk)) { toast('名前は英小文字・数字・_（先頭は英字）'); e.target.value = k; return; }
+      const o = {}; for (const [a, b] of Object.entries(st.variables)) o[a === k ? nk : a] = b; st.variables = o; changed({ editor: true });
+    } }), '=', h('input', { type: 'number', value: v, style: 'width:80px', oninput: e => { st.variables[k] = Number(e.target.value) || 0; changed(); } }),
+    h('button', { class: 'mini del', onclick: () => { delete st.variables[k]; if (!Object.keys(st.variables).length) delete st.variables; changed({ editor: true }); } }, '×')));
+  card.append(h('button', { class: 'mini', onclick: () => { st.variables = st.variables || {}; let n = 'v', i = 1; while (('v' + i) in st.variables) i++; st.variables[n + i] = 0; changed({ editor: true }); } }, '+ 変数'));
+
+  card.append(h('div', { class: 'small mute', style: 'margin-top:10px' }, 'periodic（数 tick ごとの代入．止まっている間も動く）'));
+  (st.periodic || []).forEach((p, j) => card.append(h('div', { class: 'ioc' },
+    h('span', { class: 'f' }, h('span', null, '間隔'), h('input', { type: 'number', min: 2, value: p.interval ?? 20, style: 'width:60px', oninput: e => { p.interval = Number(e.target.value) || 20; changed(); } }), 'tick'),
+    h('div', { style: 'width:100%' }, exprListField(p, 'actions', 'action', "var('heat') += 1")),
+    h('div', { class: 'tail' }, h('button', { class: 'mini del', onclick: () => { st.periodic.splice(j, 1); if (!st.periodic.length) delete st.periodic; changed({ editor: true }); } }, '×')))));
+  card.append(h('button', { class: 'mini', onclick: () => { (st.periodic = st.periodic || []).push({ interval: 20, actions: [] }); changed({ editor: true }); } }, '+ periodic'));
+
+  card.append(h('div', { class: 'small mute', style: 'margin-top:10px' }, 'redstoneOutputs（上から順に，当てはまる最初の 1 つを使う）'));
+  (st.redstoneOutputs || []).forEach((r, j) => card.append(h('div', { class: 'ioc out' },
+    h('span', { class: 'f' }, h('span', null, '強度'), exprField(r, 'signal', { raw: true, ph: 'is_running * 15', w: 220 })),
+    h('span', { class: 'f' }, h('span', null, 'index'), textField(r, 'index', { num: true, w: 50 })),
+    h('span', { class: 'f' }, h('span', null, '色'), selectField(r, 'color', [['', '指定なし'], ...DYE.map(d => [d])])),
+    boolField(r, 'strong', '強い信号'),
+    h('div', { class: 'tail' }, h('button', { class: 'mini del', onclick: () => { st.redstoneOutputs.splice(j, 1); if (!st.redstoneOutputs.length) delete st.redstoneOutputs; changed({ editor: true }); } }, '×')))));
+  card.append(h('button', { class: 'mini', onclick: () => { (st.redstoneOutputs = st.redstoneOutputs || []).push({ signal: '' }); changed({ editor: true }); } }, '+ 出力'));
+  return card;
+}
+
+// ----- recipe
+function ioType(o) {
+  if (o.type) return o.type === 'block' ? 'symbol' : o.type;
+  if ('pattern' in o) return 'structure';
+  return IO_TYPES.find(t => t in o) || 'item';
+}
+const IO_FIELDS = {
+  item: [['item', 'ID', 'item'], ['amount', '量', 'expr']],
+  ore: [['ore', '名前', 'text'], ['amount', '量', 'expr']],
+  fluid: [['fluid', '名前', 'text'], ['amount', 'mB', 'expr'], ['perTick', '', 'pertick']],
+  gas: [['gas', '名前', 'text'], ['amount', 'mB', 'expr'], ['perTick', '', 'pertick']],
+  energy: [['energy', '量', 'expr'], ['perTick', '', 'pertick']],
+  mana: [['mana', '量', 'expr'], ['perTick', '', 'pertick']],
+  essentia: [['essentia', 'アスペクト', 'text'], ['amount', '量', 'expr'], ['perTick', '', 'pertick']],
+  vis: [['vis', 'アスペクト', 'text'], ['amount', '量', 'expr'], ['perTick', '', 'pertick']],
+  symbol: [['symbol', '記号', 'symbol'], ['replace', '置換前', 'item'], ['block', 'ブロック', 'item'], ['amount', '最大個数', 'expr']],
+  structure: [['pattern', 'パターン', 'pattern'], ['symbol', '基準の記号', 'symbol'], ['amount', 'アンカー数', 'expr']],
+};
+const KNOWN_IO_KEYS = new Set(['type', 'item', 'ore', 'fluid', 'gas', 'energy', 'mana', 'essentia', 'vis', 'symbol', 'pattern', 'replace', 'block',
+  'amount', 'perTick', 'consume', 'optional', 'nbtMatch', 'nbt', 'weight', 'chance']);
+
+function ioCard(o, list, j, dir, group, onStructural) {
+  const t = ioType(o);
+  const card = h('div', { class: 'ioc' + (dir === 'out' ? ' out' : '') });
+  card.append(h('select', { onchange: e => {
+    const nt = e.target.value, amount = o.amount;
+    for (const k of Object.keys(o)) delete o[k];
+    if (nt === 'energy' || nt === 'mana') { o[nt] = 100; o.perTick = true; }
+    else if (nt === 'symbol') { o.symbol = symbolsForGroup(group).find(c => c !== 'Q' && c !== '_') || 'A'; }
+    else if (nt === 'structure') { o.type = 'structure'; o.pattern = ''; o.symbol = 'Q'; }
+    else { o[nt] = ''; o.amount = amount ?? (nt === 'fluid' || nt === 'gas' ? 1000 : 1); }
+    onStructural();
+  } }, IO_TYPES.map(k => h('option', { value: k, selected: k === t }, IO_LABEL[k]))));
+  for (const [k, label, kind] of IO_FIELDS[t]) {
+    let f;
+    if (kind === 'expr') f = exprField(o, k, { w: 130 });
+    else if (kind === 'item') f = textField(o, k, { list: 'dl-items', w: 230, ph: 'modid:name:meta' });
+    else if (kind === 'pattern') f = textField(o, k, { list: 'dl-patterns', w: 140 });
+    else if (kind === 'symbol') f = selectField(o, k, symbolsForGroup(group).map(c => [c, c + (RESERVED[c] ? ' ' + RESERVED[c] : '')]).concat(o[k] && !symbolsForGroup(group).includes(o[k]) ? [[o[k], o[k] + '（構造に無い）']] : []));
+    else if (kind === 'pertick') {
+      const mode = o.perTick === true ? 'tick' : typeof o.perTick === 'number' ? 'n' : '';
+      f = h('span', { class: 'row' }, h('select', { onchange: e => { const v = e.target.value; setKey(o, 'perTick', v === 'tick' ? true : v === 'n' ? 5 : undefined); onStructural(); } },
+        [['', '開始時に 1 回'], ['tick', '毎 tick'], ['n', 'n tick ごと']].map(([v, l]) => h('option', { value: v, selected: v === mode }, l))),
+        mode === 'n' ? textField(o, 'perTick', { num: true, w: 50 }) : null);
+    } else f = textField(o, k, { w: 140 });
+    card.append(h('span', { class: 'f' }, label ? h('span', null, label) : null, f));
+  }
+  if (dir === 'in' && !['symbol', 'structure', 'energy', 'mana'].includes(t)) card.append(boolField(o, 'consume', '触媒（消費しない）', false));
+  if (dir === 'in' && (t === 'symbol' || t === 'structure')) card.append(boolField(o, 'consume', '消費', true));
+  if (t === 'symbol' || t === 'structure') card.append(boolField(o, 'optional', '無くても可', true));
+  if (t === 'item') card.append(h('span', { class: 'f' }, h('span', null, 'NBT'), selectField(o, 'nbtMatch',
+    [['', '見ない'], ['exact', '完全一致'], ...(dir === 'in' ? [['none', 'NBT 無しだけ']] : [])], { editor: true })));
+  if (o.weight !== undefined) card.append(h('span', { class: 'f' }, h('span', null, '重み'), textField(o, 'weight', { num: true, w: 50 })));
+  card.append(h('div', { class: 'tail' },
+    h('button', { class: 'mini', title: '複製', onclick: () => { list.splice(j + 1, 0, JSON.parse(JSON.stringify(o))); onStructural(); } }, '⧉'),
+    h('button', { class: 'mini del', onclick: () => { list.splice(j, 1); onStructural(); } }, '×')));
+  if ((t === 'item' && (o.nbtMatch || o.nbt)) || (t === 'symbol' && dir === 'out' && o.nbt)) {
+    card.append(h('div', { style: 'width:100%' }, h('span', { class: 'mute small' }, 'NBT の代入'), exprListField(o, 'nbt', 'action', "nbt('display.Name') = 'Ticket'")));
+  }
+  const extra = Object.keys(o).filter(k => !KNOWN_IO_KEYS.has(k));
+  if (extra.length) card.append(h('div', { class: 'extra' }, 'フォームに無いキー（そのまま保存）: ' + extra.join(', ')));
+  return card;
+}
+
+function ioList(r, key, dir, group) {
+  const list = r[key] || [];
+  const box = h('div');
+  const redraw = () => { if (list.length) r[key] = list; else delete r[key]; changed({ editor: true }); };
+  box.append(...list.map((o, j) => ioCard(o, list, j, dir, group, redraw)));
+  box.append(h('div', { class: 'row' },
+    h('button', { class: 'mini', onclick: () => { list.push({ item: '', amount: 1 }); redraw(); } }, '+ アイテム'),
+    h('button', { class: 'mini', onclick: () => { list.push({ fluid: '', amount: 1000 }); redraw(); } }, '+ 液体'),
+    dir === 'in' ? h('button', { class: 'mini', onclick: () => { list.push({ energy: 100, perTick: true }); redraw(); } }, '+ エネルギー') : null));
+  return box;
+}
+
+function condKind(c) {
+  if (c && typeof c === 'object') {
+    const ks = Object.keys(c);
+    if (ks.length === 1 && ['expression', 'weather', 'dimension', 'biome', 'block'].includes(ks[0])) return ks[0];
+  }
+  return 'raw';
+}
+function conditionsCard(r) {
+  const arr = r.conditions == null ? [] : Array.isArray(r.conditions) ? r.conditions : [r.conditions];
+  const sync = () => { if (arr.length) r.conditions = arr; else delete r.conditions; };
+  const card = h('section', { class: 'card' }, h('h2', null, '条件', h('span', { class: 'hint' }, 'すべて満たすと動く．and / or / not は JSON で')));
+  arr.forEach((c, j) => {
+    const kind = condKind(c);
+    const row = h('div', { class: 'ioc' }, h('select', { onchange: e => {
+      const k = e.target.value;
+      arr[j] = k === 'raw' ? { and: [c] } : { [k]: k === 'dimension' ? 0 : k === 'weather' ? 'rain' : '' };
+      sync(); changed({ editor: true });
+    } }, [['expression', '式'], ['weather', '天候'], ['dimension', 'ディメンション'], ['biome', 'バイオーム'], ['block', 'ブロック'], ['raw', 'JSON']]
+      .map(([v, l]) => h('option', { value: v, selected: v === kind }, l))));
+    if (kind === 'expression') row.append(exprField(c, 'expression', { raw: true, ph: 'day % 28 == 0', w: 340 }));
+    else if (kind === 'weather') row.append(selectField(c, 'weather', [['rain', '雨'], ['thunder', '雷雨'], ['clear', '晴れ']]));
+    else if (kind === 'dimension') row.append(textField(c, 'dimension', { num: true, w: 60 }), h('span', { class: 'mute small' }, '0 = OW，-1 = ネザー，1 = End'));
+    else if (kind === 'biome') row.append(textField(c, 'biome', { w: 180, ph: 'Plains' }));
+    else if (kind === 'block') row.append(textField(c, 'block', { w: 220, list: 'dl-items' }), h('span', { class: 'mute small' }, '機械の設置座標'));
+    else row.append(h('div', { style: 'width:100%' }, rawJsonField(() => c, v => { arr[j] = v; sync(); }, 3)));
+    row.append(h('div', { class: 'tail' }, h('button', { class: 'mini del', onclick: () => { arr.splice(j, 1); sync(); changed({ editor: true }); } }, '×')));
+    card.append(row);
+  });
+  card.append(h('div', { class: 'row' },
+    h('button', { class: 'mini', onclick: () => { arr.push({ expression: '' }); sync(); changed({ editor: true }); } }, '+ 条件'),
+    h('span', { class: 'mute small' }, '崩れたとき'), selectField(r, 'conditionPolicy', [['', 'pause（既定）'], ['abort', 'abort']])));
+  return card;
+}
+
+function decoKind(d) {
+  if (d.type === 'weighted_random') return 'weighted_random';
+  if (d.bonus || d.type === 'bonus') return 'bonus';
+  if (Object.keys(d).length === 1 && 'chance' in d) return 'chance';
+  return 'raw';
+}
+function decoratorsCard(r, group) {
+  const arr = r.decorators || [];
+  const sync = () => { if (arr.length) r.decorators = arr; else delete r.decorators; changed({ editor: true }); };
+  const card = h('section', { class: 'card' }, h('h2', null, 'デコレータ', h('span', { class: 'hint' }, '確率・おまけ・抽選')));
+  arr.forEach((d, j) => {
+    const kind = decoKind(d);
+    const row = h('div', { class: 'ioc out' }, h('b', null, { chance: '成功確率', bonus: 'おまけ', weighted_random: '重み付き抽選', raw: 'その他（JSON）' }[kind]));
+    if (kind === 'chance') row.append(exprField(d, 'chance', { ph: '0.5', w: 160 }), h('span', { class: 'mute small' }, '外れると出力なし'));
+    else if (kind === 'bonus') {
+      const b = d.bonus || d;
+      row.append(h('span', { class: 'f' }, h('span', null, '確率'), exprField(b, 'chance', { ph: '0.1', w: 140 })));
+      if (!b.outputs) b.outputs = [];
+      row.append(h('div', { style: 'width:100%' }, ioList(b, 'outputs', 'out', group)));
+    } else if (kind === 'weighted_random') {
+      row.append(h('span', { class: 'f' }, h('span', null, '回数'), textField(d, 'rolls', { num: true, w: 50, ph: '1' })));
+      const outs = d.outputs || (d.outputs = []);
+      const box = h('div', { style: 'width:100%' });
+      const total = outs.reduce((s, o) => s + (Number(o.weight) || 1), 0);
+      outs.forEach((o, k) => {
+        if (o.weight === undefined) o.weight = 1;
+        box.append(ioCard(o, outs, k, 'out', group, () => changed({ editor: true })));
+        box.lastChild.append(h('span', { class: 'mute small' }, `${((Number(o.weight) || 1) / total * 100).toFixed(1)} %`));
+      });
+      box.append(h('button', { class: 'mini', onclick: () => { outs.push({ weight: 1, item: '', amount: 1 }); changed({ editor: true }); } }, '+ 候補'));
+      row.append(box);
+    } else row.append(h('div', { style: 'width:100%' }, rawJsonField(() => d, v => { arr[j] = v; }, 4)));
+    row.append(h('div', { class: 'tail' }, h('button', { class: 'mini del', onclick: () => { arr.splice(j, 1); sync(); } }, '×')));
+    card.append(row);
+  });
+  card.append(h('div', { class: 'row' },
+    h('button', { class: 'mini', onclick: () => { arr.push({ chance: 0.5 }); sync(); } }, '+ 成功確率'),
+    h('button', { class: 'mini', onclick: () => { arr.push({ bonus: { chance: 0.1, outputs: [{ item: '', amount: 1 }] } }); sync(); } }, '+ おまけ'),
+    h('button', { class: 'mini', onclick: () => { arr.push({ type: 'weighted_random', outputs: [{ weight: 70, item: '', amount: 1 }, { weight: 30, item: '', amount: 1 }] }); sync(); } }, '+ 重み付き抽選'),
+    h('button', { class: 'mini', onclick: () => { arr.push({ type: 'requirement', condition: '' }); sync(); } }, '+ その他')));
+  return card;
+}
+
+function tiersCard(r, group) {
+  const tiers = r.tiers || {};
+  const comps = componentsForGroup(group);
+  const card = h('section', { class: 'card' }, h('h2', null, '要求 Tier', h('span', { class: 'hint' }, '部品ごと．構造体のマッピングの component')));
+  for (const [k, v] of Object.entries(tiers)) card.append(h('div', { class: 'row' },
+    h('b', null, k), comps.includes(k) ? null : h('span', { class: 'st warn' }, '⚠ この部品は構造体に無い'),
+    h('input', { type: 'number', min: 0, value: v, style: 'width:60px', oninput: e => { r.tiers[k] = Number(e.target.value) || 0; changed(); } }),
+    h('button', { class: 'mini del', onclick: () => { delete r.tiers[k]; if (!Object.keys(r.tiers).length) delete r.tiers; changed({ editor: true }); } }, '×')));
+  const free = comps.filter(c => !(c in tiers));
+  card.append(free.length ? h('div', { class: 'row' }, free.map(c => h('button', { class: 'mini', onclick: () => { (r.tiers = r.tiers || {})[c] = 1; changed({ editor: true }); } }, '+ ' + c)))
+    : h('div', { class: 'mute small' }, comps.length ? '' : 'この機械に Tier 部品は無い'));
+  return card;
+}
+
+function neiCard(r) {
+  const label = o => {
+    const t = ioType(o);
+    const amt = o.amount != null ? ` ×${o.amount}` : '';
+    const pt = o.perTick === true ? '/t' : typeof o.perTick === 'number' ? `/${o.perTick}t` : '';
+    if (t === 'energy') return `⚡ ${o.energy}${pt}`;
+    if (t === 'mana') return `✦ ${o.mana}${pt}`;
+    if (t === 'symbol') return `▣ ${o.symbol}${o.block ? '→' + o.block : ''}`;
+    if (t === 'structure') return `▦ ${o.pattern}`;
+    const name = String(o[t] ?? '').replace(/^minecraft:/, '');
+    return `${name || '?'}${amt}${pt}${o.consume === false ? '（触媒）' : ''}`;
+  };
+  const extra = [];
+  for (const d of r.decorators || []) {
+    const k = decoKind(d);
+    if (k === 'chance') extra.push(`成功率 ${d.chance}`);
+    if (k === 'bonus') { const b = d.bonus || d; extra.push(`${b.chance} の確率で ${(b.outputs || []).map(label).join(', ')}`); }
+    if (k === 'weighted_random') extra.push('抽選: ' + (d.outputs || []).map(o => `${label(o)} (${o.weight ?? 1})`).join(' / '));
+  }
+  return h('section', { class: 'card' }, h('h2', null, 'NEI での見え方（だいたい）'),
+    h('div', { class: 'nei' }, (r.inputs || []).map(o => h('span', { class: 'slot' }, label(o))), h('span', { class: 'arrow' }, '➜'),
+      (r.outputs || []).map(o => h('span', { class: 'slot' }, label(o))),
+      h('div', { style: 'margin-top:4px' }, `作業量 ${r.duration ?? '?'}`, r.tiers ? `　Tier ${JSON.stringify(r.tiers)}` : ''),
+      extra.map(e => h('div', null, e))));
+}
+
+function renderRecipe(ed, f, r) {
+  const group = f.data.group || '';
+  if (f.captured) ed.append(h('section', { class: 'card', style: 'border-color:#e2c27f;background:#fdf6e7' },
+    h('h2', null, 'キャプチャで作ったファイル'),
+    h('div', { class: 'small' }, 'ゲームの /okmodular recipe save はこのファイル全体を書き直す．条件や式を足すなら，手書きのファイルへ移してから直す．'),
+    h('div', { class: 'row' }, h('button', { class: 'pri', onclick: () => moveToHandFile(f, r) }, `手書きファイル recipes/${safeName(group)}.json へ移す`))));
+  ed.append(problemsCard());
+  ed.append(neiCard(r));
+  const parents = f.data.recipes.filter(x => x.abstract && x !== r && x.registryName).map(x => [x.registryName]);
+  if (r.parent && !parents.some(([p]) => p === r.parent)) parents.push([r.parent, r.parent + '（別ファイル）']);
+  ed.append(h('section', { class: 'card' }, h('h2', null, '基本'), h('div', { class: 'grid2' },
+    h('label', null, 'グループ'), h('span', null, h('input', { value: group, oninput: e => { f.data.group = e.target.value; changed(); } }),
+      structuresForGroup(group).length ? h('span', { class: 'mute small' }, '　' + structuresForGroup(group).map(s => s.displayName || s.name).join(', ') + ' で動く') : null),
+    h('label', null, '表示名'), textField(r, 'name'),
+    h('label', null, 'registryName'), textField(r, 'registryName', { ph: '継承で参照する名前' }),
+    h('label', null, '作業量 duration'), exprField(r, 'duration', { ph: '100 / 例: 200 - tier * 20' }),
+    h('label', null, '優先度'), textField(r, 'priority', { num: true, w: 60 }),
+    h('label', null, '継承元'), selectField(r, 'parent', [['', 'なし'], ...parents], { editor: true }),
+    h('label', null, ''), boolField(r, 'abstract', '継承専用（これ自体は動かない）'),
+  )));
+  ed.append(h('div', { class: 'cols' },
+    h('section', { class: 'card' }, h('h2', null, '入力'), ioList(r, 'inputs', 'in', group)),
+    h('section', { class: 'card' }, h('h2', null, '出力'), ioList(r, 'outputs', 'out', group))));
+  ed.append(conditionsCard(r));
+  ed.append(decoratorsCard(r, group));
+  ed.append(tiersCard(r, group));
+  ed.append(h('section', { class: 'card' }, h('h2', null, '変数の代入', h('span', { class: 'hint' }, '構造体の variables で宣言した名前だけ')),
+    h('div', { class: 'cols' }, h('div', null, h('div', { class: 'mute small' }, 'onStart（開始後）'), exprListField(r, 'onStart', 'action', "var('heat') += 10")),
+      h('div', null, h('div', { class: 'mute small' }, 'onComplete（出力の後）'), exprListField(r, 'onComplete', 'action', "var('runs') += 1")))));
+  ed.append(h('div', { class: 'row' },
+    h('button', { onclick: () => { f.data.recipes.splice(S.sel.i + 1, 0, cloneRecipe(r, f)); S.sel.i++; changed({ editor: true }); } }, 'このレシピを複製'),
+    h('button', { class: 'del', onclick: () => { if (!confirm('このレシピを消す？')) return; f.data.recipes.splice(S.sel.i, 1); S.sel = f.data.recipes.length ? { fi: S.sel.fi, i: Math.max(0, S.sel.i - 1) } : null; changed({ editor: true }); } }, '削除')));
+}
+function cloneRecipe(r, f) {
+  const c = JSON.parse(JSON.stringify(r));
+  if (c.registryName) { let n = 2; while (f.data.recipes.some(x => x.registryName === `${r.registryName}_${n}`)) n++; c.registryName = `${r.registryName}_${n}`; }
+  return c;
+}
+function safeName(g) { const s = String(g).replace(/[^A-Za-z0-9_.-]/g, '_'); return /^(con|nul|prn|aux|com\d|lpt\d|\.|\.\.)$/i.test(s) ? '_' + s : s; }
+
+function moveToHandFile(f, r) {
+  const group = f.data.group;
+  const path = `recipes/${safeName(group)}.json`;
+  let target = S.files.find(x => x.kind === 'recipe' && !x.captured && x.data.group === group);
+  if (!target) { target = { path, kind: 'recipe', data: { group, recipes: [] }, dirty: true }; S.files.push(target); }
+  f.data.recipes.splice(f.data.recipes.indexOf(r), 1); f.dirty = true;
+  target.data.recipes.push(r); target.dirty = true;
+  S.sel = { fi: S.files.indexOf(target), i: target.data.recipes.length - 1 };
+  toast(`${target.path} へ移した（両方のファイルを保存する）`);
+  renderAll();
+}
+
+// ---------------------------------------------------------------- problems
+function renderProblems() {
+  const ul = $('#probs'); if (!ul) return;
+  const f = curFile(), o = curObj(); const out = [];
+  const add = (lv, m) => out.push([lv, m]);
+  if (f.kind === 'structure') {
+    if (!o.name) add('err', 'name が空');
+    const names = allStructures().filter(s => s.name === o.name);
+    if (o.name && names.length > 1) add('err', `name「${o.name}」が重複`);
+    let q = 0; const used = new Set();
+    (o.layers || []).forEach((l, li) => {
+      const rows = getRows(l);
+      if (new Set(rows.map(r => r.length)).size > 1) add('warn', `層 ${li + 1} の行の長さがそろっていない`);
+      for (const r of rows) for (const c of r) { if (c === 'Q') q++; used.add(c); }
+    });
+    if (o.name !== 'default') {
+      if (q === 0) add('err', 'コントローラ Q が無い');
+      if (q > 1) add('err', `Q が ${q} 個（1 個だけ）`);
+    }
+    const dm = defaultMappings();
+    for (const c of used) if (!(c in RESERVED) && !(c in (o.mappings || {})) && !(c in dm)) add('err', `記号 ${c} にマッピングが無い`);
+    for (const [c, m] of Object.entries(o.mappings || {})) {
+      if (!used.has(c) && o.name !== 'default') add('info', `記号 ${c} は形で使っていない`);
+      if (m === '') add('err', `記号 ${c} のブロックが空`);
+      if (m && m.tiers && !m.component) add('warn', `記号 ${c}: Tier 部品に component が無い`);
+    }
+    for (const g of groupsOf(o)) if (!S.files.some(x => x.kind === 'recipe' && x.data.group === g)) add('info', `グループ ${g} のレシピがまだ無い`);
+  } else {
+    const group = f.data.group;
+    if (!structuresForGroup(group).length) add('warn', `グループ ${group} を受け持つ構造体が無い`);
+    if (!o.abstract && !o.parent) {
+      if (o.duration == null) add('warn', 'duration が無い');
+      if (!(o.outputs || []).length && !(o.decorators || []).length) add('warn', '出力が無い');
+    }
+    const syms = symbolsForGroup(group);
+    for (const io of [...(o.inputs || []), ...(o.outputs || [])]) {
+      const t = ioType(io);
+      if ((t === 'symbol' || t === 'structure') && io.symbol != null && !syms.includes(io.symbol)) add('err', `記号 ${io.symbol} は構造体に無い`);
+      if (['item', 'ore', 'fluid', 'gas'].includes(t) && !io[t]) add('err', `${IO_LABEL[t]}の名前が空`);
+      if (t === 'item' && io.nbt && !io.nbtMatch) add('warn', 'NBT を書いたが照合が「見ない」（素のアイテムも通る）');
+    }
+    if (o.registryName) {
+      const dup = S.files.filter(x => x.kind === 'recipe').flatMap(x => x.data.recipes).filter(x => x.registryName === o.registryName);
+      if (dup.length > 1) add('err', `registryName「${o.registryName}」が重複`);
+    }
+    const vars = new Set(structuresForGroup(group).flatMap(s => Object.keys(s.variables || {})));
+    const src = JSON.stringify([o.onStart, o.onComplete, o.inputs, o.outputs, o.conditions, o.duration, o.decorators]);
+    for (const m of src.matchAll(/var\(\\?['"]([a-z0-9_]+)\\?['"]\)/g)) if (!vars.has(m[1])) add('warn', `変数 ${m[1]} を宣言した構造体が無い（0 として読まれる）`);
+  }
+  const errs = document.querySelectorAll('#editor .st.err').length;
+  if (errs) add('err', `式または JSON のエラー ${errs} 件（赤字の欄）`);
+  const seen = new Set();
+  ul.replaceChildren(...(out.length ? out.filter(([, m]) => !seen.has(m) && seen.add(m)).map(([lv, m]) => h('li', { class: lv }, m)) : [h('li', { class: 'info' }, '問題なし')]));
+}
+
+// ---------------------------------------------------------------- preview / io
+function fileText(f) {
+  const data = f.kind === 'structure' && f.single && f.data.length === 1 ? f.data[0] : f.data;
+  return JSON.stringify(data, null, 2) + '\n';
+}
+function renderPreview() {
+  const f = curFile();
+  const mode = document.querySelector('input[name=pvmode]:checked').value;
+  $('#pv-title').textContent = f ? f.path : 'JSON';
+  $('#pv').textContent = !f ? '' : mode === 'file' ? fileText(f) : JSON.stringify(curObj(), null, 2);
+  $('#b-save').disabled = !f || !S.root;
+}
+function renderAll() { renderTree(); renderEditor(); renderPreview(); renderProblems(); }
+
+function addFile(path, json, handle) {
+  const captured = /(^|\/)captured\//.test(path);
+  let f;
+  if (/(^|\/)recipes\//.test(path) || (json && !Array.isArray(json) && Array.isArray(json.recipes))) {
+    if (Array.isArray(json)) json = { group: '', recipes: json };
+    if (!json.group && json.machine) { json.group = json.machine; delete json.machine; }
+    json.recipes = json.recipes || [];
+    f = { path, kind: 'recipe', data: json, handle, dirty: false, captured };
+  } else if (/(^|\/)structure_io\//.test(path)) {
+    for (const p of [].concat(json)) if (p && p.name) S.patterns.add(p.name);
+    S.patterns.add(path.split('/').pop().replace(/\.json$/, ''));
+    return;
+  } else {
+    f = { path, kind: 'structure', data: Array.isArray(json) ? json : [json], single: !Array.isArray(json), handle, dirty: false };
+  }
+  const old = S.files.findIndex(x => x.path === path);
+  if (old >= 0) S.files[old] = f; else S.files.push(f);
+}
+function refreshLists() {
+  $('#dl-items').replaceChildren(...[...S.items].sort().map(v => h('option', { value: v })));
+  $('#dl-patterns').replaceChildren(...[...S.patterns].sort().map(v => h('option', { value: v })));
+}
+
+async function openFolder() {
+  if (!window.showDirectoryPicker) { toast('このブラウザはフォルダを開けない．「JSON を読む」を使う'); return; }
+  try { S.dir = await showDirectoryPicker({ mode: 'readwrite', id: 'okmodular-config' }); }
+  catch { return; }
+  await readFolder();
+}
+async function readFolder() {
+  if (!S.dir) { toast('先にフォルダを開く'); return; }
+  let root = S.dir;
+  try { root = await S.dir.getDirectoryHandle('okmodular'); } catch { /* the user picked okmodular itself */ }
+  S.root = root;
+  const keepSel = S.sel && curFile() ? { path: curFile().path, i: S.sel.i } : null;
+  S.files = []; S.patterns = new Set();
+  let n = 0, bad = [];
+  const walk = async (dir, prefix) => {
+    for await (const [name, hd] of dir.entries()) {
+      const p = prefix + name;
+      if (hd.kind === 'directory') { if (prefix || ['structures', 'recipes', 'structure_io'].includes(name)) await walk(hd, p + '/'); continue; }
+      if (!name.endsWith('.json') || !prefix) continue;
+      try { addFile(p, JSON.parse(await (await hd.getFile()).text()), hd); n++; }
+      catch (e) { bad.push(p); }
+    }
+  };
+  await walk(root, '');
+  S.files.sort((a, b) => a.path.localeCompare(b.path));
+  $('#dir-note').textContent = `${root.name}/ を編集中（${n} ファイル）`;
+  if (keepSel) { const fi = S.files.findIndex(x => x.path === keepSel.path); S.sel = fi >= 0 ? { fi, i: Math.min(keepSel.i, (S.files[fi].kind === 'structure' ? S.files[fi].data : S.files[fi].data.recipes).length - 1) } : null; }
+  else S.sel = null;
+  refreshLists(); renderAll();
+  toast(bad.length ? `読めないファイル: ${bad.join(', ')}` : `${n} ファイル読んだ`);
+}
+async function saveFile(f) {
+  if (!S.root) return false;
+  if (!f.handle) {
+    const parts = f.path.split('/'); let d = S.root;
+    for (const p of parts.slice(0, -1)) d = await d.getDirectoryHandle(p, { create: true });
+    f.handle = await d.getFileHandle(parts.at(-1), { create: true });
+  }
+  const w = await f.handle.createWritable(); await w.write(fileText(f)); await w.close();
+  f.dirty = false; return true;
+}
+
+function newStructure() {
+  let f = S.files.find(x => x.kind === 'structure' && x.path === 'structures/new_machines.json');
+  if (!f) { f = { path: 'structures/new_machines.json', kind: 'structure', data: [], dirty: true }; S.files.push(f); }
+  let i = 1; while (allStructures().some(s => s.name === 'NewMachine' + i)) i++;
+  f.data.push({ name: 'NewMachine' + i, displayName: 'New Machine ' + i, recipeGroup: ['NewMachine' + i],
+    layers: [{ name: 'top', rows: ['CCC', 'CCC', 'CCC'] }, { name: 'middle', rows: ['CCC', 'C C', 'CQC'] }, { name: 'bottom', rows: ['CCC', 'CCC', 'CCC'] }],
+    mappings: { C: 'okmodular:casing_plain:*' }, requirements: [{ type: 'itemInput', min: 1 }, { type: 'itemOutput', min: 1 }] });
+  f.dirty = true; S.sel = { fi: S.files.indexOf(f), i: f.data.length - 1 }; S.layer = 0; renderAll();
+}
+function newRecipe() {
+  let f = curFile();
+  if (!f || f.kind !== 'recipe') {
+    const st = f && f.kind === 'structure' ? curObj() : allStructures()[0];
+    const group = st ? groupsOf(st)[0] || st.name : 'default';
+    f = S.files.find(x => x.kind === 'recipe' && !x.captured && x.data.group === group);
+    if (!f) { f = { path: `recipes/${safeName(group)}.json`, kind: 'recipe', data: { group, recipes: [] }, dirty: true }; S.files.push(f); }
+  }
+  f.data.recipes.push({ name: 'New Recipe', duration: 100, inputs: [{ item: '', amount: 1 }], outputs: [{ item: '', amount: 1 }] });
+  f.dirty = true; S.sel = { fi: S.files.indexOf(f), i: f.data.recipes.length - 1 }; renderAll();
+}
+
+// ---------------------------------------------------------------- sample
+function loadSample() {
+  S.files = []; S.dir = null; S.root = null; S.patterns = new Set(['altar_core']);
+  $('#dir-note').textContent = 'サンプル（保存はコピーかダウンロード）';
+  addFile('structures/pressurized_crusher.json', [{
+    name: 'PressurizedCrusher', displayName: 'Pressurized Crusher', recipeGroup: ['PressurizedCrusher'], tintColor: '#8E5B3C',
+    layers: [{ name: 'top', rows: ['CCC', 'CCC', 'CCC'] }, { name: 'middle', rows: ['PPP', 'P P', 'PQP'] }, { name: 'bottom', rows: ['CCC', 'CCC', 'CCC'] }],
+    mappings: {
+      C: { component: 'casing', tiers: { 'okmodular:casing_plain:0': 1, 'okmodular:casing_plain:1': 2, 'okmodular:casing_plain:2': 3 } },
+      P: { blocks: ['okmodular:casing_plain:*', 'okmodular:modular_item_input:*', 'okmodular:modular_item_output:*', 'okmodular:modular_energy_input:*'] },
+    },
+    requirements: [{ type: 'itemInput', min: 1 }, { type: 'itemOutput', min: 1 }, { type: 'energyInput', min: 1 }],
+    speedMultiplier: 'tier',
+  }]);
+  addFile('structures/heated_smelter.json', {
+    name: 'HeatedSmelter', displayName: 'Heated Smelter', recipeGroup: ['HeatedSmelter'], tintColor: '#C0532B',
+    layers: [{ name: 'top', rows: ['BBB', 'BRB', 'BBB'] }, { name: 'middle', rows: ['BGB', 'G_G', 'BQB'] }, { name: 'bottom', rows: ['BPB', 'PPP', 'BPB'] }],
+    mappings: {
+      B: 'okmodular:casing_reinforced:0',
+      G: { component: 'glass', tiers: { 'minecraft:glass': 1, 'okmodular:glass:1': 2 } },
+      P: { blocks: ['okmodular:casing_reinforced:0', 'okmodular:modular_item_input:*', 'okmodular:modular_item_output:*', 'okmodular:modular_energy_input:*', 'okmodular:modular_redstone_output:*'] },
+      R: 'okmodular:modular_redstone_output:*',
+    },
+    requirements: [{ type: 'itemInput', min: 1 }, { type: 'itemOutput', min: 1 }, { type: 'energyInput', min: 1 }],
+    speedMultiplier: "1 + var('heat') / 100",
+    variables: { heat: 0, runs: 0 },
+    periodic: [{ interval: 20, actions: ["var('heat') = max(0, var('heat') - 1)"] }],
+    redstoneOutputs: [{ signal: "var('heat') > 80 ? 15 : 0", color: 'red' }, { signal: 'is_running * 15' }],
+    externalPorts: ['P'],
+  });
+  addFile('recipes/pressurized_crusher.json', { group: 'PressurizedCrusher', recipes: [
+    { registryName: 'crusher_cobblestone', name: 'Cobblestone to Gravel', duration: 40,
+      inputs: [{ item: 'minecraft:cobblestone', amount: 1 }, { energy: 16, perTick: true }], outputs: [{ item: 'minecraft:gravel', amount: 1 }] },
+    { registryName: 'crusher_iron_ore', name: 'Iron Ore to Dust', duration: 80,
+      inputs: [{ item: 'minecraft:iron_ore', amount: 1 }, { energy: 32, perTick: true }], outputs: [{ item: 'okmodular:dust:26', amount: 2 }],
+      decorators: [{ bonus: { chance: 0.25, outputs: [{ item: 'okmodular:dust:26', amount: 1 }] } }], tiers: { casing: 2 } },
+  ] });
+  addFile('recipes/heated_smelter.json', { group: 'HeatedSmelter', recipes: [
+    { registryName: 'smelter_base', abstract: true, duration: "200 - tier * 20", inputs: [{ energy: 64, perTick: true }] },
+    { parent: 'smelter_base', name: 'Night Glass', duration: "200 / (1 + var('heat') / 50)",
+      inputs: [{ item: 'minecraft:sand', amount: 4 }, { energy: '64 * energy_multi', perTick: true }],
+      outputs: [{ item: 'minecraft:glass', amount: 'tier + 3' }],
+      conditions: [{ expression: 'is_night == 1' }, { weather: 'clear' }],
+      onStart: "var('heat') += 10", onComplete: ["var('runs') += 1"],
+      decorators: [{ type: 'weighted_random', outputs: [{ weight: 70, item: 'minecraft:flint', amount: 1 }, { weight: 30, item: 'minecraft:gravel', amount: 1 }] }],
+      tiers: { glass: 1 } },
+  ] });
+  addFile('recipes/captured/HeatedSmelter.json', { group: 'HeatedSmelter', recipes: [
+    { registryName: 'captured_HeatedSmelter_1', duration: 100,
+      inputs: [{ item: 'minecraft:netherrack', amount: 8 }, { item: 'minecraft:paper', nbtMatch: 'exact', nbt: ["nbt('display.Name') = 'Ticket'"], consume: false }, { energy: 20, perTick: true }],
+      outputs: [{ item: 'minecraft:obsidian', amount: 1 }], decorators: [{ bonus: { chance: 0.1, outputs: [{ item: 'minecraft:diamond', amount: 1 }] } }] },
+  ] });
+  addFile('structure_io/altar_core.json', { name: 'altar_core' });
+  S.sel = { fi: 1, i: 0 }; S.layer = 1;
+  refreshLists(); renderAll();
+}
+
+// ---------------------------------------------------------------- wiring
+$('#b-open').onclick = openFolder;
+$('#b-reload').onclick = readFolder;
+$('#b-sample').onclick = loadSample;
+$('#b-files').onclick = () => $('#f-json').click();
+$('#b-items').onclick = () => $('#f-items').click();
+$('#f-json').onchange = async e => {
+  for (const file of e.target.files) {
+    const kind = prompt(`${file.name} の種類: s = 構造体，r = レシピ，c = キャプチャのレシピ，p = 構造 IO`, /recipe/i.test(file.name) ? 'r' : 's');
+    if (!kind) continue;
+    const dir = { s: 'structures/', r: 'recipes/', c: 'recipes/captured/', p: 'structure_io/' }[kind.trim()[0]] || 'structures/';
+    try { addFile(dir + file.name, JSON.parse(await file.text())); } catch (err) { toast(`${file.name}: ${err.message}`); }
+  }
+  e.target.value = ''; refreshLists(); renderAll();
+};
+$('#f-items').onchange = async e => {
+  const file = e.target.files[0]; if (!file) return;
+  const text = await file.text(); let ids;
+  try { ids = [].concat(JSON.parse(text)).map(String); } catch { ids = text.split(/\r?\n/).map(s => s.trim()).filter(s => s && !s.startsWith('#')); }
+  ids.forEach(i => S.items.add(i)); refreshLists(); toast(`${ids.length} 個の ID を補完に足した`); e.target.value = '';
+};
+$('#b-copy').onclick = async () => { await navigator.clipboard.writeText($('#pv').textContent); toast('コピーした'); };
+$('#b-dl').onclick = () => {
+  const f = curFile(); if (!f) return;
+  const a = h('a', { href: URL.createObjectURL(new Blob([fileText(f)], { type: 'application/json' })), download: f.path.split('/').pop() });
+  a.click(); URL.revokeObjectURL(a.href);
+};
+$('#b-save').onclick = async () => {
+  const f = curFile(); if (!f) return;
+  try { if (await saveFile(f)) { renderTree(); toast(`${f.path} を保存した．ゲームで /okmodular reload`); } }
+  catch (e) { toast('保存できない: ' + e.message); }
+};
+$('#b-saveall').onclick = async () => {
+  if (!S.root) { toast('フォルダを開いていない．右のコピーかダウンロードを使う'); return; }
+  const dirty = S.files.filter(f => f.dirty);
+  try { for (const f of dirty) await saveFile(f); renderTree(); toast(`${dirty.length} ファイル保存した．ゲームで /okmodular reload`); }
+  catch (e) { toast('保存できない: ' + e.message); }
+};
+document.querySelectorAll('input[name=pvmode]').forEach(r => (r.onchange = renderPreview));
+window.addEventListener('beforeunload', e => { if (S.files.some(f => f.dirty) && S.root) { e.preventDefault(); e.returnValue = ''; } });
+
+refreshLists();
+loadSample();
+</script>
+</body>
+</html>
