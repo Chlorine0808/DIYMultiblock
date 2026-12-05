@@ -31,10 +31,10 @@ import chlorine.okmodular.api.structure.core.StructureEntryBuilder;
 import chlorine.okmodular.api.structure.core.StructureLayer;
 import chlorine.okmodular.api.structure.core.TierStructureRef;
 import chlorine.okmodular.api.structure.core.TieredBlockMapping;
+import chlorine.okmodular.json.AbstractJsonReader;
+import chlorine.okmodular.json.ParsingContext;
 import chlorine.okmodular.structure.migration.StructureMigrationRegistry;
 import chlorine.okmodular.util.Logger;
-import ruiseki.okcore.json.AbstractJsonReader;
-import ruiseki.okcore.json.ParsingContext;
 
 /**
  * Reader that parses JSON into IStructureEntry.

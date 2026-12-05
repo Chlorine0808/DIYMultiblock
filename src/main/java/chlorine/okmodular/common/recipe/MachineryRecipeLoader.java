@@ -16,8 +16,8 @@ import chlorine.okmodular.api.recipe.io.IRecipeOutput;
 import chlorine.okmodular.api.recipe.parser.DecoratorParser;
 import chlorine.okmodular.api.recipe.parser.JsonKeyRenames;
 import chlorine.okmodular.api.recipe.parser.RecipeParserRegistry;
+import chlorine.okmodular.json.ParsingContext;
 import chlorine.okmodular.util.Logger;
-import ruiseki.okcore.json.ParsingContext;
 
 /**
  * Loader class that converts JSON objects into ModularRecipe instances.

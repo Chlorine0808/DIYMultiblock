@@ -4,7 +4,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonPrimitive;
 
-import ruiseki.okcore.json.AbstractJsonMaterial;
+import chlorine.okmodular.json.AbstractJsonMaterial;
 
 public abstract class AbstractRecipeInput extends AbstractJsonMaterial implements IRecipeInput {
 

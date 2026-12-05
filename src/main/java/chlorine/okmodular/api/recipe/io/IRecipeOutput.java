@@ -5,7 +5,7 @@ import net.minecraft.nbt.NBTTagCompound;
 import chlorine.okmodular.api.condition.ConditionContext;
 import chlorine.okmodular.api.recipe.core.RecipeTickResult;
 import chlorine.okmodular.api.recipe.visitor.IRecipeVisitor;
-import ruiseki.okcore.json.IJsonMaterial;
+import chlorine.okmodular.json.IJsonMaterial;
 
 /**
  * Base interface for recipe output requirements.

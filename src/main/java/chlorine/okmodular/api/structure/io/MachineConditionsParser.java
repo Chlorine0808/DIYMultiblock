@@ -9,8 +9,8 @@ import com.google.gson.JsonElement;
 import chlorine.okmodular.api.condition.ConditionParserRegistry;
 import chlorine.okmodular.api.condition.ICondition;
 import chlorine.okmodular.api.structure.core.ConditionPolicy;
+import chlorine.okmodular.json.ParsingContext;
 import chlorine.okmodular.util.Logger;
-import ruiseki.okcore.json.ParsingContext;
 
 /**
  * Reads a structure's own <code>conditions</code> and <code>conditionPolicy</code>.

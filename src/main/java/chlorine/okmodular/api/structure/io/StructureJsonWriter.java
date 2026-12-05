@@ -10,8 +10,8 @@ import com.google.gson.JsonObject;
 
 import chlorine.okmodular.api.structure.core.IStructureEntry;
 import chlorine.okmodular.api.structure.core.ISymbolMapping;
+import chlorine.okmodular.json.AbstractJsonWriter;
 import chlorine.okmodular.structure.migration.StructureMigrationRegistry;
-import ruiseki.okcore.json.AbstractJsonWriter;
 
 /**
  * Writer that serializes IStructureEntry objects to JSON files.

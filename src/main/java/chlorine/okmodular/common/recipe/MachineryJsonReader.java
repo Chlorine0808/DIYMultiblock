@@ -10,8 +10,8 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 
 import chlorine.okmodular.api.recipe.parser.JsonKeyRenames;
+import chlorine.okmodular.json.AbstractJsonReader;
 import chlorine.okmodular.util.Logger;
-import ruiseki.okcore.json.AbstractJsonReader;
 
 /**
  * Reader for Modular Machinery recipes.

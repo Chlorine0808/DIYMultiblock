@@ -10,7 +10,6 @@ import net.minecraftforge.oredict.OreDictionary;
 import com.google.gson.JsonObject;
 
 import cpw.mods.fml.common.registry.GameData;
-import ruiseki.okcore.json.IJsonMaterial;
 
 public class ItemJson implements IJsonMaterial {
 

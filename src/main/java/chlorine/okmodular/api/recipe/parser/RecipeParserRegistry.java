@@ -13,8 +13,8 @@ import chlorine.okmodular.api.recipe.parser.impl.DurationParser;
 import chlorine.okmodular.api.recipe.parser.impl.InputPropertyParser;
 import chlorine.okmodular.api.recipe.parser.impl.OutputPropertyParser;
 import chlorine.okmodular.api.structure.core.ConditionPolicy;
+import chlorine.okmodular.json.ParsingContext;
 import chlorine.okmodular.util.Logger;
-import ruiseki.okcore.json.ParsingContext;
 
 /**
  * Registry for recipe property parsers.
