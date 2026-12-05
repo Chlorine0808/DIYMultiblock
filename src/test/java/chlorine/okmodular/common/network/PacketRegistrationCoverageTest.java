@@ -80,10 +80,7 @@ public class PacketRegistrationCoverageTest {
     private static final Map<String, String> INTENTIONALLY_UNREGISTERED;
     static {
         Map<String, String> map = new LinkedHashMap<>();
-        String syncReason = "分離以降届いていないが不具合として現れていない（GUI は ModularUI の sync value を使う）。"
-            + "登録すると機械 1 個ごとに周囲の全プレイヤー宛の通信が復活するだけになるため触らない。"
-            + "実機で本当に要るかを確かめてから判断する。";
-        map.put("PacketEnergy", syncReason);
+        // PacketEnergy used to sit here. It was removed with its sender (2026-12-06).
         INTENTIONALLY_UNREGISTERED = Collections.unmodifiableMap(map);
     }
 

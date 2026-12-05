@@ -24,7 +24,6 @@ import org.junit.jupiter.api.Test;
 
 import io.netty.buffer.ByteBuf;
 import io.netty.buffer.Unpooled;
-import ruiseki.okcore.datastructure.BlockPos;
 import ruiseki.okcore.network.CodecField;
 import ruiseki.okcore.network.ExtendedBuffer;
 import ruiseki.okcore.network.PacketCodec;
@@ -112,21 +111,12 @@ public class PacketWireFormatTest {
         }
     }
 
-    private static PacketEnergy energy() {
-        PacketEnergy packet = new PacketEnergy();
-        set(packet, "pos", new BlockPos(10, 20, 30));
-        set(packet, "storedEnergy", 500);
-        return packet;
-    }
-
-    // ========== 12 バイトのパケットが実在する ==========
-
-    @Test
-    @DisplayName("PacketEnergy は 12 バイト（BlockPos 8 + int 4）")
-    void energy_is_12_bytes() {
-        // BlockPos の codec は writeLong = 8 バイト（3 int ではない）。
-        // フィールドは名前順に並ぶ: pos(8) → storedEnergy(4)。
-        assertEquals(12, wireSize(energy()));
+    /** The 12 bytes the removed PacketEnergy used to put on the wire: a packed BlockPos and an int. */
+    private static ByteBuf twelveBytes() {
+        ByteBuf buf = Unpooled.buffer();
+        buf.writeLong(0x0000000A_0000141EL);
+        buf.writeInt(500);
+        return buf;
     }
 
     // ========== PacketStructureTint のワイヤ形式 ==========
@@ -209,7 +199,7 @@ public class PacketWireFormatTest {
     void unguarded_short_buffer_throws() {
         // P19 の壊れ方そのもの。OKCore 26.10.10.0 までは loopCodecFields が例外を飲んで
         // print するだけで、ログが膨らんだ。26.10.31.1 からは IllegalStateException で包んで投げる。
-        ByteBuf wire = encode(energy());
+        ByteBuf wire = twelveBytes();
         assertEquals(12, wire.readableBytes());
 
         IllegalStateException thrown = assertThrows(
@@ -231,7 +221,7 @@ public class PacketWireFormatTest {
     @Test
     @DisplayName("PacketStructureTint は 12 バイトを静かに捨てる")
     void tint_drops_a_short_buffer_quietly() {
-        ByteBuf wire = encode(energy());
+        ByteBuf wire = twelveBytes();
 
         String trace = captureStderr(() -> new PacketStructureTint().decode(new ExtendedBuffer(wire)));
 
@@ -244,7 +234,7 @@ public class PacketWireFormatTest {
         // 半端に読んだ値を入れてしまうと、正規のパケットが来る前に
         // クライアントが誤った dimensionId や色を持つ。
         PacketStructureTint victim = new PacketStructureTint();
-        victim.decode(new ExtendedBuffer(encode(energy())));
+        victim.decode(new ExtendedBuffer(twelveBytes()));
 
         assertEquals(0, get(victim, "dimensionId"));
         assertEquals(0, get(victim, "color"));

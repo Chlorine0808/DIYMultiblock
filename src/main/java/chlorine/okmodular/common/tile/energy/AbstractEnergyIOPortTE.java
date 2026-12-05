@@ -27,7 +27,6 @@ import com.cleanroommc.modularui.widgets.ProgressWidget;
 import com.cleanroommc.modularui.widgets.layout.Flow;
 import com.google.common.collect.ImmutableList;
 
-import chlorine.okmodular.OKModular;
 import chlorine.okmodular.Reference;
 import chlorine.okmodular.api.enums.EnumIO;
 import chlorine.okmodular.api.enums.RedstoneMode;
@@ -39,7 +38,6 @@ import chlorine.okmodular.client.gui.widget.CyclicVariantButtonWidget;
 import chlorine.okmodular.client.gui.widget.RedstoneModeWidget;
 import chlorine.okmodular.client.gui.widget.TileWidget;
 import chlorine.okmodular.client.gui.widget.ToggleWidget;
-import chlorine.okmodular.common.network.PacketEnergy;
 import chlorine.okmodular.config.MachineryConfig;
 import chlorine.okmodular.core.energy.EnergyStorage;
 import chlorine.okmodular.core.energy.IOKEnergyIO;
@@ -64,9 +62,6 @@ import lombok.Setter;
     @Optional.Interface(iface = "ic2.api.energy.tile.IEnergySource", modid = "IC2") })
 public abstract class AbstractEnergyIOPortTE extends AbstractTE
     implements IOKEnergyIO, IEnergySink, IEnergySource, IVisitablePort, IGuiHolder<PosGuiData> {
-
-    /** Last known energy stored, used for periodic client synchronization. */
-    private int lastSyncPowerStored;
 
     @NBTPersist
     protected EnergyStorage energyStorage;
@@ -123,15 +118,9 @@ public abstract class AbstractEnergyIOPortTE extends AbstractTE
         return false;
     }
 
-    /** Sends the stored amount to nearby clients when it changes. */
+    /** The GUI reads the stored amount through its sync values, so nothing is sent from here. */
     @Override
     public boolean processTasks(boolean redstoneCheckPassed) {
-        boolean powerChanged = (lastSyncPowerStored != getEnergyStored() && shouldDoWorkThisTick(5));
-        if (powerChanged) {
-            lastSyncPowerStored = getEnergyStored();
-            OKModular.instance.getPacketHandler()
-                .sendToAllAround(new PacketEnergy(this), this);
-        }
         return false;
     }
 
