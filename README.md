@@ -15,7 +15,6 @@ Split out of [OmoshiroiKamo](https://github.com/Shigure-Ruiseki/OmoshiroiKamo).
 
 | Mod | Minimum version |
 |---|---|
-| [OKCore](https://github.com/Shigure-Ruiseki/OKCore) | 26.10.31.1 |
 | [GTNHLib](https://github.com/GTNewHorizons/GTNHLib) | 0.11.41 |
 | [StructureLib](https://github.com/GTNewHorizons/StructureLib) | 1.4.39 |
 | [ModularUI2](https://github.com/GTNewHorizons/ModularUI2) | 2.3.79-1.7.10 |
@@ -62,7 +61,7 @@ They are there to be read, changed or deleted.
 ./gradlew build
 ```
 
-OKCore is resolved from JitPack, so no local publishing step is needed. Gradle wants a modern JDK
+Dependencies are resolved from JitPack and the GTNH Maven, so no local publishing step is needed. Gradle wants a modern JDK
 (`.java-version` asks for 25; 21 works too); the mod itself ships as Java 8 bytecode.
 
 ### In-game selftest
@@ -77,6 +76,10 @@ This starts a dev server on a fresh flat world, runs every scenario in `selftest
 - `-Pselftest.port=<n>` sets the server port (default 25571).
 - The report is `run/selftest/report/index.html`. It is a local file; do not publish it.
 - Scenarios and fixtures live in `selftest/` (not in the jar). Expected values come from `docs/` and the developer's local `run/TESTING.md` (gitignored, so it is not in the repository), and every expectation carries a `source` naming the file and section. Never edit an expectation to match the current behaviour.
+
+## License
+
+LGPL-3.0. Some code is adapted from [OKCore](https://github.com/Shigure-Ruiseki/OKCore) (LGPL-3.0) and CyclopsCore (MIT); see [NOTICE](NOTICE).
 
 ---
 
@@ -97,7 +100,6 @@ Minecraft 1.7.10 用のモジュラーマルチブロック機械 mod である�
 
 | Mod | 最低バージョン |
 |---|---|
-| [OKCore](https://github.com/Shigure-Ruiseki/OKCore) | 26.10.31.1 |
 | [GTNHLib](https://github.com/GTNewHorizons/GTNHLib) | 0.11.41 |
 | [StructureLib](https://github.com/GTNewHorizons/StructureLib) | 1.4.39 |
 | [ModularUI2](https://github.com/GTNewHorizons/ModularUI2) | 2.3.79-1.7.10 |
@@ -144,7 +146,7 @@ OK Modular は初回起動時に、`structures/`、`recipes/`、`structure_io/` 
 ./gradlew build
 ```
 
-OKCore は JitPack から取得するので、ローカルへの publish は要らない。Gradle の実行には新しい JDK が要る
+依存は JitPack と GTNH の Maven から取得するので、ローカルへの publish は要らない。Gradle の実行には新しい JDK が要る
 （`.java-version` は 25 を指定しているが、21 でも動く）。mod 自体は Java 8 のバイトコードとして出力される。
 
 ### ゲーム内 selftest
@@ -159,3 +161,7 @@ OKCore は JitPack から取得するので、ローカルへの publish は要�
 - `-Pselftest.port=<n>` でサーバーのポートを指定する（既定は 25571）．
 - 報告は `run/selftest/report/index.html` である．ローカルのファイルであり，公開しない．
 - シナリオと fixture は `selftest/` に置く（jar には入れない）．期待値は `docs/` と開発者の手元にある `run/TESTING.md`（gitignore 対象でリポジトリには無い）から書き，すべての期待値に出典（ファイルと節）を `source` として付ける．現在の挙動に合わせて期待値を書き換えてはならない．
+
+## ライセンス
+
+LGPL-3.0 である．一部のコードは [OKCore](https://github.com/Shigure-Ruiseki/OKCore)（LGPL-3.0）と CyclopsCore（MIT）から取り込んだ．詳しくは [NOTICE](NOTICE) を参照．
