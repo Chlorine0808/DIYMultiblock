@@ -20,12 +20,12 @@ import chlorine.okmodular.common.tier.TierManager;
 import chlorine.okmodular.common.tile.item.output.TEItemOutputPort;
 import chlorine.okmodular.config.MachineryConfig;
 import chlorine.okmodular.integration.waila.WailaUtils;
+import chlorine.okmodular.util.LangHelpers;
 import cpw.mods.fml.common.registry.GameRegistry;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 import mcp.mobius.waila.api.IWailaConfigHandler;
 import mcp.mobius.waila.api.IWailaDataAccessor;
-import ruiseki.okcore.helper.LangHelpers;
 
 /**
  * Item Output Port block with unified 16-tier system.

@@ -32,8 +32,8 @@ import chlorine.okmodular.client.gui.widget.TileWidget;
 import chlorine.okmodular.core.fluid.SmartTank;
 import chlorine.okmodular.core.persist.nbt.NBTPersist;
 import chlorine.okmodular.core.tileentity.AbstractTE;
+import chlorine.okmodular.util.LangHelpers;
 import ruiseki.okcore.enums.RedstoneMode;
-import ruiseki.okcore.helper.LangHelpers;
 
 public abstract class AbstractFluidPortTE extends AbstractTE
     implements IVisitablePort, IFluidHandler, IGuiHolder<PosGuiData> {

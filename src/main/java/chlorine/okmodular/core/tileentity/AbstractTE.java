@@ -17,13 +17,13 @@ import chlorine.okmodular.api.modular.PortColor;
 import chlorine.okmodular.core.helper.BlockStateHelpers;
 import chlorine.okmodular.core.persist.nbt.NBTPersist;
 import chlorine.okmodular.integration.waila.IWailaTileInfoProvider;
+import chlorine.okmodular.util.LangHelpers;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Delegate;
 import mcp.mobius.waila.api.IWailaConfigHandler;
 import mcp.mobius.waila.api.IWailaDataAccessor;
 import ruiseki.okcore.enums.RedstoneMode;
-import ruiseki.okcore.helper.LangHelpers;
 
 /**
  * Base class for tile entities in OK Modular.

@@ -51,8 +51,8 @@ import chlorine.okmodular.core.item.ItemUtils;
 import chlorine.okmodular.core.persist.nbt.NBTPersist;
 import chlorine.okmodular.core.tileentity.AbstractTE;
 import chlorine.okmodular.core.util.SlotDefinition;
+import chlorine.okmodular.util.LangHelpers;
 import ruiseki.okcore.enums.RedstoneMode;
-import ruiseki.okcore.helper.LangHelpers;
 
 /**
  * Item Input Port TileEntity.

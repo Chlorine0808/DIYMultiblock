@@ -13,7 +13,7 @@ import chlorine.okmodular.client.util.IconRegistry;
 import chlorine.okmodular.common.block.AbstractPortBlock;
 import chlorine.okmodular.core.item.ItemBlockOK;
 import chlorine.okmodular.core.tileentity.AbstractTE;
-import ruiseki.okcore.helper.LangHelpers;
+import chlorine.okmodular.util.LangHelpers;
 
 public abstract class AbstractPortItemBlock extends ItemBlockOK {
 

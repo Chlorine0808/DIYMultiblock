@@ -30,8 +30,8 @@ import chlorine.okmodular.common.recipe.capture.RecipeDraft;
 import chlorine.okmodular.common.recipe.capture.RecipeDraftManager;
 import chlorine.okmodular.common.recipe.capture.ResourceEntries;
 import chlorine.okmodular.common.tile.TEMachineController;
+import chlorine.okmodular.util.LangHelpers;
 import ruiseki.okcore.command.CommandMod;
-import ruiseki.okcore.helper.LangHelpers;
 import ruiseki.okcore.init.ModBase;
 
 /**

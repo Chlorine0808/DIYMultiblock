@@ -10,8 +10,8 @@ import net.minecraft.util.EnumChatFormatting;
 import com.mojang.brigadier.Command;
 import com.mojang.brigadier.context.CommandContext;
 
+import chlorine.okmodular.util.LangHelpers;
 import ruiseki.okcore.command.CommandMod;
-import ruiseki.okcore.helper.LangHelpers;
 import ruiseki.okcore.init.ModBase;
 
 /**

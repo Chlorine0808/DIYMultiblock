@@ -41,10 +41,10 @@ import chlorine.okmodular.core.block.AbstractTieredBlock;
 import chlorine.okmodular.core.tileentity.AbstractTE;
 import chlorine.okmodular.core.tileentity.ISidedIO;
 import chlorine.okmodular.integration.waila.WailaUtils;
+import chlorine.okmodular.util.LangHelpers;
 import mcp.mobius.waila.api.IWailaConfigHandler;
 import mcp.mobius.waila.api.IWailaDataAccessor;
 import ruiseki.okcore.enums.EnumDye;
-import ruiseki.okcore.helper.LangHelpers;
 
 public abstract class AbstractPortBlock<T extends AbstractTE> extends AbstractTieredBlock<T>
     implements IModularBlock, IModularBlockTint {

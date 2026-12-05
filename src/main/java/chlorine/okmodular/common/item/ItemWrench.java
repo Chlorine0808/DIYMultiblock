@@ -21,8 +21,8 @@ import chlorine.okmodular.api.modular.IPortType;
 import chlorine.okmodular.common.network.PacketToggleSide;
 import chlorine.okmodular.core.item.ItemOK;
 import chlorine.okmodular.core.tileentity.ISidedIO;
+import chlorine.okmodular.util.LangHelpers;
 import cofh.api.item.IToolHammer;
-import ruiseki.okcore.helper.LangHelpers;
 
 /**
  * Item Wrench - config ISidedIO.

@@ -15,7 +15,7 @@ import chlorine.okmodular.common.recipe.ColoredRecipeSearch;
 import chlorine.okmodular.common.recipe.ProcessAgent;
 import chlorine.okmodular.common.recipe.RecipeLoader;
 import chlorine.okmodular.common.tile.ProcessErrorState;
-import ruiseki.okcore.helper.LangHelpers;
+import chlorine.okmodular.util.LangHelpers;
 
 /**
  * Drives a machine's recipes tick by tick: output retries, progress, look-ahead and the

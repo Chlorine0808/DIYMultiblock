@@ -24,8 +24,8 @@ import chlorine.okmodular.api.structure.core.IStructureEntry;
 import chlorine.okmodular.common.item.ItemWrench;
 import chlorine.okmodular.common.tile.TEMachineController;
 import chlorine.okmodular.core.tileentity.ISidedIO;
+import chlorine.okmodular.util.LangHelpers;
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
-import ruiseki.okcore.helper.LangHelpers;
 
 /**
  * Draws the wrench's overlay: linked external ports, and the controller they belong to.

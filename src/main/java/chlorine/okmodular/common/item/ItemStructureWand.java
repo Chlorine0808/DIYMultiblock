@@ -16,9 +16,9 @@ import net.minecraft.world.World;
 import chlorine.okmodular.core.item.ItemOK;
 import chlorine.okmodular.structure.StructureConstants;
 import chlorine.okmodular.structure.WandSelectionManager;
+import chlorine.okmodular.util.LangHelpers;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
-import ruiseki.okcore.helper.LangHelpers;
 
 /**
  * Wand item used for structure scanning.

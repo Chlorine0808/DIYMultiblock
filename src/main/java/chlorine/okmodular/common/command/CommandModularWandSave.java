@@ -15,8 +15,8 @@ import chlorine.okmodular.structure.StructureConstants;
 import chlorine.okmodular.structure.StructureManager;
 import chlorine.okmodular.structure.StructureScanner;
 import chlorine.okmodular.structure.WandSelectionManager;
+import chlorine.okmodular.util.LangHelpers;
 import ruiseki.okcore.command.CommandMod;
-import ruiseki.okcore.helper.LangHelpers;
 import ruiseki.okcore.init.ModBase;
 
 /**

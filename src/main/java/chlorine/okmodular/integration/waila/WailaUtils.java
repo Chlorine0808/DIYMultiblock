@@ -16,10 +16,10 @@ import chlorine.okmodular.core.energy.IOKEnergyTile;
 import chlorine.okmodular.core.gas.GasTankInfo;
 import chlorine.okmodular.core.gas.IGasHandler;
 import chlorine.okmodular.core.tileentity.ISidedIO;
+import chlorine.okmodular.util.LangHelpers;
 import cpw.mods.fml.common.registry.GameData;
 import mcp.mobius.waila.api.IWailaDataAccessor;
 import mcp.mobius.waila.api.SpecialChars;
-import ruiseki.okcore.helper.LangHelpers;
 import vazkii.botania.api.mana.IManaBlock;
 
 public class WailaUtils {

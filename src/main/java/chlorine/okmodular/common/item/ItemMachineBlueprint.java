@@ -21,9 +21,9 @@ import chlorine.okmodular.common.tile.TEMachineController;
 import chlorine.okmodular.core.item.ItemOK;
 import chlorine.okmodular.structure.CustomStructureRegistry;
 import chlorine.okmodular.structure.StructureManager;
+import chlorine.okmodular.util.LangHelpers;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
-import ruiseki.okcore.helper.LangHelpers;
 
 /**
  * Machine Blueprint item that defines which custom structure a controller

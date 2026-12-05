@@ -13,7 +13,7 @@ import net.minecraft.util.IChatComponent;
 import com.google.gson.JsonObject;
 
 import chlorine.okmodular.common.recipe.capture.RecipeDraft;
-import ruiseki.okcore.helper.LangHelpers;
+import chlorine.okmodular.util.LangHelpers;
 
 /** Renders a {@link RecipeDraft} as chat lines with clickable edit fields. */
 final class RecipeDraftChat {

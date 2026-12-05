@@ -44,6 +44,7 @@ import chlorine.okmodular.core.energy.EnergyStorage;
 import chlorine.okmodular.core.energy.IOKEnergyIO;
 import chlorine.okmodular.core.persist.nbt.NBTPersist;
 import chlorine.okmodular.core.tileentity.AbstractTE;
+import chlorine.okmodular.util.LangHelpers;
 import cpw.mods.fml.common.Loader;
 import cpw.mods.fml.common.Optional;
 import ic2.api.energy.event.EnergyTileLoadEvent;
@@ -53,7 +54,6 @@ import ic2.api.energy.tile.IEnergySource;
 import lombok.Getter;
 import lombok.Setter;
 import ruiseki.okcore.enums.RedstoneMode;
-import ruiseki.okcore.helper.LangHelpers;
 
 /**
  * Energy port: an RF buffer that also speaks IC2 when {@link #useIC2Compat} is on.

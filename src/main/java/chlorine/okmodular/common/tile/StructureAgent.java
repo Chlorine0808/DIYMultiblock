@@ -34,8 +34,8 @@ import chlorine.okmodular.common.network.PacketStructureTint;
 import chlorine.okmodular.structure.CustomStructureRegistry;
 import chlorine.okmodular.structure.StructureCellLocator;
 import chlorine.okmodular.structure.StructureManager;
+import chlorine.okmodular.util.LangHelpers;
 import chlorine.okmodular.util.Logger;
-import ruiseki.okcore.helper.LangHelpers;
 
 /**
  * Handles structure-related logic for {@link TEMachineController}.

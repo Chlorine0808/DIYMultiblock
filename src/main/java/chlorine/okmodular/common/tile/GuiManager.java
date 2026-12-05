@@ -36,8 +36,8 @@ import chlorine.okmodular.client.gui.widget.TileWidget;
 import chlorine.okmodular.common.item.ItemMachineBlueprint;
 import chlorine.okmodular.common.recipe.ProcessAgent;
 import chlorine.okmodular.common.recipe.RecipeLoader;
+import chlorine.okmodular.util.LangHelpers;
 import ruiseki.okcore.enums.RedstoneMode;
-import ruiseki.okcore.helper.LangHelpers;
 
 /**
  * Handles GUI construction and display logic for {@link TEMachineController}.

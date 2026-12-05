@@ -15,9 +15,9 @@ import chlorine.okmodular.common.item.AbstractPortItemBlock;
 import chlorine.okmodular.common.tier.TierManager;
 import chlorine.okmodular.common.tile.vis.output.TEVisOutputPort;
 import chlorine.okmodular.config.MachineryConfig;
+import chlorine.okmodular.util.LangHelpers;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
-import ruiseki.okcore.helper.LangHelpers;
 
 /**
  * Vis Output Port block with unified 16-tier system.
