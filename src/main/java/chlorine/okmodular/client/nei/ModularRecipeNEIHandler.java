@@ -34,6 +34,8 @@ import chlorine.okmodular.api.recipe.io.IRecipeOutput;
 import chlorine.okmodular.api.recipe.io.ItemInput;
 import chlorine.okmodular.api.recipe.io.ItemOutput;
 import chlorine.okmodular.api.structure.core.IStructureEntry;
+import chlorine.okmodular.client.nei.base.PositionedFluidTank;
+import chlorine.okmodular.client.nei.base.RecipeHandlerBase;
 import chlorine.okmodular.client.nei.modular.layout.LayoutPartEnergy;
 import chlorine.okmodular.client.nei.modular.layout.LayoutPartEssentia;
 import chlorine.okmodular.client.nei.modular.layout.LayoutPartFactory;
@@ -61,8 +63,6 @@ import codechicken.nei.recipe.GuiCraftingRecipe;
 import codechicken.nei.recipe.GuiRecipe;
 import codechicken.nei.recipe.GuiUsageRecipe;
 import codechicken.nei.recipe.TemplateRecipeHandler;
-import ruiseki.okcore.addon.nei.PositionedFluidTank;
-import ruiseki.okcore.addon.nei.RecipeHandlerBase;
 
 public class ModularRecipeNEIHandler extends RecipeHandlerBase {
 

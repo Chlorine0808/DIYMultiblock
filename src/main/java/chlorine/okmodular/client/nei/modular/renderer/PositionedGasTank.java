@@ -11,10 +11,10 @@ import net.minecraft.util.IIcon;
 
 import org.lwjgl.opengl.GL11;
 
+import chlorine.okmodular.client.nei.base.RecipeHandlerBase;
 import codechicken.lib.gui.GuiDraw;
 import mekanism.api.gas.Gas;
 import mekanism.api.gas.GasStack;
-import ruiseki.okcore.addon.nei.RecipeHandlerBase;
 
 public class PositionedGasTank implements INEIPositionedRenderer {
 

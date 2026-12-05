@@ -7,7 +7,7 @@ import java.util.List;
 import net.minecraft.client.Minecraft;
 import net.minecraftforge.fluids.FluidStack;
 
-import ruiseki.okcore.addon.nei.PositionedFluidTank;
+import chlorine.okmodular.client.nei.base.PositionedFluidTank;
 
 public class LayoutPartFluid extends RecipeLayoutPart<FluidStack> {
 

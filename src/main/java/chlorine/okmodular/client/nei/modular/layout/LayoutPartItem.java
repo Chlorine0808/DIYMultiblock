@@ -6,8 +6,8 @@ import java.util.List;
 import net.minecraft.client.Minecraft;
 import net.minecraft.item.ItemStack;
 
+import chlorine.okmodular.client.nei.base.RecipeHandlerBase;
 import codechicken.nei.PositionedStack;
-import ruiseki.okcore.addon.nei.RecipeHandlerBase;
 
 public class LayoutPartItem extends RecipeLayoutPart<ItemStack> {
 

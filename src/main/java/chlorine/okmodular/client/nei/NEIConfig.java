@@ -13,6 +13,7 @@ import chlorine.okmodular.MachineryModule;
 import chlorine.okmodular.Reference;
 import chlorine.okmodular.api.recipe.core.IModularRecipe;
 import chlorine.okmodular.api.structure.core.IStructureEntry;
+import chlorine.okmodular.client.nei.base.IRecipeHandlerBase;
 import chlorine.okmodular.common.init.MachineryBlocks;
 import chlorine.okmodular.common.init.MachineryItems;
 import chlorine.okmodular.common.item.ItemMachineBlueprint;
@@ -28,7 +29,6 @@ import codechicken.nei.recipe.HandlerInfo;
 import cpw.mods.fml.common.FMLCommonHandler;
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 import cpw.mods.fml.common.registry.GameRegistry;
-import ruiseki.okcore.addon.nei.IRecipeHandlerBase;
 
 /**
  * NEI configuration for OK Modular.

@@ -9,8 +9,8 @@ import net.minecraft.util.ResourceLocation;
 
 import org.lwjgl.opengl.GL11;
 
+import chlorine.okmodular.client.nei.base.RecipeHandlerBase;
 import codechicken.lib.gui.GuiDraw;
-import ruiseki.okcore.addon.nei.RecipeHandlerBase;
 import thaumcraft.api.aspects.Aspect;
 import thaumcraft.client.lib.UtilsFX;
 

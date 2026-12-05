@@ -25,10 +25,10 @@ import chlorine.okmodular.api.recipe.io.StructureInput;
 import chlorine.okmodular.api.recipe.io.StructureOutput;
 import chlorine.okmodular.api.recipe.io.VisInput;
 import chlorine.okmodular.api.recipe.io.VisOutput;
+import chlorine.okmodular.client.nei.base.PositionedFluidTank;
 import chlorine.okmodular.client.nei.modular.renderer.INEIPositionedRenderer;
 import chlorine.okmodular.client.nei.modular.renderer.NEIRendererFactory;
 import chlorine.okmodular.client.nei.modular.renderer.PositionedEnergy;
-import ruiseki.okcore.addon.nei.PositionedFluidTank;
 
 public class LayoutPartFactory {
 

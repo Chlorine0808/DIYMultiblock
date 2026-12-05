@@ -11,9 +11,9 @@ import net.minecraft.util.StatCollector;
 
 import chlorine.okmodular.api.recipe.io.BlockInput;
 import chlorine.okmodular.api.recipe.io.BlockOutput;
+import chlorine.okmodular.client.nei.base.PositionedStackAdv;
 import chlorine.okmodular.client.nei.modular.renderer.PositionedText;
 import chlorine.okmodular.structure.BlockResolver;
-import ruiseki.okcore.addon.nei.PositionedStackAdv;
 
 /** A block a recipe reads from or writes to a structure cell, drawn as its item with notes. */
 public class LayoutPartBlock extends LayoutPartItem {
