@@ -31,15 +31,13 @@ import chlorine.okmodular.common.recipe.capture.RecipeDraftManager;
 import chlorine.okmodular.common.recipe.capture.ResourceEntries;
 import chlorine.okmodular.common.tile.TEMachineController;
 import chlorine.okmodular.util.LangHelpers;
-import ruiseki.okcore.command.CommandMod;
-import ruiseki.okcore.init.ModBase;
 
 /**
  * Captures the ports of the machine in view into a draft, edits it and saves it as a recipe.
  * Builds: /&lt;modid&gt; recipe
  * &lt;capture|show|amount|remove|chance|catalyst|ore|nbt|add|duration|energy|save|discard&gt;
  */
-public class CommandModularRecipe extends CommandMod {
+public class CommandModularRecipe extends ModCommand {
 
     public static final String NAME = "recipe";
 
@@ -50,8 +48,8 @@ public class CommandModularRecipe extends CommandMod {
     private static final String GROUP = "group";
     static final int DEFAULT_DURATION = 100;
 
-    public CommandModularRecipe(ModBase mod) {
-        super(mod, NAME);
+    public CommandModularRecipe() {
+        super(NAME);
     }
 
     @Override

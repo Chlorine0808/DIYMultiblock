@@ -11,19 +11,17 @@ import com.mojang.brigadier.Command;
 import com.mojang.brigadier.context.CommandContext;
 
 import chlorine.okmodular.util.LangHelpers;
-import ruiseki.okcore.command.CommandMod;
-import ruiseki.okcore.init.ModBase;
 
 /**
  * Prints the held item's id, meta and NBT, so a recipe's {@code nbt} expressions can be checked.
  * Builds: /&lt;modid&gt; hand
  */
-public class CommandModularHand extends CommandMod {
+public class CommandModularHand extends ModCommand {
 
     public static final String NAME = "hand";
 
-    public CommandModularHand(ModBase mod) {
-        super(mod, NAME);
+    public CommandModularHand() {
+        super(NAME);
     }
 
     @Override

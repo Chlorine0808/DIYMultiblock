@@ -12,15 +12,13 @@ import com.mojang.brigadier.context.CommandContext;
 import chlorine.okmodular.api.structure.core.IStructureEntry;
 import chlorine.okmodular.structure.CustomStructureRegistry;
 import chlorine.okmodular.structure.StructureManager;
-import ruiseki.okcore.command.CommandMod;
-import ruiseki.okcore.init.ModBase;
 
-public class CommandModularList extends CommandMod {
+public class CommandModularList extends ModCommand {
 
     public static final String NAME = "list";
 
-    public CommandModularList(ModBase mod) {
-        super(mod, NAME);
+    public CommandModularList() {
+        super(NAME);
     }
 
     @Override

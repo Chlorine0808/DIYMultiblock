@@ -16,19 +16,17 @@ import chlorine.okmodular.structure.StructureManager;
 import chlorine.okmodular.structure.StructureScanner;
 import chlorine.okmodular.structure.WandSelectionManager;
 import chlorine.okmodular.util.LangHelpers;
-import ruiseki.okcore.command.CommandMod;
-import ruiseki.okcore.init.ModBase;
 
 /**
  * Saves the area selected with the structure wand as a structure JSON.
  * Builds: /&lt;modid&gt; wand save &lt;name&gt;
  */
-public class CommandModularWandSave extends CommandMod {
+public class CommandModularWandSave extends ModCommand {
 
     public static final String NAME = "save";
 
-    public CommandModularWandSave(ModBase mod) {
-        super(mod, NAME);
+    public CommandModularWandSave() {
+        super(NAME);
     }
 
     @Override

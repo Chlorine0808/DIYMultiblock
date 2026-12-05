@@ -8,15 +8,14 @@ import com.mojang.brigadier.Command;
 import com.mojang.brigadier.context.CommandContext;
 
 import chlorine.okmodular.MachineryModule;
-import ruiseki.okcore.command.CommandMod;
-import ruiseki.okcore.init.ModBase;
+import chlorine.okmodular.OKModular;
 
-public class CommandModularReload extends CommandMod {
+public class CommandModularReload extends ModCommand {
 
     public static final String NAME = "reload";
 
-    public CommandModularReload(ModBase mod) {
-        super(mod, NAME);
+    public CommandModularReload() {
+        super(NAME);
     }
 
     @Override
@@ -29,9 +28,8 @@ public class CommandModularReload extends CommandMod {
         ICommandSender sender = context.getSource();
         sender.addChatMessage(new ChatComponentText(EnumChatFormatting.YELLOW + "[OKModular] Reloading modular..."));
 
-        MachineryModule machineryModule = getMod().getModuleManager()
-            .getModuleByType(MachineryModule.class);
-        if (machineryModule == null || !machineryModule.isEnable()) {
+        MachineryModule machineryModule = OKModular.machinery;
+        if (machineryModule == null) {
             sender.addChatMessage(new ChatComponentText(EnumChatFormatting.RED + "[Modular] Module is disabled."));
             return Command.SINGLE_SUCCESS;
         }

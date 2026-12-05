@@ -4,19 +4,16 @@ import net.minecraft.command.ICommandSender;
 
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 
-import ruiseki.okcore.command.CommandMod;
-import ruiseki.okcore.init.ModBase;
-
 /**
  * Structure wand subcommand handler.
  * Builds: /&lt;modid&gt; wand save &lt;name&gt;
  */
-public class CommandModularWand extends CommandMod {
+public class CommandModularWand extends ModCommand {
 
     public static final String NAME = "wand";
 
-    public CommandModularWand(ModBase mod) {
-        super(mod, NAME);
+    public CommandModularWand() {
+        super(NAME);
     }
 
     @Override
@@ -26,6 +23,6 @@ public class CommandModularWand extends CommandMod {
 
     @Override
     public LiteralArgumentBuilder<ICommandSender> make() {
-        return super.make().then(new CommandModularWandSave(getMod()).make());
+        return super.make().then(new CommandModularWandSave().make());
     }
 }

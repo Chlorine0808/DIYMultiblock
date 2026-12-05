@@ -17,6 +17,7 @@ import chlorine.okmodular.common.command.CommandModularList;
 import chlorine.okmodular.common.command.CommandModularRecipe;
 import chlorine.okmodular.common.command.CommandModularReload;
 import chlorine.okmodular.common.command.CommandModularWand;
+import chlorine.okmodular.common.command.ModCommand;
 import chlorine.okmodular.common.recipe.capture.RecipeDraftManager;
 import chlorine.okmodular.config.MachineryConfig;
 import chlorine.okmodular.config.WorldGenConfig;
@@ -71,12 +72,14 @@ public class OKModular extends ModBase {
         putGenericReference(REFKEY_MOD_VERSION, Reference.VERSION);
     }
 
+    /** The machinery module, set at construction. */
+    public static MachineryModule machinery;
+
     @EventHandler
     public void onConstruction(FMLConstructionEvent event) {
-        registerModule(new MachineryModule());
+        machinery = new MachineryModule();
+        registerModule(machinery);
     }
-
-    // TODO: restore the "okm" alias once okcore's CommandMod exposes aliasing.
 
     /**
      * Attaches the machinery subcommands to the root, giving /okmodular &lt;reload|list|wand&gt;.
@@ -87,11 +90,13 @@ public class OKModular extends ModBase {
      */
     @Override
     protected LiteralArgumentBuilder<ICommandSender> constructBaseCommand(MinecraftServer server) {
-        return super.constructBaseCommand(server).then(new CommandModularReload(this).make())
-            .then(new CommandModularList(this).make())
-            .then(new CommandModularWand(this).make())
-            .then(new CommandModularHand(this).make())
-            .then(new CommandModularRecipe(this).make());
+        return ModCommand.root()
+            .make()
+            .then(new CommandModularReload().make())
+            .then(new CommandModularList().make())
+            .then(new CommandModularWand().make())
+            .then(new CommandModularHand().make())
+            .then(new CommandModularRecipe().make());
     }
 
     @Override
