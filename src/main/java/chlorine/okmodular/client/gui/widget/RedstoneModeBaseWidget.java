@@ -4,7 +4,7 @@ import java.util.List;
 
 import com.cleanroommc.modularui.value.sync.EnumSyncValue;
 
-import ruiseki.okcore.enums.RedstoneMode;
+import chlorine.okmodular.api.enums.RedstoneMode;
 
 public class RedstoneModeBaseWidget extends CyclicVariantButtonWidget {
 

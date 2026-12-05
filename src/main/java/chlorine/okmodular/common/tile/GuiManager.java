@@ -24,6 +24,7 @@ import com.cleanroommc.modularui.widgets.layout.Flow;
 import com.cleanroommc.modularui.widgets.slot.ItemSlot;
 import com.cleanroommc.modularui.widgets.slot.ModularSlot;
 
+import chlorine.okmodular.api.enums.RedstoneMode;
 import chlorine.okmodular.api.modular.IModularPort;
 import chlorine.okmodular.api.modular.IPortType;
 import chlorine.okmodular.api.recipe.core.IModularRecipe;
@@ -37,7 +38,6 @@ import chlorine.okmodular.common.item.ItemMachineBlueprint;
 import chlorine.okmodular.common.recipe.ProcessAgent;
 import chlorine.okmodular.common.recipe.RecipeLoader;
 import chlorine.okmodular.util.LangHelpers;
-import ruiseki.okcore.enums.RedstoneMode;
 
 /**
  * Handles GUI construction and display logic for {@link TEMachineController}.

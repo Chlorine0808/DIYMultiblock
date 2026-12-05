@@ -39,6 +39,7 @@ import com.gtnewhorizon.gtnhlib.item.InventoryItemSource;
 
 import chlorine.okmodular.Reference;
 import chlorine.okmodular.api.enums.EnumIO;
+import chlorine.okmodular.api.enums.RedstoneMode;
 import chlorine.okmodular.api.modular.IPortType;
 import chlorine.okmodular.api.modular.IVisitablePort;
 import chlorine.okmodular.api.modular.port.IItemPort;
@@ -52,7 +53,6 @@ import chlorine.okmodular.core.persist.nbt.NBTPersist;
 import chlorine.okmodular.core.tileentity.AbstractTE;
 import chlorine.okmodular.core.util.SlotDefinition;
 import chlorine.okmodular.util.LangHelpers;
-import ruiseki.okcore.enums.RedstoneMode;
 
 /**
  * Item Input Port TileEntity.

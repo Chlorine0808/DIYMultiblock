@@ -38,6 +38,7 @@ import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 import chlorine.okmodular.Reference;
 import chlorine.okmodular.api.condition.ConditionContext;
 import chlorine.okmodular.api.enums.EnumIO;
+import chlorine.okmodular.api.enums.RedstoneMode;
 import chlorine.okmodular.api.modular.IMachineController;
 import chlorine.okmodular.api.modular.IModularPort;
 import chlorine.okmodular.api.modular.IPortType;
@@ -66,7 +67,6 @@ import chlorine.okmodular.core.tileentity.AbstractTE;
 import chlorine.okmodular.core.tileentity.StructureOffsets;
 import chlorine.okmodular.structure.StructureManager;
 import chlorine.okmodular.util.Logger;
-import ruiseki.okcore.enums.RedstoneMode;
 
 /**
  * Corresponds to the 'Q' symbol in structure definitions.

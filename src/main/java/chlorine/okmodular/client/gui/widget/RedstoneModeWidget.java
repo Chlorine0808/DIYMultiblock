@@ -8,7 +8,7 @@ import com.cleanroommc.modularui.drawable.UITexture;
 import com.cleanroommc.modularui.value.sync.EnumSyncValue;
 
 import chlorine.okmodular.Reference;
-import ruiseki.okcore.enums.RedstoneMode;
+import chlorine.okmodular.api.enums.RedstoneMode;
 
 public class RedstoneModeWidget extends RedstoneModeBaseWidget {
 

@@ -30,6 +30,7 @@ import com.google.common.collect.ImmutableList;
 import chlorine.okmodular.OKModular;
 import chlorine.okmodular.Reference;
 import chlorine.okmodular.api.enums.EnumIO;
+import chlorine.okmodular.api.enums.RedstoneMode;
 import chlorine.okmodular.api.modular.IPortType;
 import chlorine.okmodular.api.modular.IVisitablePort;
 import chlorine.okmodular.api.recipe.visitor.IRecipeVisitor;
@@ -53,7 +54,6 @@ import ic2.api.energy.tile.IEnergySink;
 import ic2.api.energy.tile.IEnergySource;
 import lombok.Getter;
 import lombok.Setter;
-import ruiseki.okcore.enums.RedstoneMode;
 
 /**
  * Energy port: an RF buffer that also speaks IC2 when {@link #useIC2Compat} is on.

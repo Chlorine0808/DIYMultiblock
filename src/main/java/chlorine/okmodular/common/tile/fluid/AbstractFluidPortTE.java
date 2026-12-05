@@ -24,6 +24,7 @@ import com.cleanroommc.modularui.widgets.slot.FluidSlot;
 
 import chlorine.okmodular.Reference;
 import chlorine.okmodular.api.enums.EnumIO;
+import chlorine.okmodular.api.enums.RedstoneMode;
 import chlorine.okmodular.api.modular.IPortType;
 import chlorine.okmodular.api.modular.IVisitablePort;
 import chlorine.okmodular.api.recipe.visitor.IRecipeVisitor;
@@ -33,7 +34,6 @@ import chlorine.okmodular.core.fluid.SmartTank;
 import chlorine.okmodular.core.persist.nbt.NBTPersist;
 import chlorine.okmodular.core.tileentity.AbstractTE;
 import chlorine.okmodular.util.LangHelpers;
-import ruiseki.okcore.enums.RedstoneMode;
 
 public abstract class AbstractFluidPortTE extends AbstractTE
     implements IVisitablePort, IFluidHandler, IGuiHolder<PosGuiData> {

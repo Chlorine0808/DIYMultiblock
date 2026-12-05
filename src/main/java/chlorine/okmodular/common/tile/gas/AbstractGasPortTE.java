@@ -23,6 +23,7 @@ import com.cleanroommc.modularui.widgets.layout.Column;
 
 import chlorine.okmodular.Reference;
 import chlorine.okmodular.api.enums.EnumIO;
+import chlorine.okmodular.api.enums.RedstoneMode;
 import chlorine.okmodular.api.modular.IVisitablePort;
 import chlorine.okmodular.api.recipe.visitor.IRecipeVisitor;
 import chlorine.okmodular.client.gui.OKGuiTextures;
@@ -37,7 +38,6 @@ import chlorine.okmodular.core.tileentity.AbstractTE;
 import mekanism.api.gas.Gas;
 import mekanism.api.gas.GasStack;
 import mekanism.api.gas.ITubeConnection;
-import ruiseki.okcore.enums.RedstoneMode;
 
 /*
  * Mekanism Handle Push/Pull itself so skip Auto PushPull

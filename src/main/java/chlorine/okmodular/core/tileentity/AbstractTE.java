@@ -13,6 +13,7 @@ import net.minecraftforge.common.util.ForgeDirection;
 
 import com.cleanroommc.modularui.factory.GuiFactories;
 
+import chlorine.okmodular.api.enums.RedstoneMode;
 import chlorine.okmodular.api.modular.PortColor;
 import chlorine.okmodular.core.helper.BlockStateHelpers;
 import chlorine.okmodular.core.persist.nbt.NBTPersist;
@@ -23,7 +24,6 @@ import lombok.Setter;
 import lombok.experimental.Delegate;
 import mcp.mobius.waila.api.IWailaConfigHandler;
 import mcp.mobius.waila.api.IWailaDataAccessor;
-import ruiseki.okcore.enums.RedstoneMode;
 
 /**
  * Base class for tile entities in OK Modular.
