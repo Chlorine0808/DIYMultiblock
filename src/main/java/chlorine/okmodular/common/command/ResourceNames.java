@@ -1,7 +1,7 @@
 package chlorine.okmodular.common.command;
 
 import chlorine.okmodular.util.LangHelpers;
-import ruiseki.okcore.enums.Mods;
+import chlorine.okmodular.util.Mods;
 import thaumcraft.api.aspects.Aspect;
 
 /**

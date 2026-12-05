@@ -52,6 +52,7 @@ import chlorine.okmodular.common.recipe.RecipeLoader;
 import chlorine.okmodular.structure.CustomStructureRegistry;
 import chlorine.okmodular.structure.StructureManager;
 import chlorine.okmodular.structure.pattern.StructurePatternLoader;
+import chlorine.okmodular.util.Mods;
 import codechicken.lib.gui.GuiDraw;
 import codechicken.nei.NEIClientUtils;
 import codechicken.nei.NEIServerUtils;
@@ -62,7 +63,6 @@ import codechicken.nei.recipe.GuiUsageRecipe;
 import codechicken.nei.recipe.TemplateRecipeHandler;
 import ruiseki.okcore.addon.nei.PositionedFluidTank;
 import ruiseki.okcore.addon.nei.RecipeHandlerBase;
-import ruiseki.okcore.enums.Mods;
 
 public class ModularRecipeNEIHandler extends RecipeHandlerBase {
 

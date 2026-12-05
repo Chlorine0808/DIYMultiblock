@@ -20,6 +20,7 @@ import chlorine.okmodular.common.recipe.RecipeLoader;
 import chlorine.okmodular.structure.CustomStructureRegistry;
 import chlorine.okmodular.structure.StructureManager;
 import chlorine.okmodular.util.Logger;
+import chlorine.okmodular.util.Mods;
 import codechicken.nei.api.API;
 import codechicken.nei.api.IConfigureNEI;
 import codechicken.nei.event.NEIRegisterHandlerInfosEvent;
@@ -28,7 +29,6 @@ import cpw.mods.fml.common.FMLCommonHandler;
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 import cpw.mods.fml.common.registry.GameRegistry;
 import ruiseki.okcore.addon.nei.IRecipeHandlerBase;
-import ruiseki.okcore.enums.Mods;
 
 /**
  * NEI configuration for OK Modular.

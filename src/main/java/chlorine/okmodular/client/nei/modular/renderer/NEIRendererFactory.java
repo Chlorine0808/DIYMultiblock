@@ -13,7 +13,7 @@ import chlorine.okmodular.api.recipe.io.ManaInput;
 import chlorine.okmodular.api.recipe.io.ManaOutput;
 import chlorine.okmodular.api.recipe.io.VisInput;
 import chlorine.okmodular.api.recipe.io.VisOutput;
-import ruiseki.okcore.enums.Mods;
+import chlorine.okmodular.util.Mods;
 
 public class NEIRendererFactory {
 

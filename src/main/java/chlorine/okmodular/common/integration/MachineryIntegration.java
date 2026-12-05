@@ -30,7 +30,7 @@ import chlorine.okmodular.core.energy.capability.EnergyIntegrationRegistry;
 import chlorine.okmodular.core.energy.capability.IEnergyIntegrationDelegate;
 import chlorine.okmodular.core.gas.IGasHandler;
 import chlorine.okmodular.structure.BlockResolver;
-import ruiseki.okcore.enums.Mods;
+import chlorine.okmodular.util.Mods;
 // import chlorine.okmodular.common.tile.proxy.ExternalVisProxy;
 
 /**
