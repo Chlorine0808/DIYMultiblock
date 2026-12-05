@@ -31,12 +31,12 @@ import chlorine.okmodular.core.item.ItemBlockOK;
 import chlorine.okmodular.core.tileentity.IOrientable;
 import chlorine.okmodular.core.tileentity.TileEntityNBTStorage;
 import chlorine.okmodular.core.tileentity.TileEntityOK;
+import chlorine.okmodular.util.BlockPos;
+import chlorine.okmodular.util.InventoryHelpers;
 import cpw.mods.fml.common.registry.GameRegistry;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 import lombok.experimental.Delegate;
-import ruiseki.okcore.datastructure.BlockPos;
-import ruiseki.okcore.helper.InventoryHelpers;
 import ruiseki.okcore.helper.TileHelpers;
 
 public class BlockOK extends Block implements IBlockPropertyProvider, IBlock {

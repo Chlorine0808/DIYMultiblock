@@ -27,10 +27,10 @@ import chlorine.okmodular.common.tile.StructureTintCache;
 import chlorine.okmodular.common.tile.TEMachineController;
 import chlorine.okmodular.config.MachineryConfig;
 import chlorine.okmodular.core.block.AbstractBlock;
+import chlorine.okmodular.util.BlockPos;
+import chlorine.okmodular.util.InventoryHelpers;
 import mcp.mobius.waila.api.IWailaConfigHandler;
 import mcp.mobius.waila.api.IWailaDataAccessor;
-import ruiseki.okcore.datastructure.BlockPos;
-import ruiseki.okcore.helper.InventoryHelpers;
 
 /**
  * Machine Controller - the brain of a Modular Machinery structure.

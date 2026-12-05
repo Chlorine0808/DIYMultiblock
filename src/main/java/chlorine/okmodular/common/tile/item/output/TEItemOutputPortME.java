@@ -30,8 +30,8 @@ import appeng.util.item.AEItemStack;
 import chlorine.okmodular.api.enums.EnumIO;
 import chlorine.okmodular.client.util.IconRegistry;
 import chlorine.okmodular.common.block.AbstractPortBlock;
+import chlorine.okmodular.util.InventoryHelpers;
 import chlorine.okmodular.util.Logger;
-import ruiseki.okcore.helper.InventoryHelpers;
 
 /**
  * ME Output Port - outputs items directly to AE2 ME Network.

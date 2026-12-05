@@ -24,8 +24,8 @@ import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
 import com.mojang.authlib.GameProfile;
 
+import chlorine.okmodular.util.BlockPos;
 import chlorine.okmodular.util.Logger;
-import ruiseki.okcore.datastructure.BlockPos;
 import ruiseki.okcore.helper.MinecraftHelpers;
 import ruiseki.okcore.helper.PlayerHelpers;
 

@@ -17,8 +17,8 @@ import chlorine.okmodular.api.modular.IExternalPortProxy;
 import chlorine.okmodular.api.modular.IPortType;
 import chlorine.okmodular.api.recipe.visitor.IRecipeVisitor;
 import chlorine.okmodular.common.tile.TEMachineController;
+import chlorine.okmodular.util.BlockPos;
 import chlorine.okmodular.util.LangHelpers;
-import ruiseki.okcore.datastructure.BlockPos;
 
 /**
  * Abstract base class for external port proxies.

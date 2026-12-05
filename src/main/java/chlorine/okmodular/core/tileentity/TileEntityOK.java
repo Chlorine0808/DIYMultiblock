@@ -20,8 +20,8 @@ import com.gtnewhorizon.gtnhlib.capability.CapabilityProvider;
 import chlorine.okmodular.core.persist.nbt.INBTProvider;
 import chlorine.okmodular.core.persist.nbt.NBTPersist;
 import chlorine.okmodular.core.persist.nbt.NBTProviderComponent;
+import chlorine.okmodular.util.BlockPos;
 import lombok.experimental.Delegate;
-import ruiseki.okcore.datastructure.BlockPos;
 
 public abstract class TileEntityOK extends TileEntity implements ITile, INBTProvider, CapabilityProvider, IOrientable {
 

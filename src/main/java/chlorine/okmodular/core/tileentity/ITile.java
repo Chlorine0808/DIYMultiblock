@@ -4,7 +4,7 @@ import net.minecraft.block.Block;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.world.World;
 
-import ruiseki.okcore.datastructure.BlockPos;
+import chlorine.okmodular.util.BlockPos;
 
 public interface ITile {
 

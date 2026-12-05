@@ -22,7 +22,7 @@ public class PacketEnergy extends PacketCodec {
 
     public PacketEnergy(IOKEnergyTile tile) {
         storedEnergy = tile.getEnergyStored();
-        pos = tile.getPos();
+        pos = new BlockPos(tile.getX(), tile.getY(), tile.getZ());
     }
 
     @Override
