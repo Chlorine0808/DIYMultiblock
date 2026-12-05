@@ -7,13 +7,12 @@ import net.minecraft.world.World;
 import chlorine.okmodular.client.nei.NEIConfig;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
-import ruiseki.okcore.network.ExtendedBuffer;
-import ruiseki.okcore.network.PacketCodec;
+import io.netty.buffer.ByteBuf;
 
 /**
  * Packet to trigger NEI recipe reload on the client side.
  */
-public class PacketReloadNEI extends PacketCodec {
+public class PacketReloadNEI extends PacketBase {
 
     public PacketReloadNEI() {}
 
@@ -23,10 +22,10 @@ public class PacketReloadNEI extends PacketCodec {
     }
 
     @Override
-    public void encode(ExtendedBuffer output) {}
+    public void encode(ByteBuf output) {}
 
     @Override
-    public void decode(ExtendedBuffer input) {}
+    public void decode(ByteBuf input) {}
 
     @Override
     @SideOnly(Side.CLIENT)

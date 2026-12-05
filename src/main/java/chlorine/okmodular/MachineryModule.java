@@ -24,6 +24,7 @@ import chlorine.okmodular.common.init.MachineryRecipes;
 import chlorine.okmodular.common.integration.MachineryIntegration;
 import chlorine.okmodular.common.integration.structurelib.MachineControllerInfoContainer;
 import chlorine.okmodular.common.item.ItemFluidCanister;
+import chlorine.okmodular.common.network.PacketHandler;
 import chlorine.okmodular.common.network.PacketReloadNEI;
 import chlorine.okmodular.common.recipe.RecipeLoader;
 import chlorine.okmodular.common.recipe.capture.RecipeDraftManager;
@@ -215,8 +216,7 @@ public class MachineryModule extends ModModuleBase {
             RecipeLoader.getInstance()
                 .reload(configDir);
             sender.addChatMessage(new ChatComponentText(EnumChatFormatting.GREEN + "  [Modular] Recipes reloaded"));
-            OKModular.instance.getPacketHandler()
-                .sendToAll(new PacketReloadNEI());
+            PacketHandler.sendToAll(new PacketReloadNEI());
         } catch (Exception e) {
             sender.addChatMessage(
                 new ChatComponentText(EnumChatFormatting.RED + "  [Modular] Recipes failed: " + e.getMessage()));

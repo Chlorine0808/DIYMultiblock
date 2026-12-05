@@ -5,9 +5,9 @@ import java.io.IOException;
 import java.util.Map;
 
 import chlorine.okmodular.MachineryModule;
-import chlorine.okmodular.OKModular;
 import chlorine.okmodular.api.modular.IModularPort;
 import chlorine.okmodular.api.modular.IPortType;
+import chlorine.okmodular.common.network.PacketHandler;
 import chlorine.okmodular.common.network.PacketReloadNEI;
 import chlorine.okmodular.common.recipe.RecipeLoader;
 import chlorine.okmodular.common.tile.TEMachineController;
@@ -56,7 +56,6 @@ public final class RecipeCapture {
     public static void reloadRecipes() throws Exception {
         RecipeLoader.getInstance()
             .reload(MachineryModule.getConfigDir());
-        OKModular.instance.getPacketHandler()
-            .sendToAll(new PacketReloadNEI());
+        PacketHandler.sendToAll(new PacketReloadNEI());
     }
 }

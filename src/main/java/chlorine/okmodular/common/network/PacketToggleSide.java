@@ -7,16 +7,12 @@ import net.minecraft.world.World;
 import net.minecraftforge.common.util.ForgeDirection;
 
 import chlorine.okmodular.core.tileentity.ISidedIO;
-import ruiseki.okcore.network.CodecField;
-import ruiseki.okcore.network.PacketCodec;
+import io.netty.buffer.ByteBuf;
 
-public class PacketToggleSide extends PacketCodec {
+public class PacketToggleSide extends PacketBase {
 
-    @CodecField
     public int side;
-    @CodecField
     public int x, y, z;
-    @CodecField
     public boolean reverse;
 
     public PacketToggleSide() {}
@@ -36,6 +32,24 @@ public class PacketToggleSide extends PacketCodec {
     @Override
     public boolean isAsync() {
         return false;
+    }
+
+    @Override
+    public void encode(ByteBuf output) {
+        output.writeInt(x);
+        output.writeInt(y);
+        output.writeInt(z);
+        output.writeInt(side);
+        output.writeBoolean(reverse);
+    }
+
+    @Override
+    public void decode(ByteBuf input) {
+        x = input.readInt();
+        y = input.readInt();
+        z = input.readInt();
+        side = input.readInt();
+        reverse = input.readBoolean();
     }
 
     @Override

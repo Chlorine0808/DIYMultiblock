@@ -2,102 +2,40 @@ package chlorine.okmodular.common.network;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import java.io.ByteArrayOutputStream;
-import java.io.PrintStream;
 import java.lang.reflect.Field;
-import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
-import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.util.ChunkCoordinates;
-import net.minecraft.world.World;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import io.netty.buffer.ByteBuf;
 import io.netty.buffer.Unpooled;
-import ruiseki.okcore.network.CodecField;
-import ruiseki.okcore.network.ExtendedBuffer;
-import ruiseki.okcore.network.PacketCodec;
 
 /**
- * パケットのワイヤ形式の実測。**P19（ログ膨張）の再現テスト。**
+ * The hand-written wire format of each packet.
  *
- * ============================================
- * なぜこのテストがあるか
- * ============================================
+ * Sizes are written as literals on purpose: computing them from the encoder would test
+ * nothing. Each count is spelled out next to it.
  *
- * ワールドに参加すると同じ例外が繰り返しログに出る（1 セッション 698 回、
- * ログが 1.2MB → 5.8MB）。
- *
- * java.lang.IndexOutOfBoundsException: readerIndex(9) + length(4) exceeds writerIndex(12)
- * at ruiseki.okcore.network.PacketCodec$17.decode ← List 型の codec
- *
- * 当初は OKCore のレシピ同期パケットが原因と結論していたが**誤り**だった
- * （そのクラスは encode/decode を override しており、この経路を通らない）。
- *
- * `@CodecField` の List はコード全体で `PacketStructureTint.positions` **ただ 1 つ**。
- * そしてこのテストが示すとおり、**別のパケットのバイト列が
- * `PacketStructureTint` として読まれている** = discriminator のずれ。
- *
- * ============================================
- * なぜバイト数を「リテラルで」書くか
- * ============================================
- *
- * 期待値を `wireSize()` から計算すると何も検証しないテストになる。
- * **ワイヤ形式は永続化と同じ契約**で、フィールドを 1 本足すだけで全部ずれる。
- * だから手で数えた値を書き写す。数え方は各テストのコメントに残す。
- *
- * ============================================
- * このテストが縛らないこと
- * ============================================
- *
- * **discriminator の採番そのものは縛れない。** `PacketHandler.register` は
- * FML の `NetworkRegistry` を要求するのでゲーム外では動かない。ここで確定できるのは
- * 「12 バイトのパケットが実在し、それを `PacketStructureTint` として読むと
- * 観測された例外文になる」ところまで。
- *
- * ============================================
+ * PacketStructureTint keeps the guard it got for P19: bytes that cannot be one of these
+ * packets are dropped without throwing and without touching the fields. With OKCore's
+ * reflective codec, a 12-byte packet read as a tint threw on every join and filled the log.
  */
-@DisplayName("パケットのワイヤ形式")
+@DisplayName("Packet wire format")
 public class PacketWireFormatTest {
 
-    // ========== ヘルパ ==========
-
-    /** encode した結果のバイト数。discriminator は含まない（FML が別に 1 バイト付ける）。 */
-    private static int wireSize(PacketCodec packet) {
+    private static ByteBuf encode(PacketBase packet) {
         ByteBuf buf = Unpooled.buffer();
-        packet.encode(new ExtendedBuffer(buf));
-        return buf.readableBytes();
-    }
-
-    private static ByteBuf encode(PacketCodec packet) {
-        ByteBuf buf = Unpooled.buffer();
-        packet.encode(new ExtendedBuffer(buf));
+        packet.encode(buf);
         return buf;
-    }
-
-    /**
-     * 便利コンストラクタは TileEntity インタフェースを要求するので、
-     * 引数なしで作ってフィールドを直接入れる。
-     */
-    private static void set(Object target, String name, Object value) {
-        try {
-            Field field = target.getClass()
-                .getDeclaredField(name);
-            field.setAccessible(true);
-            field.set(target, value);
-        } catch (ReflectiveOperationException e) {
-            throw new AssertionError("フィールド " + name + " に入れられない", e);
-        }
     }
 
     private static Object get(Object target, String name) {
@@ -107,134 +45,95 @@ public class PacketWireFormatTest {
             field.setAccessible(true);
             return field.get(target);
         } catch (ReflectiveOperationException e) {
-            throw new AssertionError("フィールド " + name + " が読めない", e);
+            throw new AssertionError("cannot read field " + name, e);
         }
     }
 
-    /** The 12 bytes the removed PacketEnergy used to put on the wire: a packed BlockPos and an int. */
-    private static ByteBuf twelveBytes() {
-        ByteBuf buf = Unpooled.buffer();
-        buf.writeLong(0x0000000A_0000141EL);
-        buf.writeInt(500);
-        return buf;
-    }
+    // ========== PacketToggleSide ==========
 
-    // ========== PacketStructureTint のワイヤ形式 ==========
-
-    @Test
-    @DisplayName("PacketStructureTint は空リストでも 13 バイト")
-    void structure_tint_empty_is_13_bytes() {
-        // 名前順: clear(1) + color(4) + dimensionId(4) = 9、
-        // その後 List codec が length として writeInt(0) = 4。合計 13。
-        //
-        // **12 にはならない。** ここが「12 バイトの送り主は PacketStructureTint ではない」の根拠。
-        assertEquals(13, wireSize(new PacketStructureTint(0, 0, Collections.emptyList())));
+    private static PacketToggleSide toggle(int x, int y, int z, int side, boolean reverse) {
+        PacketToggleSide packet = new PacketToggleSide();
+        packet.x = x;
+        packet.y = y;
+        packet.z = z;
+        packet.side = side;
+        packet.reverse = reverse;
+        return packet;
     }
 
     @Test
-    @DisplayName("PacketStructureTint は 12 バイトを一度も作らない")
-    void structure_tint_never_produces_12_bytes() {
-        for (int count = 0; count <= 4; count++) {
-            ChunkCoordinates[] positions = new ChunkCoordinates[count];
-            for (int i = 0; i < count; i++) {
-                positions[i] = new ChunkCoordinates(i, i, i);
-            }
-            int size = wireSize(new PacketStructureTint(1, 0xFF0000, Arrays.asList(positions)));
-            assertNotEquals(12, size, "要素 " + count + " 個で 12 バイトになった");
-        }
+    @DisplayName("PacketToggleSide is 17 bytes")
+    void toggle_side_size() {
+        // x(4) + y(4) + z(4) + side(4) + reverse(1)
+        assertEquals(17, encode(toggle(1, 2, 3, 4, true)).readableBytes());
     }
 
     @Test
-    @DisplayName("PacketStructureTint 自身の codec は正しく往復する")
+    @DisplayName("PacketToggleSide round-trips")
+    void toggle_side_round_trips() {
+        PacketToggleSide read = new PacketToggleSide();
+        read.decode(encode(toggle(-120, 64, 3000, 5, true)));
+
+        assertEquals(-120, read.x);
+        assertEquals(64, read.y);
+        assertEquals(3000, read.z);
+        assertEquals(5, read.side);
+        assertTrue(read.reverse);
+    }
+
+    // ========== PacketReloadNEI ==========
+
+    @Test
+    @DisplayName("PacketReloadNEI carries nothing")
+    void reload_nei_is_empty() {
+        assertEquals(0, encode(new PacketReloadNEI()).readableBytes());
+    }
+
+    // ========== PacketStructureTint ==========
+
+    private static final List<ChunkCoordinates> TWO = Arrays
+        .asList(new ChunkCoordinates(1, 2, 3), new ChunkCoordinates(-4, 250, 6));
+
+    @Test
+    @DisplayName("PacketStructureTint is 13 bytes when empty and 12 more per position")
+    void structure_tint_size() {
+        // dimensionId(4) + color(4) + clear(1) + count(4), then x, y, z (4 each) per position
+        assertEquals(13, encode(new PacketStructureTint(0, 0, Collections.emptyList())).readableBytes());
+        assertEquals(37, encode(new PacketStructureTint(0, 0, TWO)).readableBytes());
+    }
+
+    @Test
+    @DisplayName("PacketStructureTint round-trips a tint")
     void structure_tint_round_trips() {
-        // 壊れているのは codec ではなく「どのクラスが読むか」だと示すための対照。
-        List<ChunkCoordinates> positions = Arrays
-            .asList(new ChunkCoordinates(1, 2, 3), new ChunkCoordinates(-4, 5, -6));
+        PacketStructureTint read = new PacketStructureTint();
+        read.decode(encode(new PacketStructureTint(-1, 0xABCDEF, TWO)));
 
-        ByteBuf buf = encode(new PacketStructureTint(7, 0x00FF00, positions));
-
-        PacketStructureTint decoded = new PacketStructureTint();
-        decoded.decode(new ExtendedBuffer(buf));
-
-        assertEquals(7, get(decoded, "dimensionId"));
-        assertEquals(0x00FF00, get(decoded, "color"));
-        assertEquals(false, get(decoded, "clear"));
-        assertEquals(positions, get(decoded, "positions"));
-    }
-
-    // ========== P19: 素の codec の壊れ方（フレームワークの特性）==========
-
-    /**
-     * `@CodecField` の List を持つ、ガードの無いパケット。
-     *
-     * `PacketStructureTint` にガードを入れた後も**フレームワーク側の壊れ方は変わらない**ので、
-     * それを固定するために置く。ここが変わったらガードの前提が崩れたということ。
-     * フィールド名は `PacketStructureTint` と同じにしてある（名前順に並ぶため）。
-     */
-    public static class UnguardedListPacket extends PacketCodec {
-
-        @CodecField
-        private boolean clear;
-        @CodecField
-        private int color;
-        @CodecField
-        private int dimensionId;
-        @CodecField
-        private List<ChunkCoordinates> positions = Collections.emptyList();
-
-        @Override
-        public boolean isAsync() {
-            return false;
-        }
-
-        @Override
-        public void actionClient(World world, EntityPlayer player) {}
-
-        @Override
-        public void actionServer(World world, EntityPlayerMP player) {}
+        assertEquals(-1, get(read, "dimensionId"));
+        assertEquals(0xABCDEF, get(read, "color"));
+        assertEquals(false, get(read, "clear"));
+        assertEquals(TWO, get(read, "positions"));
     }
 
     @Test
-    @DisplayName("短いバイト列を素通しすると、OKCore の codec は例外を投げる")
-    void unguarded_short_buffer_throws() {
-        // P19 の壊れ方そのもの。OKCore 26.10.10.0 までは loopCodecFields が例外を飲んで
-        // print するだけで、ログが膨らんだ。26.10.31.1 からは IllegalStateException で包んで投げる。
-        ByteBuf wire = twelveBytes();
-        assertEquals(12, wire.readableBytes());
+    @DisplayName("PacketStructureTint round-trips a clear")
+    void structure_tint_round_trips_clear() {
+        PacketStructureTint read = new PacketStructureTint();
+        read.decode(encode(PacketStructureTint.createClear(7, TWO)));
 
-        IllegalStateException thrown = assertThrows(
-            IllegalStateException.class,
-            () -> new UnguardedListPacket().decode(new ExtendedBuffer(wire)));
-
-        Throwable cause = thrown.getCause();
-        assertTrue(cause instanceof IndexOutOfBoundsException, "原因が IndexOutOfBoundsException でない: " + cause);
-        assertTrue(
-            cause.getMessage()
-                .contains("readerIndex(9)")
-                && cause.getMessage()
-                    .contains("writerIndex(12)"),
-            "観測された例外文と一致しない: " + cause.getMessage());
+        assertEquals(7, get(read, "dimensionId"));
+        assertEquals(true, get(read, "clear"));
+        assertEquals(TWO, get(read, "positions"));
     }
 
-    // ========== P19: PacketStructureTint 側のガード ==========
+    @ParameterizedTest(name = "{0} bytes")
+    @ValueSource(ints = { 0, 1, 9, 12 })
+    @DisplayName("bytes too short to be a tint are dropped and leave the fields alone")
+    void structure_tint_drops_short_buffers(int size) {
+        ByteBuf wire = Unpooled.buffer();
+        for (int i = 0; i < size; i++) wire.writeByte(0x7F);
 
-    @Test
-    @DisplayName("PacketStructureTint は 12 バイトを静かに捨てる")
-    void tint_drops_a_short_buffer_quietly() {
-        ByteBuf wire = twelveBytes();
-
-        String trace = captureStderr(() -> new PacketStructureTint().decode(new ExtendedBuffer(wire)));
-
-        assertFalse(trace.contains("IndexOutOfBoundsException"), "スタックトレースが出た。ガードが効いていない: " + trace);
-    }
-
-    @Test
-    @DisplayName("捨てるときフィールドを書き換えない")
-    void tint_leaves_fields_untouched_when_dropping() {
-        // 半端に読んだ値を入れてしまうと、正規のパケットが来る前に
-        // クライアントが誤った dimensionId や色を持つ。
         PacketStructureTint victim = new PacketStructureTint();
-        victim.decode(new ExtendedBuffer(twelveBytes()));
+        victim.decode(wire);
 
         assertEquals(0, get(victim, "dimensionId"));
         assertEquals(0, get(victim, "color"));
@@ -242,58 +141,35 @@ public class PacketWireFormatTest {
         assertEquals(Collections.emptyList(), get(victim, "positions"));
     }
 
-    @Test
-    @DisplayName("ガードの境界は 13 バイト（正規の最小長）")
-    void guard_boundary_is_the_minimum_legitimate_size() {
-        // 13 = clear(1) + color(4) + dimensionId(4) + リスト長(4)。
-        // 12 以下は正規のパケットではありえないので捨ててよい。
-        assertEquals(13, wireSize(new PacketStructureTint(0, 0, Collections.emptyList())));
-
-        assertFalse(PacketStructureTint.isDecodable(12), "12 バイトを受け入れてしまう");
-        assertTrue(PacketStructureTint.isDecodable(13), "13 バイトを捨ててしまう");
-    }
-
-    @Test
-    @DisplayName("成立しないリスト長は受け入れない（巨大確保の防止）")
-    void implausible_list_length_is_rejected() {
-        // 長さが足りていても、リスト長が壊れていると codec は
-        // Lists.newArrayListWithExpectedSize(その値) を呼ぶ。**ログ膨張より悪い壊れ方。**
-        assertFalse(PacketStructureTint.isPlausibleListLength(-1, 100), "負の長さを受け入れてしまう");
-        assertFalse(PacketStructureTint.isPlausibleListLength(0x0A141E00, 20), "巨大な長さを受け入れてしまう");
-
-        assertTrue(PacketStructureTint.isPlausibleListLength(0, 13), "空リストを捨ててしまう");
-        // 要素 2 個の正規のパケットが実際に何バイトになるかを測って渡す。
-        int realSize = wireSize(
-            new PacketStructureTint(1, 0, Arrays.asList(new ChunkCoordinates(1, 2, 3), new ChunkCoordinates(4, 5, 6))));
-        assertTrue(PacketStructureTint.isPlausibleListLength(2, realSize), "正規のパケットを捨ててしまう");
-    }
-
-    @Test
-    @DisplayName("長さは足りていてもリスト長が壊れていれば静かに捨てる")
-    void garbage_list_length_is_dropped_quietly() {
-        // scalar 9 バイト + 壊れたリスト長 + 余り。isDecodable は通ってしまう長さにする。
+    @ParameterizedTest(name = "count {0}")
+    @ValueSource(ints = { -1, 1, 3, Integer.MAX_VALUE })
+    @DisplayName("a count the bytes cannot hold is dropped without allocating it")
+    void structure_tint_drops_implausible_counts(int count) {
+        // Eight bytes follow the count: not enough for even one position (12 bytes).
         ByteBuf wire = Unpooled.buffer();
-        wire.writeZero(9);
-        wire.writeInt(0x0A141E00);
-        wire.writeZero(7);
-        assertEquals(20, wire.readableBytes());
+        wire.writeInt(0);
+        wire.writeInt(0xFFFFFF);
+        wire.writeBoolean(false);
+        wire.writeInt(count);
+        wire.writeInt(1);
+        wire.writeInt(2);
 
-        String trace = captureStderr(() -> new PacketStructureTint().decode(new ExtendedBuffer(wire)));
+        PacketStructureTint victim = new PacketStructureTint();
+        victim.decode(wire);
 
-        assertFalse(trace.contains("Exception"), "例外が出た。リスト長の検算が効いていない: " + trace);
+        assertEquals(0, get(victim, "color"));
+        assertTrue(((List<?>) get(victim, "positions")).isEmpty());
     }
 
-    private static String captureStderr(Runnable body) {
-        PrintStream originalErr = System.err;
-        ByteArrayOutputStream captured = new ByteArrayOutputStream();
-        try {
-            System.setErr(new PrintStream(captured, true, "UTF-8"));
-            body.run();
-        } catch (Exception e) {
-            throw new AssertionError("decode が例外を投げた。ガードが効いていない", e);
-        } finally {
-            System.setErr(originalErr);
-        }
-        return new String(captured.toByteArray(), StandardCharsets.UTF_8);
+    @Test
+    @DisplayName("the smallest legitimate tint (13 bytes) decodes")
+    void structure_tint_minimum_decodes() {
+        ByteBuf wire = encode(new PacketStructureTint(3, 0x123456, Collections.emptyList()));
+        PacketStructureTint read = new PacketStructureTint();
+        read.decode(wire);
+
+        assertEquals(3, get(read, "dimensionId"));
+        assertEquals(0x123456, get(read, "color"));
+        assertFalse(wire.isReadable());
     }
 }

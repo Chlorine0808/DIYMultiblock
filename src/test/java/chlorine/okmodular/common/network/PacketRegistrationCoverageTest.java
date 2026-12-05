@@ -22,7 +22,6 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import chlorine.okmodular.MachineryCommon;
-import ruiseki.okcore.network.PacketBase;
 
 /**
  * パケットクラスと「チャンネルへの登録」の突き合わせ。
@@ -86,20 +85,25 @@ public class PacketRegistrationCoverageTest {
 
     // ========== 生きた列挙 ==========
 
-    /** `common/network` に実在する PacketCodec 派生クラスの単純名。 */
+    /** A class declaration, not a type bound such as {@code <T extends PacketBase>}. */
+    private static final java.util.regex.Pattern PACKET_CLASS = java.util.regex.Pattern
+        .compile("class\\s+\\w+\\s+extends\\s+PacketBase\\b");
+
+    /** `common/network` に実在する PacketBase 派生クラスの単純名。 */
     private static Set<String> declaredPackets() {
         File[] files = NETWORK_DIR.listFiles((dir, name) -> name.endsWith(".java"));
         assertNotNull(files, "network パッケージが読めない: " + NETWORK_DIR.getAbsolutePath());
 
         Set<String> names = new TreeSet<>();
         for (File file : files) {
-            if (read(file).contains("extends PacketCodec")) {
+            if (PACKET_CLASS.matcher(read(file))
+                .find()) {
                 names.add(
                     file.getName()
                         .replace(".java", ""));
             }
         }
-        assertFalse(names.isEmpty(), "PacketCodec 派生が 1 つも見つからない。列挙の仕組みが壊れている");
+        assertFalse(names.isEmpty(), "PacketBase 派生が 1 つも見つからない。列挙の仕組みが壊れている");
         return names;
     }
 

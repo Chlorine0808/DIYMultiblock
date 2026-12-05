@@ -14,10 +14,10 @@ import net.minecraft.util.MovingObjectPosition;
 import net.minecraft.world.World;
 import net.minecraftforge.common.util.ForgeDirection;
 
-import chlorine.okmodular.OKModular;
 import chlorine.okmodular.Reference;
 import chlorine.okmodular.api.modular.IMachineController;
 import chlorine.okmodular.api.modular.IPortType;
+import chlorine.okmodular.common.network.PacketHandler;
 import chlorine.okmodular.common.network.PacketToggleSide;
 import chlorine.okmodular.core.item.ItemOK;
 import chlorine.okmodular.core.tileentity.ISidedIO;
@@ -102,8 +102,7 @@ public class ItemWrench extends ItemOK implements IToolHammer {
                 if (world.isRemote) {
                     ForgeDirection clicked = ForgeDirection.getOrientation(side);
                     ForgeDirection target = getClickedSide(clicked, hitX, hitY, hitZ);
-                    OKModular.instance.getPacketHandler()
-                        .sendToServer(new PacketToggleSide(io, target, false));
+                    PacketHandler.sendToServer(new PacketToggleSide(io, target, false));
                 }
                 return true;
             }

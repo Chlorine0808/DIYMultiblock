@@ -20,7 +20,6 @@ import net.minecraft.world.World;
 
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 
-import chlorine.okmodular.OKModular;
 import chlorine.okmodular.api.enums.EnumIO;
 import chlorine.okmodular.api.modular.IMachineController;
 import chlorine.okmodular.api.modular.IModularPort;
@@ -30,6 +29,7 @@ import chlorine.okmodular.api.structure.core.IStructureEntry;
 import chlorine.okmodular.api.structure.core.ISymbolMapping;
 import chlorine.okmodular.api.structure.core.TierStructureRef;
 import chlorine.okmodular.api.structure.core.TieredBlockMapping;
+import chlorine.okmodular.common.network.PacketHandler;
 import chlorine.okmodular.common.network.PacketStructureTint;
 import chlorine.okmodular.structure.CustomStructureRegistry;
 import chlorine.okmodular.structure.StructureCellLocator;
@@ -208,8 +208,7 @@ public class StructureAgent {
 
         PacketStructureTint clearPacket = PacketStructureTint
             .createClear(controller.getWorldObj().provider.dimensionId, allPositions);
-        OKModular.instance.getPacketHandler()
-            .sendToAllAround(clearPacket, controller);
+        PacketHandler.sendToAllAround(clearPacket, controller);
 
         // Trigger block updates on server
         for (ChunkCoordinates pos : positions) {
@@ -605,8 +604,7 @@ public class StructureAgent {
                 controller.getWorldObj().provider.dimensionId,
                 structureTintColor,
                 allPositions);
-            OKModular.instance.getPacketHandler()
-                .sendToAllAround(colorPacket, controller);
+            PacketHandler.sendToAllAround(colorPacket, controller);
         }
 
         // Trigger block updates

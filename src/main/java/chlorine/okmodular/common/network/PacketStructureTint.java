@@ -10,62 +10,40 @@ import net.minecraft.world.World;
 
 import chlorine.okmodular.common.tile.StructureTintCache;
 import chlorine.okmodular.util.Logger;
-import ruiseki.okcore.network.CodecField;
-import ruiseki.okcore.network.ExtendedBuffer;
-import ruiseki.okcore.network.PacketCodec;
+import io.netty.buffer.ByteBuf;
 
 /**
  * Packet to synchronize structure tint colors from server to client.
  * Sent when a structure is formed (to set color) or unformed (to clear color).
  * <p>
- * <b>{@link #decode} checks the buffer before handing it to the framework.</b> This is
- * the only packet in the mod with a {@code @CodecField} list, which makes it the only
- * one that can be handed bytes it cannot read and turn that into a problem:
- * <ul>
- * <li>The framework's list codec reads a 4-byte length first. On a buffer too short for
- * it, the read throws. Up to OKCore 26.10.10.0 the reflective field loop printed the
- * trace and carried on, so the packet was half-decoded and the log grew (one session:
- * 698 copies, 1.2MB to 5.8MB). From 26.10.31.1 the loop rethrows it as an
- * {@code IllegalStateException} out of the network decoder.
- * <li>On a buffer that is long enough but holds something else, the length read returns
- * whatever those four bytes happen to be, and the codec passes it straight to
- * {@code Lists.newArrayListWithExpectedSize}. A garbage length is then an allocation
- * of that size.
- * </ul>
- * Both are ruled out by looking at the buffer first. A length that cannot describe this
- * packet means the bytes belong to something else, so they are dropped.
+ * Wire format: dimensionId, color, clear, count, then x, y, z per position.
  * <p>
- * <b>This does not fix why foreign bytes arrive here.</b> That needs the channel's
- * discriminator table, which only exists in a running game. What it does is stop the
- * symptom without guessing, and it keeps a legitimate packet working - the wire format
- * is untouched, and {@code encode} still goes through the framework.
+ * <b>{@link #decode} checks the buffer before reading it.</b> Bytes from some other
+ * packet once arrived here under this discriminator (P19). With OKCore's reflective
+ * codec that threw on every join and filled the log; a garbage count could also have
+ * become a huge allocation. Bytes that cannot be one of these packets are dropped,
+ * once with a warning, and the fields are left alone.
  */
-public class PacketStructureTint extends PacketCodec {
+public class PacketStructureTint extends PacketBase {
 
-    /**
-     * Bytes the three scalars take, and so the offset of the list's length.
-     * <p>
-     * The framework sorts {@code @CodecField}s <b>by name</b>, not by declaration
-     * order: {@code clear}(1) + {@code color}(4) + {@code dimensionId}(4).
-     */
+    /** dimensionId(4) + color(4) + clear(1). */
     private static final int SCALAR_BYTES = 9;
 
-    /** Smallest a real one can be: the scalars plus a list length of zero. */
+    /** Smallest a real one can be: the scalars plus a count of zero. */
     private static final int MIN_WIRE_BYTES = SCALAR_BYTES + 4;
+
+    /** x, y and z of one position. */
+    private static final int POSITION_BYTES = 12;
 
     /** Logged once per session. The point is to notice it, not to count it. */
     private static boolean warnedAboutForeignBytes = false;
 
-    @CodecField
     private int dimensionId;
 
-    @CodecField
     private int color;
 
-    @CodecField
     private boolean clear;
 
-    @CodecField
     private List<ChunkCoordinates> positions;
 
     public PacketStructureTint() {
@@ -99,48 +77,44 @@ public class PacketStructureTint extends PacketCodec {
         return false;
     }
 
-    /** Whether a buffer of this size could hold one of these at all. */
-    static boolean isDecodable(int readableBytes) {
-        return readableBytes >= MIN_WIRE_BYTES;
-    }
-
-    /**
-     * Whether that list length could have been written by {@link #encode} into a buffer
-     * of this size.
-     * <p>
-     * The bound is deliberately loose - after the length come a class name and, per
-     * element, an index and a value, so an element cannot cost less than one byte. It
-     * only has to be tight enough that a length read out of foreign bytes cannot become
-     * a large allocation.
-     */
-    static boolean isPlausibleListLength(int listLength, int readableBytes) {
-        if (listLength < 0) return false;
-        if (listLength == 0) return true;
-        return listLength <= readableBytes - MIN_WIRE_BYTES;
+    @Override
+    public void encode(ByteBuf output) {
+        output.writeInt(dimensionId);
+        output.writeInt(color);
+        output.writeBoolean(clear);
+        output.writeInt(positions.size());
+        for (ChunkCoordinates pos : positions) {
+            output.writeInt(pos.posX);
+            output.writeInt(pos.posY);
+            output.writeInt(pos.posZ);
+        }
     }
 
     @Override
-    public void decode(ExtendedBuffer input) {
+    public void decode(ByteBuf input) {
         int available = input.readableBytes();
-        if (!isDecodable(available)) {
+        if (available < MIN_WIRE_BYTES) {
             drop(available, "too short to be one of these");
             return;
         }
 
-        // Absolute get: looks at the length without moving the reader, so a buffer that
-        // passes is handed to the framework exactly as it arrived.
-        //
-        // The order of the two checks matters. An absolute get is bounds-checked against
-        // the buffer's capacity, not its writer index, so on a short buffer this would
-        // quietly read past what was written instead of failing. isDecodable having
-        // passed is what puts bytes 0..12 inside the written region.
-        int listLength = input.getInt(input.readerIndex() + SCALAR_BYTES);
-        if (!isPlausibleListLength(listLength, available)) {
-            drop(available, "list length " + listLength + " cannot fit");
+        // Absolute get: looks at the count without moving the reader. Safe because the
+        // check above puts bytes 0..12 inside what was written.
+        int count = input.getInt(input.readerIndex() + SCALAR_BYTES);
+        if (count < 0 || (long) count * POSITION_BYTES > available - MIN_WIRE_BYTES) {
+            drop(available, "count " + count + " cannot fit");
             return;
         }
 
-        super.decode(input);
+        dimensionId = input.readInt();
+        color = input.readInt();
+        clear = input.readBoolean();
+        input.readInt();
+        List<ChunkCoordinates> read = new ArrayList<>(count);
+        for (int i = 0; i < count; i++) {
+            read.add(new ChunkCoordinates(input.readInt(), input.readInt(), input.readInt()));
+        }
+        positions = read;
     }
 
     /**

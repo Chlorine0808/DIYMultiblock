@@ -7,11 +7,11 @@ import java.util.List;
 import net.minecraftforge.common.MinecraftForge;
 
 import chlorine.okmodular.common.handler.FluidPhysicsHandler;
+import chlorine.okmodular.common.network.PacketBase;
 import chlorine.okmodular.common.network.PacketReloadNEI;
 import chlorine.okmodular.common.network.PacketStructureTint;
 import chlorine.okmodular.common.network.PacketToggleSide;
 import ruiseki.okcore.init.ModBase;
-import ruiseki.okcore.network.PacketBase;
 import ruiseki.okcore.network.PacketHandler;
 import ruiseki.okcore.proxy.CommonProxyComponent;
 
@@ -51,9 +51,7 @@ public class MachineryCommon extends CommonProxyComponent {
     @Override
     public void registerPacketHandlers(PacketHandler packetHandler) {
         super.registerPacketHandlers(packetHandler);
-        for (Class<? extends PacketBase> packet : PACKETS) {
-            packetHandler.register(packet);
-        }
+        chlorine.okmodular.common.network.PacketHandler.init(PACKETS);
     }
 
     @Override
