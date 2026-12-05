@@ -8,19 +8,15 @@ import net.minecraftforge.common.MinecraftForge;
 
 import chlorine.okmodular.common.handler.FluidPhysicsHandler;
 import chlorine.okmodular.common.network.PacketBase;
+import chlorine.okmodular.common.network.PacketHandler;
 import chlorine.okmodular.common.network.PacketReloadNEI;
 import chlorine.okmodular.common.network.PacketStructureTint;
 import chlorine.okmodular.common.network.PacketToggleSide;
-import ruiseki.okcore.init.ModBase;
-import ruiseki.okcore.network.PacketHandler;
-import ruiseki.okcore.proxy.CommonProxyComponent;
 
 /**
- * Modular Machinery Backport module entry point.
- * Provides a flexible multiblock machine system with JSON-based structure
- * definitions.
+ * The server-side proxy. {@link MachineryClient} extends it on the client.
  */
-public class MachineryCommon extends CommonProxyComponent {
+public class MachineryCommon {
 
     /**
      * Every packet class this mod puts on its own channel.
@@ -43,20 +39,16 @@ public class MachineryCommon extends CommonProxyComponent {
             // The wrench's per-side IO toggle; unregistered, it never reaches the server.
             PacketToggleSide.class));
 
-    @Override
-    public ModBase getMod() {
-        return OKModular.instance;
+    /** Called in init, after {@link #registerRenderers}. */
+    public void registerPacketHandlers() {
+        PacketHandler.init(PACKETS);
     }
 
-    @Override
-    public void registerPacketHandlers(PacketHandler packetHandler) {
-        super.registerPacketHandlers(packetHandler);
-        chlorine.okmodular.common.network.PacketHandler.init(PACKETS);
-    }
-
-    @Override
+    /** Called in preInit, after the module's preInit. */
     public void registerEventHooks() {
-        super.registerEventHooks();
         MinecraftForge.EVENT_BUS.register(new FluidPhysicsHandler());
     }
+
+    /** Called in init, after the module's init. Nothing to render on the server. */
+    public void registerRenderers() {}
 }

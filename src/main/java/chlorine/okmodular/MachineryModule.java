@@ -5,12 +5,10 @@ import java.util.ArrayList;
 import java.util.List;
 
 import net.minecraft.command.ICommandSender;
-import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.ChatComponentText;
 import net.minecraft.util.EnumChatFormatting;
 
 import com.gtnewhorizon.structurelib.alignment.constructable.IMultiblockInfoContainer;
-import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 
 import chlorine.okmodular.api.condition.Conditions;
 import chlorine.okmodular.common.command.LoadErrorReport;
@@ -36,24 +34,15 @@ import chlorine.okmodular.structure.BlockResolver;
 import chlorine.okmodular.structure.CustomStructureRegistry;
 import chlorine.okmodular.structure.StructureManager;
 import chlorine.okmodular.structure.pattern.StructurePatternLoader;
-import chlorine.okmodular.util.MinecraftHelpers;
 import cpw.mods.fml.common.event.FMLInitializationEvent;
 import cpw.mods.fml.common.event.FMLPostInitializationEvent;
 import cpw.mods.fml.common.event.FMLPreInitializationEvent;
-import ruiseki.okcore.init.ModModuleBase;
-import ruiseki.okcore.proxy.ICommonProxy;
 
-public class MachineryModule extends ModModuleBase {
+/** Loads and reloads the machinery: blocks, structures, tiers, patterns and recipes. */
+public class MachineryModule {
 
     private static File configDir;
     private static List<String> cachedGroupNames = new ArrayList<>();
-
-    /** Module identifier. Not a command literal any more - see {@link #constructModuleCommand}. */
-    public static final String NAME = "modular";
-
-    public MachineryModule() {
-        super(OKModular.instance, NAME);
-    }
 
     /**
      * This mod's config root, already resolved (e.g. {@code config/okmodular}) --
@@ -72,35 +61,6 @@ public class MachineryModule extends ModModuleBase {
         return cachedGroupNames;
     }
 
-    @Override
-    protected ICommonProxy createProxy() {
-        try {
-            if (MinecraftHelpers.isClientSide()) {
-                return new MachineryClient();
-            }
-        } catch (Exception e) {
-            throw new RuntimeException(e);
-        }
-
-        return new MachineryCommon();
-    }
-
-    @Override
-    public boolean isEnable() {
-        return true;
-    }
-
-    /**
-     * No module subtree: this mod is the machinery mod, so a `modular` level under /okmodular would
-     * only repeat the mod's own name. {@link OKModular#constructBaseCommand} attaches the
-     * subcommands to the root instead.
-     */
-    @Override
-    protected LiteralArgumentBuilder<ICommandSender> constructModuleCommand(MinecraftServer server) {
-        return null;
-    }
-
-    @Override
     public void preInit(FMLPreInitializationEvent event) {
         // Resolve this mod's config root exactly once. Everything downstream appends leaf names to it.
         configDir = new File(event.getModConfigurationDirectory(), Reference.CONFIG_DIR);
@@ -149,13 +109,11 @@ public class MachineryModule extends ModModuleBase {
         cachedGroupNames = RecipeLoader.scanGroupNames(configDir);
     }
 
-    @Override
     public void init(FMLInitializationEvent event) {
         // Blocks, items and ore names all exist by now; they are registered in preInit.
         MachineryRecipes.init();
     }
 
-    @Override
     public void postInit(FMLPostInitializationEvent event) {
         TierConfigLoader.INSTANCE.load(configDir);
         // Before the recipes: a `structure` input names a pattern, and resolving that name
@@ -176,7 +134,6 @@ public class MachineryModule extends ModModuleBase {
         IMultiblockInfoContainer.registerTileClass(TEMachineController.class, new MachineControllerInfoContainer());
     }
 
-    @Override
     public void reload(ICommandSender sender) throws Exception {
         boolean hasErrors = false;
 

@@ -1,13 +1,11 @@
 package chlorine.okmodular;
 
-import net.minecraft.command.ICommandSender;
-import net.minecraft.creativetab.CreativeTabs;
 import net.minecraft.server.MinecraftServer;
 import net.minecraftforge.common.MinecraftForge;
 
+import com.gtnewhorizon.gtnhlib.brigadier.BrigadierApi;
 import com.gtnewhorizon.gtnhlib.client.model.loading.ModelRegistry;
 import com.gtnewhorizon.gtnhlib.config.ConfigException;
-import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 
 import chlorine.okmodular.client.nei.NEIConfig;
 import chlorine.okmodular.common.command.CommandModularHand;
@@ -34,13 +32,12 @@ import cpw.mods.fml.common.event.FMLPreInitializationEvent;
 import cpw.mods.fml.common.event.FMLServerStartedEvent;
 import cpw.mods.fml.common.event.FMLServerStartingEvent;
 import cpw.mods.fml.common.event.FMLServerStoppedEvent;
-import cpw.mods.fml.common.event.FMLServerStoppingEvent;
-import ruiseki.okcore.init.ModBase;
-import ruiseki.okcore.proxy.ICommonProxy;
 
 /**
  * OK Modular: modular multiblock machinery, split out of Omoshiroi Kamo.
- * Depends on OKCore as its core library (api/core packages).
+ * <p>
+ * Each phase runs the machinery module first and the proxy after it, the order
+ * OKCore's ModBase used when this class extended it.
  */
 @Mod(
     modid = Reference.MOD_ID,
@@ -48,7 +45,7 @@ import ruiseki.okcore.proxy.ICommonProxy;
     version = Reference.VERSION,
     dependencies = Reference.DEPENDENCIES,
     guiFactory = Reference.GUI_FACTORY)
-public class OKModular extends ModBase {
+public class OKModular {
 
     static {
         try {
@@ -60,15 +57,10 @@ public class OKModular extends ModBase {
     }
 
     @SidedProxy(serverSide = Reference.PROXY_COMMON, clientSide = Reference.PROXY_CLIENT)
-    public static ICommonProxy proxy;
+    public static MachineryCommon proxy;
 
     @Instance(Reference.MOD_ID)
     public static OKModular instance;
-
-    public OKModular() {
-        super(Reference.MOD_ID, Reference.MOD_NAME);
-        putGenericReference(REFKEY_MOD_VERSION, Reference.VERSION);
-    }
 
     /** The machinery module, set at construction. */
     public static MachineryModule machinery;
@@ -76,33 +68,14 @@ public class OKModular extends ModBase {
     @EventHandler
     public void onConstruction(FMLConstructionEvent event) {
         machinery = new MachineryModule();
-        registerModule(machinery);
     }
 
-    /**
-     * Attaches the machinery subcommands to the root, giving /okmodular &lt;reload|list|wand&gt;.
-     *
-     * They used to arrive through MachineryModule.constructModuleCommand, which nests one literal
-     * per module and produced /okmodular modular &lt;...&gt; - a level that only repeated the mod's
-     * own name once the machinery became its own mod.
-     */
-    @Override
-    protected LiteralArgumentBuilder<ICommandSender> constructBaseCommand(MinecraftServer server) {
-        return ModCommand.root()
-            .make()
-            .then(new CommandModularReload().make())
-            .then(new CommandModularList().make())
-            .then(new CommandModularWand().make())
-            .then(new CommandModularHand().make())
-            .then(new CommandModularRecipe().make());
-    }
-
-    @Override
     @EventHandler
-    public final void preInit(FMLPreInitializationEvent event) {
-        // Capture first: the modules' preInit already reads the recipe files and logs their warnings.
+    public void preInit(FMLPreInitializationEvent event) {
+        // Capture first: the module's preInit already reads the recipe files and logs their warnings.
         SelfTest.onPreInit();
-        super.preInit(event);
+        machinery.preInit(event);
+        proxy.registerEventHooks();
         if (MinecraftHelpers.isClientSide()) {
             ModelRegistry.registerModid(Reference.MOD_ID);
             if (Mods.NotEnoughItems.isLoaded()) {
@@ -113,22 +86,21 @@ public class OKModular extends ModBase {
         }
     }
 
-    @Override
     @EventHandler
     public void init(FMLInitializationEvent event) {
-        super.init(event);
+        machinery.init(event);
+        proxy.registerRenderers();
+        proxy.registerPacketHandlers();
         // Without this, every getWailaInfo this mod writes is unreachable: the split brought
-        // the interfaces across but left the provider that hands them to WAILA behind, and
-        // OKCore's own provider registers for a same-named interface in a different package.
+        // the interfaces across but left the provider that hands them to WAILA behind.
         if (Mods.Waila.isLoaded()) {
             BlockProvider.init();
         }
     }
 
-    @Override
     @EventHandler
     public void postInit(FMLPostInitializationEvent event) {
-        super.postInit(event);
+        machinery.postInit(event);
         // Register machinery structures with StructureLib.
         MachineryModule.postInitStructures();
         if (MinecraftHelpers.isClientSide() && Mods.NotEnoughItems.isLoaded()) {
@@ -136,41 +108,27 @@ public class OKModular extends ModBase {
         }
     }
 
-    @Override
     @EventHandler
     public void onServerStarting(FMLServerStartingEvent event) {
-        super.onServerStarting(event);
+        BrigadierApi.getCommandDispatcher()
+            .register(
+                ModCommand.root()
+                    .make()
+                    .then(new CommandModularReload().make())
+                    .then(new CommandModularList().make())
+                    .then(new CommandModularWand().make())
+                    .then(new CommandModularHand().make())
+                    .then(new CommandModularRecipe().make()));
     }
 
-    @Override
     @EventHandler
     public void onServerStarted(FMLServerStartedEvent event) {
-        super.onServerStarted(event);
         SelfTest.onServerStarted(MinecraftServer.getServer());
     }
 
-    @Override
-    @EventHandler
-    public void onServerStopping(FMLServerStoppingEvent event) {
-        super.onServerStopping(event);
-    }
-
-    @Override
     @EventHandler
     public void onServerStopped(FMLServerStoppedEvent event) {
-        super.onServerStopped(event);
         RecipeDraftManager.getInstance()
             .clearAll();
-    }
-
-    @Override
-    public CreativeTabs constructDefaultCreativeTab() {
-        return null;
-    }
-
-    @Override
-    @EventHandler
-    public ICommonProxy getProxy() {
-        return proxy;
     }
 }

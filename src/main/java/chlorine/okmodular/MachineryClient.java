@@ -21,8 +21,6 @@ import chlorine.okmodular.util.Logger;
 import cpw.mods.fml.client.registry.RenderingRegistry;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
-import ruiseki.okcore.init.ModBase;
-import ruiseki.okcore.proxy.ClientProxyComponent;
 
 /**
  * Client-side module for Machinery.
@@ -30,20 +28,10 @@ import ruiseki.okcore.proxy.ClientProxyComponent;
  * Port overlays are rendered via ISBRH for optimal performance.
  */
 @SideOnly(Side.CLIENT)
-public class MachineryClient extends ClientProxyComponent {
-
-    public MachineryClient() {
-        super(new MachineryCommon());
-    }
-
-    @Override
-    public ModBase getMod() {
-        return OKModular.instance;
-    }
+public class MachineryClient extends MachineryCommon {
 
     @Override
     public void registerRenderers() {
-        super.registerRenderers();
         AbstractPortBlock.portRendererId = RenderingRegistry.getNextAvailableRenderId();
         RenderingRegistry.registerBlockHandler(PortOverlayISBRH.INSTANCE);
         Logger.info("MachineryClient: Registered PortOverlayISBRH with ID " + AbstractPortBlock.portRendererId);
