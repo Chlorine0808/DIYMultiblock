@@ -24,6 +24,14 @@ public class HeldItemDescriptionTest {
     }
 
     @Test
+    @DisplayName("見ているブロックは綴り・メタ値・座標を出す")
+    public void testブロックの行() {
+        assertEquals(
+            "diymultiblock:item_input:2 at 10, 64, -3",
+            HeldItemDescription.blockLine("diymultiblock:item_input", 2, 10, 64, -3));
+    }
+
+    @Test
     @DisplayName("NBT は中身をそのまま出す")
     public void testNBTの行() {
         NBTTagCompound data = new NBTTagCompound();

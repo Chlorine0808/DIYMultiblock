@@ -163,8 +163,9 @@ for worked examples see the [Expression Examples](./EXPRESSION_EXAMPLES.md).
 An item input can **match** on NBT, and an item input or output can **rewrite** it.
 
 > [!TIP]
-> `/diymultiblock hand` prints the held item's id, meta and NBT. Use it to see what an `nbt`
-> expression actually wrote.
+> `/diymultiblock nbt hand` (or the older `/diymultiblock hand`) prints the held item's id, meta
+> and NBT. Use it to see what an `nbt` expression actually wrote. `/diymultiblock nbt look` does
+> the same for the block you look at and its tile entity (operators only).
 
 ### `nbtMatch` — how strict the match is
 

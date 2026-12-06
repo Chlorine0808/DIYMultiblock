@@ -163,7 +163,8 @@
 アイテムの入出力では、NBT の照合（入力）と書き換え（入出力どちらも）ができます。
 
 > [!TIP]
-> 手に持ったアイテムの ID・メタ値・NBT は `/diymultiblock hand` で確かめられます。
+> 手に持ったアイテムの ID・メタ値・NBT は `/diymultiblock nbt hand`（旧来の `/diymultiblock hand` も可）で確かめられます。
+> 見ているブロックとそのタイルエンティティは `/diymultiblock nbt look`（OP のみ）で確かめられます。
 > `nbt` 式が何を書き込んだかを見るときに使ってください。
 
 ### `nbtMatch` による照合の厳しさ

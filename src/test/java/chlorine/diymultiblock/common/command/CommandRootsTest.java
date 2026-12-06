@@ -42,7 +42,7 @@ class CommandRootsTest {
     @Test
     void bothRootsAnswerAlikeApartFromTheirOwnName() throws CommandSyntaxException {
         for (String sub : new String[] { "", " recipe", " recipe show", " recipe save", " recipe discard", " wand",
-            " wand save", " hand" }) {
+            " wand save", " hand", " nbt", " nbt hand", " nbt look" }) {
             List<String> full = answer(FULL + sub);
             List<String> shortForm = new ArrayList<>();
             for (String line : answer(SHORT + sub)) shortForm.add(line.replace("/" + SHORT + " ", "/" + FULL + " "));
