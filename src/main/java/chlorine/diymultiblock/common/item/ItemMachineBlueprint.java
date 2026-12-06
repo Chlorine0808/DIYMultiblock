@@ -36,7 +36,7 @@ public class ItemMachineBlueprint extends ItemOK {
     public static final String STRUCTURE_NBT_KEY = "customStructure";
 
     public ItemMachineBlueprint() {
-        super("machineBlueprint");
+        super("machine_blueprint");
         // Stackable: the stack size picks the tier of tiered parts
         setTextureName("modular/machineBlueprint");
     }
@@ -97,11 +97,11 @@ public class ItemMachineBlueprint extends ItemOK {
                 && !entry.getDisplayName()
                     .isEmpty()) {
                 return LangHelpers
-                    .localize("item.diymultiblock.machineBlueprint.display.name.format", entry.getDisplayName());
+                    .localize("item.diymultiblock.machine_blueprint.display.name.format", entry.getDisplayName());
             }
-            return LangHelpers.localize("item.diymultiblock.machineBlueprint.display.name.format", structureName);
+            return LangHelpers.localize("item.diymultiblock.machine_blueprint.display.name.format", structureName);
         }
-        return LangHelpers.localize("item.diymultiblock.machineBlueprint.display.name.empty");
+        return LangHelpers.localize("item.diymultiblock.machine_blueprint.display.name.empty");
     }
 
     @Override
@@ -110,21 +110,21 @@ public class ItemMachineBlueprint extends ItemOK {
         String structureName = getStructureName(stack);
         if (structureName != null) {
             tooltip.add(
-                EnumChatFormatting.GRAY + LangHelpers.localize("tooltip.machineBlueprint.structure", structureName));
+                EnumChatFormatting.GRAY + LangHelpers.localize("tooltip.machine_blueprint.structure", structureName));
 
             // Show if the structure is valid
             if (CustomStructureRegistry.hasDefinition(structureName)) {
-                tooltip.add(EnumChatFormatting.GREEN + LangHelpers.localize("tooltip.machineBlueprint.valid"));
+                tooltip.add(EnumChatFormatting.GREEN + LangHelpers.localize("tooltip.machine_blueprint.valid"));
             } else {
-                tooltip.add(EnumChatFormatting.RED + LangHelpers.localize("tooltip.machineBlueprint.invalid"));
+                tooltip.add(EnumChatFormatting.RED + LangHelpers.localize("tooltip.machine_blueprint.invalid"));
             }
         } else {
-            tooltip.add(EnumChatFormatting.GRAY + LangHelpers.localize("tooltip.machineBlueprint.null"));
+            tooltip.add(EnumChatFormatting.GRAY + LangHelpers.localize("tooltip.machine_blueprint.null"));
         }
 
-        tooltip.add(EnumChatFormatting.DARK_GRAY + LangHelpers.localize("tooltip.machineBlueprint.show"));
-        tooltip.add(EnumChatFormatting.DARK_GRAY + LangHelpers.localize("tooltip.machineBlueprint.build"));
-        tooltip.add(EnumChatFormatting.DARK_GRAY + LangHelpers.localize("tooltip.machineBlueprint.tier"));
+        tooltip.add(EnumChatFormatting.DARK_GRAY + LangHelpers.localize("tooltip.machine_blueprint.show"));
+        tooltip.add(EnumChatFormatting.DARK_GRAY + LangHelpers.localize("tooltip.machine_blueprint.build"));
+        tooltip.add(EnumChatFormatting.DARK_GRAY + LangHelpers.localize("tooltip.machine_blueprint.tier"));
     }
 
     @Override
@@ -140,7 +140,7 @@ public class ItemMachineBlueprint extends ItemOK {
             if (!world.isRemote) {
                 player.addChatComponentMessage(
                     new ChatComponentText(
-                        EnumChatFormatting.YELLOW + LangHelpers.localize("message.machineBlueprint.empty")));
+                        EnumChatFormatting.YELLOW + LangHelpers.localize("message.machine_blueprint.empty")));
             }
             return false;
         }
