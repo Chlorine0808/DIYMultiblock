@@ -55,7 +55,7 @@ public class NEIConfig implements IConfigureNEI {
         // Register icons for EACH structure (because they use separate IDs in
         // getOverlayIdentifier)
         for (String structureName : CustomStructureRegistry.getRegisteredNames()) {
-            String handlerID = "modular_structure_" + structureName;
+            String handlerID = NEIHandlerIds.structure(structureName);
             event.registerHandlerInfo(
                 new HandlerInfo.Builder(handlerID, Reference.MOD_NAME, Reference.MOD_ID)
                     .setDisplayStack(getStructureLibTrigger())
@@ -67,7 +67,7 @@ public class NEIConfig implements IConfigureNEI {
 
         // Register dynamic Modular Machine recipe groups
         for (String group : MachineryModule.getCachedGroupNames()) {
-            String handlerID = "modular_" + group;
+            String handlerID = NEIHandlerIds.recipe(group);
             event.registerHandlerInfo(
                 new HandlerInfo.Builder(handlerID, Reference.MOD_NAME, Reference.MOD_ID)
                     .setDisplayStack(new ItemStack(MachineryBlocks.MACHINE_CONTROLLER.getBlock()))

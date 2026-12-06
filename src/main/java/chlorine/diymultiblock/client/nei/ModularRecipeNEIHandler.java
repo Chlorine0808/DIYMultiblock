@@ -79,7 +79,7 @@ public class ModularRecipeNEIHandler extends RecipeHandlerBase {
 
     @Override
     public String getRecipeID() {
-        return "modular_" + recipeGroup;
+        return NEIHandlerIds.recipe(recipeGroup);
     }
 
     @Override

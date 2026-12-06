@@ -279,7 +279,7 @@ public class ModularMachineNEIHandler extends MultiblockHandler {
      */
     @Override
     public String getOverlayIdentifier() {
-        return "modular_structure_" + structureName;
+        return NEIHandlerIds.structure(structureName);
     }
 
     @Override
