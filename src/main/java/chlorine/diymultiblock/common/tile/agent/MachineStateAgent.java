@@ -60,6 +60,9 @@ public class MachineStateAgent implements IMachineState {
         double getEnergyMultiplier();
 
         long getRecipeStartTick();
+
+        /** Whether redstone or the machine's conditions hold it stopped this tick. */
+        boolean isHeld();
     }
 
     private final Host controller;
@@ -122,7 +125,9 @@ public class MachineStateAgent implements IMachineState {
 
     @Override
     public boolean isRunning() {
-        return processAgent.isRunning();
+        // A held recipe keeps its progress but does not run; reading it as running would keep
+        // var('heat') += is_running climbing past the condition that holds it.
+        return processAgent.isRunning() && !controller.isHeld();
     }
 
     @Override

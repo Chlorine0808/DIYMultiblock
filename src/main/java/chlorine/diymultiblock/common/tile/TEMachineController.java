@@ -160,6 +160,9 @@ public class TEMachineController extends AbstractTE implements IAlignment, IGuiH
 
     private final MachineStateAgent machineStateAgent = new MachineStateAgent(this, processAgent);
 
+    // Set each tick by the redstone and condition gates; read through MachineStateAgent#isRunning.
+    private boolean held;
+
     // Performance modifiers from the structure definition, and the guard that keeps a
     // self-referencing expression from recursing back into the getters below.
     private final MachineModifiers modifiers = new MachineModifiers(this::reportModifierCycle);
@@ -558,11 +561,13 @@ public class TEMachineController extends AbstractTE implements IAlignment, IGuiH
 
         // Check Redstone signal for suspension
         if (!isRedstoneActive()) {
+            held = true;
             processError.set(ErrorReason.PAUSED);
             return;
         }
 
-        if (!machineConditionsMet()) {
+        held = !machineConditionsMet();
+        if (held) {
             return;
         }
 
@@ -878,6 +883,11 @@ public class TEMachineController extends AbstractTE implements IAlignment, IGuiH
 
     public void setRedstonePowered(boolean powered) {
         this.redstonePowered = powered;
+    }
+
+    @Override
+    public boolean isHeld() {
+        return held;
     }
 
     @Override

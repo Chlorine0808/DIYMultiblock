@@ -172,7 +172,7 @@ means something where the kind holds more than one:
 - `recipe_types_count` / `count_recipe_type`: Number of distinct recipes processed
 - `progress` / `progress_percent`: Current recipe progress (0.0 ~ 1.0)
 - `tier`: Current machine Tier
-- `is_running`: Whether the machine is running (1 or 0)
+- `is_running`: Whether the machine is running a recipe (1 or 0). It reads 0 while redstone or the machine's `conditions` hold a recipe paused
 - `is_waiting`: Whether the machine is held up waiting for output room (1 or 0)
 - `redstone`: The strongest signal the machine's redstone output ports give out (0 - 15).
   It is the strength last handed to the ports, so reading it in a port's own `signal` is not a cycle

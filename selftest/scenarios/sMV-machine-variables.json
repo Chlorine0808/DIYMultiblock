@@ -83,5 +83,19 @@
       { "kind": "nbtValue", "label": "dark", "key": "weak", "value": 0 },
       { "kind": "nbtValue", "label": "dark", "key": "strong", "value": 0 }
     ]
+  },
+  {
+    "id": "sMV-condition-resumes",
+    "section": "MV",
+    "title": "A machine condition on a variable stops the machine, and periodic cooling lets it start again",
+    "source": "run/ingame_check_2026-11-12.md §4 稼働条件で止まった後 periodic の冷却で再開するか; selftest_cond_resume: heat +5 per 10 ticks while running, -5 while not, condition heat < 15; recipe 10 ticks. Running nonstop would make about 20 stone; stopping without resuming would leave about 3",
+    "machine": { "structure": "selftest_cond_resume" },
+    "inputs": [ { "item": "minecraft:cobblestone", "amount": 40 } ],
+    "ticks": 260,
+    "expect": [
+      { "kind": "formed", "value": true },
+      { "kind": "conditionFailure", "contains": "heat" },
+      { "kind": "outputCount", "item": "minecraft:stone", "min": 6, "max": 16 }
+    ]
   }
 ]
