@@ -66,6 +66,8 @@ public class CyclicVariantButtonWidget extends ButtonWidget<CyclicVariantButtonW
                 markTooltipDirty();
                 return true;
             })
+            // Rebuilt every frame: a dirty mark alone left the old variant's name up for a moment after a click.
+            .tooltipAutoUpdate(true)
             .tooltipDynamic(tooltip -> {
 
                 tooltip.addLine(variants.get(this.index).name);
