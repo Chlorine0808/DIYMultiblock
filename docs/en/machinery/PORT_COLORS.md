@@ -31,6 +31,7 @@ For managing several kinds of recipe through one machine.
 | **Right-click the air with the Port Painter** | Opens a grid of the sixteen colours and washing; a click picks one |
 
 The Port Painter is crafted from red, green and blue dye over an iron ingot and a stick.
+It also paints other mods' blocks that IC2's Painter or AE2's Color Applicator can paint, such as AE2 and IC2 cables. It cannot paint ProjectRed wires.
 
 Holding neither a dye nor a water bucket, right-clicking opens the GUI as before.
 Painting a port the colour it already is consumes no dye.
