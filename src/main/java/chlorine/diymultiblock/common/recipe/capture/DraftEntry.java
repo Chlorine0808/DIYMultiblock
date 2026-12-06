@@ -79,6 +79,10 @@ public final class DraftEntry {
         if (ore() != null) throw new IllegalArgumentException("an ore name matches no NBT");
         switch (mode) {
             case "exact":
+                if (nbtUnwritable) {
+                    throw new IllegalArgumentException(
+                        "this item's NBT (such as enchantments, a list of compounds) cannot be written in a recipe");
+                }
                 if (nbt == null) throw new IllegalArgumentException("no NBT was captured for this entry");
                 break;
             case "none":

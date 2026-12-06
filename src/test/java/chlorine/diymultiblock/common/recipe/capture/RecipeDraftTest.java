@@ -410,6 +410,21 @@ public class RecipeDraftTest {
         assertThrows(IllegalArgumentException.class, () -> draft.setNbtMode(2, "none"));
     }
 
+    /** run/ingame_check_release_2026-12-06.md H9: an enchanted sword was refused as if it had no NBT. */
+    @Test
+    public void exactOnUnwritableNbtSaysTheNbtCannotBeWritten() {
+        RecipeDraft draft = new RecipeDraft("g", 20);
+        draft.addInput(DraftEntry.item(json("{'item':'a'}"), null, true, List.of()));
+        draft.addInput(DraftEntry.item(json("{'item':'b'}"), null, false, List.of()));
+
+        String unwritable = assertThrows(IllegalArgumentException.class, () -> draft.setNbtMode(1, "exact"))
+            .getMessage();
+        String none = assertThrows(IllegalArgumentException.class, () -> draft.setNbtMode(2, "exact")).getMessage();
+
+        assertTrue(unwritable.contains("cannot be written"), unwritable);
+        assertTrue(none.contains("no NBT"), none);
+    }
+
     @Test
     public void oreReplacesTheItemAndItsNbtAndCanBeUndone() {
         RecipeDraft draft = new RecipeDraft("g", 20);
