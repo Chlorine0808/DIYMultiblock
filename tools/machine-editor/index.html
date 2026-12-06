@@ -136,6 +136,10 @@ table.paint td, .palette .sw, .map .sym { color: #222; }
 .diff .add { background: #2e7d3226; } .diff .del { background: #b3261e26; } .diff .gap { color: var(--mute); }
 .card.loaderr, .ioc.loaderr { outline: 2px solid var(--err); outline-offset: 1px; }
 .cgroup { border-left: 3px solid var(--ochre); padding-left: 8px; margin: 4px 0 4px 4px; width: 100%; }
+.trial { margin-top: 8px; border-top: 1px dashed var(--tealline); padding-top: 6px; }
+.trial .vars { display: grid; grid-template-columns: auto 90px; gap: 3px 8px; align-items: center; margin: 4px 0; }
+.trial .vars code { font: 11px Consolas, monospace; }
+.trial .res { font: 600 13px Consolas, monospace; }
 .capcard { border-color: var(--capline) !important; background: var(--capcard) !important; }
 </style>
 </head>
@@ -644,6 +648,9 @@ const MSG = {
   pRowCount: ['層ごとの行数がそろっていない（行の順がずれる）', 'Layers differ in row count (rows shift)'], pShapeSymbol: ['shape の記号 {0} にマッピングが無い', 'Shape symbol {0} has no mapping'],
   pPatternRandom: ['確率・重みを持つので structure 入力には使えない', 'Has chance or weights, so it cannot be a structure input'],
   undoTip: ['元に戻す（Ctrl+Z）', 'Undo (Ctrl+Z)'], redoTip: ['やり直す（Ctrl+Y）', 'Redo (Ctrl+Y)'], nothingToUndo: ['戻す操作が無い', 'Nothing to undo'], nothingToRedo: ['やり直す操作が無い', 'Nothing to redo'],
+  trial: ['試算', 'Try it'], trialHint: ['値を入れると結果がその場で出る（乱数は入れた値に固定）', 'Enter values to see the result at once (random numbers use the value given)'],
+  trialResult: ['結果: {0}', 'Result: {0}'], trialUsed: ['使われる値: {0}', 'Value used: {0}'], trialAssign: ['{0} は {1} になる', '{0} becomes {1}'],
+  trialNone: ['この式は変数を使わない', 'This expression uses no variables'], trialNeedExpr: ['式を入れると試算できる', 'Type an expression to try it'],
   savedN: ['{0} ファイル保存した．ゲームで /dmb reload', 'Saved {0} files. Run /dmb reload in game'],
 };
 
@@ -766,6 +773,115 @@ function checkExpr(src, mode) {
   }
 }
 
+// ---------------------------------------------------------------- expression evaluation for the trial
+// Follows docs/recipes/EXPRESSION_REFERENCE.md: numbers are doubles, true is 1, ^ binds from the right and
+// above unary minus. Machine and world state come from env.get(name), which also records what was asked.
+const fact = n => { n = Math.floor(n); let r = 1; for (let k = 2; k <= n; k++) r *= k; return n < 0 ? 0 : r; };
+const MATH = {
+  abs: Math.abs, sqrt: Math.sqrt, cbrt: Math.cbrt, pow: Math.pow, min: Math.min, max: Math.max, sin: Math.sin, cos: Math.cos, tan: Math.tan,
+  asin: Math.asin, acos: Math.acos, atan: Math.atan, atan2: Math.atan2, rad: x => x * Math.PI / 180, deg: x => x * 180 / Math.PI,
+  floor: Math.floor, ceil: Math.ceil, ceiling: Math.ceil, round: Math.round, clamp: (v, lo, hi) => Math.min(hi, Math.max(lo, v)), sign: Math.sign, exp: Math.exp,
+  log: (x, b) => (x <= 0 ? 0 : b === undefined ? Math.log(x) : Math.log(x) / Math.log(b)), ln: x => (x <= 0 ? 0 : Math.log(x)), log10: x => (x <= 0 ? 0 : Math.log10(x)),
+  fact, combi: (n, k) => fact(n) / (fact(k) * fact(n - k)), perm: (n, k) => fact(n) / fact(n - k),
+  tetrate: (a, n) => { let r = 1; for (let k = 0; k < Math.floor(n); k++) r = Math.pow(a, r); return r; },
+};
+MATH.ncr = MATH.combination = MATH.combi; MATH.npr = MATH.permu = MATH.permutation = MATH.perm;
+function evalExpr(src, mode, env) {
+  const toks = tokenize(String(src)); let i = 0;
+  const is = v => toks[i] && toks[i].k === 'op' && toks[i].v === v;
+  const expect = v => { if (!is(v)) throw new ExprError(t('exNeed', v), toks[i] ? toks[i].p : src.length); i++; };
+  const num = v => (typeof v === 'number' ? v : Number(v) || 0);
+  function call(name, args) {
+    if (name in MATH) return MATH[name](...args.map(num));
+    if (name === 'random' || name === 'noise') return env.get('random()');
+    if (name === 'chance') return env.get('random()') < num(args[0]) ? 1 : 0;
+    if (name === 'has_nbt') return env.get(`has_nbt('${args[0]}')`);
+    if (name === 'var' || name === 'nbt' || name === 'count_blocks' || /^(item|fluid|gas|essentia|vis)/.test(name) || name.startsWith('can_see'))
+      return env.get(`${name}(${args.map(a => (typeof a === 'string' ? `'${a}'` : a)).join(', ')})`);
+    return env.get(name + '()');
+  }
+  function primary() {
+    const tk = toks[i++];
+    if (!tk) throw new ExprError(t('exEnded'), src.length);
+    if (tk.k === 'num') return parseFloat(tk.v);
+    if (tk.k === 'str') return tk.v;
+    if (tk.k === 'id') {
+      if (is('(')) { i++; const args = []; if (!is(')')) { do { args.push(ternary()); } while (is(',') && ++i); } expect(')'); return call(tk.v, args); }
+      if (tk.v === 'true') return 1; if (tk.v === 'false') return 0;
+      if (tk.v === 'pi') return Math.PI; if (tk.v === 'e') return Math.E;
+      return env.get(tk.v);
+    }
+    if (tk.v === '(' || tk.v === '{') { const v = ternary(); expect(tk.v === '(' ? ')' : '}'); return v; }
+    throw new ExprError(t('exNotHere', tk.v), tk.p);
+  }
+  function unary() { if (is('-')) { i++; return -num(unary()); } if (is('+')) { i++; return num(unary()); } if (is('!')) { i++; return num(unary()) ? 0 : 1; } return power(); }
+  function power() {
+    const b = primary();
+    if (is('^') || is('**')) { i++; return Math.pow(num(b), num(unary())); }
+    if (is('^^')) { i++; return MATH.tetrate(num(b), num(unary())); }
+    return b;
+  }
+  const OPF = { '*': (a, b) => a * b, '/': (a, b) => a / b, '%': (a, b) => a % b, '+': (a, b) => a + b, '-': (a, b) => a - b,
+    '<': (a, b) => +(a < b), '>': (a, b) => +(a > b), '<=': (a, b) => +(a <= b), '>=': (a, b) => +(a >= b), '==': (a, b) => +(a === b), '!=': (a, b) => +(a !== b),
+    '&&': (a, b) => +(!!a && !!b), '||': (a, b) => +(!!a || !!b) };
+  function bin(sub, ops) { return () => { let v = sub(); while (toks[i] && toks[i].k === 'op' && ops.includes(toks[i].v)) { const op = toks[i++].v; v = OPF[op](num(v), num(sub())); } return v; }; }
+  const mul = bin(unary, ['*', '/', '%']), add = bin(mul, ['+', '-']), cmp = bin(add, ['<', '>', '<=', '>=', '==', '!=']), and = bin(cmp, ['&&']), or = bin(and, ['||']);
+  function ternary() { const c = or(); if (is('?')) { i++; const a = ternary(); expect(':'); const b = ternary(); return num(c) ? a : b; } return c; }
+  if (mode === 'action') {
+    const start = i; const nameTok = toks[i]; primary();
+    const lhs = src.slice(nameTok.p, toks[i] ? toks[i].p : src.length).trim();
+    const op = toks[i++].v, rhs = num(ternary()), cur = num(env.get(lhs.replace(/"/g, "'")));
+    void start;
+    return { assign: lhs, value: { '=': rhs, '+=': cur + rhs, '-=': cur - rhs, '*=': cur * rhs, '/=': cur / rhs }[op] };
+  }
+  return { value: num(ternary()) };
+}
+// Starting values for the trial: something plausible, so a fresh expression shows a sensible result.
+function trialDefault(name) {
+  if (name === 'random()') return 0.5;
+  if (/^tier(\.|$)/.test(name)) return 1;
+  if (/^has_nbt|^can_see/.test(name)) return 1;
+  if (/^var\('(\w+)'\)$/.test(name)) { const v = /^var\('(\w+)'\)$/.exec(name)[1]; for (const st of allStructures()) if (st.variables && v in st.variables) return st.variables[v]; return 0; }
+  return { day: 1, total_days: 1, time: 6000, temp: 0.8, humidity: 0.4, light: 15, light_sky: 15, batch: 1, speed_multi: 1, energy_multi: 1, progress: 0.5,
+    facing: 2, y: 64, moon_phase: 0 }[name] ?? (/_p$|_percent$/.test(name) ? 0.5 : 0);
+}
+// How a field turns the raw result into what the game uses.
+function trialUsed(ctx, v) {
+  if (['amountIn', 'amountOut', 'energy', 'duration', 'batch'].includes(ctx)) return Math.max(0, Math.floor(v));
+  if (ctx === 'signal') return Math.min(15, Math.max(0, Math.floor(v)));
+  if (ctx === 'cond') return v ? 'true' : 'false';
+  return null;
+}
+function renderTrial(box) {
+  const inp = S.lastExpr;
+  box.replaceChildren();
+  if (!inp || !inp.isConnected) return;
+  const src = inp.value.trim(), mode = inp.dataset.mode || '';
+  box.append(h('b', null, t('trial')), h('div', { class: 'mute' }, t('trialHint')));
+  if (!src) { box.append(h('div', { class: 'mute' }, t('trialNeedExpr'))); return; }
+  S.trial = S.trial || {};
+  const asked = [];
+  const env = { get: name => { if (!asked.includes(name)) asked.push(name); return name in S.trial ? S.trial[name] : trialDefault(name); } };
+  const res = h('div', { class: 'res' });
+  const vars = h('div', { class: 'vars' });
+  const run = () => {
+    try {
+      const r = evalExpr(src, mode, env);
+      const shown = x => (Number.isInteger(x) ? String(x) : Number(x).toPrecision(6).replace(/\.?0+$/, ''));
+      if (r.assign) res.textContent = t('trialAssign', r.assign, shown(r.value));
+      else {
+        const used = trialUsed(S.ctx, r.value);
+        res.textContent = t('trialResult', shown(r.value)) + (used != null && String(used) !== shown(r.value) ? '　' + t('trialUsed', used) : '');
+      }
+      res.className = 'res st ok';
+    } catch (e) { res.textContent = e instanceof ExprError ? '✕ ' + e.message : '✕ ' + e; res.className = 'res st err'; }
+  };
+  run();
+  vars.replaceChildren(...asked.flatMap(name => [h('code', { title: tx(VAR_DESC[name]) }, name),
+    h('input', { type: 'number', step: 'any', value: name in S.trial ? S.trial[name] : trialDefault(name), oninput: e => { S.trial[name] = Number(e.target.value) || 0; run(); } })]));
+  box.append(asked.length ? vars : h('div', { class: 'mute' }, t('trialNone')), res);
+}
+
 // ---------------------------------------------------------------- autocomplete for expression inputs
 function attachComplete(inp) {
   let box = null, list = [], on = 0;
@@ -812,11 +928,11 @@ function boolField(o, k, label, onVal = true) {
   return h('label', { class: 'f' }, h('input', { type: 'checkbox', checked: o[k] === onVal, onchange: e => { setKey(o, k, e.target.checked ? onVal : undefined); changed(); } }), label);
 }
 function exprField(o, k, opt = {}) {
-  const inp = h('input', { class: 'expr', value: o[k] ?? '', placeholder: opt.ph || '', style: opt.w ? `width:${opt.w}px` : null });
+  const inp = h('input', { class: 'expr', value: o[k] ?? '', placeholder: opt.ph || '', style: opt.w ? `width:${opt.w}px` : null, 'data-mode': opt.mode || null });
   const st = h('span', { class: 'st' });
   const check = () => { const r = checkExpr(inp.value, opt.mode); st.className = 'st ' + r.level; st.textContent = r.msg; st.title = r.detail || ''; };
-  inp.addEventListener('input', () => { setKey(o, k, opt.raw ? (inp.value || undefined) : numOrStr(inp.value)); check(); changed(); });
-  inp.addEventListener('focus', () => { S.lastExpr = inp; if (opt.ctx !== S.ctx) { S.ctx = opt.ctx; if (S.tab === 'dict') renderDict(); } });
+  inp.addEventListener('input', () => { setKey(o, k, opt.raw ? (inp.value || undefined) : numOrStr(inp.value)); check(); changed(); const tb = $('#tab-dict .trial'); if (tb && S.lastExpr === inp) renderTrial(tb); });
+  inp.addEventListener('focus', () => { const moved = S.lastExpr !== inp; S.lastExpr = inp; if (opt.ctx !== S.ctx || moved) { S.ctx = opt.ctx; if (S.tab === 'dict') renderDict(); } });
   attachComplete(inp); check();
   const q = h('button', { class: 'mini qbtn', title: t('exprHelpTip'), tabindex: -1,
     onclick: () => { S.lastExpr = inp; S.ctx = opt.ctx; showTab('dict'); } }, '?');
@@ -2161,6 +2277,8 @@ function renderDict() {
           h('code', null, n), h('span', null, tx(d)), ex ? h('span', { class: 'ex' }, t('example', ex)) : null);
       }));
   });
+  const trial = h('div', { class: 'trial' });
+  if (info) { ctx.append(trial); renderTrial(trial); }
   box.replaceChildren(search, ctx, ...groups);
 }
 function renderCook() {
