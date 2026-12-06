@@ -386,8 +386,9 @@ public class CommandModularRecipe extends ModCommand {
             .get(player.getUniqueID());
         if (draft == null) return noDraft(context);
         if (checked && IntegerArgumentType.getInteger(context, REVISION) != draft.getRevision()) {
-            printErrorToChat(sender, LangHelpers.localize("command.diymultiblock.recipe_list_outdated"));
+            // The reason goes last so the fresh list does not push it off the chat.
             sendList(sender, draft);
+            printErrorToChat(sender, LangHelpers.localize("command.diymultiblock.recipe_list_outdated"));
             return Command.SINGLE_SUCCESS;
         }
         try {
