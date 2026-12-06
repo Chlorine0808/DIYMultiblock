@@ -2,6 +2,7 @@ package chlorine.diymultiblock.structure;
 
 import java.io.File;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Consumer;
@@ -20,6 +21,8 @@ import chlorine.diymultiblock.util.Logger;
  * Refactored to use IStructureEntry API.
  */
 public class StructureManager {
+
+    private static final String STRUCTURES_DIR_NAME = "structures";
 
     private static StructureManager INSTANCE;
 
@@ -79,7 +82,7 @@ public class StructureManager {
      * Anything that writes a structure file must use this, or the result will not be loaded.
      */
     public File getStructuresDir() {
-        return new File(configDir, "structures");
+        return new File(configDir, STRUCTURES_DIR_NAME);
     }
 
     /**
@@ -134,10 +137,11 @@ public class StructureManager {
      * @param source          Source identifier for error reporting (e.g., "ore_miner.json",
      *                        "custom:myStructure")
      * @param isCustom        Whether this is a custom structure (will be added to customStructures map)
+     * @param relativeFile    The file the entry came from, relative to the config root, for the editor's error list
      * @return true if validation succeeded and structure was registered, false otherwise
      */
     private boolean validateAndRegister(IStructureEntry entry, Map<Character, ISymbolMapping> defaultMappings,
-        String source, boolean isCustom) {
+        String source, boolean isCustom, String relativeFile) {
         // Validate structure
         StructureValidationVisitor validator = new StructureValidationVisitor();
         validator.setExternalMappings(defaultMappings);
@@ -145,8 +149,14 @@ public class StructureManager {
 
         if (validator.hasErrors()) {
             // Collect all validation errors
-            for (String error : validator.getErrors()) {
-                errorCollector.collect(StructureException.ErrorType.VALIDATION_ERROR, source, error);
+            List<String> messages = validator.getErrors();
+            for (int i = 0; i < messages.size(); i++) {
+                errorCollector.collect(
+                    new StructureException(StructureException.ErrorType.VALIDATION_ERROR, source, messages.get(i)).at(
+                        relativeFile,
+                        entry.getName(),
+                        validator.getErrorKeys()
+                            .get(i)));
             }
 
             // Log warning
@@ -233,14 +243,21 @@ public class StructureManager {
                 }
 
                 for (IStructureEntry entry : fileData.structures.values()) {
-                    if (validateAndRegister(entry, fileData.defaultMappings, "custom:" + entry.getName(), true)) {
+                    if (validateAndRegister(
+                        entry,
+                        fileData.defaultMappings,
+                        "custom:" + entry.getName(),
+                        true,
+                        STRUCTURES_DIR_NAME + "/" + jsonFile.getName())) {
                         successCount++;
                     } else {
                         errorCount++;
                     }
                 }
             } catch (Exception e) {
-                errorCollector.collect(StructureException.loadFailed("custom:" + jsonFile.getName(), e));
+                errorCollector.collect(
+                    StructureException.loadFailed("custom:" + jsonFile.getName(), e)
+                        .at(STRUCTURES_DIR_NAME + "/" + jsonFile.getName(), null, null));
             }
         }
 
