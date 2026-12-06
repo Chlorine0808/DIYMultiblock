@@ -155,6 +155,10 @@ table.mats td .sym { display: inline-block; min-width: 14px; text-align: center;
 .icon { display: inline-block; width: 16px; height: 16px; flex: none; background-repeat: no-repeat; vertical-align: middle; image-rendering: auto; }
 .ilist .it { grid-template-columns: auto 1fr auto; }
 .palette .sw .icon { margin-bottom: 1px; }
+#tree .file { display: flex; align-items: center; gap: 4px; }
+#tree .file .fname { flex: 1; overflow: hidden; text-overflow: ellipsis; }
+#tree .file .fdel { visibility: hidden; padding: 0 5px; }
+#tree .file:hover .fdel { visibility: visible; }
 .card.loaderr, .ioc.loaderr { outline: 2px solid var(--err); outline-offset: 1px; }
 .cgroup { border-left: 3px solid var(--ochre); padding-left: 8px; margin: 4px 0 4px 4px; width: 100%; }
 .trial { margin-top: 8px; border-top: 1px dashed var(--tealline); padding-top: 6px; }
@@ -710,7 +714,7 @@ const MSG = {
   shapeHint2: ['左クリックで塗る・Shift＋ドラッグで四角に塗る・右クリックで色を拾う．Q はちょうど 1 個', 'Left click paints, Shift+drag fills a rectangle, right click picks. Exactly one Q'],
   isoHint: ['ドラッグで回す・クリックでそのブロックを塗る', 'Drag to turn, click a block to paint it'],
   dragToMove: ['ドラッグで並べ替え', 'Drag to reorder'],
-  tabFind: ['全体検索', 'Find'], tabFindTip: ['全ファイルの全欄から探す（Ctrl+Shift+F）', 'Search every field of every file (Ctrl+Shift+F)'],
+  tabFind: ['全体検索', 'Find'], tabFindTip: ['全ファイルの全欄から探す（Ctrl+F）', 'Search every field of every file (Ctrl+F)'],
   findPh: ['ID・変数名・文字（2 文字から）', 'ID, variable name, text (2 characters or more)'], findExact: ['欄全体が一致', 'Whole field'],
   findCount: ['{0} 件', '{0} hits'], findNone: ['見つからない', 'Nothing found'], findHint: ['押すとその欄へ飛ぶ', 'Click to jump to the field'],
   biomeTag: ['タグ', 'Tag'], scatterBtn: ['気温×湿度で選ぶ', 'Pick by temperature × humidity'], scatterClear: ['範囲を消す', 'Clear the range'],
@@ -722,16 +726,21 @@ const MSG = {
   newMenuTitle: ['新しい構造体', 'New structure'], newEmpty: ['空の 3×3×3', 'Empty 3×3×3'], newEmptyDesc: ['外枠だけの機械', 'Just the casing'],
   newFromSample: ['お手本から（レシピ付き）', 'From a sample machine (with recipes)'], newCancel: ['やめる', 'Cancel'],
   saveAllTip: ['変更を全部保存（Ctrl+S）', 'Save every change (Ctrl+S)'], keysTip: ['キーボードの操作（?）', 'Keyboard shortcuts (?)'], keysTitle: ['キーボードの操作', 'Keyboard shortcuts'],
-  keyList: [[['Ctrl+S', '変更を全部保存（差分を見てから）'], ['Ctrl+Z / Ctrl+Y', '元に戻す・やり直す（入力欄の外）'], ['Ctrl+Shift+F', '全体検索'],
+  keyList: [[['Ctrl+S', '変更を全部保存（差分を見てから）'], ['Ctrl+Z / Ctrl+Y', '元に戻す・やり直す（入力欄の外）'], ['Ctrl+F', '全体検索'], ['Delete / Backspace', '選んでいる構造体・構造 IO・レシピを消す（入力欄の外）'],
     ['Alt+↑ / Alt+↓', '上の層・下の層へ'], ['1〜9', 'パレットの色を選ぶ（入力欄の外）'], ['?', 'この一覧']],
-    [['Ctrl+S', 'Save every change (after the diff)'], ['Ctrl+Z / Ctrl+Y', 'Undo and redo (outside text fields)'], ['Ctrl+Shift+F', 'Search across files'],
+    [['Ctrl+S', 'Save every change (after the diff)'], ['Ctrl+Z / Ctrl+Y', 'Undo and redo (outside text fields)'], ['Ctrl+F', 'Search across files'], ['Delete / Backspace', 'Delete the selected structure, structure IO or recipe (outside text fields)'],
     ['Alt+↑ / Alt+↓', 'Layer above or below'], ['1–9', 'Pick a palette colour (outside text fields)'], ['?', 'This list']]],
+  deletedObj: ['「{0}」を消した（Ctrl+Z で戻せる）', 'Deleted "{0}" (Ctrl+Z brings it back)'],
+  delFileTip: ['このファイルを消す（保存したときにディスクから消える．Ctrl+Z で戻せる）', 'Delete this file (removed from disk when you save; Ctrl+Z brings it back)'],
+  deletedFile: ['{0} を消した．保存するとディスクからも消える（Ctrl+Z で戻せる）', 'Deleted {0}. Saving removes it from disk (Ctrl+Z brings it back)'],
+  diffDeleted: ['削除', 'deleted'], deletedN: ['{0} 個のファイルを消した', 'Deleted {0} files'],
+  zipDeleteNote: ['zip ではファイルを消せない．次のファイルを手で消す:', 'A zip cannot delete files. Delete these by hand:'],
   savedN: ['{0} ファイル保存した．ゲームで /dmb reload', 'Saved {0} files. Run /dmb reload in game'],
 };
 
 // ---------------------------------------------------------------- state
 // file: { path, kind: 'structure'|'recipe', data, single?, handle?, dirty, captured }
-const S = { files: [], sel: null, dir: null, root: null, items: new Set(BUILTIN_ITEMS), patterns: new Set(), rot: 0, layer: 0, brush: 'C', painting: false };
+const S = { files: [], sel: null, dir: null, root: null, items: new Set(BUILTIN_ITEMS), patterns: new Set(), rot: 0, layer: 0, brush: 'C', painting: false, removed: new Map() };
 window.addEventListener('mouseup', () => { S.painting = false; if (S.rect) { S.rect = null; document.querySelectorAll('td.rect').forEach(td => td.classList.remove('rect')); } });
 
 // ---------------------------------------------------------------- dom helpers
@@ -1122,6 +1131,11 @@ function shade(col, k) {
 }
 
 // ---------------------------------------------------------------- tree
+function fileRow(f, fi) {
+  return h('div', { class: 'file' }, f.dirty ? h('span', { class: 'dirty' }, '●') : null, h('span', { class: 'fname' }, f.path),
+    f.captured ? h('span', { class: 'badge cap', title: t('capturedTip') }, 'capture') : null,
+    h('button', { class: 'mini del fdel', title: t('delFileTip'), onclick: e => { e.stopPropagation(); deleteFile(fi); } }, '×'));
+}
 function renderTree() {
   const tr = $('#tree'); tr.replaceChildren();
   const isSel = (fi, i) => S.sel && S.sel.fi === fi && S.sel.i === i;
@@ -1129,19 +1143,19 @@ function renderTree() {
   tr.append(h('h3', null, t('structures'), h('button', { class: 'mini', onclick: openNewMenu }, t('newBtn'))));
   S.files.forEach((f, fi) => {
     if (f.kind !== 'structure') return;
-    tr.append(h('div', { class: 'file' }, f.dirty ? h('span', { class: 'dirty' }, '●') : null, f.path));
+    tr.append(fileRow(f, fi));
     f.data.forEach((st, i) => tr.append(h('div', { class: 'item' + (isSel(fi, i) ? ' sel' : ''), onclick: pick(fi, i) }, st.displayName || st.name || t('noName'))));
   });
   tr.append(h('h3', null, t('patterns'), h('button', { class: 'mini', onclick: newPattern }, t('newBtn'))));
   S.files.forEach((f, fi) => {
     if (f.kind !== 'pattern') return;
-    tr.append(h('div', { class: 'file' }, f.dirty ? h('span', { class: 'dirty' }, '●') : null, f.path));
+    tr.append(fileRow(f, fi));
     f.data.forEach((p, i) => tr.append(h('div', { class: 'item' + (isSel(fi, i) ? ' sel' : ''), onclick: pick(fi, i) }, p.name || t('noName'))));
   });
   tr.append(h('h3', null, t('recipes'), h('button', { class: 'mini', onclick: () => newRecipe() }, t('newBtn'))));
   S.files.forEach((f, fi) => {
     if (f.kind !== 'recipe') return;
-    tr.append(h('div', { class: 'file' }, f.dirty ? h('span', { class: 'dirty' }, '●') : null, f.path, f.captured ? h('span', { class: 'badge cap', title: t('capturedTip') }, 'capture') : null));
+    tr.append(fileRow(f, fi));
     const rs = f.data.recipes;
     rs.forEach((r, i) => tr.append(sortable(h('div', { class: 'item' + (isSel(fi, i) ? ' sel' : ''), onclick: pick(fi, i) },
       r.abstract ? h('span', { class: 'badge' }, t('abstractBadge')) : null, ' ', r.name || r.registryName || `#${i + 1}`), rs, i, () => {
@@ -1884,6 +1898,33 @@ function renderRecipe(ed, f, r) {
     h('button', { onclick: () => { f.data.recipes.splice(S.sel.i + 1, 0, cloneRecipe(r, f)); S.sel.i++; changed({ editor: true }); } }, t('dupRecipe')),
     h('button', { class: 'del', onclick: () => { if (!confirm(t('confirmDelete'))) return; f.data.recipes.splice(S.sel.i, 1); S.sel = f.data.recipes.length ? { fi: S.sel.fi, i: Math.max(0, S.sel.i - 1) } : null; changed({ editor: true }); } }, t('del'))));
 }
+// Removes the open structure, structure IO or recipe from its file; undo brings it back.
+function deleteSelected() {
+  const f = curFile(), o = curObj(); if (!f || !o) return;
+  const list = f.kind === 'recipe' ? f.data.recipes : f.data;
+  const label = o.displayName || o.name || o.registryName || '#' + (S.sel.i + 1);
+  list.splice(S.sel.i, 1); f.dirty = true;
+  if (f.kind === 'pattern') S.patterns = new Set(S.files.filter(x => x.kind === 'pattern').flatMap(x => x.data.map(p => p.name)));
+  S.sel = list.length ? { fi: S.sel.fi, i: Math.min(S.sel.i, list.length - 1) } : null;
+  refreshLists(); renderAll(); toast(t('deletedObj', label));
+}
+// Takes a file out of the editor. A file that exists on disk is remembered and removed when saving.
+function deleteFile(fi) {
+  const f = S.files[fi];
+  if (f.orig != null) S.removed.set(f.path, { orig: f.orig, handle: f.handle });
+  S.files.splice(fi, 1);
+  if (S.sel) S.sel = S.sel.fi === fi ? null : S.sel.fi > fi ? { ...S.sel, fi: S.sel.fi - 1 } : S.sel;
+  S.patterns = new Set(S.files.filter(x => x.kind === 'pattern').flatMap(x => x.data.map(p => p.name)));
+  refreshLists(); renderAll(); toast(t('deletedFile', f.path));
+}
+// Files removed in the editor that still exist on disk.
+function pendingDeletes() { const live = new Set(S.files.map(f => f.path)); return [...S.removed.keys()].filter(p => !live.has(p)); }
+async function removeFromDisk(path) {
+  const parts = path.split('/'); let d = S.root;
+  for (const p of parts.slice(0, -1)) d = await d.getDirectoryHandle(p);
+  await d.removeEntry(parts.at(-1));
+  S.removed.delete(path);
+}
 function cloneRecipe(r, f) {
   const c = JSON.parse(JSON.stringify(r));
   if (c.registryName) { let n = 2; while (f.data.recipes.some(x => x.registryName === `${r.registryName}_${n}`)) n++; c.registryName = `${r.registryName}_${n}`; }
@@ -2422,7 +2463,7 @@ function takeSnapshot() {
   return m;
 }
 function sameSnapshot(a, b) { if (a.size !== b.size) return false; for (const [k, v] of a) if (b.get(k) !== v) return false; return true; }
-function resetHistory() { clearTimeout(HIST.timer); HIST.history = new History(200); HIST.current = takeSnapshot(); }
+function resetHistory() { S.removed = new Map(); clearTimeout(HIST.timer); HIST.history = new History(200); HIST.current = takeSnapshot(); }
 function flushStep() {
   clearTimeout(HIST.timer); HIST.timer = 0;
   const now = takeSnapshot();
@@ -2433,7 +2474,8 @@ function applySnapshot(m) {
   const keepPath = curFile() && curFile().path, keepI = S.sel && S.sel.i;
   const old = new Map(S.files.map(f => [f.path, f]));
   S.files = [...m].map(([path, snap]) => {
-    const v = JSON.parse(snap), f = old.get(path) || { path, orig: null };
+    const gone = !old.has(path) && S.removed.get(path);
+    const v = JSON.parse(snap), f = old.get(path) || { path, orig: gone ? gone.orig : null, handle: gone ? gone.handle : undefined };
     Object.assign(f, { kind: v.kind, data: v.data, single: v.single, form: v.form, wrapper: v.wrapper, captured: v.captured });
     f.dirty = fileText(f) !== f.orig;
     return f;
@@ -2475,7 +2517,7 @@ function diffHunks(ops, ctx = 2) {
   return out;
 }
 // Shows what each file will become and resolves true when the user goes ahead.
-function confirmSave(files, zip) {
+function confirmSave(files, zip, gone = []) {
   return new Promise(resolve => {
     const close = ok => { modal.remove(); resolve(ok); };
     const rows = files.map(f => {
@@ -2492,8 +2534,8 @@ function confirmSave(files, zip) {
           : h('div', { class: o.op === '+' ? 'add' : o.op === '-' ? 'del' : '' }, o.op + ' ' + o.text))));
     });
     const modal = h('div', { class: 'modal', onclick: e => { if (e.target === modal) close(false); } },
-      h('div', { class: 'box' }, h('h2', null, t(zip ? 'diffZipTitle' : 'diffTitle', files.length)),
-        h('div', { class: 'body' }, rows),
+      h('div', { class: 'box' }, h('h2', null, t(zip ? 'diffZipTitle' : 'diffTitle', files.length + gone.length)),
+        h('div', { class: 'body' }, rows, gone.map(p => h('div', null, h('b', null, p), ' ', h('span', { class: 'badge', style: 'background:var(--err);color:#fff' }, t('diffDeleted'))))),
         h('div', { class: 'foot' }, h('button', { onclick: () => close(false) }, t('cancel')),
           h('button', { class: 'pri', onclick: () => close(true) }, t(zip ? 'doZip' : 'doSave')))));
     document.body.append(modal);
@@ -2928,7 +2970,7 @@ $('#b-keys').onclick = showKeys;
 window.addEventListener('keydown', e => {
   const k = e.key.toLowerCase(), mod = e.ctrlKey || e.metaKey, inField = !!e.target.closest('input, textarea, select');
   if (mod && !e.shiftKey && k === 's') { e.preventDefault(); $('#b-saveall').click(); return; }
-  if (mod && e.shiftKey && k === 'f') { e.preventDefault(); showTab('find'); $('#tab-find .search').focus(); return; }
+  if (mod && k === 'f') { e.preventDefault(); showTab('find'); $('#tab-find .search').focus(); $('#tab-find .search').select(); return; }
   if (e.key === 'Escape') { const m = document.querySelector('.modal[data-esc]'); if (m) m.remove(); return; }
   if (inField || mod) return;
   const st = curObj(), layered = st && Array.isArray(st.layers) && st.layers.length && $('#editor table.paint');
@@ -2939,7 +2981,8 @@ window.addEventListener('keydown', e => {
     const sws = document.querySelectorAll('#editor .palette .sw'); const sw = sws[+e.key - 1];
     if (sw) { e.preventDefault(); sw.click(); } return;
   }
-  if (e.key === '?') { e.preventDefault(); showKeys(); }
+  if (e.key === '?') { e.preventDefault(); showKeys(); return; }
+  if ((e.key === 'Delete' || e.key === 'Backspace') && S.sel && !document.querySelector('.modal')) { e.preventDefault(); deleteSelected(); }
 });
 $('#b-redo').onclick = redo;
 // Inside text fields the browser's own undo applies; elsewhere these undo the editor's steps.
@@ -2980,17 +3023,23 @@ $('#b-save').onclick = async () => {
   catch (e) { toast(t('cannotSave', e.message)); }
 };
 $('#b-saveall').onclick = async () => {
-  const dirty = S.files.filter(f => f.dirty);
-  if (!dirty.length) { toast(t('noChanges')); return; }
-  if (!(await confirmSave(dirty, !S.root))) return;
+  const dirty = S.files.filter(f => f.dirty), gone = pendingDeletes();
+  if (!dirty.length && !gone.length) { toast(t('noChanges')); return; }
+  if (!(await confirmSave(dirty, !S.root, gone))) return;
   if (!S.root) {
-    download(makeZip(dirty.map(f => ({ name: f.path, text: fileText(f) }))), 'diymultiblock_changes.zip');
+    const files = dirty.map(f => ({ name: f.path, text: fileText(f) }));
+    if (gone.length) files.push({ name: 'DELETE_THESE_FILES.txt', text: t('zipDeleteNote') + '\n' + gone.join('\n') + '\n' });
+    download(makeZip(files), 'diymultiblock_changes.zip');
     dirty.forEach(f => (f.dirty = false)); renderTree();
-    toast(t('zipped', dirty.length));
+    toast(t('zipped', dirty.length) + (gone.length ? '　' + t('zipDeleteNote') + ' ' + gone.join(', ') : ''));
     return;
   }
   const since = Date.now();
-  try { for (const f of dirty) await saveFile(f); renderTree(); toast(t('savedN', dirty.length)); watchLoadErrors(since); }
+  try {
+    for (const f of dirty) await saveFile(f);
+    for (const p of gone) await removeFromDisk(p);
+    renderTree(); toast(t('savedN', dirty.length) + (gone.length ? '　' + t('deletedN', gone.length) : '')); watchLoadErrors(since);
+  }
   catch (e) { toast(t('cannotSave', e.message)); }
 };
 document.querySelectorAll('input[name=pvmode]').forEach(r => (r.onchange = renderPreview));
