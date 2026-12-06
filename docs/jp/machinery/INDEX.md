@@ -86,6 +86,9 @@ Modular Machinery モジュールの技術ドキュメントの一覧です。
 
 対象者: Player、Modpacker
 
+#### [機械エディタ](./EDITOR.md)
+構造体とレシピをフォームで編集する 1 枚の HTML（試作）
+
 #### [レジストリの書き出し](./REGISTRY_DUMP.md)
 `/dmb dump` が `config/diymultiblock/dump/` に書く，エディタの ID 補完用ファイル
 
