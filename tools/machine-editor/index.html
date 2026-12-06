@@ -126,16 +126,17 @@ table.paint td, .palette .sw, .map .sym { color: #222; }
 </head>
 <body>
 <header>
-  <h1>DIY Multiblock! 機械エディタ <span class="note">試作</span></h1>
-  <button id="b-open" title="config/diymultiblock を選ぶ（Chrome / Edge）">フォルダを開く</button>
-  <button id="b-reload" title="開いたフォルダを読み直す（ゲームで capture → save した後に）">再読込</button>
-  <button id="b-files">JSON を読む</button>
-  <button id="b-items" title="1 行 1 ID のテキスト，または ID の配列の JSON">アイテム一覧を読む</button>
-  <button id="b-sample">サンプル</button>
+  <h1><span data-t="appTitle"></span> <span class="note" data-t="prototype"></span></h1>
+  <button id="b-open" data-t="open" data-t-title="openTip"></button>
+  <button id="b-reload" data-t="reload" data-t-title="reloadTip"></button>
+  <button id="b-files" data-t="readJson"></button>
+  <button id="b-items" data-t="readItems" data-t-title="readItemsTip"></button>
+  <button id="b-sample" data-t="sample"></button>
   <span class="sp"></span>
-  <span class="note" id="dir-note">フォルダ未選択</span>
-  <button id="b-saveall">全部保存</button>
-  <button id="b-theme" title="明るい・暗い表示を切り替える">◐</button>
+  <span class="note" id="dir-note"></span>
+  <button id="b-saveall" data-t="saveAll"></button>
+  <select id="s-lang" data-t-title="langTip"><option value="ja">日本語</option><option value="en">English</option></select>
+  <button id="b-theme" data-t-title="themeTip">◐</button>
 </header>
 <div id="app">
   <aside><div class="tree" id="tree"></div></aside>
@@ -143,20 +144,20 @@ table.paint td, .palette .sw, .map .sym { color: #222; }
   <section id="preview">
     <div class="tabs">
       <button data-tab="json" class="on">JSON</button>
-      <button data-tab="dict" title="式で使える名前・関数・演算子の一覧">辞典</button>
-      <button data-tab="cook" title="やりたいことから書き方を探す">やりたいこと</button>
+      <button data-tab="dict" data-t="tabDict" data-t-title="tabDictTip"></button>
+      <button data-tab="cook" data-t="tabCook" data-t-title="tabCookTip"></button>
     </div>
     <div class="tab" id="tab-json">
       <div class="bar">
         <b id="pv-title">JSON</b>
         <span class="sp" style="flex:1"></span>
-        <button id="b-copy">コピー</button>
-        <button id="b-dl">ダウンロード</button>
-        <button id="b-save" class="pri">保存</button>
+        <button id="b-copy" data-t="copy"></button>
+        <button id="b-dl" data-t="download"></button>
+        <button id="b-save" class="pri" data-t="save"></button>
       </div>
       <div class="bar small">
-        <label><input type="radio" name="pvmode" value="obj" checked> 選んだ物だけ</label>
-        <label><input type="radio" name="pvmode" value="file"> ファイル全体</label>
+        <label><input type="radio" name="pvmode" value="obj" checked> <span data-t="pvObj"></span></label>
+        <label><input type="radio" name="pvmode" value="file"> <span data-t="pvFile"></span></label>
       </div>
       <pre id="pv"></pre>
     </div>
@@ -173,26 +174,43 @@ table.paint td, .palette .sw, .map .sym { color: #222; }
 
 <script>
 'use strict';
-// ---------------------------------------------------------------- reference data (docs/jp)
-const RESERVED = { Q: 'コントローラ', _: '空気（必須）', ' ': '任意（判定しない）' };
+// ---------------------------------------------------------------- language
+// Every text is a [ja, en] pair; tx picks the current one. Reference texts follow docs/jp and docs/en.
+let LANG = localStorage.getItem('dmb-editor-lang') || (/^ja\b/.test(navigator.language) ? 'ja' : 'en');
+const tx = p => (Array.isArray(p) ? p[LANG === 'en' ? 1 : 0] : p ?? '');
+function t(key, ...args) {
+  let s = MSG[key] ? tx(MSG[key]) : key;
+  args.forEach((a, i) => { s = s.split('{' + i + '}').join(a); });
+  return s;
+}
+
+// ---------------------------------------------------------------- reference data (docs/jp, docs/en)
+const RESERVED = { Q: ['コントローラ', 'controller'], _: ['空気（必須）', 'air (required)'], ' ': ['任意（判定しない）', 'any (not checked)'] };
 const PORT_TYPES = ['itemInput', 'itemOutput', 'fluidInput', 'fluidOutput', 'energyInput', 'energyOutput',
   'manaInput', 'manaOutput', 'gasInput', 'gasOutput', 'essentiaInput', 'essentiaOutput', 'visInput', 'visOutput', 'redstoneOutput'];
 const IO_TYPES = ['item', 'ore', 'fluid', 'gas', 'energy', 'mana', 'essentia', 'vis', 'symbol', 'structure'];
-const IO_LABEL = { item: 'アイテム', ore: '鉱石辞書', fluid: '液体', gas: 'ガス', energy: 'エネルギー', mana: 'マナ',
-  essentia: 'エッセンチア', vis: 'ヴィス', symbol: 'ブロック', structure: '配置' };
+const IO_LABEL = { item: ['アイテム', 'Item'], ore: ['鉱石辞書', 'Ore dict'], fluid: ['液体', 'Fluid'], gas: ['ガス', 'Gas'], energy: ['エネルギー', 'Energy'],
+  mana: ['マナ', 'Mana'], essentia: ['エッセンチア', 'Essentia'], vis: ['ヴィス', 'Vis'], symbol: ['ブロック', 'Block'], structure: ['配置', 'Structure'] };
 const DYE = ['white', 'orange', 'magenta', 'light_blue', 'yellow', 'lime', 'pink', 'gray', 'silver', 'cyan', 'purple', 'blue', 'brown', 'green', 'red', 'black'];
 
 const VAR_DESC = {
-  day: '経過日数', time: '時刻 0-23999', tick: 'ワールド総 tick', moon_phase: '月齢 0-7', x: 'X 座標', y: 'Y 座標', z: 'Z 座標',
-  cell_x: 'パターン内のずれ', cell_y: 'パターン内のずれ', cell_z: 'パターン内のずれ', dimension: 'ディメンション ID',
-  is_day: '昼なら 1', is_night: '夜なら 1', is_raining: '雨なら 1', is_thundering: '雷雨なら 1', temp: 'バイオーム温度', humidity: 'バイオーム湿度',
-  light: '明るさ 0-15', light_block: 'ブロック光', light_sky: '空の光', can_see_sky: '空が見えるか', can_see_void: '真下が奈落か',
-  recipe_tick: 'レシピ開始からの tick', progress_tick: '進捗の生 tick', redstone_signal: '受けている赤石強度', random_seed: '評価シード',
-  world_seed: 'ワールドシード', facing: '向き 0-5', pi: 'π', e: 'ネイピア数',
-  tier: '機械の Tier', is_running: '稼働中なら 1', is_waiting: '出力待ちなら 1', redstone: '出している赤石強度の最大',
-  timeplaced: '設置からの tick', timecontinue: '連続稼働 tick', batch: 'バッチサイズ', speed_multi: '速度倍率', energy_multi: 'エネルギー倍率',
-  progress: '進行度 0-1', recipe_count: '処理したレシピ数', recipe_types_count: '処理したレシピの種類数', energy_per_tick: '1 tick の消費',
-  energy_p: 'エネルギー充填率', fluid_p: '液体充填率', mana_p: 'マナ充填率', power: 'energy の別名', power_p: 'energy_p の別名',
+  day: ['経過日数', 'days elapsed'], time: ['時刻 0-23999', 'time of day 0-23999'], tick: ['ワールド総 tick', 'total world ticks'],
+  moon_phase: ['月齢 0-7', 'moon phase 0-7'], x: ['X 座標', 'X coordinate'], y: ['Y 座標', 'Y coordinate'], z: ['Z 座標', 'Z coordinate'],
+  cell_x: ['パターン内のずれ', 'offset in the pattern'], cell_y: ['パターン内のずれ', 'offset in the pattern'], cell_z: ['パターン内のずれ', 'offset in the pattern'],
+  dimension: ['ディメンション ID', 'dimension ID'], is_day: ['昼なら 1', '1 by day'], is_night: ['夜なら 1', '1 at night'], is_raining: ['雨なら 1', '1 when raining'],
+  is_thundering: ['雷雨なら 1', '1 in a thunderstorm'], temp: ['バイオーム温度', 'biome temperature'], humidity: ['バイオーム湿度', 'biome humidity'],
+  light: ['明るさ 0-15', 'light level 0-15'], light_block: ['ブロック光', 'block light'], light_sky: ['空の光', 'sky light'],
+  can_see_sky: ['空が見えるか', 'whether the sky is visible'], can_see_void: ['真下が奈落か', 'whether the void is below'],
+  recipe_tick: ['レシピ開始からの tick', 'ticks since the recipe started'], progress_tick: ['進捗の生 tick', 'raw progress ticks'],
+  redstone_signal: ['受けている赤石強度', 'redstone signal received'], random_seed: ['評価シード', 'evaluation seed'], world_seed: ['ワールドシード', 'world seed'],
+  facing: ['向き 0-5', 'facing 0-5'], pi: ['π', 'π'], e: ['ネイピア数', "Euler's number"],
+  tier: ['機械の Tier', 'machine tier'], is_running: ['稼働中なら 1', '1 while running'], is_waiting: ['出力待ちなら 1', '1 while waiting for output room'],
+  redstone: ['出している赤石強度の最大', 'highest redstone signal emitted'], timeplaced: ['設置からの tick', 'ticks since placed'],
+  timecontinue: ['連続稼働 tick', 'ticks running without a break'], batch: ['バッチサイズ', 'batch size'], speed_multi: ['速度倍率', 'speed multiplier'],
+  energy_multi: ['エネルギー倍率', 'energy multiplier'], progress: ['進行度 0-1', 'progress 0-1'], recipe_count: ['処理したレシピ数', 'recipes processed'],
+  recipe_types_count: ['処理したレシピの種類数', 'kinds of recipe processed'], energy_per_tick: ['1 tick の消費', 'use per tick'],
+  energy_p: ['エネルギー充填率', 'energy fill ratio'], fluid_p: ['液体充填率', 'fluid fill ratio'], mana_p: ['マナ充填率', 'mana fill ratio'],
+  power: ['energy の別名', 'alias of energy'], power_p: ['energy_p の別名', 'alias of energy_p'],
 };
 const VARS = new Set(['day', 'total_days', 'time', 'tick', 'moon', 'moon_phase', 'x', 'y', 'z', 'cell_x', 'cell_y', 'cell_z', 'dimension',
   'is_day', 'is_night', 'is_raining', 'is_thundering', 'temp', 'humidity', 'light', 'light_block', 'light_sky', 'can_see_sky', 'can_see_void',
@@ -210,132 +228,132 @@ for (const k of ['item', 'fluid', 'gas', 'energy', 'mana', 'essentia', 'vis']) {
 }
 // The dictionary tab. Entry: [shown name, meaning, example, text to insert (default: the name when it is one token)]
 const DICT = [
-  { cat: '演算子', items: [
-    ['+ - * / %', '四則演算と剰余', 'tier * 10 + 5'],
-    ['^ **', '累乗（右から結合）．-2 ^ 2 は -4', '2 ^ (tier - 1)'],
-    ['^^', '指数タワー．2 ^^ 5 で Infinity になる', '2 ^^ 3'],
-    ['== != > < >= <=', '比較．真は 1，偽は 0 として計算に使える', '10 + (day > 100) * 5'],
-    ['&& || !', 'かつ・または・でない', 'is_night == 1 && !is_raining'],
-    ['a ? b : c', 'a が真なら b，偽なら c', 'tier >= 5 ? tier * 2 : tier'],
-    ['( )  { }', 'まとめる．どちらも同じ意味', '(tier + 1) * 2'],
+  { cat: ['演算子', 'Operators'], items: [
+    ['+ - * / %', ['四則演算と剰余', 'Arithmetic and remainder'], 'tier * 10 + 5'],
+    ['^ **', ['累乗（右から結合）．-2 ^ 2 は -4', 'Power (binds from the right). -2 ^ 2 is -4'], '2 ^ (tier - 1)'],
+    ['^^', ['指数タワー．2 ^^ 5 で Infinity になる', 'Power tower. 2 ^^ 5 is already Infinity'], '2 ^^ 3'],
+    ['== != > < >= <=', ['比較．真は 1，偽は 0 として計算に使える', 'Comparison. True is 1 and false is 0, usable in arithmetic'], '10 + (day > 100) * 5'],
+    ['&& || !', ['かつ・または・でない', 'And, or, not'], 'is_night == 1 && !is_raining'],
+    ['a ? b : c', ['a が真なら b，偽なら c', 'b if a is true, otherwise c'], 'tier >= 5 ? tier * 2 : tier'],
+    ['( )  { }', ['まとめる．どちらも同じ意味', 'Grouping. Both mean the same'], '(tier + 1) * 2'],
   ] },
-  { cat: '時間・暦', items: [
-    ['day', '累積の経過日数（total_days も同じ）', 'day % 7 == 0'],
-    ['time', '時刻 0〜23999（0 が朝）', 'time < 12000 ? 5 : 1'],
-    ['tick', 'ワールドの総 tick．tick ごとに値を変えたいとき式に混ぜる', 'tick % 20'],
-    ['moon_phase', '月齢 0〜7（0 = 満月，4 = 新月）．moon も同じ', '8 - moon_phase'],
-    ['is_day', '昼なら 1．空の無いディメンションでは常に 0', 'is_day == 1'],
-    ['is_night', '夜なら 1．空の無いディメンションでは常に 0', 'is_night == 1'],
+  { cat: ['時間・暦', 'Time and calendar'], items: [
+    ['day', ['累積の経過日数（total_days も同じ）', 'Total days elapsed (total_days is the same)'], 'day % 7 == 0'],
+    ['time', ['時刻 0〜23999（0 が朝）', 'Time of day 0 - 23999 (0 is morning)'], 'time < 12000 ? 5 : 1'],
+    ['tick', ['ワールドの総 tick．tick ごとに値を変えたいとき式に混ぜる', 'Total world ticks. Mix it in to change a value every tick'], 'tick % 20'],
+    ['moon_phase', ['月齢 0〜7（0 = 満月，4 = 新月）．moon も同じ', 'Moon phase 0 - 7 (0 = full, 4 = new). moon is the same'], '8 - moon_phase'],
+    ['is_day', ['昼なら 1．空の無いディメンションでは常に 0', '1 by day. Always 0 in dimensions without a sky'], 'is_day == 1'],
+    ['is_night', ['夜なら 1．空の無いディメンションでは常に 0', '1 at night. Always 0 in dimensions without a sky'], 'is_night == 1'],
   ] },
-  { cat: '天候・場所', items: [
-    ['is_raining', '雨なら 1', 'is_raining == 1'],
-    ['is_thundering', '雷雨なら 1', 'is_thundering == 1'],
-    ['temp', 'コントローラ位置のバイオーム温度 0.0〜2.0', 'temp > 1.0'],
-    ['humidity', 'バイオーム湿度 0.0〜1.0', 'humidity > 0.8'],
-    ['dimension', 'ディメンション ID（OW 0，ネザー -1，End 1）', 'dimension == -1'],
-    ['y', 'Y 座標（x，z もある）', 'y < 20 ? 2 : 1'],
-    ['facing', '機械の向き（0 下，1 上，2 北，3 南，4 西，5 東）', 'facing == 1'],
-    ['light', '明るさ 0〜15（light_block，light_sky もある）', 'light < 7'],
-    ['can_see_sky', '空が見えるなら 1（コントローラの 1 つ上から数える）', 'can_see_sky == 1'],
-    ['can_see_void', '真下が Y=0 まで空洞なら 1', 'can_see_void == 1'],
-    ['redstone_signal', 'コントローラが受けている赤石の強度 0〜15', 'redstone_signal > 0'],
+  { cat: ['天候・場所', 'Weather and place'], items: [
+    ['is_raining', ['雨なら 1', '1 when raining'], 'is_raining == 1'],
+    ['is_thundering', ['雷雨なら 1', '1 in a thunderstorm'], 'is_thundering == 1'],
+    ['temp', ['コントローラ位置のバイオーム温度 0.0〜2.0', 'Biome temperature at the controller, 0.0 - 2.0'], 'temp > 1.0'],
+    ['humidity', ['バイオーム湿度 0.0〜1.0', 'Biome humidity 0.0 - 1.0'], 'humidity > 0.8'],
+    ['dimension', ['ディメンション ID（OW 0，ネザー -1，End 1）', 'Dimension ID (Overworld 0, Nether -1, End 1)'], 'dimension == -1'],
+    ['y', ['Y 座標（x，z もある）', 'Y coordinate (x and z too)'], 'y < 20 ? 2 : 1'],
+    ['facing', ['機械の向き（0 下，1 上，2 北，3 南，4 西，5 東）', 'Machine facing (0 down, 1 up, 2 north, 3 south, 4 west, 5 east)'], 'facing == 1'],
+    ['light', ['明るさ 0〜15（light_block，light_sky もある）', 'Light level 0 - 15 (light_block and light_sky too)'], 'light < 7'],
+    ['can_see_sky', ['空が見えるなら 1（コントローラの 1 つ上から数える）', '1 if the sky is visible (counted from the block above the controller)'], 'can_see_sky == 1'],
+    ['can_see_void', ['真下が Y=0 まで空洞なら 1', '1 if it is empty straight down to Y=0'], 'can_see_void == 1'],
+    ['redstone_signal', ['コントローラが受けている赤石の強度 0〜15', 'Redstone signal the controller receives, 0 - 15'], 'redstone_signal > 0'],
   ] },
-  { cat: '機械の状態', items: [
-    ['tier', '機械の Tier．完成時の払い出しでは開始時の値', 'tier * 10'],
-    ['tier.<部品>', '部品ごとの Tier（マッピングの component）', 'tier.casing >= 2', 'tier.casing'],
-    ['is_running', '稼働中なら 1', 'is_running * 15'],
-    ['is_waiting', '出力先が埋まって待っているなら 1', 'is_waiting == 1'],
-    ['progress', '今のレシピの進行度 0.0〜1.0', 'progress > 0.5'],
-    ['recipe_tick', '今のレシピを始めてからの tick', 'recipe_tick > 100'],
-    ['recipe_count', '処理したレシピの累計', 'min(100, floor(sqrt(recipe_count) * 5))'],
-    ['recipe_types_count', '処理したレシピの種類数', 'recipe_types_count'],
-    ['timeplaced', '設置してからの tick', 'timeplaced > 24000'],
-    ['timecontinue', '連続稼働している tick', 'timecontinue > 1200'],
-    ['redstone', '機械が出している赤石の強度の最大', 'redstone'],
-    ['batch', '今のバッチサイズ．量には自動で掛かるので，掛けない', 'batch > 1'],
-    ['speed_multi', '速度倍率．duration に書くと 2 回掛かる', '100 * speed_multi'],
-    ['energy_multi', 'エネルギー倍率．レシピの energy に書くと効く', '100 * energy_multi'],
+  { cat: ['機械の状態', 'Machine state'], items: [
+    ['tier', ['機械の Tier．完成時の払い出しでは開始時の値', 'Machine tier. Outputs on completion use the value from the start'], 'tier * 10'],
+    [['tier.<部品>', 'tier.<component>'], ['部品ごとの Tier（マッピングの component）', 'Tier per component (the mapping\'s component)'], 'tier.casing >= 2', 'tier.casing'],
+    ['is_running', ['稼働中なら 1', '1 while running'], 'is_running * 15'],
+    ['is_waiting', ['出力先が埋まって待っているなら 1', '1 while waiting because the outputs are full'], 'is_waiting == 1'],
+    ['progress', ['今のレシピの進行度 0.0〜1.0', 'Progress of the current recipe, 0.0 - 1.0'], 'progress > 0.5'],
+    ['recipe_tick', ['今のレシピを始めてからの tick', 'Ticks since the current recipe started'], 'recipe_tick > 100'],
+    ['recipe_count', ['処理したレシピの累計', 'Recipes processed in total'], 'min(100, floor(sqrt(recipe_count) * 5))'],
+    ['recipe_types_count', ['処理したレシピの種類数', 'Kinds of recipe processed'], 'recipe_types_count'],
+    ['timeplaced', ['設置してからの tick', 'Ticks since placed'], 'timeplaced > 24000'],
+    ['timecontinue', ['連続稼働している tick', 'Ticks running without a break'], 'timecontinue > 1200'],
+    ['redstone', ['機械が出している赤石の強度の最大', 'Highest redstone signal the machine emits'], 'redstone'],
+    ['batch', ['今のバッチサイズ．量には自動で掛かるので，掛けない', 'Current batch size. Amounts are multiplied by it already; do not multiply again'], 'batch > 1'],
+    ['speed_multi', ['速度倍率．duration に書くと 2 回掛かる', 'Speed multiplier. Writing it in duration applies it twice'], '100 * speed_multi'],
+    ['energy_multi', ['エネルギー倍率．レシピの energy に書くと効く', 'Energy multiplier. Takes effect when written in a recipe\'s energy'], '100 * energy_multi'],
   ] },
-  { cat: '資源', note: '名前は 7 種類（item fluid gas energy mana essentia vis）とも同じ形．K は種類名に読み替える',
+  { cat: ['資源', 'Resources'], note: ['名前は 7 種類（item fluid gas energy mana essentia vis）とも同じ形．K は種類名に読み替える', 'All seven kinds (item fluid gas energy mana essentia vis) share these forms. Read K as the kind'],
     items: [
-    ['K', '今の量（K_stored も同じ）', 'energy', 'energy'],
-    ['K_max', '容量（K_capacity も同じ）', 'energy_max', 'energy_max'],
-    ['K_f', '空き（K_free，K_space も同じ）', 'fluid_f', 'fluid_f'],
-    ['K_p', '充填率 0.0〜1.0', 'floor(1000 * (1.0 + energy_p * 0.5))', 'energy_p'],
-    ['K_in / K_out', '搬入側・搬出側の量（item fluid gas だけ）', 'item_out', 'item_out'],
-    ['fluid("名前")', '特定の液体の量．gas，essentia，vis も同じ', 'fluid("water") >= 1000', 'fluid("water")'],
-    ['item("ID")', '特定のアイテムの数．item_in，item_f_out なども', 'item("minecraft:coal")', 'item("minecraft:coal")'],
-    ['energy_per_tick', '稼働中の perTick 入力の合計', 'energy_per_tick'],
-    ['item_slot_empty()', '空きスロット数（item_slot() は合計）', 'item_slot_empty() > 0', 'item_slot_empty()'],
+    ['K', ['今の量（K_stored も同じ）', 'How much is held (K_stored is the same)'], 'energy', 'energy'],
+    ['K_max', ['容量（K_capacity も同じ）', 'Capacity (K_capacity is the same)'], 'energy_max', 'energy_max'],
+    ['K_f', ['空き（K_free，K_space も同じ）', 'Room left (K_free and K_space are the same)'], 'fluid_f', 'fluid_f'],
+    ['K_p', ['充填率 0.0〜1.0', 'Fill ratio 0.0 - 1.0'], 'floor(1000 * (1.0 + energy_p * 0.5))', 'energy_p'],
+    ['K_in / K_out', ['搬入側・搬出側の量（item fluid gas だけ）', 'Amount on the input / output side (item, fluid and gas only)'], 'item_out', 'item_out'],
+    [['fluid("名前")', 'fluid("name")'], ['特定の液体の量．gas，essentia，vis も同じ', 'Amount of one fluid. gas, essentia and vis work the same'], 'fluid("water") >= 1000', 'fluid("water")'],
+    ['item("ID")', ['特定のアイテムの数．item_in，item_f_out なども', 'Count of one item. item_in, item_f_out and the rest too'], 'item("minecraft:coal")', 'item("minecraft:coal")'],
+    ['energy_per_tick', ['稼働中の perTick 入力の合計', 'Sum of the perTick inputs while running'], 'energy_per_tick'],
+    ['item_slot_empty()', ['空きスロット数（item_slot() は合計）', 'Empty slots (item_slot() is the total)'], 'item_slot_empty() > 0', 'item_slot_empty()'],
   ] },
-  { cat: '数学', items: [
-    ['min(a, b, …)', '小さいほう．上限を付けるのに使う', 'min(64, tier * 8)', 'min('],
-    ['max(a, b, …)', '大きいほう．下限を付けるのに使う', 'max(20, 200 - tier * 30)', 'max('],
-    ['clamp(v, lo, hi)', 'lo〜hi に収める', 'clamp(floor(energy / 10000), 1, 8)', 'clamp('],
-    ['floor(x) ceil(x) round(x)', '切り捨て・切り上げ・四捨五入', 'floor(tier * 1.5)', 'floor('],
-    ['abs sqrt cbrt pow', '絶対値・平方根・立方根・累乗', 'sqrt(recipe_count)', 'sqrt('],
-    ['log(x) ln(x) log10(x)', '自然対数・常用対数．log(x, b) は底 b．x <= 0 なら 0', 'log(8, 2)', 'log('],
-    ['sin cos tan atan2 …', '三角関数（ラジアン）．rad()，deg() で変換', '1 + floor(sin(day * 0.1) * 3)', 'sin('],
-    ['sign(x) exp(x)', '符号（-1，0，1）・e の x 乗', 'sign(var(\'heat\'))', 'sign('],
-    ['fact combi perm tetrate', '階乗・組み合わせ・順列・指数タワー', 'combi(tier, 2)', 'combi('],
+  { cat: ['数学', 'Maths'], items: [
+    ['min(a, b, …)', ['小さいほう．上限を付けるのに使う', 'The smaller one. Use it for a ceiling'], 'min(64, tier * 8)', 'min('],
+    ['max(a, b, …)', ['大きいほう．下限を付けるのに使う', 'The larger one. Use it for a floor'], 'max(20, 200 - tier * 30)', 'max('],
+    ['clamp(v, lo, hi)', ['lo〜hi に収める', 'Keeps v between lo and hi'], 'clamp(floor(energy / 10000), 1, 8)', 'clamp('],
+    ['floor(x) ceil(x) round(x)', ['切り捨て・切り上げ・四捨五入', 'Round down, up, to nearest'], 'floor(tier * 1.5)', 'floor('],
+    ['abs sqrt cbrt pow', ['絶対値・平方根・立方根・累乗', 'Absolute value, square root, cube root, power'], 'sqrt(recipe_count)', 'sqrt('],
+    ['log(x) ln(x) log10(x)', ['自然対数・常用対数．log(x, b) は底 b．x <= 0 なら 0', 'Natural and common logarithm. log(x, b) uses base b. 0 when x <= 0'], 'log(8, 2)', 'log('],
+    ['sin cos tan atan2 …', ['三角関数（ラジアン）．rad()，deg() で変換', 'Trigonometry in radians. Convert with rad() and deg()'], '1 + floor(sin(day * 0.1) * 3)', 'sin('],
+    ['sign(x) exp(x)', ['符号（-1，0，1）・e の x 乗', 'Sign (-1, 0, 1) and e to the x'], 'sign(var(\'heat\'))', 'sign('],
+    ['fact combi perm tetrate', ['階乗・組み合わせ・順列・指数タワー', 'Factorial, combinations, permutations, power tower'], 'combi(tier, 2)', 'combi('],
   ] },
-  { cat: '乱数', note: 'random() と chance() は 1 回の実行の中で同じ値を返す．tick ごとに変えたいなら tick を混ぜる',
+  { cat: ['乱数', 'Randomness'], note: ['random() と chance() は 1 回の実行の中で同じ値を返す．tick ごとに変えたいなら tick を混ぜる', 'random() and chance() return the same value within one run. Mix in tick to change them every tick'],
     items: [
-    ['random()', '0 以上 1 未満．隣の座標とも無関係', '1 + floor(random() * 3)', 'random()'],
-    ['noise(scale)', '近い座標ほど近い値．塊で湧かせるとき', 'noise(8) > 0.6', 'noise('],
-    ['chance(x)', '確率 x で 1，それ以外 0', 'chance(0.1 + tier * 0.05) ? 1 : 0', 'chance('],
+    ['random()', ['0 以上 1 未満．隣の座標とも無関係', 'From 0 up to 1. Unrelated to the neighbouring position'], '1 + floor(random() * 3)', 'random()'],
+    ['noise(scale)', ['近い座標ほど近い値．塊で湧かせるとき', 'Nearby positions get similar values. For clumps'], 'noise(8) > 0.6', 'noise('],
+    ['chance(x)', ['確率 x で 1，それ以外 0', '1 with probability x, otherwise 0'], 'chance(0.1 + tier * 0.05) ? 1 : 0', 'chance('],
   ] },
-  { cat: '周りを調べる', note: '結果は最大 20 tick（1 秒）使い回す',
+  { cat: ['周りを調べる', 'Looking around'], note: ['結果は最大 20 tick（1 秒）使い回す', 'Results are reused for up to 20 ticks (1 second)'],
     items: [
-    ['count_blocks(距離, ID…)', '周囲の特定のブロックを数える．距離は 16 まで', '1 + floor(count_blocks(2, "minecraft:water") / 4)', 'count_blocks('],
-    ['can_see_sky(ID…)', '空が見えるか．渡した ID（ガラスなど）は透かす', 'can_see_sky("minecraft:glass")', 'can_see_sky('],
-    ['can_see_void(ID…)', '真下が奈落か', 'can_see_void()', 'can_see_void('],
+    [['count_blocks(距離, ID…)', 'count_blocks(distance, ID…)'], ['周囲の特定のブロックを数える．距離は 16 まで', 'Counts given blocks nearby. Distance up to 16'], '1 + floor(count_blocks(2, "minecraft:water") / 4)', 'count_blocks('],
+    ['can_see_sky(ID…)', ['空が見えるか．渡した ID（ガラスなど）は透かす', 'Whether the sky is visible. The IDs given (glass and so on) are seen through'], 'can_see_sky("minecraft:glass")', 'can_see_sky('],
+    ['can_see_void(ID…)', ['真下が奈落か', 'Whether the void is straight below'], 'can_see_void()', 'can_see_void('],
   ] },
-  { cat: '変数と NBT', items: [
-    ["var('名前')", '機械の変数を読む．構造体の variables で宣言したものだけ', "var('heat') > 80", "var('"],
-    ["var('名前') = 値", '書く（+= -= *= /= も）．onStart，onComplete，periodic だけ', "var('heat') += 10"],
-    ["nbt('キー')", '機械本体の NBT を読む．ドットで階層', "nbt('customData.heat') < 500", "nbt('"],
-    ["nbt('記号', 'キー')", '構造体の記号の位置のブロックの NBT', "nbt('S', 'stored_power') > 0"],
-    ["has_nbt('キー')", 'キーがあるか', "has_nbt('heat') && nbt('heat') <= 100", "has_nbt('"],
+  { cat: ['変数と NBT', 'Variables and NBT'], items: [
+    [["var('名前')", "var('name')"], ['機械の変数を読む．構造体の variables で宣言したものだけ', 'Reads a machine variable. Only those declared in the structure\'s variables'], "var('heat') > 80", "var('"],
+    [["var('名前') = 値", "var('name') = value"], ['書く（+= -= *= /= も）．onStart，onComplete，periodic だけ', 'Writes one (+= -= *= /= too). Only in onStart, onComplete and periodic'], "var('heat') += 10"],
+    [["nbt('キー')", "nbt('key')"], ['機械本体の NBT を読む．ドットで階層', 'Reads the machine\'s own NBT. Dots go down a level'], "nbt('customData.heat') < 500", "nbt('"],
+    [["nbt('記号', 'キー')", "nbt('symbol', 'key')"], ['構造体の記号の位置のブロックの NBT', 'NBT of the block at a structure symbol'], "nbt('S', 'stored_power') > 0"],
+    [["has_nbt('キー')", "has_nbt('key')"], ['キーがあるか', 'Whether the key exists'], "has_nbt('heat') && nbt('heat') <= 100", "has_nbt('"],
   ] },
-  { cat: '型サフィックス（NBT に書く数）', items: [
+  { cat: ['型サフィックス（NBT に書く数）', 'Type suffixes (numbers written to NBT)'], items: [
     ['3b', 'byte', "nbt('flag') = 1b"], ['3s', 'short', "nbt('lvl') = 3s"], ['3i', 'int', "nbt('uses') = 3i"],
-    ['3L', 'long（大文字だけ）', "nbt('t') = 100L"], ['3.0f', 'float', "nbt('r') = 0.5f"], ['3.0d', 'double', "nbt('r') = 0.5d"],
+    ['3L', ['long（大文字だけ）', 'long (capital only)'], "nbt('t') = 100L"], ['3.0f', 'float', "nbt('r') = 0.5f"], ['3.0d', 'double', "nbt('r') = 0.5d"],
   ] },
-  { cat: '構造 IO のパターンの中だけ', items: [
-    ['cell_x cell_y cell_z', 'アンカーからそのセルまでのずれ．それ以外では 0', 'cell_y > 2', 'cell_y'],
+  { cat: ['構造 IO のパターンの中だけ', 'Only inside a structure IO pattern'], items: [
+    ['cell_x cell_y cell_z', ['アンカーからそのセルまでのずれ．それ以外では 0', 'Offset from the anchor to the cell. 0 elsewhere'], 'cell_y > 2', 'cell_y'],
   ] },
 ];
-for (const g of DICT) for (const [n, d] of g.items) if (/^[a-z_]\w*$/.test(n)) VAR_DESC[n] = VAR_DESC[n] || d;
+for (const g of DICT) for (const [n, d] of g.items) if (typeof n === 'string' && /^[a-z_]\w*$/.test(n)) VAR_DESC[n] = VAR_DESC[n] || d;
 
 // What each expression field means, shown at the top of the dictionary while the field has focus.
 const FIELD_INFO = {
-  duration: { t: 'duration（作業量）', when: 'レシピ開始時に 1 回．構造体が durationPolicy: perTick なら毎 tick',
-    tips: ['時間ではなく作業量．機械の速度倍率で割られる', 'speed_multi を書くと 2 回掛かる', 'NEI は機械に依存する式をそのまま表示する'],
+  duration: { t: ['duration（作業量）', 'duration (amount of work)'], when: ['レシピ開始時に 1 回．構造体が durationPolicy: perTick なら毎 tick', 'Once when the recipe starts. Every tick if the structure sets durationPolicy: perTick'],
+    tips: [['時間ではなく作業量．機械の速度倍率で割られる', 'Work, not time. Divided by the machine\'s speed multiplier'], ['speed_multi を書くと 2 回掛かる', 'Writing speed_multi applies it twice'], ['NEI は機械に依存する式をそのまま表示する', 'NEI shows machine-dependent expressions as written']],
     ex: ['max(20, floor(200 / (1.0 + tier * 0.2)))', '200 - tier * 20'] },
-  amountIn: { t: '入力の量', when: '消費するとき（perTick なら毎 tick，それ以外はレシピ開始時）',
-    tips: ['バッチは自動で掛かる．batch を掛けると二重になる', '小数は切り捨て，負は 0'],
+  amountIn: { t: ['入力の量', 'Input amount'], when: ['消費するとき（perTick なら毎 tick，それ以外はレシピ開始時）', 'When it is consumed (every tick for perTick, otherwise at the start)'],
+    tips: [['バッチは自動で掛かる．batch を掛けると二重になる', 'The batch is applied already. Multiplying by batch doubles it'], ['小数は切り捨て，負は 0', 'Fractions are cut off; negatives become 0']],
     ex: ['tier * 10 + 5', 'energy_p < 0.2 ? 2 : 1'] },
-  amountOut: { t: '出力の量', when: 'レシピ開始時．Tier など性能は開始時の値で固定',
-    tips: ['途中で Tier を上げても，払い出しは開始時の Tier', 'random() はバッチの回数だけ引き直して合計する', '小数は切り捨て，負は 0'],
+  amountOut: { t: ['出力の量', 'Output amount'], when: ['レシピ開始時．Tier など性能は開始時の値で固定', 'When the recipe starts. Tier and other performance are fixed at the start'],
+    tips: [['途中で Tier を上げても，払い出しは開始時の Tier', 'Raising the tier midway does not change the payout'], ['random() はバッチの回数だけ引き直して合計する', 'random() is drawn once per batch item and summed'], ['小数は切り捨て，負は 0', 'Fractions are cut off; negatives become 0']],
     ex: ['tier + 1', 'chance(0.1 + tier * 0.05) ? 1 : 0', 'min(100, floor(sqrt(recipe_count) * 5))', 'moon_phase == 0 ? 2 : 1'] },
-  energy: { t: 'エネルギー・マナの量', when: '入力か出力か，perTick かで決まる',
-    tips: ['単位は実 tick でなく作業量．速い機械ほど 1 tick に多く引く', '構造体の energyMultiplier は，ここに energy_multi を書いたときだけ効く'],
+  energy: { t: ['エネルギー・マナの量', 'Energy or mana amount'], when: ['入力か出力か，perTick かで決まる', 'Depends on input or output and on perTick'],
+    tips: [['単位は実 tick でなく作業量．速い機械ほど 1 tick に多く引く', 'Counted in work, not real ticks. Faster machines draw more per tick'], ['構造体の energyMultiplier は，ここに energy_multi を書いたときだけ効く', 'The structure\'s energyMultiplier only works if energy_multi is written here']],
     ex: ['100 * energy_multi', '100 * speed_multi', '100 / speed_multi', '100 * tier ^ 2'] },
-  chance: { t: '確率', when: '判定するとき．性能は開始時の値', tips: ['0〜1 で書く（0.25 で 25 %）'], ex: ['0.1 + tier * 0.05', 'is_raining ? 0.5 : 0.1'] },
-  cond: { t: '条件の式', when: 'レシピ開始時と，稼働中は毎 tick',
-    tips: ['0 以外なら満たす', '比較は ==（= は代入）', 'count_blocks などは最大 20 tick 遅れる'],
+  chance: { t: ['確率', 'Chance'], when: ['判定するとき．性能は開始時の値', 'When it is rolled. Performance from the start'], tips: [['0〜1 で書く（0.25 で 25 %）', 'Write 0 - 1 (0.25 is 25 %)']], ex: ['0.1 + tier * 0.05', 'is_raining ? 0.5 : 0.1'] },
+  cond: { t: ['条件の式', 'Condition expression'], when: ['レシピ開始時と，稼働中は毎 tick', 'When the recipe starts, and every tick while it runs'],
+    tips: [['0 以外なら満たす', 'Anything but 0 passes'], ['比較は ==（= は代入）', 'Compare with == (= assigns)'], ['count_blocks などは最大 20 tick 遅れる', 'count_blocks and the like lag up to 20 ticks']],
     ex: ['is_night == 1', 'day % 28 == 0', "has_nbt('heat') && nbt('heat') <= 100", "var('heat') < 100", 'energy > 1000'] },
-  speed: { t: '速度倍率', when: '稼働中は毎 tick', tips: ['speed_multi 自身は読めない（循環して 1.0 になる）'], ex: ['1 + tier * 0.25', "1 + var('heat') / 100", 'tier'] },
-  energyMul: { t: 'エネルギー倍率', when: 'レシピが energy_multi を読んだとき', tips: ['レシピ側の energy に energy_multi を書かないと何も起きない'], ex: ['1 + tier * 0.5'] },
-  batch: { t: 'バッチサイズ', when: 'レシピ開始時', tips: ['量は自動でバッチ倍になる', '自分自身は読めない'], ex: ['clamp(floor(energy / 10000), 1, 8)', 'tier'] },
-  signal: { t: '赤石の強度', when: '2 tick ごと．機械が止まっている間も', tips: ['切り捨てて 0〜15 に収める', 'redstone を読んでも循環しない'],
+  speed: { t: ['速度倍率', 'Speed multiplier'], when: ['稼働中は毎 tick', 'Every tick while running'], tips: [['speed_multi 自身は読めない（循環して 1.0 になる）', 'It cannot read speed_multi itself (the loop gives 1.0)']], ex: ['1 + tier * 0.25', "1 + var('heat') / 100", 'tier'] },
+  energyMul: { t: ['エネルギー倍率', 'Energy multiplier'], when: ['レシピが energy_multi を読んだとき', 'When a recipe reads energy_multi'], tips: [['レシピ側の energy に energy_multi を書かないと何も起きない', 'Nothing happens unless the recipe\'s energy uses energy_multi']], ex: ['1 + tier * 0.5'] },
+  batch: { t: ['バッチサイズ', 'Batch size'], when: ['レシピ開始時', 'When a recipe starts'], tips: [['量は自動でバッチ倍になる', 'Amounts are multiplied by the batch already'], ['自分自身は読めない', 'It cannot read itself']], ex: ['clamp(floor(energy / 10000), 1, 8)', 'tier'] },
+  signal: { t: ['赤石の強度', 'Redstone signal'], when: ['2 tick ごと．機械が止まっている間も', 'Every 2 ticks, also while the machine is stopped'], tips: [['切り捨てて 0〜15 に収める', 'Cut off and kept within 0 - 15'], ['redstone を読んでも循環しない', 'Reading redstone does not loop']],
     ex: ['is_running * 15', 'floor(energy_p * 15)', "var('heat') > 80 ? 15 : 0", 'is_waiting * 15'] },
-  action: { t: '変数の代入', when: 'onStart: 開始後／onComplete: 出力の後／periodic: interval ごと（止まっていても）',
-    tips: ["左辺は var('名前')", '構造体の variables で宣言した名前だけ．無い名前は何も起きない', '値は数値だけ'],
+  action: { t: ['変数の代入', 'Variable assignment'], when: ['onStart: 開始後／onComplete: 出力の後／periodic: interval ごと（止まっていても）', 'onStart: after the start / onComplete: after the outputs / periodic: every interval (even when stopped)'],
+    tips: [["左辺は var('名前')", "The left side is var('name')"], ['構造体の variables で宣言した名前だけ．無い名前は何も起きない', 'Only names declared in the structure\'s variables. Other names do nothing'], ['値は数値だけ', 'Values are numbers only']],
     ex: ["var('heat') += 10", "var('heat') = max(0, var('heat') - 1)", "var('stage') = (var('stage') % 4) + 1"] },
-  nbt: { t: 'NBT の代入', when: '出力するとき（性能は開始時の値）',
-    tips: ['数には型サフィックスを付ける（3i，3s）', '照合が「完全一致」のときは，= で数・文字列を入れる式だけでタグを作る'],
+  nbt: { t: ['NBT の代入', 'NBT assignment'], when: ['出力するとき（性能は開始時の値）', 'When the output is produced (performance from the start)'],
+    tips: [['数には型サフィックスを付ける（3i，3s）', 'Give numbers a type suffix (3i, 3s)'], ['照合が「完全一致」のときは，= で数・文字列を入れる式だけでタグを作る', 'With exact matching, only expressions that assign a number or string with = build the tag']],
     ex: ["nbt('display.Name') = 'Ticket'", "nbt('uses') = 3i", "nbt('stage') += 1"] },
 };
 
@@ -344,77 +362,80 @@ const firstOut = r => (r.outputs || []).find(o => ['item', 'fluid', 'gas', 'ore'
 const baseNum = (v, d) => (typeof v === 'number' ? v : d);
 const energyIn = r => (r.inputs || []).find(o => ioType(o) === 'energy') || ((r.inputs = r.inputs || []).push({ energy: 100, perTick: true }), r.inputs.at(-1));
 const pushTo = (o, k, v) => { if (o[k] != null && !Array.isArray(o[k])) o[k] = [o[k]]; (o[k] = o[k] || []).push(v); };
+const C_AMOUNT = ['量を変える', 'Changing amounts'], C_TIME = ['時間と電気', 'Time and power'], C_COND = ['動く条件', 'When it runs'],
+  C_CHANCE = ['確率とおまけ', 'Chance and bonuses'], C_INPUT = ['材料', 'Ingredients'], C_BLOCK = ['ブロック', 'Blocks'], C_VAR = ['機械の変数', 'Machine variables'],
+  C_SPEED = ['速さと性能', 'Speed and performance'], C_RS = ['赤石', 'Redstone'], C_EXT = ['外とつなぐ', 'Connecting outside'];
 const COOKBOOK = [
-  { cat: '量を変える', kind: 'recipe', t: 'Tier が高いほど多く出す', d: '最初の出力の量を Tier に比例させる．', json: '"amount": "tier * 2"',
+  { cat: C_AMOUNT, kind: 'recipe', t: ['Tier が高いほど多く出す', 'More output at higher tiers'], d: ['最初の出力の量を Tier に比例させる．', 'Makes the first output proportional to the tier.'], json: '"amount": "tier * 2"',
     apply: r => { const o = firstOut(r); o.amount = `tier * ${baseNum(o.amount, 1)}`; } },
-  { cat: '量を変える', kind: 'recipe', t: '使うほど出力が増える（上限つき）', d: '初めは伸びが速く，だんだん緩やかになる．min で上限を付ける．', json: '"amount": "min(8, 1 + floor(sqrt(recipe_count) / 4))"',
+  { cat: C_AMOUNT, kind: 'recipe', t: ['使うほど出力が増える（上限つき）', 'Output grows with use (with a cap)'], d: ['初めは伸びが速く，だんだん緩やかになる．min で上限を付ける．', 'Grows fast at first, then slows. min sets the cap.'], json: '"amount": "min(8, 1 + floor(sqrt(recipe_count) / 4))"',
     apply: r => { const o = firstOut(r); const n = baseNum(o.amount, 1); o.amount = `min(${n * 8}, ${n} + floor(sqrt(recipe_count) / 4))`; } },
-  { cat: '量を変える', kind: 'recipe', t: 'エネルギーが満タンに近いほどボーナス', d: '充填率 0 % で 1 倍，100 % で 1.5 倍．', json: '"amount": "floor(1000 * (1.0 + energy_p * 0.5))"',
+  { cat: C_AMOUNT, kind: 'recipe', t: ['エネルギーが満タンに近いほどボーナス', 'Bonus when the energy buffer is nearly full'], d: ['充填率 0 % で 1 倍，100 % で 1.5 倍．', '1x at 0 % full, 1.5x at 100 %.'], json: '"amount": "floor(1000 * (1.0 + energy_p * 0.5))"',
     apply: r => { const o = firstOut(r); o.amount = `floor(${baseNum(o.amount, 1)} * (1.0 + energy_p * 0.5))`; } },
-  { cat: '量を変える', kind: 'recipe', t: '周りの水が多いほど増える', d: '半径 2 の水を数える．数える関数は最大 1 秒遅れる．', json: '"amount": "1 + floor(count_blocks(2, \\"minecraft:water\\") / 4)"',
+  { cat: C_AMOUNT, kind: 'recipe', t: ['周りの水が多いほど増える', 'More output with more water nearby'], d: ['半径 2 の水を数える．数える関数は最大 1 秒遅れる．', 'Counts water within 2 blocks. Counting functions lag up to a second.'], json: '"amount": "1 + floor(count_blocks(2, \\"minecraft:water\\") / 4)"',
     apply: r => { const o = firstOut(r); o.amount = `${baseNum(o.amount, 1)} + floor(count_blocks(2, "minecraft:water") / 4)`; } },
-  { cat: '量を変える', kind: 'recipe', t: '満月の夜は 2 倍', d: 'moon_phase は 0 が満月．', json: '"amount": "moon_phase == 0 ? 2 : 1"',
+  { cat: C_AMOUNT, kind: 'recipe', t: ['満月の夜は 2 倍', 'Double on full-moon nights'], d: ['moon_phase は 0 が満月．', 'moon_phase 0 is the full moon.'], json: '"amount": "moon_phase == 0 ? 2 : 1"',
     apply: r => { const o = firstOut(r); const n = baseNum(o.amount, 1); o.amount = `moon_phase == 0 ? ${n * 2} : ${n}`; } },
-  { cat: '時間と電気', kind: 'recipe', t: 'Tier が高いほど早く終わる', d: '作業量を Tier で減らし，20 で止める．speed_multi は書かない．', json: '"duration": "max(20, floor(200 / (1.0 + tier * 0.2)))"',
+  { cat: C_TIME, kind: 'recipe', t: ['Tier が高いほど早く終わる', 'Finish sooner at higher tiers'], d: ['作業量を Tier で減らし，20 で止める．speed_multi は書かない．', 'Cuts the work by tier, down to 20. Do not write speed_multi.'], json: '"duration": "max(20, floor(200 / (1.0 + tier * 0.2)))"',
     apply: r => { r.duration = `max(20, floor(${baseNum(r.duration, 200)} / (1.0 + tier * 0.2)))`; } },
-  { cat: '時間と電気', kind: 'recipe', t: '速い機械ほど電気を食う', d: '1 回の総量が速度倍率に比例する．', json: '{ "energy": "100 * speed_multi", "perTick": true }',
+  { cat: C_TIME, kind: 'recipe', t: ['速い機械ほど電気を食う', 'Faster machines use more power'], d: ['1 回の総量が速度倍率に比例する．', 'The total per run is proportional to the speed multiplier.'], json: '{ "energy": "100 * speed_multi", "perTick": true }',
     apply: r => { const o = energyIn(r); o.energy = `${baseNum(o.energy, 100)} * speed_multi`; } },
-  { cat: '時間と電気', kind: 'recipe', t: '構造体ごとに電気の倍率を変える', d: '構造体の energyMultiplier を効かせるには，レシピに energy_multi を書く．', json: '{ "energy": "100 * energy_multi", "perTick": true }',
+  { cat: C_TIME, kind: 'recipe', t: ['構造体ごとに電気の倍率を変える', 'A power multiplier per structure'], d: ['構造体の energyMultiplier を効かせるには，レシピに energy_multi を書く．', 'For the structure\'s energyMultiplier to work, write energy_multi in the recipe.'], json: '{ "energy": "100 * energy_multi", "perTick": true }',
     apply: r => { const o = energyIn(r); o.energy = `${baseNum(o.energy, 100)} * energy_multi`; } },
-  { cat: '動く条件', kind: 'recipe', t: '夜だけ動く', d: '条件は開始時と稼働中の毎 tick に見る．崩れたら既定では一時停止．', json: '{ "expression": "is_night == 1" }',
+  { cat: C_COND, kind: 'recipe', t: ['夜だけ動く', 'Run only at night'], d: ['条件は開始時と稼働中の毎 tick に見る．崩れたら既定では一時停止．', 'Conditions are checked at the start and every tick while running. By default the recipe pauses when one fails.'], json: '{ "expression": "is_night == 1" }',
     apply: r => pushTo(r, 'conditions', { expression: 'is_night == 1' }) },
-  { cat: '動く条件', kind: 'recipe', t: '雨の日だけ動く', d: 'rain / thunder / clear．', json: '{ "weather": "rain" }', apply: r => pushTo(r, 'conditions', { weather: 'rain' }) },
-  { cat: '動く条件', kind: 'recipe', t: 'ネザーでだけ動く', d: 'ディメンション ID で指定する．', json: '{ "dimension": -1 }', apply: r => pushTo(r, 'conditions', { dimension: -1 }) },
-  { cat: '動く条件', kind: 'recipe', t: '空が見えるときだけ動く', d: 'ガラスを透かすなら can_see_sky("minecraft:glass")．', json: '{ "expression": "can_see_sky == 1" }',
+  { cat: C_COND, kind: 'recipe', t: ['雨の日だけ動く', 'Run only in rain'], d: ['rain / thunder / clear．', 'rain / thunder / clear.'], json: '{ "weather": "rain" }', apply: r => pushTo(r, 'conditions', { weather: 'rain' }) },
+  { cat: C_COND, kind: 'recipe', t: ['ネザーでだけ動く', 'Run only in the Nether'], d: ['ディメンション ID で指定する．', 'Given by dimension ID.'], json: '{ "dimension": -1 }', apply: r => pushTo(r, 'conditions', { dimension: -1 }) },
+  { cat: C_COND, kind: 'recipe', t: ['空が見えるときだけ動く', 'Run only under open sky'], d: ['ガラスを透かすなら can_see_sky("minecraft:glass")．', 'To see through glass, use can_see_sky("minecraft:glass").'], json: '{ "expression": "can_see_sky == 1" }',
     apply: r => pushTo(r, 'conditions', { expression: 'can_see_sky == 1' }) },
-  { cat: '動く条件', kind: 'recipe', t: '雨か雷雨なら動く（または）', d: '条件を並べると「かつ」．「または」は or で囲む．', json: '{ "or": [ { "weather": "rain" }, { "weather": "thunder" } ] }',
+  { cat: C_COND, kind: 'recipe', t: ['雨か雷雨なら動く（または）', 'Run in rain or thunder (or)'], d: ['条件を並べると「かつ」．「または」は or で囲む．', 'Listed conditions mean "and". Wrap them in or for "or".'], json: '{ "or": [ { "weather": "rain" }, { "weather": "thunder" } ] }',
     apply: r => pushTo(r, 'conditions', { or: [{ weather: 'rain' }, { weather: 'thunder' }] }) },
-  { cat: '動く条件', kind: 'recipe', t: '高 Tier の部品でだけ動く', d: '部品ごとの Tier を要求する．部品は構造体のマッピングで決める．', json: '"tiers": { "casing": 2 }',
-    apply: (r, f) => { const c = componentsForGroup(f.data.group)[0]; if (!c) throw new Error('この機械に Tier 部品が無い．先に構造体のマッピングを「Tier 部品」にする'); (r.tiers = r.tiers || {})[c] = 2; } },
-  { cat: '確率とおまけ', kind: 'recipe', t: '10 % でおまけを出す', d: 'おまけは出力ごとに別々に抽選する．', json: '{ "bonus": { "chance": 0.1, "outputs": [ … ] } }',
+  { cat: C_COND, kind: 'recipe', t: ['高 Tier の部品でだけ動く', 'Run only with high-tier components'], d: ['部品ごとの Tier を要求する．部品は構造体のマッピングで決める．', 'Requires a tier per component. Components come from the structure\'s mappings.'], json: '"tiers": { "casing": 2 }',
+    apply: (r, f) => { const c = componentsForGroup(f.data.group)[0]; if (!c) throw new Error(t('cookNoComponent')); (r.tiers = r.tiers || {})[c] = 2; } },
+  { cat: C_CHANCE, kind: 'recipe', t: ['10 % でおまけを出す', 'A bonus 10 % of the time'], d: ['おまけは出力ごとに別々に抽選する．', 'Each bonus output is rolled separately.'], json: '{ "bonus": { "chance": 0.1, "outputs": [ … ] } }',
     apply: r => pushTo(r, 'decorators', { bonus: { chance: 0.1, outputs: [{ item: '', amount: 1 }] } }) },
-  { cat: '確率とおまけ', kind: 'recipe', t: 'ときどき失敗する', d: '外れると出力が何も出ない．材料は消費済み．', json: '{ "chance": 0.8 }', apply: r => pushTo(r, 'decorators', { chance: 0.8 }) },
-  { cat: '確率とおまけ', kind: 'recipe', t: '候補から 1 つ抽選する', d: '重みの比で選ぶ．', json: '{ "type": "weighted_random", "outputs": [ { "weight": 70, … }, { "weight": 30, … } ] }',
+  { cat: C_CHANCE, kind: 'recipe', t: ['ときどき失敗する', 'Fail now and then'], d: ['外れると出力が何も出ない．材料は消費済み．', 'On a miss nothing comes out. The ingredients are already used.'], json: '{ "chance": 0.8 }', apply: r => pushTo(r, 'decorators', { chance: 0.8 }) },
+  { cat: C_CHANCE, kind: 'recipe', t: ['候補から 1 つ抽選する', 'Draw one of several outputs'], d: ['重みの比で選ぶ．', 'Picked by the ratio of weights.'], json: '{ "type": "weighted_random", "outputs": [ { "weight": 70, … }, { "weight": 30, … } ] }',
     apply: r => pushTo(r, 'decorators', { type: 'weighted_random', outputs: [{ weight: 70, item: '', amount: 1 }, { weight: 30, item: '', amount: 1 }] }) },
-  { cat: '確率とおまけ', kind: 'recipe', t: 'Tier が高いほど当たりやすい', d: '確率にも式が書ける．', json: '"chance": "0.1 + tier * 0.05"',
+  { cat: C_CHANCE, kind: 'recipe', t: ['Tier が高いほど当たりやすい', 'Better odds at higher tiers'], d: ['確率にも式が書ける．', 'Chances take expressions too.'], json: '"chance": "0.1 + tier * 0.05"',
     apply: r => pushTo(r, 'decorators', { bonus: { chance: '0.1 + tier * 0.05', outputs: [{ item: '', amount: 1 }] } }) },
-  { cat: '材料', kind: 'recipe', t: '要るけれど減らない（触媒）', d: '最初のアイテム入力を触媒にする．', json: '{ "item": "…", "consume": false }',
-    apply: r => { const o = (r.inputs || []).find(x => ioType(x) === 'item'); if (!o) throw new Error('アイテムの入力が無い'); o.consume = false; } },
-  { cat: '材料', kind: 'recipe', t: '名前付きの紙だけ受け付ける', d: 'NBT の照合を「完全一致」にして，タグを代入式で書く．', json: '{ "item": "minecraft:paper", "nbtMatch": "exact", "nbt": [ "nbt(\'display.Name\') = \'Ticket\'" ] }',
+  { cat: C_INPUT, kind: 'recipe', t: ['要るけれど減らない（触媒）', 'Needed but not used up (catalyst)'], d: ['最初のアイテム入力を触媒にする．', 'Turns the first item input into a catalyst.'], json: '{ "item": "…", "consume": false }',
+    apply: r => { const o = (r.inputs || []).find(x => ioType(x) === 'item'); if (!o) throw new Error(t('cookNoItemInput')); o.consume = false; } },
+  { cat: C_INPUT, kind: 'recipe', t: ['名前付きの紙だけ受け付ける', 'Accept only named paper'], d: ['NBT の照合を「完全一致」にして，タグを代入式で書く．', 'Set NBT matching to exact and write the tag as assignments.'], json: '{ "item": "minecraft:paper", "nbtMatch": "exact", "nbt": [ "nbt(\'display.Name\') = \'Ticket\'" ] }',
     apply: r => pushTo(r, 'inputs', { item: 'minecraft:paper', nbtMatch: 'exact', nbt: ["nbt('display.Name') = 'Ticket'"], consume: false }) },
-  { cat: 'ブロック', kind: 'recipe', t: '完成したら記号の位置にブロックを置く', d: '_（空気）に置くと機械が崩れる．', json: '{ "symbol": "D", "block": "minecraft:stone" }',
-    apply: (r, f) => { const c = symbolsForGroup(f.data.group).find(x => x !== 'Q' && x !== '_'); if (!c) throw new Error('構造体に記号が無い'); pushTo(r, 'outputs', { symbol: c, block: 'minecraft:stone', optional: true }); } },
-  { cat: '機械の変数', kind: 'recipe', t: '動くたびに熱を溜める', d: "構造体で heat を宣言しておく（構造体側の「熱を持つ機械」）．", json: '"onStart": "var(\'heat\') += 10"',
+  { cat: C_BLOCK, kind: 'recipe', t: ['完成したら記号の位置にブロックを置く', 'Place a block at a symbol on completion'], d: ['_（空気）に置くと機械が崩れる．', 'Placing on _ (air) breaks the machine.'], json: '{ "symbol": "D", "block": "minecraft:stone" }',
+    apply: (r, f) => { const c = symbolsForGroup(f.data.group).find(x => x !== 'Q' && x !== '_'); if (!c) throw new Error(t('cookNoSymbol')); pushTo(r, 'outputs', { symbol: c, block: 'minecraft:stone', optional: true }); } },
+  { cat: C_VAR, kind: 'recipe', t: ['動くたびに熱を溜める', 'Build up heat on every run'], d: ['構造体で heat を宣言しておく（構造体側の「熱を持つ機械」）．', 'Declare heat in the structure first (see "A machine that holds heat").'], json: '"onStart": "var(\'heat\') += 10"',
     apply: r => pushTo(r, 'onStart', "var('heat') += 10") },
-  { cat: '速さと性能', kind: 'structure', t: 'Tier が高いほど速い', d: '速度倍率は稼働中に毎 tick 計算する．', json: '"speedMultiplier": "1 + tier * 0.25"', apply: s => { s.speedMultiplier = '1 + tier * 0.25'; } },
-  { cat: '速さと性能', kind: 'structure', t: '電気が多いほどまとめて作る', d: '1 万ごとに 1 バッチ，最大 8．', json: '"batchMax": "clamp(floor(energy / 10000), 1, 8)"', apply: s => { s.batchMax = 'clamp(floor(energy / 10000), 1, 8)'; } },
-  { cat: '速さと性能', kind: 'structure', t: '部品の材料で Tier を決める', d: 'マッピングを「Tier 部品」にし，ブロックごとに Tier を書く．', json: '"G": { "component": "glass", "tiers": { "minecraft:glass": 1, "minecraft:stained_glass:1": 2 } }', apply: null },
-  { cat: '機械の変数', kind: 'structure', t: '熱を持つ機械（だんだん冷める）', d: 'heat を宣言し，1 秒ごとに 1 下げる．加熱はレシピの onStart で．', json: '"variables": { "heat": 0 },\n"periodic": [ { "interval": 20, "actions": [ "var(\'heat\') = max(0, var(\'heat\') - 1)" ] } ]',
+  { cat: C_SPEED, kind: 'structure', t: ['Tier が高いほど速い', 'Faster at higher tiers'], d: ['速度倍率は稼働中に毎 tick 計算する．', 'The speed multiplier is worked out every tick while running.'], json: '"speedMultiplier": "1 + tier * 0.25"', apply: s => { s.speedMultiplier = '1 + tier * 0.25'; } },
+  { cat: C_SPEED, kind: 'structure', t: ['電気が多いほどまとめて作る', 'Bigger batches with more power'], d: ['1 万ごとに 1 バッチ，最大 8．', 'One batch per 10,000, up to 8.'], json: '"batchMax": "clamp(floor(energy / 10000), 1, 8)"', apply: s => { s.batchMax = 'clamp(floor(energy / 10000), 1, 8)'; } },
+  { cat: C_SPEED, kind: 'structure', t: ['部品の材料で Tier を決める', 'Tier from the component\'s material'], d: ['マッピングを「Tier 部品」にし，ブロックごとに Tier を書く．', 'Make the mapping a tier component and give each block a tier.'], json: '"G": { "component": "glass", "tiers": { "minecraft:glass": 1, "minecraft:stained_glass:1": 2 } }', apply: null },
+  { cat: C_VAR, kind: 'structure', t: ['熱を持つ機械（だんだん冷める）', 'A machine that holds heat (and cools down)'], d: ['heat を宣言し，1 秒ごとに 1 下げる．加熱はレシピの onStart で．', 'Declares heat and lowers it by 1 every second. Heat it in the recipe\'s onStart.'], json: '"variables": { "heat": 0 },\n"periodic": [ { "interval": 20, "actions": [ "var(\'heat\') = max(0, var(\'heat\') - 1)" ] } ]',
     apply: s => { (s.variables = s.variables || {}).heat = s.variables.heat ?? 0; (s.periodic = s.periodic || []).push({ interval: 20, actions: ["var('heat') = max(0, var('heat') - 1)"] }); } },
-  { cat: '機械の変数', kind: 'structure', t: '熱すぎたら止まる', d: '機械の稼働条件はレシピに関係なく機械ごと止める．', json: '"conditions": [ { "expression": "var(\'heat\') < 100" } ]',
+  { cat: C_VAR, kind: 'structure', t: ['熱すぎたら止まる', 'Stop when too hot'], d: ['機械の稼働条件はレシピに関係なく機械ごと止める．', 'Machine conditions stop the whole machine, whatever the recipe.'], json: '"conditions": [ { "expression": "var(\'heat\') < 100" } ]',
     apply: s => pushTo(s, 'conditions', { expression: "var('heat') < 100" }) },
-  { cat: '赤石', kind: 'structure', t: '動いている間だけ赤石を出す', d: '赤石出力ポート（redstone_output）を構造に入れておく．', json: '"redstoneOutputs": [ { "signal": "is_running * 15" } ]',
+  { cat: C_RS, kind: 'structure', t: ['動いている間だけ赤石を出す', 'Emit redstone only while running'], d: ['赤石出力ポート（redstone_output）を構造に入れておく．', 'Put a redstone output port (redstone_output) in the structure.'], json: '"redstoneOutputs": [ { "signal": "is_running * 15" } ]',
     apply: s => (s.redstoneOutputs = s.redstoneOutputs || []).push({ signal: 'is_running * 15' }) },
-  { cat: '赤石', kind: 'structure', t: '熱いときだけ赤いポートから出す', d: '上から順に，当てはまる最初の 1 つを使う．', json: '{ "signal": "var(\'heat\') > 80 ? 15 : 0", "color": "red" }',
+  { cat: C_RS, kind: 'structure', t: ['熱いときだけ赤いポートから出す', 'Emit from the red port only when hot'], d: ['上から順に，当てはまる最初の 1 つを使う．', 'The first matching entry from the top is used.'], json: '{ "signal": "var(\'heat\') > 80 ? 15 : 0", "color": "red" }',
     apply: s => (s.redstoneOutputs = s.redstoneOutputs || []).unshift({ signal: "var('heat') > 80 ? 15 : 0", color: 'red' }) },
-  { cat: '赤石', kind: 'structure', t: '電気の残りを強度で知らせる', d: '満タンで 15．', json: '{ "signal": "floor(energy_p * 15)" }', apply: s => (s.redstoneOutputs = s.redstoneOutputs || []).push({ signal: 'floor(energy_p * 15)' }) },
-  { cat: '外とつなぐ', kind: 'structure', t: 'パイプで外から搬入する', d: '既定ではポートは内側だけを向く．固定する記号は両方の一覧に入れる．', json: '"externalPorts": ["I"], "inputOnly": ["I"]', apply: null },
+  { cat: C_RS, kind: 'structure', t: ['電気の残りを強度で知らせる', 'Show the stored power as signal strength'], d: ['満タンで 15．', '15 when full.'], json: '{ "signal": "floor(energy_p * 15)" }', apply: s => (s.redstoneOutputs = s.redstoneOutputs || []).push({ signal: 'floor(energy_p * 15)' }) },
+  { cat: C_EXT, kind: 'structure', t: ['パイプで外から搬入する', 'Feed in from outside with pipes'], d: ['既定ではポートは内側だけを向く．固定する記号は両方の一覧に入れる．', 'Ports face inward by default. A symbol you pin goes in both lists.'], json: '"externalPorts": ["I"], "inputOnly": ["I"]', apply: null },
 ];
 // Things people try that the format does not do, with what to do instead.
 const CANNOT = [
-  ['機械どうしで変数を共有する', "var('net', 'x') の形は予約済みでエラー．今は機械ごとに別．"],
-  ['tick ごとに変わる乱数', 'random() と chance() は 1 回の実行の中で同じ値．tick を式に混ぜる．'],
-  ['完成した瞬間の Tier で量を決める', '出力の量は開始時の性能で決まる．途中で組み替えても変わらない．'],
-  ['duration を速度倍率で調整する', 'speed_multi は自動で効く．書くと 2 回掛かる．'],
-  ['宣言していない変数に書く', '何も起きず，読むと 0．構造体の variables に書く．'],
-  ['構造体の係数が自分自身を読む', 'speedMultiplier に speed_multi を書くと循環して 1.0．別の係数は読める．'],
-  ['エンチャントを capture する', 'compound のリストは代入式で書けない．nbtList を手で書く．'],
-  ['任意（スペース）のマスをレシピで指す', 'ロード時にエラー．指したいマスには記号を付ける．'],
-  ['_（空気）にブロックを置く', '置けるが，次の判定で機械が崩れる．'],
-  ['perTick の意味を機械ごとに切り替える', 'スイッチは無い．量の式に speed_multi や energy_multi を書く．'],
+  [['機械どうしで変数を共有する', 'Share variables between machines'], ["var('net', 'x') の形は予約済みでエラー．今は機械ごとに別．", "The var('net', 'x') form is reserved and an error. Each machine has its own for now."]],
+  [['tick ごとに変わる乱数', 'Random numbers that change every tick'], ['random() と chance() は 1 回の実行の中で同じ値．tick を式に混ぜる．', 'random() and chance() keep one value per run. Mix tick into the expression.']],
+  [['完成した瞬間の Tier で量を決める', 'Set amounts by the tier at completion'], ['出力の量は開始時の性能で決まる．途中で組み替えても変わらない．', 'Output amounts use performance from the start. Rebuilding midway changes nothing.']],
+  [['duration を速度倍率で調整する', 'Adjust duration by the speed multiplier'], ['speed_multi は自動で効く．書くと 2 回掛かる．', 'speed_multi applies by itself. Writing it applies it twice.']],
+  [['宣言していない変数に書く', 'Write to an undeclared variable'], ['何も起きず，読むと 0．構造体の variables に書く．', 'Nothing happens and it reads as 0. Declare it in the structure\'s variables.']],
+  [['構造体の係数が自分自身を読む', 'A structure factor that reads itself'], ['speedMultiplier に speed_multi を書くと循環して 1.0．別の係数は読める．', 'speed_multi in speedMultiplier loops and gives 1.0. Other factors can be read.']],
+  [['エンチャントを capture する', 'Capture enchantments'], ['compound のリストは代入式で書けない．nbtList を手で書く．', 'Lists of compounds cannot be written as assignments. Write nbtList by hand.']],
+  [['任意（スペース）のマスをレシピで指す', 'Point a recipe at an "any" (space) cell'], ['ロード時にエラー．指したいマスには記号を付ける．', 'An error at load. Give the cell a symbol.']],
+  [['_（空気）にブロックを置く', 'Place a block on _ (air)'], ['置けるが，次の判定で機械が崩れる．', 'It can be placed, but the next check breaks the machine.']],
+  [['perTick の意味を機械ごとに切り替える', 'Switch what perTick means per machine'], ['スイッチは無い．量の式に speed_multi や energy_multi を書く．', 'There is no switch. Write speed_multi or energy_multi in the amount.']],
 ];
 
-const COMPLETIONS = [...[...VARS].map(w => ({ w, d: VAR_DESC[w] || '' })), ...[...FUNCS].map(w => ({ w: w + '(', d: '関数' }))]
+const completions = () => [...[...VARS].map(w => ({ w, d: tx(VAR_DESC[w]) })), ...[...FUNCS].map(w => ({ w: w + '(', d: t('function') }))]
   .sort((a, b) => a.w.localeCompare(b.w));
 
 const BUILTIN_ITEMS = ['minecraft:cobblestone', 'minecraft:stone', 'minecraft:gravel', 'minecraft:sand', 'minecraft:glass', 'minecraft:iron_ore',
@@ -423,6 +444,139 @@ const BUILTIN_ITEMS = ['minecraft:cobblestone', 'minecraft:stone', 'minecraft:gr
   ...[0, 1, 2, 3, 4, 5].map(m => 'diymultiblock:casing_plain:' + m), 'diymultiblock:casing_plain:*', 'diymultiblock:casing_reinforced:0', 'diymultiblock:casing_vented:0',
   'diymultiblock:casing_circuitry:0', 'diymultiblock:item_input:*', 'diymultiblock:item_output:*', 'diymultiblock:energy_input:*',
   'diymultiblock:fluid_input:*', 'diymultiblock:fluid_output:*', 'diymultiblock:redstone_output:*', 'diymultiblock:dust:26', 'diymultiblock:plate', 'diymultiblock:gear', 'diymultiblock:ingot'];
+
+// ---------------------------------------------------------------- screen texts [ja, en]
+const MSG = {
+  appTitle: ['DIY Multiblock! 機械エディタ', 'DIY Multiblock! Machine Editor'], prototype: ['試作', 'prototype'],
+  open: ['フォルダを開く', 'Open folder'], openTip: ['config/diymultiblock を選ぶ（Chrome / Edge）', 'Pick config/diymultiblock (Chrome / Edge)'],
+  openTipRO: ['config/diymultiblock を選ぶ（このブラウザでは読むだけ．保存は zip）', 'Pick config/diymultiblock (read only in this browser; saving makes a zip)'],
+  reload: ['再読込', 'Reload'], reloadTip: ['開いたフォルダを読み直す（ゲームで capture → save した後に）', 'Read the folder again (after capture → save in game)'],
+  readJson: ['JSON を読む', 'Read JSON'], readItems: ['アイテム一覧を読む', 'Read item list'],
+  readItemsTip: ['1 行 1 ID のテキスト，または ID の配列の JSON', 'A text file with one ID per line, or a JSON array of IDs'],
+  sample: ['サンプル', 'Sample'], saveAll: ['全部保存', 'Save all'], saveAllZip: ['変更を zip で', 'Changes as zip'],
+  langTip: ['表示の言語', 'Display language'], themeTip: ['明るい・暗い表示を切り替える', 'Switch between light and dark'],
+  tabDict: ['辞典', 'Dictionary'], tabDictTip: ['式で使える名前・関数・演算子の一覧', 'Names, functions and operators for expressions'],
+  tabCook: ['やりたいこと', 'How do I'], tabCookTip: ['やりたいことから書き方を探す', 'Find how to write what you want'],
+  copy: ['コピー', 'Copy'], download: ['ダウンロード', 'Download'], save: ['保存', 'Save'], pvObj: ['選んだ物だけ', 'Selected only'], pvFile: ['ファイル全体', 'Whole file'],
+  noFolder: ['フォルダ未選択', 'No folder'], function: ['関数', 'function'],
+  // expression check
+  exUnclosed: ['文字列が閉じていない', 'Unclosed string'], exBadChar: ['使えない文字「{0}」', 'Character "{0}" is not allowed'],
+  exNeed: ['「{0}」が要る', '"{0}" expected'], exEnded: ['式が途中で終わっている', 'The expression ends too early'],
+  exNotHere: ['ここに「{0}」は置けない', '"{0}" cannot go here'], exLhs: ["左辺は var('名前') か nbt('キー')", "The left side must be var('name') or nbt('key')"],
+  exAssign: ['代入（= += -= *= /=）が要る', 'An assignment (= += -= *= /=) is needed'], exCompare: ['比較は ==（= は代入）', 'Compare with == (= assigns)'],
+  exExtra: ['余分な「{0}」', 'Extra "{0}"'], exUnknown: ['⚠ 知らない名前: {0}', '⚠ Unknown names: {0}'],
+  exUnknownTip: ['docs に無い名前．打ち間違いでなければ無視してよい', 'Not in the docs. Ignore it if it is not a typo'],
+  exOk: ['式 ✓', 'expr ✓'], exAt: ['✕ {0}（{1} 文字目）', '✕ {0} (at {1})'],
+  add: ['+ 追加', '+ Add'], newBtn: ['+ 新規', '+ New'], remove: ['外す', 'Clear'], del: ['削除', 'Delete'], dup: ['複製', 'Duplicate'],
+  jsonOk: ['JSON ✓', 'JSON ✓'], exprHelpTip: ['この欄で使える名前と例', 'Names and examples for this field'],
+  // tree
+  structures: ['構造体', 'Structures'], recipes: ['レシピ', 'Recipes'], noName: ['(名前なし)', '(no name)'],
+  capturedTip: ['ゲームの /dmb recipe save が作ったファイル', 'Written by /dmb recipe save in game'], abstractBadge: ['継承元', 'base'],
+  captureHelp: ['ゲームから取り込む（C）', 'Bring in from the game (C)'],
+  captureStep1: ['1. 機械のポートに材料と成果物を入れる', '1. Put the ingredients and products in the machine\'s ports'],
+  captureStep2: ['2. /dmb recipe capture → save', '2. /dmb recipe capture → save'],
+  captureStep3: ['3. ここで「再読込」→ captured/ に出る', '3. Press Reload here → it shows under captured/'],
+  captureStep4: ['4. 条件や式を足すなら「手書きファイルへ移す」', '4. To add conditions or expressions, move it to a hand-written file'],
+  // start card
+  startTitle: ['はじめに', 'Getting started'],
+  start1: ['左の一覧から構造体かレシピを選ぶ．「フォルダを開く」で config/diymultiblock を選ぶと，そのまま読み書きできる（Chrome / Edge）．', 'Pick a structure or recipe on the left. Open config/diymultiblock with "Open folder" to read and write it directly (Chrome / Edge).'],
+  start2: ['フォルダを開けないブラウザでは「JSON を読む」で読み込み，右の「コピー」か「ダウンロード」で持ち出す．', 'In browsers that cannot open folders, use "Read JSON" and take files out with "Copy" or "Download" on the right.'],
+  trySample: ['サンプルで試す', 'Try the sample'],
+  checks: ['確認', 'Checks'],
+  // structure
+  basics: ['基本', 'Basics'], idPh: ['識別子（必須・一意）', 'identifier (required, unique)'], displayName: ['表示名', 'Display name'],
+  recipeGroup: ['レシピグループ', 'Recipe group'], commaSep: ['カンマ区切り', 'comma separated'], colour: ['色', 'Colour'],
+  facing: ['向き', 'Facing'], facingSide: ['横（既定）', 'side (default)'], speedMul: ['速度倍率', 'Speed multiplier'], speedPh: ['1.0 / 例: 1 + tier * 0.25', '1.0 / e.g. 1 + tier * 0.25'],
+  energyMul: ['エネルギー倍率', 'Energy multiplier'], batchMinMax: ['バッチ最小・最大', 'Batch min / max'], durationEval: ['duration の評価', 'duration evaluated'],
+  onStartDefault: ['onStart（既定）', 'onStart (default)'], perTickEvery: ['perTick（毎 tick）', 'perTick (every tick)'],
+  machineConds: ['稼働条件', 'Machine conditions'], machineCondsHint: ['レシピに関係なく機械ごと止める．すべて満たすと動く', 'Stops the whole machine, whatever the recipe. Runs when all pass'],
+  layersTopDown: ['層（上から下）', 'Layers (top to bottom)'], layerN: ['層 {0}', 'Layer {0}'], top: ['上', 'top'], bottom: ['下', 'bottom'],
+  addAbove: ['+ 上', '+ Above'], addAboveTip: ['選んだ層の上に追加', 'Add above the selected layer'], addBelow: ['+ 下', '+ Below'], addBelowTip: ['選んだ層の下に追加', 'Add below the selected layer'],
+  layerName: ['層の名前', 'Layer name'], size: ['広さ（横 × 奥）', 'Size (width × depth)'], addSymbol: ['+ 記号', '+ Symbol'],
+  rotate: ['⟳ 回す', '⟳ Rotate'], highlightLayer: ['選んだ層を強調', 'Highlight the selected layer'],
+  shape: ['形', 'Shape'], shapeHint: ['左クリックで塗る・右クリックで色を拾う．Q はちょうど 1 個', 'Left click paints, right click picks. Exactly one Q'],
+  noLayers: ['層がない．「+ 下」で作る', 'No layers. Make one with "+ Below"'],
+  undefinedMap: ['（未定義）', '(undefined)'], emptyMap: ['（未入力）', '(empty)'], tierComp: ['Tier 部品 {0}', 'tier component {0}'], candN: ['候補 {0} 個', '{0} candidates'],
+  mappings: ['マッピング', 'Mappings'], mappingsHint: ['記号 → ブロック．ID の :* はメタ問わず', 'Symbol → block. :* in an ID means any meta'],
+  noId: ['(id なし)', '(no id)'], onePerLine: ['1 行に 1 つ', 'one per line'], candNoId: ['✕ id の無い候補は黙って消える', '✕ Candidates without an id are dropped silently'],
+  componentName: ['部品名', 'Component'], unusedInShape: ['形で使っていない', 'not used in the shape'],
+  mSingle: ['単体', 'Single'], mCands: ['候補から', 'Any of'], mTier: ['Tier 部品', 'Tier component'],
+  delSymbolTip: ['記号を消す（形の中の記号はそのまま）', 'Delete the symbol (the shape keeps it)'],
+  ports: ['必要なポート', 'Required ports'], min: ['最小', 'min'], max: ['最大', 'max'],
+  external: ['外部接続', 'External connections'], externalHint: ['固定する記号は「外と繋げる」にも入れる', 'A pinned symbol also goes in "Connect outside"'],
+  extPorts: ['外と繋げる', 'Connect outside'], inOnly: ['搬入固定', 'Input only'], outOnly: ['搬出固定', 'Output only'], bothOnly: ['双方向固定', 'Both ways'],
+  pinnedNotExternal: ['⚠ 固定した記号が「外と繋げる」に入っていない', '⚠ A pinned symbol is not in "Connect outside"'],
+  varsAndRs: ['変数と赤石出力', 'Variables and redstone output'], varsHint: ["var('名前') で読み書き", "read and write with var('name')"],
+  varsList: ['変数（名前 = 初期値）', 'Variables (name = initial value)'], varNameRule: ['名前は英小文字・数字・_（先頭は英字）', 'Names use a-z, 0-9 and _ and start with a letter'],
+  addVar: ['+ 変数', '+ Variable'], periodicHint: ['periodic（数 tick ごとの代入．止まっている間も動く）', 'periodic (assignments every few ticks, also while stopped)'],
+  interval: ['間隔', 'Interval'], rsHint: ['redstoneOutputs（上から順に，当てはまる最初の 1 つを使う）', 'redstoneOutputs (the first matching entry from the top is used)'],
+  strength: ['強度', 'Signal'], unset: ['指定なし', 'not set'], strong: ['強い信号', 'Strong signal'], addOutput: ['+ 出力', '+ Output'],
+  // recipe io
+  fId: ['ID', 'ID'], fAmount: ['量', 'Amount'], fName: ['名前', 'Name'], fAspect: ['アスペクト', 'Aspect'], fSymbol: ['記号', 'Symbol'], fReplace: ['置換前', 'Replaces'],
+  fBlock: ['ブロック', 'Block'], fMaxCount: ['最大個数', 'Max count'], fPattern: ['パターン', 'Pattern'], fAnchor: ['基準の記号', 'Anchor symbol'], fAnchors: ['アンカー数', 'Anchors'],
+  notInStructure: ['（構造に無い）', '(not in the structure)'], ptOnce: ['開始時に 1 回', 'once at the start'], ptTick: ['毎 tick', 'every tick'], ptN: ['n tick ごと', 'every n ticks'],
+  catalyst: ['触媒（消費しない）', 'Catalyst (not used up)'], consume: ['消費', 'Consume'], optional: ['無くても可', 'Optional'],
+  nbtIgnore: ['見ない', 'ignore'], nbtExact: ['完全一致', 'exact'], nbtNone: ['NBT 無しだけ', 'no NBT only'], weight: ['重み', 'Weight'],
+  nbtAssign: ['NBT の代入', 'NBT assignments'], extraKeys: ['フォームに無いキー（そのまま保存）: {0}', 'Keys the form does not show (saved as is): {0}'],
+  addItem: ['+ アイテム', '+ Item'], addFluid: ['+ 液体', '+ Fluid'], addEnergy: ['+ エネルギー', '+ Energy'],
+  // conditions and decorators
+  conds: ['条件', 'Conditions'], condsHint: ['すべて満たすと動く．または（or）は JSON で', 'Runs when all pass. Use JSON for or'],
+  cExpr: ['式', 'Expression'], cWeather: ['天候', 'Weather'], cDim: ['ディメンション', 'Dimension'], cBiome: ['バイオーム', 'Biome'], cBlock: ['ブロック', 'Block'],
+  rain: ['雨', 'rain'], thunder: ['雷雨', 'thunder'], clear: ['晴れ', 'clear'], dimHint: ['0 = OW，-1 = ネザー，1 = End', '0 = Overworld, -1 = Nether, 1 = End'],
+  placedAt: ['機械の設置座標', 'at the machine\'s position'], addCond: ['+ 条件', '+ Condition'], whenBroken: ['崩れたとき', 'When it fails'], pauseDefault: ['pause（既定）', 'pause (default)'],
+  decorators: ['デコレータ', 'Decorators'], decoHint: ['確率・おまけ・抽選', 'chance, bonus, draws'],
+  dChance: ['成功確率', 'Success chance'], dBonus: ['おまけ', 'Bonus'], dWeighted: ['重み付き抽選', 'Weighted draw'], dRaw: ['その他（JSON）', 'Other (JSON)'],
+  missNoOutput: ['外れると出力なし', 'no output on a miss'], chance: ['確率', 'Chance'], rolls: ['回数', 'Rolls'], addCand: ['+ 候補', '+ Candidate'],
+  addChance: ['+ 成功確率', '+ Success chance'], addBonus: ['+ おまけ', '+ Bonus'], addWeighted: ['+ 重み付き抽選', '+ Weighted draw'], addOther: ['+ その他', '+ Other'],
+  reqTier: ['要求 Tier', 'Required tiers'], reqTierHint: ['部品ごと．構造体のマッピングの component', 'Per component, from the structure\'s mappings'],
+  compMissing: ['⚠ この部品は構造体に無い', '⚠ No such component in the structure'], noComponents: ['この機械に Tier 部品は無い', 'This machine has no tier components'],
+  // nei and recipe
+  neiCatalyst: ['（触媒）', ' (catalyst)'], neiChance: ['成功率 {0}', 'success {0}'], neiBonus: ['{0} の確率で {1}', '{1} at chance {0}'], neiDraw: ['抽選: {0}', 'draw: {0}'],
+  neiTitle: ['NEI での見え方（だいたい）', 'Roughly how NEI shows it'], neiWork: ['作業量 {0}', 'work {0}'],
+  capturedTitle: ['キャプチャで作ったファイル', 'A captured file'],
+  capturedBody: ['ゲームの /dmb recipe save はこのファイル全体を書き直す．条件や式を足すなら，手書きのファイルへ移してから直す．', '/dmb recipe save in game rewrites this whole file. To add conditions or expressions, move the recipe to a hand-written file first.'],
+  moveTo: ['手書きファイル {0} へ移す', 'Move to the hand-written file {0}'],
+  group: ['グループ', 'Group'], runsOn: ['{0} で動く', 'runs on {0}'], regNamePh: ['継承で参照する名前', 'name used by parent'],
+  durationLabel: ['作業量 duration', 'Work (duration)'], durationPh: ['100 / 例: 200 - tier * 20', '100 / e.g. 200 - tier * 20'], priority: ['優先度', 'Priority'],
+  parent: ['継承元', 'Parent'], none: ['なし', 'none'], otherFile: ['{0}（別ファイル）', '{0} (other file)'], abstractLabel: ['継承専用（これ自体は動かない）', 'Base only (does not run itself)'],
+  inputs: ['入力', 'Inputs'], outputs: ['出力', 'Outputs'], varAssign: ['変数の代入', 'Variable assignments'], varAssignHint: ['構造体の variables で宣言した名前だけ', 'only names declared in the structure\'s variables'],
+  onStartLabel: ['onStart（開始後）', 'onStart (after the start)'], onCompleteLabel: ['onComplete（出力の後）', 'onComplete (after the outputs)'],
+  dupRecipe: ['このレシピを複製', 'Duplicate this recipe'], confirmDelete: ['このレシピを消す？', 'Delete this recipe?'],
+  movedTo: ['{0} へ移した（両方のファイルを保存する）', 'Moved to {0} (save both files)'],
+  // problems
+  pNoName: ['name が空', 'name is empty'], pDupName: ['name「{0}」が重複', 'name "{0}" is used twice'], pRowLen: ['層 {0} の行の長さがそろっていない', 'Rows of layer {0} differ in length'],
+  pNoQ: ['コントローラ Q が無い', 'No controller Q'], pManyQ: ['Q が {0} 個（1 個だけ）', '{0} Qs (exactly one)'], pNoMapping: ['記号 {0} にマッピングが無い', 'Symbol {0} has no mapping'],
+  pUnusedSym: ['記号 {0} は形で使っていない', 'Symbol {0} is not used in the shape'], pEmptyBlock: ['記号 {0} のブロックが空', 'Symbol {0} has no block'],
+  pNoComponent: ['記号 {0}: Tier 部品に component が無い', 'Symbol {0}: tier component without component'], pNoRecipes: ['グループ {0} のレシピがまだ無い', 'No recipes for group {0} yet'],
+  pNoStructure: ['グループ {0} を受け持つ構造体が無い', 'No structure serves group {0}'], pNoDuration: ['duration が無い', 'No duration'], pNoOutput: ['出力が無い', 'No outputs'],
+  pSymMissing: ['記号 {0} は構造体に無い', 'Symbol {0} is not in the structure'], pEmptyIo: ['{0}の名前が空', '{0} name is empty'],
+  pNbtNoMatch: ['NBT を書いたが照合が「見ない」（素のアイテムも通る）', 'NBT is written but matching is "ignore" (plain items pass too)'],
+  pDupReg: ['registryName「{0}」が重複', 'registryName "{0}" is used twice'], pUndeclaredVar: ['変数 {0} を宣言した構造体が無い（0 として読まれる）', 'No structure declares variable {0} (reads as 0)'],
+  pFieldErrors: ['式または JSON のエラー {0} 件（赤字の欄）', '{0} expression or JSON errors (red fields)'], pNone: ['問題なし', 'No problems'],
+  // files
+  firstOpen: ['先にフォルダを開く', 'Open a folder first'], editing: ['{0}/ を編集中（{1} ファイル）', 'Editing {0}/ ({1} files)'],
+  unreadable: ['読めないファイル: {0}', 'Unreadable files: {0}'], readN: ['{0} ファイル読んだ', 'Read {0} files'],
+  readRO: ['{0}/ を読んだ（{1} ファイル）．保存は zip', 'Read {0}/ ({1} files). Saving makes a zip'], folderAnon: ['(フォルダ)', '(folder)'],
+  // dictionary and cookbook
+  noField: ['式の欄が選ばれていないのでコピーした', 'No expression field is selected, so it was copied'],
+  dictSearch: ['探す（名前・意味）', 'Search (name, meaning)'], thisField: ['この欄: {0}', 'This field: {0}'], whenEval: ['計算する時: {0}', 'Evaluated: {0}'],
+  examplesReplace: ['例（押すと欄を置き換え）: ', 'Examples (click to replace the field): '],
+  dictIntro: ['式の欄を選ぶと，その欄で何が書けるかがここに出る．下の名前を押すと，最後に選んだ欄へ入る．', 'Select an expression field to see what it accepts here. Click a name below to insert it into the last field selected.'],
+  insertTip: ['押すと「{0}」を入れる', 'Click to insert "{0}"'], example: ['例: {0}', 'e.g. {0}'],
+  cookSearch: ['探す（例: 夜，確率，赤石）', 'Search (e.g. night, chance, redstone)'], inRecipe: ['レシピで', 'In a recipe'], inStructure: ['構造体（機械）で', 'In a structure (machine)'],
+  pickRecipe: ['レシピを選ぶと入れられる', 'Select a recipe to insert'], pickStructure: ['構造体を選ぶと入れられる', 'Select a structure to insert'],
+  inserted: ['入れた．下の欄で値を直す', 'Inserted. Adjust the values below'], insert: ['入れる', 'Insert'], exampleOnly: ['見本だけ', 'example only'],
+  cannot: ['できないこと（と代わりの方法）', 'What it cannot do (and what to do instead)'],
+  cookNoComponent: ['この機械に Tier 部品が無い．先に構造体のマッピングを「Tier 部品」にする', 'This machine has no tier component. Make a structure mapping a tier component first'],
+  cookNoItemInput: ['アイテムの入力が無い', 'No item input'], cookNoSymbol: ['構造体に記号が無い', 'The structure has no symbols'],
+  // sample and wiring
+  sampleNote: ['サンプル（保存はコピーかダウンロード）', 'Sample (save with Copy or Download)'],
+  fileKind: ['{0} の種類: s = 構造体，r = レシピ，c = キャプチャのレシピ，p = 構造 IO', 'Kind of {0}: s = structure, r = recipe, c = captured recipe, p = structure IO'],
+  idsAdded: ['{0} 個の ID を補完に足した', 'Added {0} IDs to completion'], copied: ['コピーした', 'Copied'],
+  savedOne: ['{0} を保存した．ゲームで /dmb reload', 'Saved {0}. Run /dmb reload in game'], cannotSave: ['保存できない: {0}', 'Cannot save: {0}'],
+  noChanges: ['変えたファイルが無い', 'No changed files'], zipped: ['{0} ファイルを zip にした．config/diymultiblock に展開して /dmb reload', 'Zipped {0} files. Unpack into config/diymultiblock and run /dmb reload'],
+  savedN: ['{0} ファイル保存した．ゲームで /dmb reload', 'Saved {0} files. Run /dmb reload in game'],
+};
 
 // ---------------------------------------------------------------- state
 // file: { path, kind: 'structure'|'recipe', data, single?, handle?, dirty, captured }
@@ -445,9 +599,9 @@ function h(tag, props, ...kids) {
   for (const c of kids.flat(9)) if (c != null && c !== false) el.append(c instanceof Node ? c : document.createTextNode(String(c)));
   return el;
 }
-function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('on'), 1800); }
+function toast(msg) { const el = $('#toast'); el.textContent = msg; el.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('on'), 1800); }
 function setKey(o, k, v) { if (v === undefined || v === '' || v === null) delete o[k]; else o[k] = v; }
-function numOrStr(v) { const t = String(v).trim(); if (t === '') return undefined; return /^-?\d+(\.\d+)?$/.test(t) ? Number(t) : t; }
+function numOrStr(v) { const s = String(v).trim(); if (s === '') return undefined; return /^-?\d+(\.\d+)?$/.test(s) ? Number(s) : s; }
 function symColor(c) {
   if (c === 'Q') return '#d4a017';
   if (c === '_') return '#cfd8dc';
@@ -470,41 +624,41 @@ function changed(opt = {}) {
 const OPS = ['^^', '**', '==', '!=', '<=', '>=', '&&', '||', '+=', '-=', '*=', '/=', '+', '-', '*', '/', '%', '^', '<', '>', '!', '?', ':', '=', '(', ')', '{', '}', ','];
 class ExprError extends Error { constructor(m, p) { super(m); this.pos = p; } }
 function tokenize(s) {
-  const t = []; let i = 0, m;
+  const out = []; let i = 0, m;
   while (i < s.length) {
     const c = s[i], rest = s.slice(i);
     if (/\s/.test(c)) { i++; continue; }
-    if ((m = /^(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?[isbLlfFdD]?/.exec(rest))) { t.push({ k: 'num', v: m[0], p: i }); i += m[0].length; continue; }
-    if ((m = /^[A-Za-z_][A-Za-z0-9_]*(\.[A-Za-z_][A-Za-z0-9_]*)*/.exec(rest))) { t.push({ k: 'id', v: m[0], p: i }); i += m[0].length; continue; }
-    if (c === "'" || c === '"') { const j = s.indexOf(c, i + 1); if (j < 0) throw new ExprError('文字列が閉じていない', i); t.push({ k: 'str', v: s.slice(i + 1, j), p: i }); i = j + 1; continue; }
+    if ((m = /^(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?[isbLlfFdD]?/.exec(rest))) { out.push({ k: 'num', v: m[0], p: i }); i += m[0].length; continue; }
+    if ((m = /^[A-Za-z_][A-Za-z0-9_]*(\.[A-Za-z_][A-Za-z0-9_]*)*/.exec(rest))) { out.push({ k: 'id', v: m[0], p: i }); i += m[0].length; continue; }
+    if (c === "'" || c === '"') { const j = s.indexOf(c, i + 1); if (j < 0) throw new ExprError(t('exUnclosed'), i); out.push({ k: 'str', v: s.slice(i + 1, j), p: i }); i = j + 1; continue; }
     const op = OPS.find(o => s.startsWith(o, i));
-    if (op) { t.push({ k: 'op', v: op, p: i }); i += op.length; continue; }
-    throw new ExprError(`使えない文字「${c}」`, i);
+    if (op) { out.push({ k: 'op', v: op, p: i }); i += op.length; continue; }
+    throw new ExprError(t('exBadChar', c), i);
   }
-  return t;
+  return out;
 }
 function parseExpr(src, mode) {
   const toks = tokenize(src); let i = 0; const unknown = new Set();
   const is = v => toks[i] && toks[i].k === 'op' && toks[i].v === v;
   const pos = () => (toks[i] ? toks[i].p : src.length);
-  const expect = v => { if (!is(v)) throw new ExprError(`「${v}」が要る`, pos()); i++; };
+  const expect = v => { if (!is(v)) throw new ExprError(t('exNeed', v), pos()); i++; };
   function primary() {
-    const t = toks[i++];
-    if (!t) throw new ExprError('式が途中で終わっている', src.length);
-    if (t.k === 'num' || t.k === 'str') return { k: t.k };
-    if (t.k === 'id') {
+    const tk = toks[i++];
+    if (!tk) throw new ExprError(t('exEnded'), src.length);
+    if (tk.k === 'num' || tk.k === 'str') return { k: tk.k };
+    if (tk.k === 'id') {
       if (is('(')) {
         i++;
         if (!is(')')) { do { ternary(); } while (is(',') && ++i); }
         expect(')');
-        if (!FUNCS.has(t.v)) unknown.add(t.v + '()');
-        return { k: 'call', name: t.v };
+        if (!FUNCS.has(tk.v)) unknown.add(tk.v + '()');
+        return { k: 'call', name: tk.v };
       }
-      if (!VARS.has(t.v) && !/^tier\.\w+$/.test(t.v) && t.v !== 'true' && t.v !== 'false') unknown.add(t.v);
+      if (!VARS.has(tk.v) && !/^tier\.\w+$/.test(tk.v) && tk.v !== 'true' && tk.v !== 'false') unknown.add(tk.v);
       return { k: 'var' };
     }
-    if (t.k === 'op' && (t.v === '(' || t.v === '{')) { ternary(); expect(t.v === '(' ? ')' : '}'); return { k: 'group' }; }
-    throw new ExprError(`ここに「${t.v}」は置けない`, t.p);
+    if (tk.k === 'op' && (tk.v === '(' || tk.v === '{')) { ternary(); expect(tk.v === '(' ? ')' : '}'); return { k: 'group' }; }
+    throw new ExprError(t('exNotHere', tk.v), tk.p);
   }
   function unary() { if (is('-') || is('+') || is('!')) { i++; return unary(); } return power(); }
   function power() { primary(); if (is('^') || is('**') || is('^^')) { i++; unary(); } }
@@ -517,14 +671,14 @@ function parseExpr(src, mode) {
   function ternary() { or(); if (is('?')) { i++; ternary(); expect(':'); ternary(); } }
   if (mode === 'action') {
     const lhs = primary();
-    if (lhs.k !== 'call' || !['var', 'nbt'].includes(lhs.name)) throw new ExprError('左辺は var(\'名前\') か nbt(\'キー\')', 0);
-    if (!['=', '+=', '-=', '*=', '/='].some(is)) throw new ExprError('代入（= += -= *= /=）が要る', pos());
+    if (lhs.k !== 'call' || !['var', 'nbt'].includes(lhs.name)) throw new ExprError(t('exLhs'), 0);
+    if (!['=', '+=', '-=', '*=', '/='].some(is)) throw new ExprError(t('exAssign'), pos());
     i++;
   }
   ternary();
   if (i < toks.length) {
-    if (is('=')) throw new ExprError('比較は ==（= は代入）', pos());
-    throw new ExprError(`余分な「${toks[i].v}」`, pos());
+    if (is('=')) throw new ExprError(t('exCompare'), pos());
+    throw new ExprError(t('exExtra', toks[i].v), pos());
   }
   return { unknown: [...unknown] };
 }
@@ -534,10 +688,10 @@ function checkExpr(src, mode) {
   if (mode !== 'action' && /^-?\d+(\.\d+)?$/.test(s)) return { level: '', msg: '' };
   try {
     const r = parseExpr(s, mode);
-    if (r.unknown.length) return { level: 'warn', msg: '⚠ 知らない名前: ' + r.unknown.join(', '), detail: 'docs に無い名前．打ち間違いでなければ無視してよい' };
-    return { level: 'ok', msg: '式 ✓' };
+    if (r.unknown.length) return { level: 'warn', msg: t('exUnknown', r.unknown.join(', ')), detail: t('exUnknownTip') };
+    return { level: 'ok', msg: t('exOk') };
   } catch (e) {
-    if (e instanceof ExprError) return { level: 'err', msg: `✕ ${e.message}（${e.pos + 1} 文字目）` };
+    if (e instanceof ExprError) return { level: 'err', msg: t('exAt', e.message, e.pos + 1) };
     throw e;
   }
 }
@@ -556,7 +710,7 @@ function attachComplete(inp) {
   const show = () => {
     const w = word(); close();
     if (w.length < 1) return;
-    list = COMPLETIONS.filter(c => c.w.startsWith(w) && c.w !== w).slice(0, 10);
+    list = completions().filter(c => c.w.startsWith(w) && c.w !== w).slice(0, 10);
     if (!list.length) return;
     on = 0;
     box = h('div', { class: 'ac' }, list.map((c, k) => h('div', { class: k === 0 ? 'on' : '', onmousedown: e => { e.preventDefault(); apply(c); } }, c.w, h('span', null, c.d))));
@@ -594,7 +748,7 @@ function exprField(o, k, opt = {}) {
   inp.addEventListener('input', () => { setKey(o, k, opt.raw ? (inp.value || undefined) : numOrStr(inp.value)); check(); changed(); });
   inp.addEventListener('focus', () => { S.lastExpr = inp; if (opt.ctx !== S.ctx) { S.ctx = opt.ctx; if (S.tab === 'dict') renderDict(); } });
   attachComplete(inp); check();
-  const q = h('button', { class: 'mini qbtn', title: 'この欄で使える名前と例', tabindex: -1,
+  const q = h('button', { class: 'mini qbtn', title: t('exprHelpTip'), tabindex: -1,
     onclick: () => { S.lastExpr = inp; S.ctx = opt.ctx; showTab('dict'); } }, '?');
   return h('span', { class: 'exprwrap' }, inp, q, st);
 }
@@ -610,7 +764,7 @@ function exprListField(o, k, mode, ph, ctx = mode === 'action' ? 'action' : unde
       const f = exprField(holder, 'v', { mode, raw: true, ph, w: 330, ctx });
       f.querySelector('input').addEventListener('input', () => { arr[j] = holder.v ?? ''; sync(); });
       return h('div', { class: 'row' }, f, h('button', { class: 'mini del', onclick: () => { arr.splice(j, 1); sync(); draw(); } }, '×'));
-    }), h('button', { class: 'mini', onclick: () => { arr.push(''); draw(); } }, '+ 追加'));
+    }), h('button', { class: 'mini', onclick: () => { arr.push(''); draw(); } }, t('add')));
   };
   draw();
   return box;
@@ -619,7 +773,7 @@ function rawJsonField(get, set, rows = 4) {
   const ta = h('textarea', { rows, value: JSON.stringify(get(), null, 2) });
   const st = h('div', { class: 'st small' });
   ta.addEventListener('input', () => {
-    try { set(JSON.parse(ta.value)); st.className = 'st ok small'; st.textContent = 'JSON ✓'; changed(); }
+    try { set(JSON.parse(ta.value)); st.className = 'st ok small'; st.textContent = t('jsonOk'); changed(); }
     catch (e) { st.className = 'st err small'; st.textContent = '✕ ' + e.message; }
   });
   return h('div', null, ta, st);
@@ -646,7 +800,7 @@ function componentsForGroup(group) {
   const set = new Set();
   for (const st of structuresForGroup(group)) {
     for (const m of Object.values(st.mappings || {})) if (m && m.component) set.add(m.component);
-    for (const t of st.tierStructures || []) set.add(t.component || 'structure');
+    for (const ts of st.tierStructures || []) set.add(ts.component || 'structure');
   }
   return [...set];
 }
@@ -694,28 +848,25 @@ function shade(col, k) {
 
 // ---------------------------------------------------------------- tree
 function renderTree() {
-  const t = $('#tree'); t.replaceChildren();
+  const tr = $('#tree'); tr.replaceChildren();
   const isSel = (fi, i) => S.sel && S.sel.fi === fi && S.sel.i === i;
   const pick = (fi, i) => () => { S.sel = { fi, i }; S.layer = 0; renderAll(); };
-  t.append(h('h3', null, '構造体', h('button', { class: 'mini', onclick: newStructure }, '+ 新規')));
+  tr.append(h('h3', null, t('structures'), h('button', { class: 'mini', onclick: newStructure }, t('newBtn'))));
   S.files.forEach((f, fi) => {
     if (f.kind !== 'structure') return;
-    t.append(h('div', { class: 'file' }, f.dirty ? h('span', { class: 'dirty' }, '●') : null, f.path));
-    f.data.forEach((st, i) => t.append(h('div', { class: 'item' + (isSel(fi, i) ? ' sel' : ''), onclick: pick(fi, i) }, st.displayName || st.name || '(名前なし)')));
+    tr.append(h('div', { class: 'file' }, f.dirty ? h('span', { class: 'dirty' }, '●') : null, f.path));
+    f.data.forEach((st, i) => tr.append(h('div', { class: 'item' + (isSel(fi, i) ? ' sel' : ''), onclick: pick(fi, i) }, st.displayName || st.name || t('noName'))));
   });
-  t.append(h('h3', null, 'レシピ', h('button', { class: 'mini', onclick: () => newRecipe() }, '+ 新規')));
+  tr.append(h('h3', null, t('recipes'), h('button', { class: 'mini', onclick: () => newRecipe() }, t('newBtn'))));
   S.files.forEach((f, fi) => {
     if (f.kind !== 'recipe') return;
-    t.append(h('div', { class: 'file' }, f.dirty ? h('span', { class: 'dirty' }, '●') : null, f.path, f.captured ? h('span', { class: 'badge cap', title: 'ゲームの /dmb recipe save が作ったファイル' }, 'capture') : null));
-    f.data.recipes.forEach((r, i) => t.append(h('div', { class: 'item' + (isSel(fi, i) ? ' sel' : ''), onclick: pick(fi, i) },
-      r.abstract ? h('span', { class: 'badge' }, '継承元') : null, ' ', r.name || r.registryName || `#${i + 1}`)));
+    tr.append(h('div', { class: 'file' }, f.dirty ? h('span', { class: 'dirty' }, '●') : null, f.path, f.captured ? h('span', { class: 'badge cap', title: t('capturedTip') }, 'capture') : null));
+    f.data.recipes.forEach((r, i) => tr.append(h('div', { class: 'item' + (isSel(fi, i) ? ' sel' : ''), onclick: pick(fi, i) },
+      r.abstract ? h('span', { class: 'badge' }, t('abstractBadge')) : null, ' ', r.name || r.registryName || `#${i + 1}`)));
   });
-  t.append(h('div', { class: 'help' },
-    h('b', null, 'ゲームから取り込む（C）'), h('br'),
-    '1. 機械のポートに材料と成果物を入れる', h('br'),
-    '2. /dmb recipe capture → save', h('br'),
-    '3. ここで「再読込」→ captured/ に出る', h('br'),
-    '4. 条件や式を足すなら「手書きファイルへ移す」'));
+  tr.append(h('div', { class: 'help' },
+    h('b', null, t('captureHelp')), h('br'),
+    t('captureStep1'), h('br'), t('captureStep2'), h('br'), t('captureStep3'), h('br'), t('captureStep4')));
 }
 
 // ---------------------------------------------------------------- editor
@@ -723,36 +874,35 @@ function renderEditor() {
   const ed = $('#editor'); ed.replaceChildren();
   const f = curFile();
   if (!f) {
-    ed.append(h('section', { class: 'card' }, h('h2', null, 'はじめに'),
-      h('p', null, '左の一覧から構造体かレシピを選ぶ．「フォルダを開く」で config/diymultiblock を選ぶと，そのまま読み書きできる（Chrome / Edge）．'),
-      h('p', null, 'フォルダを開けないブラウザでは「JSON を読む」で読み込み，右の「コピー」か「ダウンロード」で持ち出す．'),
-      h('p', null, h('button', { class: 'pri', onclick: loadSample }, 'サンプルで試す'))));
+    ed.append(h('section', { class: 'card' }, h('h2', null, t('startTitle')),
+      h('p', null, t('start1')), h('p', null, t('start2')),
+      h('p', null, h('button', { class: 'pri', onclick: loadSample }, t('trySample')))));
     return;
   }
   if (f.kind === 'structure') renderStructure(ed, f.data[S.sel.i]);
   else renderRecipe(ed, f, f.data.recipes[S.sel.i]);
 }
 
-function problemsCard() { return h('section', { class: 'card', id: 'probs-card' }, h('h2', null, '確認'), h('ul', { class: 'probs', id: 'probs' })); }
+function problemsCard() { return h('section', { class: 'card', id: 'probs-card' }, h('h2', null, t('checks')), h('ul', { class: 'probs', id: 'probs' })); }
 
 // ----- structure
 function renderStructure(ed, st) {
   if (!st.layers) st.layers = [];
   if (!st.mappings) st.mappings = {};
   ed.append(problemsCard());
-  ed.append(h('section', { class: 'card' }, h('h2', null, '基本'), h('div', { class: 'grid2' },
-    h('label', null, 'name'), textField(st, 'name', { ph: '識別子（必須・一意）' }),
-    h('label', null, '表示名'), textField(st, 'displayName'),
-    h('label', null, 'レシピグループ'), h('input', { value: groupsOf(st).join(', '), placeholder: 'カンマ区切り',
+  ed.append(h('section', { class: 'card' }, h('h2', null, t('basics')), h('div', { class: 'grid2' },
+    h('label', null, 'name'), textField(st, 'name', { ph: t('idPh') }),
+    h('label', null, t('displayName')), textField(st, 'displayName'),
+    h('label', null, t('recipeGroup')), h('input', { value: groupsOf(st).join(', '), placeholder: t('commaSep'),
       oninput: e => { const g = e.target.value.split(',').map(s => s.trim()).filter(Boolean); setKey(st, 'recipeGroup', g.length ? g : undefined); changed(); } }),
-    h('label', null, '色'), h('span', { class: 'row' }, h('input', { type: 'color', value: st.tintColor || '#888888', oninput: e => { st.tintColor = e.target.value.toUpperCase(); changed(); } }),
-      h('button', { class: 'mini', onclick: () => { delete st.tintColor; changed({ editor: true }); } }, '外す')),
+    h('label', null, t('colour')), h('span', { class: 'row' }, h('input', { type: 'color', value: st.tintColor || '#888888', oninput: e => { st.tintColor = e.target.value.toUpperCase(); changed(); } }),
+      h('button', { class: 'mini', onclick: () => { delete st.tintColor; changed({ editor: true }); } }, t('remove'))),
     h('label', null, 'Tier'), textField(st, 'tier', { num: true, w: 60 }),
-    h('label', null, '向き'), selectField(st, 'defaultFacing', [['', '横（既定）'], ['UP'], ['DOWN']]),
-    h('label', null, '速度倍率'), exprField(st, 'speedMultiplier', { ph: '1.0 / 例: 1 + tier * 0.25', ctx: 'speed' }),
-    h('label', null, 'エネルギー倍率'), exprField(st, 'energyMultiplier', { ph: '1.0', ctx: 'energyMul' }),
-    h('label', null, 'バッチ最小・最大'), h('span', { class: 'row' }, exprField(st, 'batchMin', { ph: '1', w: 100, ctx: 'batch' }), exprField(st, 'batchMax', { ph: '1', w: 140, ctx: 'batch' })),
-    h('label', null, 'duration の評価'), selectField(st, 'durationPolicy', [['', 'onStart（既定）'], ['perTick', 'perTick（毎 tick）']]),
+    h('label', null, t('facing')), selectField(st, 'defaultFacing', [['', t('facingSide')], ['UP'], ['DOWN']]),
+    h('label', null, t('speedMul')), exprField(st, 'speedMultiplier', { ph: t('speedPh'), ctx: 'speed' }),
+    h('label', null, t('energyMul')), exprField(st, 'energyMultiplier', { ph: '1.0', ctx: 'energyMul' }),
+    h('label', null, t('batchMinMax')), h('span', { class: 'row' }, exprField(st, 'batchMin', { ph: '1', w: 100, ctx: 'batch' }), exprField(st, 'batchMax', { ph: '1', w: 140, ctx: 'batch' })),
+    h('label', null, t('durationEval')), selectField(st, 'durationPolicy', [['', t('onStartDefault')], ['perTick', t('perTickEvery')]]),
   )));
   const shapeCard = h('section', { class: 'card' });
   ed.append(shapeCard); renderShape(shapeCard, st);
@@ -760,7 +910,7 @@ function renderStructure(ed, st) {
   ed.append(requirementsCard(st));
   ed.append(portsCard(st));
   ed.append(variablesCard(st));
-  ed.append(conditionsCard(st, '稼働条件', 'レシピに関係なく機械ごと止める．すべて満たすと動く'));
+  ed.append(conditionsCard(st, t('machineConds'), t('machineCondsHint')));
 }
 
 function renderShape(card, st) {
@@ -789,25 +939,25 @@ function renderShape(card, st) {
   };
 
   const layerList = h('div', { class: 'layers' },
-    h('div', { class: 'small mute' }, '層（上から下）'),
+    h('div', { class: 'small mute' }, t('layersTopDown')),
     st.layers.map((l, li) => h('div', { class: 'ly' + (li === S.layer ? ' sel' : ''), onclick: () => { S.layer = li; renderShape(card, st); } },
-      h('span', null, (l && l.name) || `層 ${li + 1}`), h('span', { class: 'mute small' }, li === 0 ? '上' : li === n - 1 ? '下' : ''))),
-    h('div', { class: 'row' }, h('button', { class: 'mini', onclick: () => addLayer(S.layer, false), title: '選んだ層の上に追加' }, '+ 上'),
-      h('button', { class: 'mini', onclick: () => addLayer(n ? S.layer + 1 : 0, false), title: '選んだ層の下に追加' }, '+ 下')),
-    h('div', { class: 'row' }, h('button', { class: 'mini', onclick: () => addLayer(S.layer + 1, true) }, '複製'),
-      h('button', { class: 'mini del', onclick: () => { if (n) { st.layers.splice(S.layer, 1); redraw(); } } }, '削除')),
-    n && !Array.isArray(st.layers[S.layer]) ? h('div', null, h('span', { class: 'small mute' }, '層の名前'), h('br'),
+      h('span', null, (l && l.name) || t('layerN', li + 1)), h('span', { class: 'mute small' }, li === 0 ? t('top') : li === n - 1 ? t('bottom') : ''))),
+    h('div', { class: 'row' }, h('button', { class: 'mini', onclick: () => addLayer(S.layer, false), title: t('addAboveTip') }, t('addAbove')),
+      h('button', { class: 'mini', onclick: () => addLayer(n ? S.layer + 1 : 0, false), title: t('addBelowTip') }, t('addBelow'))),
+    h('div', { class: 'row' }, h('button', { class: 'mini', onclick: () => addLayer(S.layer + 1, true) }, t('dup')),
+      h('button', { class: 'mini del', onclick: () => { if (n) { st.layers.splice(S.layer, 1); redraw(); } } }, t('del'))),
+    n && !Array.isArray(st.layers[S.layer]) ? h('div', null, h('span', { class: 'small mute' }, t('layerName')), h('br'),
       h('input', { value: st.layers[S.layer].name || '', style: 'width:110px', oninput: e => { st.layers[S.layer].name = e.target.value; changed(); } })) : null,
-    h('div', { class: 'small mute', style: 'margin-top:8px' }, '広さ（横 × 奥）'),
+    h('div', { class: 'small mute', style: 'margin-top:8px' }, t('size')),
     h('div', { class: 'row' },
       h('input', { type: 'number', min: 1, value: W || 3, style: 'width:48px', onchange: e => resize(+e.target.value, D || 3) }), '×',
       h('input', { type: 'number', min: 1, value: D || 3, style: 'width:48px', onchange: e => resize(W || 3, +e.target.value) })),
   );
 
   const palette = h('div', { class: 'palette' }, symbols.map(c => h('div', {
-    class: 'sw' + (c === S.brush ? ' sel' : ''), style: `background:${symColor(c)}`, title: RESERVED[c] || describeMapping(st.mappings[c]),
+    class: 'sw' + (c === S.brush ? ' sel' : ''), style: `background:${symColor(c)}`, title: tx(RESERVED[c]) || describeMapping(st.mappings[c]),
     onclick: () => { S.brush = c; renderShape(card, st); },
-  }, c === ' ' ? '·' : c)), h('button', { class: 'mini', onclick: () => { const c = nextSymbol(st); st.mappings[c] = ''; S.brush = c; changed({ editor: true }); } }, '+ 記号'));
+  }, c === ' ' ? '·' : c)), h('button', { class: 'mini', onclick: () => { const c = nextSymbol(st); st.mappings[c] = ''; S.brush = c; changed({ editor: true }); } }, t('addSymbol')));
 
   const paint = (x, z, td) => {
     const rows = [...getRows(st.layers[S.layer])];
@@ -833,13 +983,13 @@ function renderShape(card, st) {
 
   const iso = h('canvas', { class: 'iso', width: 340, height: 280 });
   const isoBox = h('div', null, iso, h('div', { class: 'row' },
-    h('button', { class: 'mini', onclick: () => { S.rot = (S.rot + 1) & 3; drawIso(iso, st, S.rot, S.hi ? S.layer : -1); } }, '⟳ 回す'),
-    h('label', { class: 'small' }, h('input', { type: 'checkbox', checked: !!S.hi, onchange: e => { S.hi = e.target.checked; drawIso(iso, st, S.rot, S.hi ? S.layer : -1); } }), '選んだ層を強調')));
+    h('button', { class: 'mini', onclick: () => { S.rot = (S.rot + 1) & 3; drawIso(iso, st, S.rot, S.hi ? S.layer : -1); } }, t('rotate')),
+    h('label', { class: 'small' }, h('input', { type: 'checkbox', checked: !!S.hi, onchange: e => { S.hi = e.target.checked; drawIso(iso, st, S.rot, S.hi ? S.layer : -1); } }), t('highlightLayer'))));
 
-  card.append(h('h2', null, '形', h('span', { class: 'hint' }, '左クリックで塗る・右クリックで色を拾う．Q はちょうど 1 個')),
+  card.append(h('h2', null, t('shape'), h('span', { class: 'hint' }, t('shapeHint'))),
     h('div', { class: 'shape' }, layerList, h('div', null, palette,
       h('div', { style: 'display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap' },
-        n ? table : h('div', { class: 'mute' }, '層がない．「+ 下」で作る'), isoBox))));
+        n ? table : h('div', { class: 'mute' }, t('noLayers')), isoBox))));
   drawIso(iso, st, S.rot, S.hi ? S.layer : -1);
 }
 function nextSymbol(st) {
@@ -847,16 +997,16 @@ function nextSymbol(st) {
   return '#';
 }
 function describeMapping(m) {
-  if (m == null) return '（未定義）';
-  if (typeof m === 'string') return m || '（未入力）';
-  if (m.component) return `Tier 部品 ${m.component}`;
-  if (m.blocks) return `候補 ${m.blocks.length} 個`;
+  if (m == null) return t('undefinedMap');
+  if (typeof m === 'string') return m || t('emptyMap');
+  if (m.component) return t('tierComp', m.component);
+  if (m.blocks) return t('candN', m.blocks.length);
   return JSON.stringify(m);
 }
 function mappingMode(m) { return typeof m === 'string' ? 'single' : m && m.component ? 'tier' : m && m.blocks ? 'cands' : 'raw'; }
 
 function mappingsCard(st) {
-  const card = h('section', { class: 'card' }, h('h2', null, 'マッピング', h('span', { class: 'hint' }, '記号 → ブロック．ID の :* はメタ問わず')));
+  const card = h('section', { class: 'card' }, h('h2', null, t('mappings'), h('span', { class: 'hint' }, t('mappingsHint'))));
   const used = new Set(); for (const l of st.layers) for (const r of getRows(l)) for (const c of r) used.add(c);
   for (const [c, m] of Object.entries(st.mappings)) {
     const mode = mappingMode(m);
@@ -864,14 +1014,14 @@ function mappingsCard(st) {
     if (mode === 'single') body.append(h('input', { value: m, list: 'dl-items', style: 'width:320px', placeholder: 'modid:block:meta',
       oninput: e => { st.mappings[c] = e.target.value; changed(); } }));
     else if (mode === 'cands') {
-      const ids = m.blocks.map(b => (typeof b === 'string' ? b : b.id || '(id なし)'));
-      body.append(h('textarea', { rows: Math.max(2, ids.length), value: ids.join('\n'), placeholder: '1 行に 1 つ',
+      const ids = m.blocks.map(b => (typeof b === 'string' ? b : b.id || t('noId')));
+      body.append(h('textarea', { rows: Math.max(2, ids.length), value: ids.join('\n'), placeholder: t('onePerLine'),
         oninput: e => { m.blocks = e.target.value.split('\n').map(s => s.trim()).filter(Boolean); changed(); } }),
-        m.blocks.some(b => typeof b === 'object' && !b.id) ? h('div', { class: 'st err' }, '✕ id の無い候補は黙って消える') : null);
+        m.blocks.some(b => typeof b === 'object' && !b.id) ? h('div', { class: 'st err' }, t('candNoId')) : null);
     } else if (mode === 'tier') {
       const tiers = m.tiers || (m.tiers = {});
-      body.append(h('div', { class: 'row' }, h('span', { class: 'mute small' }, '部品名'), textField(m, 'component', { w: 120 })),
-        h('textarea', { rows: Math.max(2, Object.keys(tiers).length), value: Object.entries(tiers).map(([id, t]) => `${id} = ${t}`).join('\n'),
+      body.append(h('div', { class: 'row' }, h('span', { class: 'mute small' }, t('componentName')), textField(m, 'component', { w: 120 })),
+        h('textarea', { rows: Math.max(2, Object.keys(tiers).length), value: Object.entries(tiers).map(([id, n]) => `${id} = ${n}`).join('\n'),
           placeholder: 'minecraft:stained_glass:1 = 1',
           oninput: e => {
             const o = {};
@@ -880,14 +1030,14 @@ function mappingsCard(st) {
           } }));
     } else body.append(rawJsonField(() => m, v => { st.mappings[c] = v; }, 3));
     card.append(h('div', { class: 'map' },
-      h('div', { class: 'sym', style: `background:${symColor(c)}`, title: used.has(c) ? '' : '形で使っていない' }, c),
+      h('div', { class: 'sym', style: `background:${symColor(c)}`, title: used.has(c) ? '' : t('unusedInShape') }, c),
       h('select', { onchange: e => {
         const v = e.target.value, first = describeFirst(m);
         st.mappings[c] = v === 'single' ? first : v === 'cands' ? { blocks: first ? [first] : [] } : v === 'tier' ? { component: '', tiers: first ? { [first]: 1 } : {} } : m;
         changed({ editor: true });
-      } }, [['single', '単体'], ['cands', '候補から'], ['tier', 'Tier 部品'], ['raw', 'JSON']].map(([v, l]) => h('option', { value: v, selected: v === mode }, l))),
+      } }, [['single', t('mSingle')], ['cands', t('mCands')], ['tier', t('mTier')], ['raw', 'JSON']].map(([v, l]) => h('option', { value: v, selected: v === mode }, l))),
       body,
-      h('button', { class: 'mini del', title: '記号を消す（形の中の記号はそのまま）', onclick: () => { delete st.mappings[c]; changed({ editor: true }); } }, '×')));
+      h('button', { class: 'mini del', title: t('delSymbolTip'), onclick: () => { delete st.mappings[c]; changed({ editor: true }); } }, '×')));
   }
   return card;
 }
@@ -908,19 +1058,19 @@ function requirementsCard(st) {
   };
   const arr = toArr();
   const sync = () => { if (arr.length) st.requirements = arr; else delete st.requirements; changed(); };
-  return h('section', { class: 'card' }, h('h2', null, '必要なポート', h('span', { class: 'hint' }, 'requirements')),
+  return h('section', { class: 'card' }, h('h2', null, t('ports'), h('span', { class: 'hint' }, 'requirements')),
     arr.map((r, j) => h('div', { class: 'row' },
-      h('select', { onchange: e => { r.type = e.target.value; sync(); } }, PORT_TYPES.map(t => h('option', { value: t, selected: t === r.type }, t))),
-      h('span', { class: 'mute small' }, '最小'), h('input', { type: 'number', min: 0, value: r.min ?? '', style: 'width:56px', oninput: e => { setKey(r, 'min', numOrStr(e.target.value)); sync(); } }),
-      h('span', { class: 'mute small' }, '最大'), h('input', { type: 'number', min: 0, value: r.max ?? '', style: 'width:56px', oninput: e => { setKey(r, 'max', numOrStr(e.target.value)); sync(); } }),
+      h('select', { onchange: e => { r.type = e.target.value; sync(); } }, PORT_TYPES.map(pt => h('option', { value: pt, selected: pt === r.type }, pt))),
+      h('span', { class: 'mute small' }, t('min')), h('input', { type: 'number', min: 0, value: r.min ?? '', style: 'width:56px', oninput: e => { setKey(r, 'min', numOrStr(e.target.value)); sync(); } }),
+      h('span', { class: 'mute small' }, t('max')), h('input', { type: 'number', min: 0, value: r.max ?? '', style: 'width:56px', oninput: e => { setKey(r, 'max', numOrStr(e.target.value)); sync(); } }),
       h('button', { class: 'mini del', onclick: () => { arr.splice(j, 1); sync(); renderEditor(); } }, '×'))),
-    h('button', { class: 'mini', onclick: () => { arr.push({ type: 'itemInput', min: 1 }); sync(); renderEditor(); } }, '+ 追加'));
+    h('button', { class: 'mini', onclick: () => { arr.push({ type: 'itemInput', min: 1 }); sync(); renderEditor(); } }, t('add')));
 }
 
 function portsCard(st) {
   const syms = Object.keys(st.mappings).filter(c => !(c in RESERVED));
-  const lists = [['externalPorts', '外と繋げる'], ['inputOnly', '搬入固定'], ['outputOnly', '搬出固定'], ['bothOnly', '双方向固定']];
-  return h('section', { class: 'card' }, h('h2', null, '外部接続', h('span', { class: 'hint' }, '固定する記号は「外と繋げる」にも入れる')),
+  const lists = [['externalPorts', t('extPorts')], ['inputOnly', t('inOnly')], ['outputOnly', t('outOnly')], ['bothOnly', t('bothOnly')]];
+  return h('section', { class: 'card' }, h('h2', null, t('external'), h('span', { class: 'hint' }, t('externalHint'))),
     h('table', { class: 'small' }, h('tr', null, h('th'), lists.map(([, l]) => h('th', { style: 'padding:0 8px' }, l))),
       syms.map(c => h('tr', null, h('td', null, h('b', null, c)), lists.map(([k]) => h('td', { style: 'text-align:center' },
         h('input', { type: 'checkbox', checked: (st[k] || []).includes(c), onchange: e => {
@@ -928,36 +1078,36 @@ function portsCard(st) {
           setKey(st, k, a.size ? [...a] : undefined); changed({ editor: true });
         } })))))),
     ['inputOnly', 'outputOnly', 'bothOnly'].some(k => (st[k] || []).some(c => !(st.externalPorts || []).includes(c)))
-      ? h('div', { class: 'st warn' }, '⚠ 固定した記号が「外と繋げる」に入っていない') : null);
+      ? h('div', { class: 'st warn' }, t('pinnedNotExternal')) : null);
 }
 
 function variablesCard(st) {
   const vars = st.variables || {};
-  const card = h('section', { class: 'card' }, h('h2', null, '変数と赤石出力', h('span', { class: 'hint' }, "var('名前') で読み書き")));
-  card.append(h('div', { class: 'small mute' }, '変数（名前 = 初期値）'));
+  const card = h('section', { class: 'card' }, h('h2', null, t('varsAndRs'), h('span', { class: 'hint' }, t('varsHint'))));
+  card.append(h('div', { class: 'small mute' }, t('varsList')));
   for (const [k, v] of Object.entries(vars)) card.append(h('div', { class: 'row' },
     h('input', { value: k, style: 'width:120px', onchange: e => {
-      const nk = e.target.value.trim(); if (!/^[a-z][a-z0-9_]*$/.test(nk)) { toast('名前は英小文字・数字・_（先頭は英字）'); e.target.value = k; return; }
+      const nk = e.target.value.trim(); if (!/^[a-z][a-z0-9_]*$/.test(nk)) { toast(t('varNameRule')); e.target.value = k; return; }
       const o = {}; for (const [a, b] of Object.entries(st.variables)) o[a === k ? nk : a] = b; st.variables = o; changed({ editor: true });
     } }), '=', h('input', { type: 'number', value: v, style: 'width:80px', oninput: e => { st.variables[k] = Number(e.target.value) || 0; changed(); } }),
     h('button', { class: 'mini del', onclick: () => { delete st.variables[k]; if (!Object.keys(st.variables).length) delete st.variables; changed({ editor: true }); } }, '×')));
-  card.append(h('button', { class: 'mini', onclick: () => { st.variables = st.variables || {}; let n = 'v', i = 1; while (('v' + i) in st.variables) i++; st.variables[n + i] = 0; changed({ editor: true }); } }, '+ 変数'));
+  card.append(h('button', { class: 'mini', onclick: () => { st.variables = st.variables || {}; let i = 1; while (('v' + i) in st.variables) i++; st.variables['v' + i] = 0; changed({ editor: true }); } }, t('addVar')));
 
-  card.append(h('div', { class: 'small mute', style: 'margin-top:10px' }, 'periodic（数 tick ごとの代入．止まっている間も動く）'));
+  card.append(h('div', { class: 'small mute', style: 'margin-top:10px' }, t('periodicHint')));
   (st.periodic || []).forEach((p, j) => card.append(h('div', { class: 'ioc' },
-    h('span', { class: 'f' }, h('span', null, '間隔'), h('input', { type: 'number', min: 2, value: p.interval ?? 20, style: 'width:60px', oninput: e => { p.interval = Number(e.target.value) || 20; changed(); } }), 'tick'),
+    h('span', { class: 'f' }, h('span', null, t('interval')), h('input', { type: 'number', min: 2, value: p.interval ?? 20, style: 'width:60px', oninput: e => { p.interval = Number(e.target.value) || 20; changed(); } }), 'tick'),
     h('div', { style: 'width:100%' }, exprListField(p, 'actions', 'action', "var('heat') += 1")),
     h('div', { class: 'tail' }, h('button', { class: 'mini del', onclick: () => { st.periodic.splice(j, 1); if (!st.periodic.length) delete st.periodic; changed({ editor: true }); } }, '×')))));
   card.append(h('button', { class: 'mini', onclick: () => { (st.periodic = st.periodic || []).push({ interval: 20, actions: [] }); changed({ editor: true }); } }, '+ periodic'));
 
-  card.append(h('div', { class: 'small mute', style: 'margin-top:10px' }, 'redstoneOutputs（上から順に，当てはまる最初の 1 つを使う）'));
+  card.append(h('div', { class: 'small mute', style: 'margin-top:10px' }, t('rsHint')));
   (st.redstoneOutputs || []).forEach((r, j) => card.append(h('div', { class: 'ioc out' },
-    h('span', { class: 'f' }, h('span', null, '強度'), exprField(r, 'signal', { raw: true, ph: 'is_running * 15', w: 220, ctx: 'signal' })),
+    h('span', { class: 'f' }, h('span', null, t('strength')), exprField(r, 'signal', { raw: true, ph: 'is_running * 15', w: 220, ctx: 'signal' })),
     h('span', { class: 'f' }, h('span', null, 'index'), textField(r, 'index', { num: true, w: 50 })),
-    h('span', { class: 'f' }, h('span', null, '色'), selectField(r, 'color', [['', '指定なし'], ...DYE.map(d => [d])])),
-    boolField(r, 'strong', '強い信号'),
+    h('span', { class: 'f' }, h('span', null, t('colour')), selectField(r, 'color', [['', t('unset')], ...DYE.map(d => [d])])),
+    boolField(r, 'strong', t('strong')),
     h('div', { class: 'tail' }, h('button', { class: 'mini del', onclick: () => { st.redstoneOutputs.splice(j, 1); if (!st.redstoneOutputs.length) delete st.redstoneOutputs; changed({ editor: true }); } }, '×')))));
-  card.append(h('button', { class: 'mini', onclick: () => { (st.redstoneOutputs = st.redstoneOutputs || []).push({ signal: '' }); changed({ editor: true }); } }, '+ 出力'));
+  card.append(h('button', { class: 'mini', onclick: () => { (st.redstoneOutputs = st.redstoneOutputs || []).push({ signal: '' }); changed({ editor: true }); } }, t('addOutput')));
   return card;
 }
 
@@ -965,25 +1115,26 @@ function variablesCard(st) {
 function ioType(o) {
   if (o.type) return o.type === 'block' ? 'symbol' : o.type;
   if ('pattern' in o) return 'structure';
-  return IO_TYPES.find(t => t in o) || 'item';
+  return IO_TYPES.find(k => k in o) || 'item';
 }
+// [key, label message, kind]
 const IO_FIELDS = {
-  item: [['item', 'ID', 'item'], ['amount', '量', 'expr']],
-  ore: [['ore', '名前', 'text'], ['amount', '量', 'expr']],
-  fluid: [['fluid', '名前', 'text'], ['amount', 'mB', 'expr'], ['perTick', '', 'pertick']],
-  gas: [['gas', '名前', 'text'], ['amount', 'mB', 'expr'], ['perTick', '', 'pertick']],
-  energy: [['energy', '量', 'expr'], ['perTick', '', 'pertick']],
-  mana: [['mana', '量', 'expr'], ['perTick', '', 'pertick']],
-  essentia: [['essentia', 'アスペクト', 'text'], ['amount', '量', 'expr'], ['perTick', '', 'pertick']],
-  vis: [['vis', 'アスペクト', 'text'], ['amount', '量', 'expr'], ['perTick', '', 'pertick']],
-  symbol: [['symbol', '記号', 'symbol'], ['replace', '置換前', 'item'], ['block', 'ブロック', 'item'], ['amount', '最大個数', 'expr']],
-  structure: [['pattern', 'パターン', 'pattern'], ['symbol', '基準の記号', 'symbol'], ['amount', 'アンカー数', 'expr']],
+  item: [['item', 'fId', 'item'], ['amount', 'fAmount', 'expr']],
+  ore: [['ore', 'fName', 'ore'], ['amount', 'fAmount', 'expr']],
+  fluid: [['fluid', 'fName', 'text'], ['amount', 'mB', 'expr'], ['perTick', '', 'pertick']],
+  gas: [['gas', 'fName', 'text'], ['amount', 'mB', 'expr'], ['perTick', '', 'pertick']],
+  energy: [['energy', 'fAmount', 'expr'], ['perTick', '', 'pertick']],
+  mana: [['mana', 'fAmount', 'expr'], ['perTick', '', 'pertick']],
+  essentia: [['essentia', 'fAspect', 'text'], ['amount', 'fAmount', 'expr'], ['perTick', '', 'pertick']],
+  vis: [['vis', 'fAspect', 'text'], ['amount', 'fAmount', 'expr'], ['perTick', '', 'pertick']],
+  symbol: [['symbol', 'fSymbol', 'symbol'], ['replace', 'fReplace', 'item'], ['block', 'fBlock', 'item'], ['amount', 'fMaxCount', 'expr']],
+  structure: [['pattern', 'fPattern', 'pattern'], ['symbol', 'fAnchor', 'symbol'], ['amount', 'fAnchors', 'expr']],
 };
 const KNOWN_IO_KEYS = new Set(['type', 'item', 'ore', 'fluid', 'gas', 'energy', 'mana', 'essentia', 'vis', 'symbol', 'pattern', 'replace', 'block',
   'amount', 'perTick', 'consume', 'optional', 'nbtMatch', 'nbt', 'weight', 'chance']);
 
 function ioCard(o, list, j, dir, group, onStructural) {
-  const t = ioType(o);
+  const ty = ioType(o);
   const card = h('div', { class: 'ioc' + (dir === 'out' ? ' out' : '') });
   card.append(h('select', { onchange: e => {
     const nt = e.target.value, amount = o.amount;
@@ -993,35 +1144,35 @@ function ioCard(o, list, j, dir, group, onStructural) {
     else if (nt === 'structure') { o.type = 'structure'; o.pattern = ''; o.symbol = 'Q'; }
     else { o[nt] = ''; o.amount = amount ?? (nt === 'fluid' || nt === 'gas' ? 1000 : 1); }
     onStructural();
-  } }, IO_TYPES.map(k => h('option', { value: k, selected: k === t }, IO_LABEL[k]))));
-  for (const [k, label, kind] of IO_FIELDS[t]) {
+  } }, IO_TYPES.map(k => h('option', { value: k, selected: k === ty }, tx(IO_LABEL[k])))));
+  for (const [k, label, kind] of IO_FIELDS[ty]) {
     let f;
-    if (kind === 'expr') f = exprField(o, k, { w: 130, ctx: t === 'energy' || t === 'mana' ? 'energy' : dir === 'in' ? 'amountIn' : 'amountOut' });
+    if (kind === 'expr') f = exprField(o, k, { w: 130, ctx: ty === 'energy' || ty === 'mana' ? 'energy' : dir === 'in' ? 'amountIn' : 'amountOut' });
     else if (kind === 'item') f = textField(o, k, { list: 'dl-items', w: 230, ph: 'modid:name:meta' });
     else if (kind === 'pattern') f = textField(o, k, { list: 'dl-patterns', w: 140 });
-    else if (kind === 'symbol') f = selectField(o, k, symbolsForGroup(group).map(c => [c, c + (RESERVED[c] ? ' ' + RESERVED[c] : '')]).concat(o[k] && !symbolsForGroup(group).includes(o[k]) ? [[o[k], o[k] + '（構造に無い）']] : []));
+    else if (kind === 'symbol') f = selectField(o, k, symbolsForGroup(group).map(c => [c, c + (RESERVED[c] ? ' ' + tx(RESERVED[c]) : '')]).concat(o[k] && !symbolsForGroup(group).includes(o[k]) ? [[o[k], o[k] + t('notInStructure')]] : []));
     else if (kind === 'pertick') {
       const mode = o.perTick === true ? 'tick' : typeof o.perTick === 'number' ? 'n' : '';
       f = h('span', { class: 'row' }, h('select', { onchange: e => { const v = e.target.value; setKey(o, 'perTick', v === 'tick' ? true : v === 'n' ? 5 : undefined); onStructural(); } },
-        [['', '開始時に 1 回'], ['tick', '毎 tick'], ['n', 'n tick ごと']].map(([v, l]) => h('option', { value: v, selected: v === mode }, l))),
+        [['', t('ptOnce')], ['tick', t('ptTick')], ['n', t('ptN')]].map(([v, l]) => h('option', { value: v, selected: v === mode }, l))),
         mode === 'n' ? textField(o, 'perTick', { num: true, w: 50 }) : null);
     } else f = textField(o, k, { w: 140 });
-    card.append(h('span', { class: 'f' }, label ? h('span', null, label) : null, f));
+    card.append(h('span', { class: 'f' }, label ? h('span', null, t(label)) : null, f));
   }
-  if (dir === 'in' && !['symbol', 'structure', 'energy', 'mana'].includes(t)) card.append(boolField(o, 'consume', '触媒（消費しない）', false));
-  if (dir === 'in' && (t === 'symbol' || t === 'structure')) card.append(boolField(o, 'consume', '消費', true));
-  if (t === 'symbol' || t === 'structure') card.append(boolField(o, 'optional', '無くても可', true));
-  if (t === 'item') card.append(h('span', { class: 'f' }, h('span', null, 'NBT'), selectField(o, 'nbtMatch',
-    [['', '見ない'], ['exact', '完全一致'], ...(dir === 'in' ? [['none', 'NBT 無しだけ']] : [])], { editor: true })));
-  if (o.weight !== undefined) card.append(h('span', { class: 'f' }, h('span', null, '重み'), textField(o, 'weight', { num: true, w: 50 })));
+  if (dir === 'in' && !['symbol', 'structure', 'energy', 'mana'].includes(ty)) card.append(boolField(o, 'consume', t('catalyst'), false));
+  if (dir === 'in' && (ty === 'symbol' || ty === 'structure')) card.append(boolField(o, 'consume', t('consume'), true));
+  if (ty === 'symbol' || ty === 'structure') card.append(boolField(o, 'optional', t('optional'), true));
+  if (ty === 'item') card.append(h('span', { class: 'f' }, h('span', null, 'NBT'), selectField(o, 'nbtMatch',
+    [['', t('nbtIgnore')], ['exact', t('nbtExact')], ...(dir === 'in' ? [['none', t('nbtNone')]] : [])], { editor: true })));
+  if (o.weight !== undefined) card.append(h('span', { class: 'f' }, h('span', null, t('weight')), textField(o, 'weight', { num: true, w: 50 })));
   card.append(h('div', { class: 'tail' },
-    h('button', { class: 'mini', title: '複製', onclick: () => { list.splice(j + 1, 0, JSON.parse(JSON.stringify(o))); onStructural(); } }, '⧉'),
+    h('button', { class: 'mini', title: t('dup'), onclick: () => { list.splice(j + 1, 0, JSON.parse(JSON.stringify(o))); onStructural(); } }, '⧉'),
     h('button', { class: 'mini del', onclick: () => { list.splice(j, 1); onStructural(); } }, '×')));
-  if ((t === 'item' && (o.nbtMatch || o.nbt)) || (t === 'symbol' && dir === 'out' && o.nbt)) {
-    card.append(h('div', { style: 'width:100%' }, h('span', { class: 'mute small' }, 'NBT の代入'), exprListField(o, 'nbt', 'action', "nbt('display.Name') = 'Ticket'", 'nbt')));
+  if ((ty === 'item' && (o.nbtMatch || o.nbt)) || (ty === 'symbol' && dir === 'out' && o.nbt)) {
+    card.append(h('div', { style: 'width:100%' }, h('span', { class: 'mute small' }, t('nbtAssign')), exprListField(o, 'nbt', 'action', "nbt('display.Name') = 'Ticket'", 'nbt')));
   }
   const extra = Object.keys(o).filter(k => !KNOWN_IO_KEYS.has(k));
-  if (extra.length) card.append(h('div', { class: 'extra' }, 'フォームに無いキー（そのまま保存）: ' + extra.join(', ')));
+  if (extra.length) card.append(h('div', { class: 'extra' }, t('extraKeys', extra.join(', '))));
   return card;
 }
 
@@ -1031,9 +1182,9 @@ function ioList(r, key, dir, group) {
   const redraw = () => { if (list.length) r[key] = list; else delete r[key]; changed({ editor: true }); };
   box.append(...list.map((o, j) => ioCard(o, list, j, dir, group, redraw)));
   box.append(h('div', { class: 'row' },
-    h('button', { class: 'mini', onclick: () => { list.push({ item: '', amount: 1 }); redraw(); } }, '+ アイテム'),
-    h('button', { class: 'mini', onclick: () => { list.push({ fluid: '', amount: 1000 }); redraw(); } }, '+ 液体'),
-    dir === 'in' ? h('button', { class: 'mini', onclick: () => { list.push({ energy: 100, perTick: true }); redraw(); } }, '+ エネルギー') : null));
+    h('button', { class: 'mini', onclick: () => { list.push({ item: '', amount: 1 }); redraw(); } }, t('addItem')),
+    h('button', { class: 'mini', onclick: () => { list.push({ fluid: '', amount: 1000 }); redraw(); } }, t('addFluid')),
+    dir === 'in' ? h('button', { class: 'mini', onclick: () => { list.push({ energy: 100, perTick: true }); redraw(); } }, t('addEnergy')) : null));
   return box;
 }
 
@@ -1044,7 +1195,7 @@ function condKind(c) {
   }
   return 'raw';
 }
-function conditionsCard(r, title = '条件', hint = 'すべて満たすと動く．または（or）は JSON で') {
+function conditionsCard(r, title = t('conds'), hint = t('condsHint')) {
   const arr = r.conditions == null ? [] : Array.isArray(r.conditions) ? r.conditions : [r.conditions];
   const sync = () => { if (arr.length) r.conditions = arr; else delete r.conditions; };
   const card = h('section', { class: 'card' }, h('h2', null, title, h('span', { class: 'hint' }, hint)));
@@ -1054,20 +1205,20 @@ function conditionsCard(r, title = '条件', hint = 'すべて満たすと動く
       const k = e.target.value;
       arr[j] = k === 'raw' ? { and: [c] } : { [k]: k === 'dimension' ? 0 : k === 'weather' ? 'rain' : '' };
       sync(); changed({ editor: true });
-    } }, [['expression', '式'], ['weather', '天候'], ['dimension', 'ディメンション'], ['biome', 'バイオーム'], ['block', 'ブロック'], ['raw', 'JSON']]
+    } }, [['expression', t('cExpr')], ['weather', t('cWeather')], ['dimension', t('cDim')], ['biome', t('cBiome')], ['block', t('cBlock')], ['raw', 'JSON']]
       .map(([v, l]) => h('option', { value: v, selected: v === kind }, l))));
     if (kind === 'expression') row.append(exprField(c, 'expression', { raw: true, ph: 'day % 28 == 0', w: 340, ctx: 'cond' }));
-    else if (kind === 'weather') row.append(selectField(c, 'weather', [['rain', '雨'], ['thunder', '雷雨'], ['clear', '晴れ']]));
-    else if (kind === 'dimension') row.append(textField(c, 'dimension', { num: true, w: 60 }), h('span', { class: 'mute small' }, '0 = OW，-1 = ネザー，1 = End'));
+    else if (kind === 'weather') row.append(selectField(c, 'weather', [['rain', t('rain')], ['thunder', t('thunder')], ['clear', t('clear')]]));
+    else if (kind === 'dimension') row.append(textField(c, 'dimension', { num: true, w: 60 }), h('span', { class: 'mute small' }, t('dimHint')));
     else if (kind === 'biome') row.append(textField(c, 'biome', { w: 180, ph: 'Plains' }));
-    else if (kind === 'block') row.append(textField(c, 'block', { w: 220, list: 'dl-items' }), h('span', { class: 'mute small' }, '機械の設置座標'));
+    else if (kind === 'block') row.append(textField(c, 'block', { w: 220, list: 'dl-items' }), h('span', { class: 'mute small' }, t('placedAt')));
     else row.append(h('div', { style: 'width:100%' }, rawJsonField(() => c, v => { arr[j] = v; sync(); }, 3)));
     row.append(h('div', { class: 'tail' }, h('button', { class: 'mini del', onclick: () => { arr.splice(j, 1); sync(); changed({ editor: true }); } }, '×')));
     card.append(row);
   });
   card.append(h('div', { class: 'row' },
-    h('button', { class: 'mini', onclick: () => { arr.push({ expression: '' }); sync(); changed({ editor: true }); } }, '+ 条件'),
-    h('span', { class: 'mute small' }, '崩れたとき'), selectField(r, 'conditionPolicy', [['', 'pause（既定）'], ['abort', 'abort']])));
+    h('button', { class: 'mini', onclick: () => { arr.push({ expression: '' }); sync(); changed({ editor: true }); } }, t('addCond')),
+    h('span', { class: 'mute small' }, t('whenBroken')), selectField(r, 'conditionPolicy', [['', t('pauseDefault')], ['abort', 'abort']])));
   return card;
 }
 
@@ -1080,18 +1231,18 @@ function decoKind(d) {
 function decoratorsCard(r, group) {
   const arr = r.decorators || [];
   const sync = () => { if (arr.length) r.decorators = arr; else delete r.decorators; changed({ editor: true }); };
-  const card = h('section', { class: 'card' }, h('h2', null, 'デコレータ', h('span', { class: 'hint' }, '確率・おまけ・抽選')));
+  const card = h('section', { class: 'card' }, h('h2', null, t('decorators'), h('span', { class: 'hint' }, t('decoHint'))));
   arr.forEach((d, j) => {
     const kind = decoKind(d);
-    const row = h('div', { class: 'ioc out' }, h('b', null, { chance: '成功確率', bonus: 'おまけ', weighted_random: '重み付き抽選', raw: 'その他（JSON）' }[kind]));
-    if (kind === 'chance') row.append(exprField(d, 'chance', { ph: '0.5', w: 160, ctx: 'chance' }), h('span', { class: 'mute small' }, '外れると出力なし'));
+    const row = h('div', { class: 'ioc out' }, h('b', null, t({ chance: 'dChance', bonus: 'dBonus', weighted_random: 'dWeighted', raw: 'dRaw' }[kind])));
+    if (kind === 'chance') row.append(exprField(d, 'chance', { ph: '0.5', w: 160, ctx: 'chance' }), h('span', { class: 'mute small' }, t('missNoOutput')));
     else if (kind === 'bonus') {
       const b = d.bonus || d;
-      row.append(h('span', { class: 'f' }, h('span', null, '確率'), exprField(b, 'chance', { ph: '0.1', w: 140, ctx: 'chance' })));
+      row.append(h('span', { class: 'f' }, h('span', null, t('chance')), exprField(b, 'chance', { ph: '0.1', w: 140, ctx: 'chance' })));
       if (!b.outputs) b.outputs = [];
       row.append(h('div', { style: 'width:100%' }, ioList(b, 'outputs', 'out', group)));
     } else if (kind === 'weighted_random') {
-      row.append(h('span', { class: 'f' }, h('span', null, '回数'), textField(d, 'rolls', { num: true, w: 50, ph: '1' })));
+      row.append(h('span', { class: 'f' }, h('span', null, t('rolls')), textField(d, 'rolls', { num: true, w: 50, ph: '1' })));
       const outs = d.outputs || (d.outputs = []);
       const box = h('div', { style: 'width:100%' });
       const total = outs.reduce((s, o) => s + (Number(o.weight) || 1), 0);
@@ -1100,92 +1251,92 @@ function decoratorsCard(r, group) {
         box.append(ioCard(o, outs, k, 'out', group, () => changed({ editor: true })));
         box.lastChild.append(h('span', { class: 'mute small' }, `${((Number(o.weight) || 1) / total * 100).toFixed(1)} %`));
       });
-      box.append(h('button', { class: 'mini', onclick: () => { outs.push({ weight: 1, item: '', amount: 1 }); changed({ editor: true }); } }, '+ 候補'));
+      box.append(h('button', { class: 'mini', onclick: () => { outs.push({ weight: 1, item: '', amount: 1 }); changed({ editor: true }); } }, t('addCand')));
       row.append(box);
     } else row.append(h('div', { style: 'width:100%' }, rawJsonField(() => d, v => { arr[j] = v; }, 4)));
     row.append(h('div', { class: 'tail' }, h('button', { class: 'mini del', onclick: () => { arr.splice(j, 1); sync(); } }, '×')));
     card.append(row);
   });
   card.append(h('div', { class: 'row' },
-    h('button', { class: 'mini', onclick: () => { arr.push({ chance: 0.5 }); sync(); } }, '+ 成功確率'),
-    h('button', { class: 'mini', onclick: () => { arr.push({ bonus: { chance: 0.1, outputs: [{ item: '', amount: 1 }] } }); sync(); } }, '+ おまけ'),
-    h('button', { class: 'mini', onclick: () => { arr.push({ type: 'weighted_random', outputs: [{ weight: 70, item: '', amount: 1 }, { weight: 30, item: '', amount: 1 }] }); sync(); } }, '+ 重み付き抽選'),
-    h('button', { class: 'mini', onclick: () => { arr.push({ type: 'requirement', condition: '' }); sync(); } }, '+ その他')));
+    h('button', { class: 'mini', onclick: () => { arr.push({ chance: 0.5 }); sync(); } }, t('addChance')),
+    h('button', { class: 'mini', onclick: () => { arr.push({ bonus: { chance: 0.1, outputs: [{ item: '', amount: 1 }] } }); sync(); } }, t('addBonus')),
+    h('button', { class: 'mini', onclick: () => { arr.push({ type: 'weighted_random', outputs: [{ weight: 70, item: '', amount: 1 }, { weight: 30, item: '', amount: 1 }] }); sync(); } }, t('addWeighted')),
+    h('button', { class: 'mini', onclick: () => { arr.push({ type: 'requirement', condition: '' }); sync(); } }, t('addOther'))));
   return card;
 }
 
 function tiersCard(r, group) {
   const tiers = r.tiers || {};
   const comps = componentsForGroup(group);
-  const card = h('section', { class: 'card' }, h('h2', null, '要求 Tier', h('span', { class: 'hint' }, '部品ごと．構造体のマッピングの component')));
+  const card = h('section', { class: 'card' }, h('h2', null, t('reqTier'), h('span', { class: 'hint' }, t('reqTierHint'))));
   for (const [k, v] of Object.entries(tiers)) card.append(h('div', { class: 'row' },
-    h('b', null, k), comps.includes(k) ? null : h('span', { class: 'st warn' }, '⚠ この部品は構造体に無い'),
+    h('b', null, k), comps.includes(k) ? null : h('span', { class: 'st warn' }, t('compMissing')),
     h('input', { type: 'number', min: 0, value: v, style: 'width:60px', oninput: e => { r.tiers[k] = Number(e.target.value) || 0; changed(); } }),
     h('button', { class: 'mini del', onclick: () => { delete r.tiers[k]; if (!Object.keys(r.tiers).length) delete r.tiers; changed({ editor: true }); } }, '×')));
   const free = comps.filter(c => !(c in tiers));
   card.append(free.length ? h('div', { class: 'row' }, free.map(c => h('button', { class: 'mini', onclick: () => { (r.tiers = r.tiers || {})[c] = 1; changed({ editor: true }); } }, '+ ' + c)))
-    : h('div', { class: 'mute small' }, comps.length ? '' : 'この機械に Tier 部品は無い'));
+    : h('div', { class: 'mute small' }, comps.length ? '' : t('noComponents')));
   return card;
 }
 
 function neiCard(r) {
   const label = o => {
-    const t = ioType(o);
+    const ty = ioType(o);
     const amt = o.amount != null ? ` ×${o.amount}` : '';
     const pt = o.perTick === true ? '/t' : typeof o.perTick === 'number' ? `/${o.perTick}t` : '';
-    if (t === 'energy') return `⚡ ${o.energy}${pt}`;
-    if (t === 'mana') return `✦ ${o.mana}${pt}`;
-    if (t === 'symbol') return `▣ ${o.symbol}${o.block ? '→' + o.block : ''}`;
-    if (t === 'structure') return `▦ ${o.pattern}`;
-    const name = String(o[t] ?? '').replace(/^minecraft:/, '');
-    return `${name || '?'}${amt}${pt}${o.consume === false ? '（触媒）' : ''}`;
+    if (ty === 'energy') return `⚡ ${o.energy}${pt}`;
+    if (ty === 'mana') return `✦ ${o.mana}${pt}`;
+    if (ty === 'symbol') return `▣ ${o.symbol}${o.block ? '→' + o.block : ''}`;
+    if (ty === 'structure') return `▦ ${o.pattern}`;
+    const name = String(o[ty] ?? '').replace(/^minecraft:/, '');
+    return `${name || '?'}${amt}${pt}${o.consume === false ? t('neiCatalyst') : ''}`;
   };
   const extra = [];
   for (const d of r.decorators || []) {
     const k = decoKind(d);
-    if (k === 'chance') extra.push(`成功率 ${d.chance}`);
-    if (k === 'bonus') { const b = d.bonus || d; extra.push(`${b.chance} の確率で ${(b.outputs || []).map(label).join(', ')}`); }
-    if (k === 'weighted_random') extra.push('抽選: ' + (d.outputs || []).map(o => `${label(o)} (${o.weight ?? 1})`).join(' / '));
+    if (k === 'chance') extra.push(t('neiChance', d.chance));
+    if (k === 'bonus') { const b = d.bonus || d; extra.push(t('neiBonus', b.chance, (b.outputs || []).map(label).join(', '))); }
+    if (k === 'weighted_random') extra.push(t('neiDraw', (d.outputs || []).map(o => `${label(o)} (${o.weight ?? 1})`).join(' / ')));
   }
-  return h('section', { class: 'card' }, h('h2', null, 'NEI での見え方（だいたい）'),
+  return h('section', { class: 'card' }, h('h2', null, t('neiTitle')),
     h('div', { class: 'nei' }, (r.inputs || []).map(o => h('span', { class: 'slot' }, label(o))), h('span', { class: 'arrow' }, '➜'),
       (r.outputs || []).map(o => h('span', { class: 'slot' }, label(o))),
-      h('div', { style: 'margin-top:4px' }, `作業量 ${r.duration ?? '?'}`, r.tiers ? `　Tier ${JSON.stringify(r.tiers)}` : ''),
+      h('div', { style: 'margin-top:4px' }, t('neiWork', r.duration ?? '?'), r.tiers ? `　Tier ${JSON.stringify(r.tiers)}` : ''),
       extra.map(e => h('div', null, e))));
 }
 
 function renderRecipe(ed, f, r) {
   const group = f.data.group || '';
   if (f.captured) ed.append(h('section', { class: 'card capcard' },
-    h('h2', null, 'キャプチャで作ったファイル'),
-    h('div', { class: 'small' }, 'ゲームの /dmb recipe save はこのファイル全体を書き直す．条件や式を足すなら，手書きのファイルへ移してから直す．'),
-    h('div', { class: 'row' }, h('button', { class: 'pri', onclick: () => moveToHandFile(f, r) }, `手書きファイル recipes/${safeName(group)}.json へ移す`))));
+    h('h2', null, t('capturedTitle')),
+    h('div', { class: 'small' }, t('capturedBody')),
+    h('div', { class: 'row' }, h('button', { class: 'pri', onclick: () => moveToHandFile(f, r) }, t('moveTo', `recipes/${safeName(group)}.json`)))));
   ed.append(problemsCard());
   ed.append(neiCard(r));
   const parents = f.data.recipes.filter(x => x.abstract && x !== r && x.registryName).map(x => [x.registryName]);
-  if (r.parent && !parents.some(([p]) => p === r.parent)) parents.push([r.parent, r.parent + '（別ファイル）']);
-  ed.append(h('section', { class: 'card' }, h('h2', null, '基本'), h('div', { class: 'grid2' },
-    h('label', null, 'グループ'), h('span', null, h('input', { value: group, oninput: e => { f.data.group = e.target.value; changed(); } }),
-      structuresForGroup(group).length ? h('span', { class: 'mute small' }, '　' + structuresForGroup(group).map(s => s.displayName || s.name).join(', ') + ' で動く') : null),
-    h('label', null, '表示名'), textField(r, 'name'),
-    h('label', null, 'registryName'), textField(r, 'registryName', { ph: '継承で参照する名前' }),
-    h('label', null, '作業量 duration'), exprField(r, 'duration', { ph: '100 / 例: 200 - tier * 20', ctx: 'duration' }),
-    h('label', null, '優先度'), textField(r, 'priority', { num: true, w: 60 }),
-    h('label', null, '継承元'), selectField(r, 'parent', [['', 'なし'], ...parents], { editor: true }),
-    h('label', null, ''), boolField(r, 'abstract', '継承専用（これ自体は動かない）'),
+  if (r.parent && !parents.some(([p]) => p === r.parent)) parents.push([r.parent, t('otherFile', r.parent)]);
+  ed.append(h('section', { class: 'card' }, h('h2', null, t('basics')), h('div', { class: 'grid2' },
+    h('label', null, t('group')), h('span', null, h('input', { value: group, oninput: e => { f.data.group = e.target.value; changed(); } }),
+      structuresForGroup(group).length ? h('span', { class: 'mute small' }, '　' + t('runsOn', structuresForGroup(group).map(s => s.displayName || s.name).join(', '))) : null),
+    h('label', null, t('displayName')), textField(r, 'name'),
+    h('label', null, 'registryName'), textField(r, 'registryName', { ph: t('regNamePh') }),
+    h('label', null, t('durationLabel')), exprField(r, 'duration', { ph: t('durationPh'), ctx: 'duration' }),
+    h('label', null, t('priority')), textField(r, 'priority', { num: true, w: 60 }),
+    h('label', null, t('parent')), selectField(r, 'parent', [['', t('none')], ...parents], { editor: true }),
+    h('label', null, ''), boolField(r, 'abstract', t('abstractLabel')),
   )));
   ed.append(h('div', { class: 'cols' },
-    h('section', { class: 'card' }, h('h2', null, '入力'), ioList(r, 'inputs', 'in', group)),
-    h('section', { class: 'card' }, h('h2', null, '出力'), ioList(r, 'outputs', 'out', group))));
+    h('section', { class: 'card' }, h('h2', null, t('inputs')), ioList(r, 'inputs', 'in', group)),
+    h('section', { class: 'card' }, h('h2', null, t('outputs')), ioList(r, 'outputs', 'out', group))));
   ed.append(conditionsCard(r));
   ed.append(decoratorsCard(r, group));
   ed.append(tiersCard(r, group));
-  ed.append(h('section', { class: 'card' }, h('h2', null, '変数の代入', h('span', { class: 'hint' }, '構造体の variables で宣言した名前だけ')),
-    h('div', { class: 'cols' }, h('div', null, h('div', { class: 'mute small' }, 'onStart（開始後）'), exprListField(r, 'onStart', 'action', "var('heat') += 10")),
-      h('div', null, h('div', { class: 'mute small' }, 'onComplete（出力の後）'), exprListField(r, 'onComplete', 'action', "var('runs') += 1")))));
+  ed.append(h('section', { class: 'card' }, h('h2', null, t('varAssign'), h('span', { class: 'hint' }, t('varAssignHint'))),
+    h('div', { class: 'cols' }, h('div', null, h('div', { class: 'mute small' }, t('onStartLabel')), exprListField(r, 'onStart', 'action', "var('heat') += 10")),
+      h('div', null, h('div', { class: 'mute small' }, t('onCompleteLabel')), exprListField(r, 'onComplete', 'action', "var('runs') += 1")))));
   ed.append(h('div', { class: 'row' },
-    h('button', { onclick: () => { f.data.recipes.splice(S.sel.i + 1, 0, cloneRecipe(r, f)); S.sel.i++; changed({ editor: true }); } }, 'このレシピを複製'),
-    h('button', { class: 'del', onclick: () => { if (!confirm('このレシピを消す？')) return; f.data.recipes.splice(S.sel.i, 1); S.sel = f.data.recipes.length ? { fi: S.sel.fi, i: Math.max(0, S.sel.i - 1) } : null; changed({ editor: true }); } }, '削除')));
+    h('button', { onclick: () => { f.data.recipes.splice(S.sel.i + 1, 0, cloneRecipe(r, f)); S.sel.i++; changed({ editor: true }); } }, t('dupRecipe')),
+    h('button', { class: 'del', onclick: () => { if (!confirm(t('confirmDelete'))) return; f.data.recipes.splice(S.sel.i, 1); S.sel = f.data.recipes.length ? { fi: S.sel.fi, i: Math.max(0, S.sel.i - 1) } : null; changed({ editor: true }); } }, t('del'))));
 }
 function cloneRecipe(r, f) {
   const c = JSON.parse(JSON.stringify(r));
@@ -1202,7 +1353,7 @@ function moveToHandFile(f, r) {
   f.data.recipes.splice(f.data.recipes.indexOf(r), 1); f.dirty = true;
   target.data.recipes.push(r); target.dirty = true;
   S.sel = { fi: S.files.indexOf(target), i: target.data.recipes.length - 1 };
-  toast(`${target.path} へ移した（両方のファイルを保存する）`);
+  toast(t('movedTo', target.path));
   renderAll();
 }
 
@@ -1212,53 +1363,53 @@ function renderProblems() {
   const f = curFile(), o = curObj(); const out = [];
   const add = (lv, m) => out.push([lv, m]);
   if (f.kind === 'structure') {
-    if (!o.name) add('err', 'name が空');
+    if (!o.name) add('err', t('pNoName'));
     const names = allStructures().filter(s => s.name === o.name);
-    if (o.name && names.length > 1) add('err', `name「${o.name}」が重複`);
+    if (o.name && names.length > 1) add('err', t('pDupName', o.name));
     let q = 0; const used = new Set();
     (o.layers || []).forEach((l, li) => {
       const rows = getRows(l);
-      if (new Set(rows.map(r => r.length)).size > 1) add('warn', `層 ${li + 1} の行の長さがそろっていない`);
+      if (new Set(rows.map(r => r.length)).size > 1) add('warn', t('pRowLen', li + 1));
       for (const r of rows) for (const c of r) { if (c === 'Q') q++; used.add(c); }
     });
     if (o.name !== 'default') {
-      if (q === 0) add('err', 'コントローラ Q が無い');
-      if (q > 1) add('err', `Q が ${q} 個（1 個だけ）`);
+      if (q === 0) add('err', t('pNoQ'));
+      if (q > 1) add('err', t('pManyQ', q));
     }
     const dm = defaultMappings();
-    for (const c of used) if (!(c in RESERVED) && !(c in (o.mappings || {})) && !(c in dm)) add('err', `記号 ${c} にマッピングが無い`);
+    for (const c of used) if (!(c in RESERVED) && !(c in (o.mappings || {})) && !(c in dm)) add('err', t('pNoMapping', c));
     for (const [c, m] of Object.entries(o.mappings || {})) {
-      if (!used.has(c) && o.name !== 'default') add('info', `記号 ${c} は形で使っていない`);
-      if (m === '') add('err', `記号 ${c} のブロックが空`);
-      if (m && m.tiers && !m.component) add('warn', `記号 ${c}: Tier 部品に component が無い`);
+      if (!used.has(c) && o.name !== 'default') add('info', t('pUnusedSym', c));
+      if (m === '') add('err', t('pEmptyBlock', c));
+      if (m && m.tiers && !m.component) add('warn', t('pNoComponent', c));
     }
-    for (const g of groupsOf(o)) if (!S.files.some(x => x.kind === 'recipe' && x.data.group === g)) add('info', `グループ ${g} のレシピがまだ無い`);
+    for (const g of groupsOf(o)) if (!S.files.some(x => x.kind === 'recipe' && x.data.group === g)) add('info', t('pNoRecipes', g));
   } else {
     const group = f.data.group;
-    if (!structuresForGroup(group).length) add('warn', `グループ ${group} を受け持つ構造体が無い`);
+    if (!structuresForGroup(group).length) add('warn', t('pNoStructure', group));
     if (!o.abstract && !o.parent) {
-      if (o.duration == null) add('warn', 'duration が無い');
-      if (!(o.outputs || []).length && !(o.decorators || []).length) add('warn', '出力が無い');
+      if (o.duration == null) add('warn', t('pNoDuration'));
+      if (!(o.outputs || []).length && !(o.decorators || []).length) add('warn', t('pNoOutput'));
     }
     const syms = symbolsForGroup(group);
     for (const io of [...(o.inputs || []), ...(o.outputs || [])]) {
-      const t = ioType(io);
-      if ((t === 'symbol' || t === 'structure') && io.symbol != null && !syms.includes(io.symbol)) add('err', `記号 ${io.symbol} は構造体に無い`);
-      if (['item', 'ore', 'fluid', 'gas'].includes(t) && !io[t]) add('err', `${IO_LABEL[t]}の名前が空`);
-      if (t === 'item' && io.nbt && !io.nbtMatch) add('warn', 'NBT を書いたが照合が「見ない」（素のアイテムも通る）');
+      const ty = ioType(io);
+      if ((ty === 'symbol' || ty === 'structure') && io.symbol != null && !syms.includes(io.symbol)) add('err', t('pSymMissing', io.symbol));
+      if (['item', 'ore', 'fluid', 'gas'].includes(ty) && !io[ty]) add('err', t('pEmptyIo', tx(IO_LABEL[ty])));
+      if (ty === 'item' && io.nbt && !io.nbtMatch) add('warn', t('pNbtNoMatch'));
     }
     if (o.registryName) {
       const dup = S.files.filter(x => x.kind === 'recipe').flatMap(x => x.data.recipes).filter(x => x.registryName === o.registryName);
-      if (dup.length > 1) add('err', `registryName「${o.registryName}」が重複`);
+      if (dup.length > 1) add('err', t('pDupReg', o.registryName));
     }
     const vars = new Set(structuresForGroup(group).flatMap(s => Object.keys(s.variables || {})));
     const src = JSON.stringify([o.onStart, o.onComplete, o.inputs, o.outputs, o.conditions, o.duration, o.decorators]);
-    for (const m of src.matchAll(/var\(\\?['"]([a-z0-9_]+)\\?['"]\)/g)) if (!vars.has(m[1])) add('warn', `変数 ${m[1]} を宣言した構造体が無い（0 として読まれる）`);
+    for (const m of src.matchAll(/var\(\\?['"]([a-z0-9_]+)\\?['"]\)/g)) if (!vars.has(m[1])) add('warn', t('pUndeclaredVar', m[1]));
   }
   const errs = document.querySelectorAll('#editor .st.err').length;
-  if (errs) add('err', `式または JSON のエラー ${errs} 件（赤字の欄）`);
+  if (errs) add('err', t('pFieldErrors', errs));
   const seen = new Set();
-  ul.replaceChildren(...(out.length ? out.filter(([, m]) => !seen.has(m) && seen.add(m)).map(([lv, m]) => h('li', { class: lv }, m)) : [h('li', { class: 'info' }, '問題なし')]));
+  ul.replaceChildren(...(out.length ? out.filter(([, m]) => !seen.has(m) && seen.add(m)).map(([lv, m]) => h('li', { class: lv }, m)) : [h('li', { class: 'info' }, t('pNone'))]));
 }
 
 // ---------------------------------------------------------------- preview / io
@@ -1273,7 +1424,7 @@ function renderPreview() {
   $('#pv').textContent = !f ? '' : mode === 'file' ? fileText(f) : JSON.stringify(curObj(), null, 2);
   $('#b-save').disabled = !f || !S.root;
 }
-function renderAll() { renderTree(); renderEditor(); renderPreview(); renderProblems(); if (S.tab === 'cook') renderCook(); }
+function renderAll() { renderTree(); renderEditor(); renderPreview(); renderProblems(); if (S.tab === 'cook') renderCook(); if (S.tab === 'dict') renderDict(); }
 
 function addFile(path, json, handle) {
   const captured = /(^|\/)captured\//.test(path);
@@ -1306,13 +1457,13 @@ async function openFolder() {
 }
 async function readFolder() {
   if (!CAN_WRITE_FOLDER) { $('#f-dir').click(); return; }
-  if (!S.dir) { toast('先にフォルダを開く'); return; }
+  if (!S.dir) { toast(t('firstOpen')); return; }
   let root = S.dir;
   try { root = await S.dir.getDirectoryHandle('diymultiblock'); } catch { /* the user picked diymultiblock itself */ }
   S.root = root; S.readOnlyName = null;
   const keepSel = S.sel && curFile() ? { path: curFile().path, i: S.sel.i } : null;
   S.files = []; S.patterns = new Set();
-  let n = 0, bad = [];
+  let n = 0; const bad = [];
   const walk = async (dir, prefix) => {
     for await (const [name, hd] of dir.entries()) {
       const p = prefix + name;
@@ -1324,11 +1475,11 @@ async function readFolder() {
   };
   await walk(root, '');
   S.files.sort((a, b) => a.path.localeCompare(b.path));
-  $('#dir-note').textContent = `${root.name}/ を編集中（${n} ファイル）`;
+  S.dirNote = () => t('editing', root.name, n); showDirNote();
   if (keepSel) { const fi = S.files.findIndex(x => x.path === keepSel.path); S.sel = fi >= 0 ? { fi, i: Math.min(keepSel.i, (S.files[fi].kind === 'structure' ? S.files[fi].data : S.files[fi].data.recipes).length - 1) } : null; }
   else S.sel = null;
   refreshLists(); renderAll();
-  toast(bad.length ? `読めないファイル: ${bad.join(', ')}` : `${n} ファイル読んだ`);
+  toast(bad.length ? t('unreadable', bad.join(', ')) : t('readN', n));
 }
 async function saveFile(f) {
   if (!S.root) return false;
@@ -1366,14 +1517,14 @@ function newRecipe() {
 function showTab(name) {
   S.tab = name;
   document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === name));
-  for (const t of ['json', 'dict', 'cook']) $('#tab-' + t).hidden = t !== name;
+  for (const k of ['json', 'dict', 'cook']) $('#tab-' + k).hidden = k !== name;
   if (name === 'dict') renderDict();
   if (name === 'cook') renderCook();
 }
 // Puts text at the caret of the last focused expression field; replace = overwrite the whole field.
 function insertExpr(text, replace) {
   const inp = S.lastExpr;
-  if (!inp || !inp.isConnected) { navigator.clipboard.writeText(text); toast('式の欄が選ばれていないのでコピーした'); return; }
+  if (!inp || !inp.isConnected) { navigator.clipboard.writeText(text); toast(t('noField')); return; }
   if (replace) inp.value = text;
   else {
     const a = inp.selectionStart ?? inp.value.length, b = inp.selectionEnd ?? a;
@@ -1384,23 +1535,23 @@ function insertExpr(text, replace) {
 }
 function renderDict() {
   const box = $('#tab-dict'), q = (S.dictQ || '').toLowerCase();
-  const search = h('input', { class: 'search', placeholder: '探す（名前・意味）', value: S.dictQ || '',
+  const search = h('input', { class: 'search', placeholder: t('dictSearch'), value: S.dictQ || '',
     oninput: e => { S.dictQ = e.target.value; renderDict(); const s = $('#tab-dict .search'); s.focus(); s.setSelectionRange(s.value.length, s.value.length); } });
   const info = FIELD_INFO[S.ctx];
   const ctx = info ? h('div', { class: 'ctxbox' },
-    h('b', null, 'この欄: ' + info.t), h('div', null, '計算する時: ' + info.when),
-    h('ul', null, info.tips.map(t => h('li', null, t))),
-    h('div', { class: 'exs' }, h('span', { class: 'mute' }, '例（押すと欄を置き換え）: '), info.ex.map(x => h('code', { onmousedown: e => { e.preventDefault(); insertExpr(x, true); } }, x))))
-    : h('div', { class: 'ctxbox' }, '式の欄を選ぶと，その欄で何が書けるかがここに出る．下の名前を押すと，最後に選んだ欄へ入る．');
+    h('b', null, t('thisField', tx(info.t))), h('div', null, t('whenEval', tx(info.when))),
+    h('ul', null, info.tips.map(tip => h('li', null, tx(tip)))),
+    h('div', { class: 'exs' }, h('span', { class: 'mute' }, t('examplesReplace')), info.ex.map(x => h('code', { onmousedown: e => { e.preventDefault(); insertExpr(x, true); } }, x))))
+    : h('div', { class: 'ctxbox' }, t('dictIntro'));
   const groups = DICT.map(g => {
-    const items = g.items.filter(([n, d, ex]) => !q || (n + d + ex).toLowerCase().includes(q));
+    const items = g.items.filter(([n, d, ex]) => !q || (tx(n) + tx(d) + ex).toLowerCase().includes(q));
     if (!items.length) return null;
-    return h('details', { open: true }, h('summary', null, g.cat),
-      g.note ? h('div', { class: 'small mute' }, g.note) : null,
-      items.map(([n, d, ex, ins]) => {
-        const text = ins ?? (/^[a-z_][\w.]*$/.test(n) ? n : ex);
-        return h('div', { class: 'ent', title: '押すと「' + text + '」を入れる', onmousedown: e => { e.preventDefault(); insertExpr(text); } },
-          h('code', null, n), h('span', null, d), ex ? h('span', { class: 'ex' }, '例: ' + ex) : null);
+    return h('details', { open: true }, h('summary', null, tx(g.cat)),
+      g.note ? h('div', { class: 'small mute' }, tx(g.note)) : null,
+      items.map(([pn, d, ex, ins]) => {
+        const n = tx(pn), text = ins ?? (/^[a-z_][\w.]*$/.test(n) ? n : ex);
+        return h('div', { class: 'ent', title: t('insertTip', text), onmousedown: e => { e.preventDefault(); insertExpr(text); } },
+          h('code', null, n), h('span', null, tx(d)), ex ? h('span', { class: 'ex' }, t('example', ex)) : null);
       }));
   });
   box.replaceChildren(search, ctx, ...groups);
@@ -1408,32 +1559,32 @@ function renderDict() {
 function renderCook() {
   const box = $('#tab-cook'), q = (S.cookQ || '').toLowerCase();
   const f = curFile(), kind = f && f.kind;
-  const search = h('input', { class: 'search', placeholder: '探す（例: 夜，確率，赤石）', value: S.cookQ || '',
+  const search = h('input', { class: 'search', placeholder: t('cookSearch'), value: S.cookQ || '',
     oninput: e => { S.cookQ = e.target.value; renderCook(); const s = $('#tab-cook .search'); s.focus(); s.setSelectionRange(s.value.length, s.value.length); } });
-  const hit = c => !q || (c.cat + c.t + c.d + c.json).toLowerCase().includes(q);
+  const hit = c => !q || (tx(c.cat) + tx(c.t) + tx(c.d) + c.json).toLowerCase().includes(q);
   const cats = [...new Set(COOKBOOK.map(c => c.cat))];
   const sections = ['recipe', 'structure'].map(k => {
     const list = COOKBOOK.filter(c => c.kind === k && hit(c));
     if (!list.length) return null;
-    return h('div', null, h('h3', { style: 'margin:10px 0 4px;font-size:13px' }, k === 'recipe' ? 'レシピで' : '構造体（機械）で'),
+    return h('div', null, h('h3', { style: 'margin:10px 0 4px;font-size:13px' }, k === 'recipe' ? t('inRecipe') : t('inStructure')),
       cats.map(cat => {
         const items = list.filter(c => c.cat === cat);
         if (!items.length) return null;
-        return h('details', { open: true }, h('summary', null, cat), items.map(c => h('div', { class: 'cook' },
-          h('h4', null, c.t, c.apply
-            ? h('button', { class: 'mini' + (kind === c.kind ? ' pri' : ''), disabled: kind !== c.kind, title: kind === c.kind ? '' : (c.kind === 'recipe' ? 'レシピを選ぶと入れられる' : '構造体を選ぶと入れられる'),
+        return h('details', { open: true }, h('summary', null, tx(cat)), items.map(c => h('div', { class: 'cook' },
+          h('h4', null, tx(c.t), c.apply
+            ? h('button', { class: 'mini' + (kind === c.kind ? ' pri' : ''), disabled: kind !== c.kind, title: kind === c.kind ? '' : (c.kind === 'recipe' ? t('pickRecipe') : t('pickStructure')),
               onclick: () => {
-                try { c.apply(curObj(), curFile()); changed({ editor: true }); toast('入れた．下の欄で値を直す'); }
+                try { c.apply(curObj(), curFile()); changed({ editor: true }); toast(t('inserted')); }
                 catch (e) { toast(e.message); }
-              } }, '入れる')
-            : h('span', { class: 'badge' }, '見本だけ')),
-          h('p', null, c.d), h('pre', null, c.json))));
+              } }, t('insert'))
+            : h('span', { class: 'badge' }, t('exampleOnly'))),
+          h('p', null, tx(c.d)), h('pre', null, c.json))));
       }));
   });
-  const no = CANNOT.filter(([t, d]) => !q || (t + d).toLowerCase().includes(q));
+  const no = CANNOT.filter(([a, b]) => !q || (tx(a) + tx(b)).toLowerCase().includes(q));
   box.replaceChildren(search, ...sections,
-    no.length ? h('details', { open: !!q }, h('summary', null, 'できないこと（と代わりの方法）'),
-      no.map(([t, d]) => h('div', { class: 'cook no' }, h('h4', null, '✕ ' + t), h('p', null, d)))) : null);
+    no.length ? h('details', { open: !!q }, h('summary', null, t('cannot')),
+      no.map(([a, b]) => h('div', { class: 'cook no' }, h('h4', null, '✕ ' + tx(a)), h('p', null, tx(b))))) : null);
 }
 
 // ---------------------------------------------------------------- folders without the File System Access API (Firefox)
@@ -1449,10 +1600,10 @@ async function readFolderFiles(fileList) {
     try { addFile(segs.slice(at).join('/'), JSON.parse(await file.text())); n++; } catch { bad.push(segs.slice(at).join('/')); }
   }
   S.files.sort((a, b) => a.path.localeCompare(b.path));
-  S.readOnlyName = top || '(フォルダ)';
-  $('#dir-note').textContent = `${S.readOnlyName}/ を読んだ（${n} ファイル）．保存は zip`;
+  S.readOnlyName = top || t('folderAnon');
+  S.dirNote = () => t('readRO', S.readOnlyName, n); showDirNote();
   S.sel = null; refreshLists(); renderAll();
-  toast(bad.length ? `読めないファイル: ${bad.join(', ')}` : `${n} ファイル読んだ`);
+  toast(bad.length ? t('unreadable', bad.join(', ')) : t('readN', n));
 }
 // A store-only zip, so the changed files can be unpacked over config/diymultiblock in one go.
 function crc32(buf) {
@@ -1484,7 +1635,7 @@ function download(blob, name) { const a = h('a', { href: URL.createObjectURL(blo
 // ---------------------------------------------------------------- sample
 function loadSample() {
   S.files = []; S.dir = null; S.root = null; S.readOnlyName = null; S.patterns = new Set(['altar_core']);
-  $('#dir-note').textContent = 'サンプル（保存はコピーかダウンロード）';
+  S.dirNote = () => t('sampleNote'); showDirNote();
   addFile('structures/pressurized_crusher.json', [{
     name: 'PressurizedCrusher', displayName: 'Pressurized Crusher', recipeGroup: ['PressurizedCrusher'], tintColor: '#8E5B3C',
     layers: [{ name: 'top', rows: ['CCC', 'CCC', 'CCC'] }, { name: 'middle', rows: ['PPP', 'P P', 'PQP'] }, { name: 'bottom', rows: ['CCC', 'CCC', 'CCC'] }],
@@ -1538,14 +1689,26 @@ function loadSample() {
   refreshLists(); renderAll();
 }
 
-// ---------------------------------------------------------------- theme
-// Stored choice wins; otherwise follow the system setting.
-function applyTheme(t) { document.documentElement.dataset.theme = t; }
+// ---------------------------------------------------------------- theme and language
+// Stored choices win; otherwise follow the system and browser settings.
+function applyTheme(th) { document.documentElement.dataset.theme = th; }
 applyTheme(localStorage.getItem('dmb-editor-theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
 $('#b-theme').onclick = () => {
-  const t = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
-  localStorage.setItem('dmb-editor-theme', t); applyTheme(t); renderAll();
+  const th = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+  localStorage.setItem('dmb-editor-theme', th); applyTheme(th); renderAll();
 };
+function showDirNote() { $('#dir-note').textContent = S.dirNote ? S.dirNote() : t('noFolder'); }
+// Fills the static elements marked with data-t (text) and data-t-title (tooltip).
+function applyLang() {
+  document.documentElement.lang = LANG;
+  document.title = t('appTitle');
+  document.querySelectorAll('[data-t]').forEach(el => { el.textContent = t(el.dataset.t); });
+  document.querySelectorAll('[data-t-title]').forEach(el => { el.title = t(el.dataset.tTitle); });
+  if (!CAN_WRITE_FOLDER) { $('#b-saveall').textContent = t('saveAllZip'); $('#b-open').title = t('openTipRO'); }
+  $('#s-lang').value = LANG;
+  showDirNote();
+}
+$('#s-lang').onchange = e => { LANG = e.target.value; localStorage.setItem('dmb-editor-lang', LANG); applyLang(); renderAll(); };
 
 // ---------------------------------------------------------------- wiring
 $('#b-open').onclick = openFolder;
@@ -1555,7 +1718,7 @@ $('#b-files').onclick = () => $('#f-json').click();
 $('#b-items').onclick = () => $('#f-items').click();
 $('#f-json').onchange = async e => {
   for (const file of e.target.files) {
-    const kind = prompt(`${file.name} の種類: s = 構造体，r = レシピ，c = キャプチャのレシピ，p = 構造 IO`, /recipe/i.test(file.name) ? 'r' : 's');
+    const kind = prompt(t('fileKind', file.name), /recipe/i.test(file.name) ? 'r' : 's');
     if (!kind) continue;
     const dir = { s: 'structures/', r: 'recipes/', c: 'recipes/captured/', p: 'structure_io/' }[kind.trim()[0]] || 'structures/';
     try { addFile(dir + file.name, JSON.parse(await file.text())); } catch (err) { toast(`${file.name}: ${err.message}`); }
@@ -1566,36 +1729,33 @@ $('#f-items').onchange = async e => {
   const file = e.target.files[0]; if (!file) return;
   const text = await file.text(); let ids;
   try { ids = [].concat(JSON.parse(text)).map(String); } catch { ids = text.split(/\r?\n/).map(s => s.trim()).filter(s => s && !s.startsWith('#')); }
-  ids.forEach(i => S.items.add(i)); refreshLists(); toast(`${ids.length} 個の ID を補完に足した`); e.target.value = '';
+  ids.forEach(i => S.items.add(i)); refreshLists(); toast(t('idsAdded', ids.length)); e.target.value = '';
 };
-$('#b-copy').onclick = async () => { await navigator.clipboard.writeText($('#pv').textContent); toast('コピーした'); };
+$('#b-copy').onclick = async () => { await navigator.clipboard.writeText($('#pv').textContent); toast(t('copied')); };
 $('#b-dl').onclick = () => { const f = curFile(); if (f) download(new Blob([fileText(f)], { type: 'application/json' }), f.path.split('/').pop()); };
 $('#f-dir').onchange = async e => { await readFolderFiles([...e.target.files]); e.target.value = ''; };
 document.querySelectorAll('.tabs button').forEach(b => (b.onclick = () => showTab(b.dataset.tab)));
 $('#b-save').onclick = async () => {
   const f = curFile(); if (!f) return;
-  try { if (await saveFile(f)) { renderTree(); toast(`${f.path} を保存した．ゲームで /dmb reload`); } }
-  catch (e) { toast('保存できない: ' + e.message); }
+  try { if (await saveFile(f)) { renderTree(); toast(t('savedOne', f.path)); } }
+  catch (e) { toast(t('cannotSave', e.message)); }
 };
 $('#b-saveall').onclick = async () => {
   const dirty = S.files.filter(f => f.dirty);
-  if (!dirty.length) { toast('変えたファイルが無い'); return; }
+  if (!dirty.length) { toast(t('noChanges')); return; }
   if (!S.root) {
     download(makeZip(dirty.map(f => ({ name: f.path, text: fileText(f) }))), 'diymultiblock_changes.zip');
     dirty.forEach(f => (f.dirty = false)); renderTree();
-    toast(`${dirty.length} ファイルを zip にした．config/diymultiblock に展開して /dmb reload`);
+    toast(t('zipped', dirty.length));
     return;
   }
-  try { for (const f of dirty) await saveFile(f); renderTree(); toast(`${dirty.length} ファイル保存した．ゲームで /dmb reload`); }
-  catch (e) { toast('保存できない: ' + e.message); }
+  try { for (const f of dirty) await saveFile(f); renderTree(); toast(t('savedN', dirty.length)); }
+  catch (e) { toast(t('cannotSave', e.message)); }
 };
 document.querySelectorAll('input[name=pvmode]').forEach(r => (r.onchange = renderPreview));
 window.addEventListener('beforeunload', e => { if (S.files.some(f => f.dirty) && (S.root || S.readOnlyName)) { e.preventDefault(); e.returnValue = ''; } });
-if (!CAN_WRITE_FOLDER) {
-  $('#b-saveall').textContent = '変更を zip で';
-  $('#b-open').title = 'config/diymultiblock を選ぶ（このブラウザでは読むだけ．保存は zip）';
-}
 
+applyLang();
 refreshLists();
 loadSample();
 </script>
