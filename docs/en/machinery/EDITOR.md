@@ -113,3 +113,9 @@ The copy is renamed to `My<Name>`, and each `registryName` to `my_<original name
 | Ctrl+Shift+F | Search across files |
 | Alt+↑ / Alt+↓ | Layer above or below |
 | 1–9 | Pick a palette colour (outside text fields) |
+
+## Icons
+
+Running `/dmb dump icons` in the game writes `icons.png` and `icons.json` with the items' icons to `dump/` ([Registry dump](./REGISTRY_DUMP.md)).
+The editor reads both when it opens the folder and shows icons in the item list, the palette swatches, next to ID fields and in the materials table.
+Icons are never written automatically, so run it again after changing mods. Items without an icon show their name only. The browser's own completion list cannot show icons.
