@@ -134,6 +134,13 @@ table.paint td, .palette .sw, .map .sym { color: #222; }
 .diff { margin: 4px 0 10px; font: 12px/1.4 Consolas, monospace; background: var(--codebg); border-radius: 4px; padding: 4px 0; overflow-x: auto; }
 .diff div { white-space: pre; padding: 0 8px; }
 .diff .add { background: #2e7d3226; } .diff .del { background: #b3261e26; } .diff .gap { color: var(--mute); }
+.flist .fh { padding: 3px 4px; border-radius: 3px; cursor: pointer; border-bottom: 1px solid var(--line); }
+.flist .fh:hover { background: var(--tealsoft); }
+.flist .fh .where { font-size: 11px; color: var(--mute); }
+.flist .fh code { font: 11px Consolas, monospace; word-break: break-all; }
+.flist .fh mark { background: var(--ochresoft, #f3dfa6); color: inherit; }
+.flash { animation: flash 1.6s ease-out; }
+@keyframes flash { 0% { box-shadow: 0 0 0 3px var(--teal); } 100% { box-shadow: 0 0 0 3px transparent; } }
 .card.loaderr, .ioc.loaderr { outline: 2px solid var(--err); outline-offset: 1px; }
 .cgroup { border-left: 3px solid var(--ochre); padding-left: 8px; margin: 4px 0 4px 4px; width: 100%; }
 .trial { margin-top: 8px; border-top: 1px dashed var(--tealline); padding-top: 6px; }
@@ -183,6 +190,7 @@ canvas.iso { cursor: crosshair; }
       <button data-tab="dict" data-t="tabDict" data-t-title="tabDictTip"></button>
       <button data-tab="cook" data-t="tabCook" data-t-title="tabCookTip"></button>
       <button data-tab="items" data-t="tabItems" data-t-title="tabItemsTip"></button>
+      <button data-tab="find" data-t="tabFind" data-t-title="tabFindTip"></button>
     </div>
     <div class="tab" id="tab-json">
       <div class="bar">
@@ -201,6 +209,7 @@ canvas.iso { cursor: crosshair; }
     <div class="tab ref" id="tab-dict" hidden></div>
     <div class="tab ref" id="tab-cook" hidden></div>
     <div class="tab ref" id="tab-items" hidden></div>
+    <div class="tab ref" id="tab-find" hidden></div>
   </section>
 </div>
 <input type="file" id="f-json" accept=".json" multiple hidden>
@@ -677,6 +686,9 @@ const MSG = {
   shapeHint2: ['左クリックで塗る・Shift＋ドラッグで四角に塗る・右クリックで色を拾う．Q はちょうど 1 個', 'Left click paints, Shift+drag fills a rectangle, right click picks. Exactly one Q'],
   isoHint: ['ドラッグで回す・クリックでそのブロックを塗る', 'Drag to turn, click a block to paint it'],
   dragToMove: ['ドラッグで並べ替え', 'Drag to reorder'],
+  tabFind: ['全体検索', 'Find'], tabFindTip: ['全ファイルの全欄から探す（Ctrl+Shift+F）', 'Search every field of every file (Ctrl+Shift+F)'],
+  findPh: ['ID・変数名・文字（2 文字から）', 'ID, variable name, text (2 characters or more)'], findExact: ['欄全体が一致', 'Whole field'],
+  findCount: ['{0} 件', '{0} hits'], findNone: ['見つからない', 'Nothing found'], findHint: ['押すとその欄へ飛ぶ', 'Click to jump to the field'],
   savedN: ['{0} ファイル保存した．ゲームで /dmb reload', 'Saved {0} files. Run /dmb reload in game'],
 };
 
@@ -1958,6 +1970,55 @@ function sortable(row, arr, j, after = () => changed({ editor: true })) {
   return row;
 }
 
+// ---------------------------------------------------------------- search across all files
+// Every string or number leaf whose text contains q (or equals it, when exact), with its key path.
+function findAll(files, q, exact) {
+  const out = [], needle = q.toLowerCase();
+  const hit = v => { const s = String(v).toLowerCase(); return exact ? s === needle : s.includes(needle); };
+  const walk = (v, path, at) => {
+    if (v == null) return;
+    if (typeof v === 'object') {
+      for (const [k, x] of Object.entries(v)) {
+        const p = Array.isArray(v) ? `${path}[${k}]` : path ? `${path}.${k}` : k;
+        // keys hold names too: variables { heat: 0 }, mappings { A: ... }
+        if (!Array.isArray(v) && path && k.length > 1 && hit(k)) out.push({ ...at, path: p, value: k });
+        walk(x, p, at);
+      }
+      return;
+    }
+    if (hit(v)) out.push({ ...at, path, value: String(v) });
+  };
+  files.forEach((f, fi) => (f.kind === 'recipe' ? f.data.recipes : f.data).forEach((o, i) => walk(o, '', { fi, i })));
+  return out;
+}
+function objLabel(fi, i) {
+  const f = S.files[fi], o = (f.kind === 'recipe' ? f.data.recipes : f.data)[i] || {};
+  return o.displayName || o.name || o.registryName || '#' + (i + 1);
+}
+function renderFind() {
+  const box = $('#tab-find'), q = (S.findQ || '').trim();
+  const search = h('input', { class: 'search', placeholder: t('findPh'), value: S.findQ || '',
+    oninput: e => { S.findQ = e.target.value; renderFind(); const el = $('#tab-find .search'); el.focus(); el.setSelectionRange(el.value.length, el.value.length); } });
+  const exact = h('label', { class: 'small' }, h('input', { type: 'checkbox', checked: !!S.findExact, onchange: e => { S.findExact = e.target.checked; renderFind(); } }), t('findExact'));
+  if (q.length < 2) { box.replaceChildren(search, exact); return; }
+  const hits = findAll(S.files, q, S.findExact), LIMIT = 300;
+  const mark = v => { const k = v.toLowerCase().indexOf(q.toLowerCase()); return k < 0 ? [v] : [v.slice(0, k), h('mark', null, v.slice(k, k + q.length)), v.slice(k + q.length)]; };
+  box.replaceChildren(search, exact, h('div', { class: 'small mute' }, hits.length ? t('findCount', hits.length) + '．' + t('findHint') : t('findNone')),
+    h('div', { class: 'flist' }, hits.slice(0, LIMIT).map(x => h('div', { class: 'fh', onclick: () => jumpTo(x) },
+      h('div', { class: 'where' }, `${S.files[x.fi].path} › ${objLabel(x.fi, x.i)} › ${x.path}`), h('code', null, ...mark(x.value))))),
+    hits.length > LIMIT ? h('div', { class: 'small mute' }, t('itemsMore', hits.length - LIMIT)) : null);
+}
+// Opens the object, scrolls to the card the key belongs to and focuses the field that shows the value, if any.
+function jumpTo(x) {
+  S.sel = { fi: x.fi, i: x.i }; S.layer = 0; renderAll();
+  const top = /^[A-Za-z_]+/.exec(x.path), sec = $(`#editor [data-sec="${(top && KEY_SECTION[top[0]]) || 'basics'}"]`) || $('#editor');
+  const field = [...sec.querySelectorAll('input, textarea')].find(el => el.value === x.value) || [...sec.querySelectorAll('input, textarea')].find(el => el.value.includes(x.value));
+  const target = field || sec;
+  if (target.scrollIntoView) target.scrollIntoView({ block: 'center' });
+  if (field) field.focus();
+  target.classList.remove('flash'); void target.offsetWidth; target.classList.add('flash');
+}
+
 // ---------------------------------------------------------------- item panel
 function panelEntries(kind) {
   const r = S.reg, out = new Map();
@@ -2404,10 +2465,11 @@ function newRecipe() {
 function showTab(name) {
   S.tab = name;
   document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === name));
-  for (const k of ['json', 'dict', 'cook', 'items']) $('#tab-' + k).hidden = k !== name;
+  for (const k of ['json', 'dict', 'cook', 'items', 'find']) $('#tab-' + k).hidden = k !== name;
   if (name === 'dict') renderDict();
   if (name === 'cook') renderCook();
   if (name === 'items') renderItems();
+  if (name === 'find') renderFind();
 }
 // Puts text at the caret of the last focused expression field; replace = overwrite the whole field.
 function insertExpr(text, replace) {
@@ -2607,6 +2669,9 @@ $('#s-lang').onchange = e => { LANG = e.target.value; localStorage.setItem('dmb-
 // ---------------------------------------------------------------- wiring
 $('#b-open').onclick = openFolder;
 $('#b-undo').onclick = undo;
+window.addEventListener('keydown', e => {
+  if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === 'f') { e.preventDefault(); showTab('find'); $('#tab-find .search').focus(); }
+});
 $('#b-redo').onclick = redo;
 // Inside text fields the browser's own undo applies; elsewhere these undo the editor's steps.
 window.addEventListener('keydown', e => {
