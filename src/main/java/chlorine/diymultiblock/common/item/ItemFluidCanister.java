@@ -13,6 +13,7 @@ import net.minecraft.init.Blocks;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.IIcon;
 import net.minecraft.util.MovingObjectPosition;
 import net.minecraft.util.StatCollector;
@@ -36,15 +37,23 @@ import chlorine.diymultiblock.Reference;
 import chlorine.diymultiblock.client.render.MaskedBlockItemTexture;
 import chlorine.diymultiblock.config.MachineryConfig;
 import chlorine.diymultiblock.core.item.ItemDMB;
+import chlorine.diymultiblock.util.Mods;
+import cpw.mods.fml.common.Optional;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
+import mekanism.api.gas.Gas;
+import mekanism.api.gas.GasStack;
+import mekanism.api.gas.IGasItem;
 
 /**
- * Universal container for gases and liquids.
+ * Universal container for gases and liquids: one fluid, or one Mekanism gas, never both.
  * Tints its texture based on the contained fluid.
  * Can be used like a bucket to place/pick up fluids.
  */
-public class ItemFluidCanister extends ItemDMB implements IFluidContainerItem, ItemWithTextures {
+@Optional.Interface(iface = "mekanism.api.gas.IGasItem", modid = "Mekanism")
+public class ItemFluidCanister extends ItemDMB implements IFluidContainerItem, ItemWithTextures, IGasItem {
+
+    static final String GAS_TAG = "Gas";
 
     private static final Map<String, Integer> fluidColorMap = new HashMap<>();
 
@@ -93,6 +102,13 @@ public class ItemFluidCanister extends ItemDMB implements IFluidContainerItem, I
                 : new ItemTexture(s -> iconFluid, s -> tint);
             return new IItemTexture[] { fluidLayer, new ItemTexture(s -> itemIcon, s -> RGBColor.WHITE) };
         }
+        if (hasGas(stack) && Mods.Mekanism.isLoaded()) {
+            IIcon gasIcon = CanisterGas.icon(this, stack);
+            IItemTexture gasLayer = gasIcon != null
+                ? new MaskedBlockItemTexture(iconFluid, gasIcon, RGBColor.fromRGB(0xFFFFFF))
+                : new ItemTexture(s -> iconFluid, s -> RGBColor.WHITE);
+            return new IItemTexture[] { gasLayer, new ItemTexture(s -> itemIcon, s -> RGBColor.WHITE) };
+        }
         return new IItemTexture[] { new ItemTexture(s -> itemIcon, s -> RGBColor.WHITE) };
     }
 
@@ -102,7 +118,12 @@ public class ItemFluidCanister extends ItemDMB implements IFluidContainerItem, I
     }
 
     static boolean isEmpty(ItemStack stack) {
-        return stack.stackTagCompound == null || !stack.stackTagCompound.hasKey("Fluid");
+        return stack.stackTagCompound == null
+            || !stack.stackTagCompound.hasKey("Fluid") && !stack.stackTagCompound.hasKey(GAS_TAG);
+    }
+
+    static boolean hasGas(ItemStack stack) {
+        return stack.stackTagCompound != null && stack.stackTagCompound.hasKey(GAS_TAG);
     }
 
     /** Splits one canister off a stack; the stack keeps the rest. */
@@ -119,8 +140,7 @@ public class ItemFluidCanister extends ItemDMB implements IFluidContainerItem, I
      *
      * @return what the hand holds afterwards
      */
-    private static ItemStack changeOne(ItemStack held, EntityPlayer player,
-        java.util.function.Consumer<ItemStack> change) {
+    static ItemStack changeOne(ItemStack held, EntityPlayer player, java.util.function.Consumer<ItemStack> change) {
         if (held.stackSize <= 1) {
             change.accept(held);
             return held;
@@ -190,9 +210,17 @@ public class ItemFluidCanister extends ItemDMB implements IFluidContainerItem, I
     @Override
     public boolean onItemUse(ItemStack stack, EntityPlayer player, World world, int x, int y, int z, int side,
         float hitX, float hitY, float hitZ) {
-        if (!(world.getTileEntity(x, y, z) instanceof IFluidHandler tank)) return false;
-
+        TileEntity tile = world.getTileEntity(x, y, z);
         ForgeDirection dir = ForgeDirection.VALID_DIRECTIONS[side];
+        boolean gasHandler = Mods.Mekanism.isLoaded() && CanisterGas.isGasHandler(tile);
+
+        if (hasGas(stack)) return gasHandler && CanisterGas.use(this, stack, player, world, tile, dir);
+        if (tile instanceof IFluidHandler tank && useOnFluidHandler(stack, player, world, tank, dir)) return true;
+        return gasHandler && isEmpty(stack) && CanisterGas.use(this, stack, player, world, tile, dir);
+    }
+
+    private boolean useOnFluidHandler(ItemStack stack, EntityPlayer player, World world, IFluidHandler tank,
+        ForgeDirection dir) {
         FluidStack containerFluid = getFluid(stack);
 
         if (containerFluid == null || containerFluid.amount < 1000) {
@@ -254,7 +282,11 @@ public class ItemFluidCanister extends ItemDMB implements IFluidContainerItem, I
     @Override
     public String getItemStackDisplayName(ItemStack stack) {
         FluidStack fluid = getFluid(stack);
-        if (fluid == null || fluid.getFluid() == null) return super.getItemStackDisplayName(stack);
+        if (fluid == null || fluid.getFluid() == null) {
+            String gasName = hasGas(stack) && Mods.Mekanism.isLoaded() ? CanisterGas.name(this, stack) : null;
+            return gasName == null ? super.getItemStackDisplayName(stack)
+                : super.getItemStackDisplayName(stack) + " (" + gasName + ")";
+        }
 
         String fluidName = fluid.getFluid()
             .getLocalizedName(fluid);
@@ -282,6 +314,13 @@ public class ItemFluidCanister extends ItemDMB implements IFluidContainerItem, I
             // Shift for ID
             if (Keyboard.isKeyDown(Keyboard.KEY_LSHIFT) || Keyboard.isKeyDown(Keyboard.KEY_RSHIFT)) {
                 list.add("§8Fluid ID: " + FluidRegistry.getFluidName(fluid) + "§r");
+            } else {
+                list.add(StatCollector.translateToLocal("tooltip.holdshift"));
+            }
+        } else if (hasGas(stack) && Mods.Mekanism.isLoaded()) {
+            list.add(String.format("§7%d / %d mB§r", CanisterGas.amount(this, stack), 1000));
+            if (Keyboard.isKeyDown(Keyboard.KEY_LSHIFT) || Keyboard.isKeyDown(Keyboard.KEY_RSHIFT)) {
+                list.add("§8Gas ID: " + CanisterGas.id(this, stack) + "§r");
             } else {
                 list.add(StatCollector.translateToLocal("tooltip.holdshift"));
             }
@@ -328,6 +367,7 @@ public class ItemFluidCanister extends ItemDMB implements IFluidContainerItem, I
     /** Fills as if the container held one canister. */
     private int fillOne(ItemStack container, FluidStack resource, boolean doFill) {
         if (resource == null || resource.getFluid() == null || resource.amount <= 0) return 0;
+        if (hasGas(container)) return 0;
 
         FluidStack current = getFluid(container);
         if (current != null && !current.isFluidEqual(resource)) return 0;
@@ -376,5 +416,87 @@ public class ItemFluidCanister extends ItemDMB implements IFluidContainerItem, I
             }
         }
         return drained;
+    }
+
+    /* IGasItem Implementation */
+
+    @Override
+    @Optional.Method(modid = "Mekanism")
+    public int getRate(ItemStack container) {
+        return getMaxGas(container);
+    }
+
+    /** Like {@link #fill}, a stack is refused so the gas is not carried in every canister. */
+    @Override
+    @Optional.Method(modid = "Mekanism")
+    public int addGas(ItemStack container, GasStack resource) {
+        if (container.stackSize > 1) return 0;
+        return addGasToOne(container, resource);
+    }
+
+    @Optional.Method(modid = "Mekanism")
+    int addGasToOne(ItemStack container, GasStack resource) {
+        if (resource == null || resource.getGas() == null || resource.amount <= 0) return 0;
+        if (!canReceiveGas(container, resource.getGas())) return 0;
+
+        GasStack current = getGas(container);
+        int currentAmount = current == null ? 0 : current.amount;
+        int toFill = Math.min(resource.amount, getMaxGas(container) - currentAmount);
+        if (toFill <= 0) return 0;
+
+        setGas(container, new GasStack(resource.getGas(), currentAmount + toFill));
+        return toFill;
+    }
+
+    @Override
+    @Optional.Method(modid = "Mekanism")
+    public GasStack removeGas(ItemStack container, int amount) {
+        GasStack current = getGas(container);
+        if (current == null || amount <= 0) return null;
+
+        int toDrain = Math.min(current.amount, amount);
+        setGas(container, new GasStack(current.getGas(), current.amount - toDrain));
+        return new GasStack(current.getGas(), toDrain);
+    }
+
+    @Override
+    @Optional.Method(modid = "Mekanism")
+    public boolean canReceiveGas(ItemStack container, Gas type) {
+        if (container.stackTagCompound != null && container.stackTagCompound.hasKey("Fluid")) return false;
+        GasStack current = getGas(container);
+        return current == null || current.getGas() == type;
+    }
+
+    @Override
+    @Optional.Method(modid = "Mekanism")
+    public boolean canProvideGas(ItemStack container, Gas type) {
+        GasStack current = getGas(container);
+        return current != null && (type == null || current.getGas() == type);
+    }
+
+    @Override
+    @Optional.Method(modid = "Mekanism")
+    public GasStack getGas(ItemStack container) {
+        if (!hasGas(container)) return null;
+        return GasStack.readFromNBT(container.stackTagCompound.getCompoundTag(GAS_TAG));
+    }
+
+    @Override
+    @Optional.Method(modid = "Mekanism")
+    public void setGas(ItemStack container, GasStack stack) {
+        if (stack == null || stack.amount <= 0) {
+            if (container.stackTagCompound == null) return;
+            container.stackTagCompound.removeTag(GAS_TAG);
+            if (container.stackTagCompound.hasNoTags()) container.setTagCompound(null);
+            return;
+        }
+        if (container.stackTagCompound == null) container.setTagCompound(new NBTTagCompound());
+        container.stackTagCompound.setTag(GAS_TAG, stack.write(new NBTTagCompound()));
+    }
+
+    @Override
+    @Optional.Method(modid = "Mekanism")
+    public int getMaxGas(ItemStack container) {
+        return 1000;
     }
 }
