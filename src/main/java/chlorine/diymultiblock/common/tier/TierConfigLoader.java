@@ -127,6 +127,7 @@ public class TierConfigLoader {
     }
 
     private void readConfig(File file) {
+        LegacyIds.tryRewriteFile(file);
         try (FileReader reader = new FileReader(file)) {
             JsonElement root = new JsonParser().parse(reader);
             LegacyIds.upgrade(root);

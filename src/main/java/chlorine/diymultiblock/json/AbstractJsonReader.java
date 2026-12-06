@@ -88,6 +88,7 @@ public abstract class AbstractJsonReader<T> {
      * Internal helper to read a JSON element from a file with error handling.
      */
     protected JsonElement readJsonElement(File file) throws IOException {
+        LegacyIds.tryRewriteFile(file);
         try (FileReader fileReader = new FileReader(file)) {
             JsonReader reader = new JsonReader(fileReader);
             reader.setLenient(true);

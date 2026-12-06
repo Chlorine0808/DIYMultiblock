@@ -1,5 +1,10 @@
 package chlorine.diymultiblock.json;
 
+import java.io.File;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
@@ -31,6 +36,8 @@ public final class LegacyIds {
 
     private static final String OK_MODULAR = "okmodular";
     private static final String OMOSHIROIKAMO = "omoshiroikamo";
+
+    static final String BACKUP_SUFFIX = ".pre-rename";
 
     /** An old domain, a colon, and a name; the meta suffix after it is left alone. */
     private static final Pattern ID = Pattern
@@ -85,8 +92,46 @@ public final class LegacyIds {
 
     private LegacyIds() {}
 
+    /**
+     * Rewrites the old ids in the file itself and keeps the original as {@code <name>.pre-rename}
+     * (an earlier backup is left as it is). Read and written as ISO-8859-1, so every byte but the
+     * ids, which are ASCII, comes back unchanged whatever the file's encoding.
+     *
+     * @return true when the file changed
+     */
+    public static boolean rewriteFile(File file) throws IOException {
+        Path path = file.toPath();
+        String text = new String(Files.readAllBytes(path), StandardCharsets.ISO_8859_1);
+        String upgraded = upgrade(text, false);
+        if (upgraded.equals(text)) return false;
+        Path backup = path.resolveSibling(file.getName() + BACKUP_SUFFIX);
+        if (!Files.exists(backup)) Files.copy(path, backup);
+        Files.write(path, upgraded.getBytes(StandardCharsets.ISO_8859_1));
+        sink.accept(
+            "Renamed the ids from before the rename to " + Reference.MOD_NAME
+                + " in "
+                + file.getPath()
+                + "; the original is kept as "
+                + backup.getFileName()
+                + ".");
+        return true;
+    }
+
+    /** {@link #rewriteFile} for loaders: a file that cannot be written is still read, with the ids upgraded. */
+    public static void tryRewriteFile(File file) {
+        try {
+            rewriteFile(file);
+        } catch (IOException e) {
+            Logger.warn("Could not rename the old ids in " + file.getPath() + ": " + e.getMessage());
+        }
+    }
+
     /** Rewrites every old id inside {@code text}, warning once per old id. */
     public static String upgrade(String text) {
+        return upgrade(text, true);
+    }
+
+    private static String upgrade(String text, boolean warn) {
         if (text == null || (!text.contains(OK_MODULAR + ":") && !text.contains(OMOSHIROIKAMO + ":"))) return text;
 
         Matcher m = ID.matcher(text);
@@ -97,7 +142,7 @@ public final class LegacyIds {
             String replacement = m.group();
             if (domain.equals(OK_MODULAR) || OMOSHIROIKAMO_MACHINERY.contains(name)) {
                 replacement = Reference.PREFIX_MOD + RENAMED.getOrDefault(name, name);
-                warnOnce(m.group(), replacement);
+                if (warn) warnOnce(m.group(), replacement);
             }
             m.appendReplacement(out, Matcher.quoteReplacement(replacement));
         }

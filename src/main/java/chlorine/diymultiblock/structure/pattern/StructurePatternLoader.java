@@ -145,6 +145,7 @@ public final class StructurePatternLoader {
      */
     private int readFile(File file) {
         JsonElement root;
+        LegacyIds.tryRewriteFile(file);
         try (Reader reader = new InputStreamReader(Files.newInputStream(file.toPath()), StandardCharsets.UTF_8)) {
             root = new JsonParser().parse(reader);
             LegacyIds.upgrade(root);

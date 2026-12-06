@@ -33,8 +33,11 @@ old ids. They are read as the new ids:
   `machineBlueprint`, `structure_wand` and `wrench`. `modular_machine_casing` is read as
   `casing_plain`, keeping its meta. Ids of OmoshiroiKamo's other modules are left as they are.
 
-Each old id logs one warning naming the new id, and `/diymultiblock reload` warns again. The files on
-disk are not changed: replace the ids yourself to silence the warnings.
+Files in the config folder are rewritten with the new ids the first time they are read, and the
+original is kept beside each as `<name>.pre-rename` (an earlier backup is not overwritten). Only the
+ids change; layout, comments and other text stay as they were. One line in the log names each file
+rewritten. A file that cannot be written is still read with the new ids, and each old id in it logs
+one warning, again on every `/diymultiblock reload`.
 
 ## Worlds are not carried over
 

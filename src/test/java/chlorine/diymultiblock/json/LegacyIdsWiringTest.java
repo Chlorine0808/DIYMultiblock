@@ -38,5 +38,7 @@ class LegacyIdsWiringTest {
             .toString();
         assertTrue(text.contains("\"diymultiblock:item_input:0\""), text);
         assertTrue(text.contains("\"diymultiblock:energy_input\""), text);
+        String onDisk = new String(Files.readAllBytes(dir.resolve("old.json")), StandardCharsets.UTF_8);
+        assertTrue(onDisk.contains("\"diymultiblock:item_input:0\""), "the file itself is rewritten: " + onDisk);
     }
 }
