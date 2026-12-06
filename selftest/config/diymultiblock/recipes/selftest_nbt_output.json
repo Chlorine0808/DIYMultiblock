@@ -1,0 +1,21 @@
+{
+  "group": "SelftestNbtOutput",
+  "recipes": [
+    {
+      "registryName": "selftest_nbt_output_named_paper",
+      "name": "Selftest NBT output: cobblestone to a named paper, matched exactly",
+      "duration": 5,
+      "inputs": [
+        { "item": "minecraft:cobblestone", "amount": 1 }
+      ],
+      "outputs": [
+        {
+          "item": "minecraft:paper",
+          "amount": 1,
+          "nbt": ["nbt('display.Name') = 'Papered'"],
+          "nbtMatch": "exact"
+        }
+      ]
+    }
+  ]
+}

@@ -70,6 +70,7 @@ public class ItemOutput extends AbstractModularRecipeOutput {
     public void apply(List<IModularPort> ports, int multiplier, ConditionContext context) {
         if (output == null) return;
         int remaining = Amounts.toInt(getRequiredAmount(context) * multiplier);
+        ItemStack made = madeStack(context);
         for (IModularPort port : ports) {
             if (port.getPortType() != IPortType.Type.ITEM) continue;
             if (port.getPortDirection() != IPortType.Direction.OUTPUT
@@ -94,7 +95,7 @@ public class ItemOutput extends AbstractModularRecipeOutput {
 
             for (int i = startSlot; i <= endSlot && remaining > 0; i++) {
                 ItemStack stack = itemPort.getStackInSlot(i);
-                if (stack != null && stacksMatch(stack, output)) {
+                if (stack != null && stacksMatch(stack, made)) {
                     int space = stack.getMaxStackSize() - stack.stackSize;
                     if (space > 0) {
                         int insert = Math.min(remaining, space);
@@ -161,6 +162,19 @@ public class ItemOutput extends AbstractModularRecipeOutput {
         return newStack;
     }
 
+    /**
+     * One of what this output puts in a port, to tell which slots it stacks onto. Without a machine an NBT
+     * expression may have nothing to read; the bare item is the best guess then.
+     */
+    private ItemStack madeStack(ConditionContext context) {
+        try {
+            return createOutputStack(1, context);
+        } catch (RuntimeException e) {
+            if (context != null) throw e;
+            return output;
+        }
+    }
+
     private boolean stacksMatch(ItemStack a, ItemStack b) {
         if (a == null || b == null) return false;
         if (a.getItem() != b.getItem()) return false;
@@ -194,7 +208,14 @@ public class ItemOutput extends AbstractModularRecipeOutput {
 
     @Override
     protected long getPortCapacity(IModularPort port) {
+        return getPortCapacity(port, null);
+    }
+
+    /** Slots holding what this output makes, its NBT written, take more of it. */
+    @Override
+    protected long getPortCapacity(IModularPort port, ConditionContext context) {
         if (output == null) return 0;
+        ItemStack made = madeStack(context);
         IInventory itemPort = (IInventory) port;
         int maxStackSize = output.getMaxStackSize();
         int invLimit = itemPort.getInventoryStackLimit();
@@ -211,7 +232,7 @@ public class ItemOutput extends AbstractModularRecipeOutput {
             ItemStack stack = itemPort.getStackInSlot(i);
             if (stack == null) {
                 available += limit;
-            } else if (stacksMatch(stack, output)) {
+            } else if (stacksMatch(stack, made)) {
                 int space = limit - stack.stackSize;
                 if (space > 0) available += space;
             }

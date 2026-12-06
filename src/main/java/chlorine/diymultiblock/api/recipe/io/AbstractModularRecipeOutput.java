@@ -29,7 +29,7 @@ public abstract class AbstractModularRecipeOutput extends AbstractRecipeOutput i
             if (getIndex() != -1 && port.getAssignedIndex() != getIndex()) continue;
 
             if (isCorrectPort(port)) {
-                totalCapacity += getPortCapacity(port);
+                totalCapacity += getPortCapacity(port, context);
             }
         }
 
@@ -46,6 +46,11 @@ public abstract class AbstractModularRecipeOutput extends AbstractRecipeOutput i
      * Calculate the capacity of a single valid port for this output type.
      */
     protected abstract long getPortCapacity(IModularPort port);
+
+    /** Like {@link #getPortCapacity(IModularPort)}, for an output whose shape depends on the running machine. */
+    protected long getPortCapacity(IModularPort port, ConditionContext context) {
+        return getPortCapacity(port);
+    }
 
     @Override
     public int getIndex() {
