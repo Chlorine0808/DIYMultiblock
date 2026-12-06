@@ -126,6 +126,14 @@ table.paint td, .palette .sw, .map .sym { color: #222; }
 .probs li.jump { cursor: pointer; } .probs li.jump:hover { text-decoration: underline; }
 #global-card summary { font-weight: 600; cursor: pointer; }
 .regnote.old { color: #f0b35a; }
+.modal { position: fixed; inset: 0; background: #0006; display: flex; align-items: center; justify-content: center; z-index: 50; }
+.modal .box { background: var(--panel); color: var(--ink); border: 1px solid var(--line); border-radius: 8px; width: min(900px, 92vw); max-height: 86vh; display: flex; flex-direction: column; box-shadow: 0 8px 30px var(--shadow); }
+.modal .box > h2 { margin: 0; padding: 10px 14px; font-size: 14px; border-bottom: 1px solid var(--line); }
+.modal .body { overflow: auto; padding: 8px 14px; flex: 1; }
+.modal .foot { display: flex; gap: 8px; justify-content: flex-end; padding: 8px 14px; border-top: 1px solid var(--line); }
+.diff { margin: 4px 0 10px; font: 12px/1.4 Consolas, monospace; background: var(--codebg); border-radius: 4px; padding: 4px 0; overflow-x: auto; }
+.diff div { white-space: pre; padding: 0 8px; }
+.diff .add { background: #2e7d3226; } .diff .del { background: #b3261e26; } .diff .gap { color: var(--mute); }
 .capcard { border-color: var(--capline) !important; background: var(--capcard) !important; }
 </style>
 </head>
@@ -603,6 +611,10 @@ const MSG = {
   gUnusedPattern: ['構造 IO {0} はどのレシピからも使われていない', 'Structure IO {0} is not used by any recipe'],
   dirIn: ['入力', 'input'], dirOut: ['出力', 'output'],
   reopen: ['前回のフォルダ {0} を開く', 'Reopen {0}'], reopenTip: ['ブラウザが読み書きの許可を聞き直す', 'The browser asks again for permission to read and write'],
+  diffTitle: ['保存するファイル（{0}）', 'Files to save ({0})'], diffZipTitle: ['zip に入れるファイル（{0}）', 'Files to put in the zip ({0})'],
+  diffNew: ['新規', 'new'], diffChanged: ['変更', 'changed'], diffSame: ['中身は同じ（書式だけ揃える）', 'same content (only reformatted)'],
+  diffMoved: ['capture から移したレシピを含む', 'includes recipes moved from a capture'],
+  doSave: ['保存する', 'Save'], doZip: ['zip にする', 'Make the zip'], cancel: ['やめる', 'Cancel'],
   savedN: ['{0} ファイル保存した．ゲームで /dmb reload', 'Saved {0} files. Run /dmb reload in game'],
 };
 
@@ -1379,9 +1391,9 @@ function moveToHandFile(f, r) {
   const group = f.data.group;
   const path = `recipes/${safeName(group)}.json`;
   let target = S.files.find(x => x.kind === 'recipe' && !x.captured && x.data.group === group);
-  if (!target) { target = { path, kind: 'recipe', data: { group, recipes: [] }, dirty: true }; S.files.push(target); }
+  if (!target) { target = { path, kind: 'recipe', data: { group, recipes: [] }, dirty: true, orig: null }; S.files.push(target); }
   f.data.recipes.splice(f.data.recipes.indexOf(r), 1); f.dirty = true;
-  target.data.recipes.push(r); target.dirty = true;
+  target.data.recipes.push(r); target.dirty = true; target.movedIn = true;
   S.sel = { fi: S.files.indexOf(target), i: target.data.recipes.length - 1 };
   toast(t('movedTo', target.path));
   renderAll();
@@ -1603,6 +1615,60 @@ function renderGlobal() {
       onclick: x.fi != null ? () => { S.sel = { fi: x.fi, i: x.i }; S.layer = 0; renderAll(); } : null }, x.msg)))));
 }
 
+// ---------------------------------------------------------------- diff before saving
+// Line diff by longest common subsequence after trimming the common head and tail. [{ op: ' ' | '+' | '-', text }]
+function lineDiff(a, b) {
+  const A = a.split('\n'), B = b.split('\n');
+  let p = 0; while (p < A.length && p < B.length && A[p] === B[p]) p++;
+  let q = 0; while (q < A.length - p && q < B.length - p && A[A.length - 1 - q] === B[B.length - 1 - q]) q++;
+  const a2 = A.slice(p, A.length - q), b2 = B.slice(p, B.length - q), n = a2.length, m = b2.length;
+  const L = Array.from({ length: n + 1 }, () => new Uint32Array(m + 1));
+  for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--) L[i][j] = a2[i] === b2[j] ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);
+  const out = A.slice(0, p).map(text => ({ op: ' ', text }));
+  let i = 0, j = 0;
+  while (i < n || j < m) {
+    if (i < n && j < m && a2[i] === b2[j]) { out.push({ op: ' ', text: a2[i] }); i++; j++; }
+    else if (i < n && (j === m || L[i + 1][j] >= L[i][j + 1])) out.push({ op: '-', text: a2[i++] });
+    else out.push({ op: '+', text: b2[j++] });
+  }
+  return out.concat(A.slice(A.length - q).map(text => ({ op: ' ', text })));
+}
+// Keeps ctx unchanged lines around each change; null marks skipped lines.
+function diffHunks(ops, ctx = 2) {
+  const keep = ops.map(o => o.op !== ' ');
+  const near = ops.map((_, k) => keep.slice(Math.max(0, k - ctx), k + ctx + 1).some(Boolean));
+  const out = [];
+  ops.forEach((o, k) => { if (near[k]) out.push(o); else if (out.length && out.at(-1) !== null) out.push(null); });
+  if (out.at(-1) === null) out.pop();
+  return out;
+}
+// Shows what each file will become and resolves true when the user goes ahead.
+function confirmSave(files, zip) {
+  return new Promise(resolve => {
+    const close = ok => { modal.remove(); resolve(ok); };
+    const rows = files.map(f => {
+      const text = fileText(f), isNew = f.orig == null;
+      const ops = isNew ? text.split('\n').map(l => ({ op: '+', text: l })) : lineDiff(f.orig, text);
+      const add = ops.filter(o => o.op === '+').length, del = ops.filter(o => o.op === '-').length;
+      const moved = f.movedIn;
+      return h('details', { open: files.length <= 3 },
+        h('summary', null, h('b', null, f.path), ' ', h('span', { class: 'badge' }, isNew ? t('diffNew') : t('diffChanged')),
+          ' ', h('span', { class: 'st ok' }, '+' + add), ' ', h('span', { class: 'st err' }, '−' + del),
+          !add && !del ? h('span', { class: 'mute small' }, ' ' + t('diffSame')) : null,
+          moved ? h('span', { class: 'badge cap', style: 'margin-left:6px' }, t('diffMoved')) : null),
+        h('div', { class: 'diff' }, (isNew ? ops.slice(0, 60) : diffHunks(ops)).map(o => o === null ? h('div', { class: 'gap' }, '…')
+          : h('div', { class: o.op === '+' ? 'add' : o.op === '-' ? 'del' : '' }, o.op + ' ' + o.text))));
+    });
+    const modal = h('div', { class: 'modal', onclick: e => { if (e.target === modal) close(false); } },
+      h('div', { class: 'box' }, h('h2', null, t(zip ? 'diffZipTitle' : 'diffTitle', files.length)),
+        h('div', { class: 'body' }, rows),
+        h('div', { class: 'foot' }, h('button', { onclick: () => close(false) }, t('cancel')),
+          h('button', { class: 'pri', onclick: () => close(true) }, t(zip ? 'doZip' : 'doSave')))));
+    document.body.append(modal);
+    modal.querySelector('.foot .pri').focus();
+  });
+}
+
 // ---------------------------------------------------------------- preview / io
 function fileText(f) {
   const data = f.kind === 'structure' && f.single && f.data.length === 1 ? f.data[0] : f.data;
@@ -1632,6 +1698,7 @@ function addFile(path, json, handle) {
   } else {
     f = { path, kind: 'structure', data: Array.isArray(json) ? json : [json], single: !Array.isArray(json), handle, dirty: false };
   }
+  f.orig = fileText(f);
   const old = S.files.findIndex(x => x.path === path);
   if (old >= 0) S.files[old] = f; else S.files.push(f);
 }
@@ -1724,13 +1791,14 @@ async function saveFile(f) {
     for (const p of parts.slice(0, -1)) d = await d.getDirectoryHandle(p, { create: true });
     f.handle = await d.getFileHandle(parts.at(-1), { create: true });
   }
-  const w = await f.handle.createWritable(); await w.write(fileText(f)); await w.close();
-  f.dirty = false; return true;
+  const text = fileText(f);
+  const w = await f.handle.createWritable(); await w.write(text); await w.close();
+  f.dirty = false; f.orig = text; f.movedIn = false; return true;
 }
 
 function newStructure() {
   let f = S.files.find(x => x.kind === 'structure' && x.path === 'structures/new_machines.json');
-  if (!f) { f = { path: 'structures/new_machines.json', kind: 'structure', data: [], dirty: true }; S.files.push(f); }
+  if (!f) { f = { path: 'structures/new_machines.json', kind: 'structure', data: [], dirty: true, orig: null }; S.files.push(f); }
   let i = 1; while (allStructures().some(s => s.name === 'NewMachine' + i)) i++;
   f.data.push({ name: 'NewMachine' + i, displayName: 'New Machine ' + i, recipeGroup: ['NewMachine' + i],
     layers: [{ name: 'top', rows: ['CCC', 'CCC', 'CCC'] }, { name: 'middle', rows: ['CCC', 'C C', 'CQC'] }, { name: 'bottom', rows: ['CCC', 'CCC', 'CCC'] }],
@@ -1743,7 +1811,7 @@ function newRecipe() {
     const st = f && f.kind === 'structure' ? curObj() : allStructures()[0];
     const group = st ? groupsOf(st)[0] || st.name : 'default';
     f = S.files.find(x => x.kind === 'recipe' && !x.captured && x.data.group === group);
-    if (!f) { f = { path: `recipes/${safeName(group)}.json`, kind: 'recipe', data: { group, recipes: [] }, dirty: true }; S.files.push(f); }
+    if (!f) { f = { path: `recipes/${safeName(group)}.json`, kind: 'recipe', data: { group, recipes: [] }, dirty: true, orig: null }; S.files.push(f); }
   }
   f.data.recipes.push({ name: 'New Recipe', duration: 100, inputs: [{ item: '', amount: 1 }], outputs: [{ item: '', amount: 1 }] });
   f.dirty = true; S.sel = { fi: S.files.indexOf(f), i: f.data.recipes.length - 1 }; renderAll();
@@ -1975,12 +2043,14 @@ $('#f-dir').onchange = async e => { await readFolderFiles([...e.target.files]); 
 document.querySelectorAll('.tabs button').forEach(b => (b.onclick = () => showTab(b.dataset.tab)));
 $('#b-save').onclick = async () => {
   const f = curFile(); if (!f) return;
+  if (!(await confirmSave([f], false))) return;
   try { if (await saveFile(f)) { renderTree(); toast(t('savedOne', f.path)); } }
   catch (e) { toast(t('cannotSave', e.message)); }
 };
 $('#b-saveall').onclick = async () => {
   const dirty = S.files.filter(f => f.dirty);
   if (!dirty.length) { toast(t('noChanges')); return; }
+  if (!(await confirmSave(dirty, !S.root))) return;
   if (!S.root) {
     download(makeZip(dirty.map(f => ({ name: f.path, text: fileText(f) }))), 'diymultiblock_changes.zip');
     dirty.forEach(f => (f.dirty = false)); renderTree();
