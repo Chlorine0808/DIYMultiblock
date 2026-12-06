@@ -150,6 +150,10 @@ table.paint td, .palette .sw, .map .sym { color: #222; }
 input.drop { outline: 2px dashed var(--teal); }
 table.paint td.rect { outline: 2px solid var(--teal); outline-offset: -2px; }
 canvas.iso { cursor: crosshair; }
+.grip { cursor: grab; color: var(--mute); padding: 0 3px; user-select: none; font-size: 13px; }
+.grip:hover { color: var(--teal); }
+.dropbefore { box-shadow: inset 0 3px 0 var(--teal); }
+.dropafter { box-shadow: inset 0 -3px 0 var(--teal); }
 .capcard { border-color: var(--capline) !important; background: var(--capcard) !important; }
 </style>
 </head>
@@ -672,6 +676,7 @@ const MSG = {
   allLayers: ['全層に', 'all layers'], layerCopied: ['層をコピーした', 'Layer copied'],
   shapeHint2: ['左クリックで塗る・Shift＋ドラッグで四角に塗る・右クリックで色を拾う．Q はちょうど 1 個', 'Left click paints, Shift+drag fills a rectangle, right click picks. Exactly one Q'],
   isoHint: ['ドラッグで回す・クリックでそのブロックを塗る', 'Drag to turn, click a block to paint it'],
+  dragToMove: ['ドラッグで並べ替え', 'Drag to reorder'],
   savedN: ['{0} ファイル保存した．ゲームで /dmb reload', 'Saved {0} files. Run /dmb reload in game'],
 };
 
@@ -1087,8 +1092,13 @@ function renderTree() {
   S.files.forEach((f, fi) => {
     if (f.kind !== 'recipe') return;
     tr.append(h('div', { class: 'file' }, f.dirty ? h('span', { class: 'dirty' }, '●') : null, f.path, f.captured ? h('span', { class: 'badge cap', title: t('capturedTip') }, 'capture') : null));
-    f.data.recipes.forEach((r, i) => tr.append(h('div', { class: 'item' + (isSel(fi, i) ? ' sel' : ''), onclick: pick(fi, i) },
-      r.abstract ? h('span', { class: 'badge' }, t('abstractBadge')) : null, ' ', r.name || r.registryName || `#${i + 1}`)));
+    const rs = f.data.recipes;
+    rs.forEach((r, i) => tr.append(sortable(h('div', { class: 'item' + (isSel(fi, i) ? ' sel' : ''), onclick: pick(fi, i) },
+      r.abstract ? h('span', { class: 'badge' }, t('abstractBadge')) : null, ' ', r.name || r.registryName || `#${i + 1}`), rs, i, () => {
+      const open = S.sel && S.sel.fi === fi ? S.sel : null;
+      if (open) { const cur = curObj(); S.sel = { fi, i: rs.indexOf(cur) }; }
+      f.dirty = true; renderAll();
+    })));
   });
   tr.append(h('div', { class: 'help' },
     h('b', null, t('captureHelp')), h('br'),
@@ -1429,7 +1439,7 @@ function tierStructuresCard(st) {
   const arr = st.tierStructures || [];
   const sync = () => { if (arr.length) st.tierStructures = arr; else delete st.tierStructures; changed({ editor: true }); };
   return h('section', { class: 'card', 'data-sec': 'tierStructures' }, h('h2', null, t('tierStructs'), h('span', { class: 'hint' }, t('tierStructsHint'))),
-    arr.map((ts, j) => h('div', { class: 'ioc' },
+    arr.map((ts, j) => sortable(h('div', { class: 'ioc' },
       h('span', { class: 'f' }, h('span', null, t('tsName')), textField(ts, 'name', { w: 160, list: 'dl-structs' })),
       h('span', { class: 'f' }, h('span', null, 'Tier'), textField(ts, 'tier', { num: true, w: 50, ph: '1' })),
       h('span', { class: 'f' }, h('span', null, t('tsComponent')), textField(ts, 'component', { w: 110, ph: 'structure' })),
@@ -1437,7 +1447,7 @@ function tierStructuresCard(st) {
       h('div', { class: 'tail' }, h('button', { class: 'mini del', onclick: () => { arr.splice(j, 1); sync(); } }, '×')),
       h('div', { style: 'width:100%' }, h('div', { class: 'mute small' }, t('tsOffsets')),
         h('textarea', { rows: Math.max(2, (ts.offsets || []).length), value: offsetsToText(ts.offsets), placeholder: '3 0 0\n-3 0 0 @ 0 1 0',
-          oninput: e => { const v = textToOffsets(e.target.value); if (v.length) ts.offsets = v; else delete ts.offsets; changed(); } })))),
+          oninput: e => { const v = textToOffsets(e.target.value); if (v.length) ts.offsets = v; else delete ts.offsets; changed(); } }))), arr, j, sync)),
     h('button', { class: 'mini', onclick: () => { arr.push({ name: '', tier: 2, component: 'structure', offsets: [[3, 0, 0]] }); sync(); } }, t('addTierStruct')));
 }
 function variablesCard(st) {
@@ -1453,19 +1463,19 @@ function variablesCard(st) {
   card.append(h('button', { class: 'mini', onclick: () => { st.variables = st.variables || {}; let i = 1; while (('v' + i) in st.variables) i++; st.variables['v' + i] = 0; changed({ editor: true }); } }, t('addVar')));
 
   card.append(h('div', { class: 'small mute', style: 'margin-top:10px' }, t('periodicHint')));
-  (st.periodic || []).forEach((p, j) => card.append(h('div', { class: 'ioc' },
+  (st.periodic || []).forEach((p, j) => card.append(sortable(h('div', { class: 'ioc' },
     h('span', { class: 'f' }, h('span', null, t('interval')), h('input', { type: 'number', min: 2, value: p.interval ?? 20, style: 'width:60px', oninput: e => { p.interval = Number(e.target.value) || 20; changed(); } }), 'tick'),
     h('div', { style: 'width:100%' }, exprListField(p, 'actions', 'action', "var('heat') += 1")),
-    h('div', { class: 'tail' }, h('button', { class: 'mini del', onclick: () => { st.periodic.splice(j, 1); if (!st.periodic.length) delete st.periodic; changed({ editor: true }); } }, '×')))));
+    h('div', { class: 'tail' }, h('button', { class: 'mini del', onclick: () => { st.periodic.splice(j, 1); if (!st.periodic.length) delete st.periodic; changed({ editor: true }); } }, '×'))), st.periodic, j)));
   card.append(h('button', { class: 'mini', onclick: () => { (st.periodic = st.periodic || []).push({ interval: 20, actions: [] }); changed({ editor: true }); } }, '+ periodic'));
 
   card.append(h('div', { class: 'small mute', style: 'margin-top:10px' }, t('rsHint')));
-  (st.redstoneOutputs || []).forEach((r, j) => card.append(h('div', { class: 'ioc out' },
+  (st.redstoneOutputs || []).forEach((r, j) => card.append(sortable(h('div', { class: 'ioc out' },
     h('span', { class: 'f' }, h('span', null, t('strength')), exprField(r, 'signal', { raw: true, ph: 'is_running * 15', w: 220, ctx: 'signal' })),
     h('span', { class: 'f' }, h('span', null, 'index'), textField(r, 'index', { num: true, w: 50 })),
     h('span', { class: 'f' }, h('span', null, t('colour')), selectField(r, 'color', [['', t('unset')], ...DYE.map(d => [d])])),
     boolField(r, 'strong', t('strong')),
-    h('div', { class: 'tail' }, h('button', { class: 'mini del', onclick: () => { st.redstoneOutputs.splice(j, 1); if (!st.redstoneOutputs.length) delete st.redstoneOutputs; changed({ editor: true }); } }, '×')))));
+    h('div', { class: 'tail' }, h('button', { class: 'mini del', onclick: () => { st.redstoneOutputs.splice(j, 1); if (!st.redstoneOutputs.length) delete st.redstoneOutputs; changed({ editor: true }); } }, '×'))), st.redstoneOutputs, j)));
   card.append(h('button', { class: 'mini', onclick: () => { (st.redstoneOutputs = st.redstoneOutputs || []).push({ signal: '' }); changed({ editor: true }); } }, t('addOutput')));
   return card;
 }
@@ -1565,7 +1575,7 @@ function ioList(r, key, dir, group) {
   const list = r[key] || [];
   const box = h('div');
   const redraw = () => { if (list.length) r[key] = list; else delete r[key]; changed({ editor: true }); };
-  box.append(...list.map((o, j) => ioCard(o, list, j, dir, group, redraw)));
+  box.append(...list.map((o, j) => sortable(ioCard(o, list, j, dir, group, redraw), list, j, redraw)));
   box.append(h('div', { class: 'row' },
     h('button', { class: 'mini', onclick: () => { list.push({ item: '', amount: 1 }); redraw(); } }, t('addItem')),
     h('button', { class: 'mini', onclick: () => { list.push({ fluid: '', amount: 1000 }); redraw(); } }, t('addFluid')),
@@ -1609,7 +1619,7 @@ function condRow(c, set, remove) {
   return row;
 }
 function condList(arr, after = () => {}) {
-  return h('div', null, arr.map((c, j) => condRow(c, v => { arr[j] = v; after(); }, () => { arr.splice(j, 1); after(); })));
+  return h('div', null, arr.map((c, j) => sortable(condRow(c, v => { arr[j] = v; after(); }, () => { arr.splice(j, 1); after(); }), arr, j, () => { after(); changed({ editor: true }); })));
 }
 function conditionsCard(r, title = t('conds'), hint = t('condsHint')) {
   const arr = r.conditions == null ? [] : Array.isArray(r.conditions) ? r.conditions : [r.conditions];
@@ -1649,14 +1659,14 @@ function decoratorsCard(r, group) {
       const total = outs.reduce((s, o) => s + (Number(o.weight) || 1), 0);
       outs.forEach((o, k) => {
         if (o.weight === undefined) o.weight = 1;
-        box.append(ioCard(o, outs, k, 'out', group, () => changed({ editor: true })));
+        box.append(sortable(ioCard(o, outs, k, 'out', group, () => changed({ editor: true })), outs, k));
         box.lastChild.append(h('span', { class: 'mute small' }, `${((Number(o.weight) || 1) / total * 100).toFixed(1)} %`));
       });
       box.append(h('button', { class: 'mini', onclick: () => { outs.push({ weight: 1, item: '', amount: 1 }); changed({ editor: true }); } }, t('addCand')));
       row.append(box);
     } else row.append(h('div', { style: 'width:100%' }, rawJsonField(() => d, v => { arr[j] = v; }, 4)));
     row.append(h('div', { class: 'tail' }, h('button', { class: 'mini del', onclick: () => { arr.splice(j, 1); sync(); } }, '×')));
-    card.append(row);
+    card.append(sortable(row, arr, j, sync));
   });
   card.append(h('div', { class: 'row' },
     h('button', { class: 'mini', onclick: () => { arr.push({ chance: 0.5 }); sync(); } }, t('addChance')),
@@ -1915,6 +1925,37 @@ function oreField(o, k) {
   const inp = h('input', { value: o[k] ?? '', list: 'dl-ores', style: 'width:160px', oninput: e => { setKey(o, k, e.target.value || undefined); show(); changed(); } });
   show();
   return h('span', { class: 'row' }, inp, hint);
+}
+
+// ---------------------------------------------------------------- reordering by drag
+// Moves arr[from] so that it ends up just before the item that was at index to (to = length means the end).
+function moveItem(arr, from, to) {
+  if (from === to || from + 1 === to) return false;
+  const [x] = arr.splice(from, 1);
+  arr.splice(to > from ? to - 1 : to, 0, x);
+  return true;
+}
+// Gives row a grip and lets rows of the same array drop onto it; the upper half drops before, the lower after.
+function sortable(row, arr, j, after = () => changed({ editor: true })) {
+  const grip = h('span', { class: 'grip', draggable: 'true', title: t('dragToMove') }, '⠿');
+  grip.addEventListener('dragstart', e => { S.drag = { arr, j }; e.dataTransfer.setData('application/x-dmb-row', ''); e.dataTransfer.effectAllowed = 'move'; e.stopPropagation(); });
+  grip.addEventListener('dragend', () => { S.drag = null; });
+  const below = e => { const r = row.getBoundingClientRect(); return e.clientY > r.top + r.height / 2; };
+  const clear = () => row.classList.remove('dropbefore', 'dropafter');
+  row.addEventListener('dragover', e => {
+    if (!S.drag || S.drag.arr !== arr) return;
+    e.preventDefault(); e.stopPropagation();
+    const b = below(e); row.classList.toggle('dropafter', b); row.classList.toggle('dropbefore', !b);
+  });
+  row.addEventListener('dragleave', clear);
+  row.addEventListener('drop', e => {
+    if (!S.drag || S.drag.arr !== arr) return;
+    e.preventDefault(); e.stopPropagation(); clear();
+    const from = S.drag.j; S.drag = null;
+    if (moveItem(arr, from, below(e) ? j + 1 : j)) after(from);
+  });
+  row.prepend(grip);
+  return row;
 }
 
 // ---------------------------------------------------------------- item panel
