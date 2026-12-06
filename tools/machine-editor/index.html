@@ -159,6 +159,10 @@ table.mats td .sym { display: inline-block; min-width: 14px; text-align: center;
 #tree .file .fname { flex: 1; overflow: hidden; text-overflow: ellipsis; }
 #tree .file .fdel { visibility: hidden; padding: 0 5px; }
 #tree .file:hover .fdel { visibility: visible; }
+details.adv { margin: 0 0 12px; }
+details.adv > summary { cursor: pointer; color: var(--teal); font-weight: 600; font-size: 12px; margin: 2px 0 8px; }
+details.adv > summary .mute { font-weight: normal; }
+section.card details.adv { margin: 8px 0 0; }
 .card.loaderr, .ioc.loaderr { outline: 2px solid var(--err); outline-offset: 1px; }
 .cgroup { border-left: 3px solid var(--ochre); padding-left: 8px; margin: 4px 0 4px 4px; width: 100%; }
 .trial { margin-top: 8px; border-top: 1px dashed var(--tealline); padding-top: 6px; }
@@ -735,6 +739,8 @@ const MSG = {
   deletedFile: ['{0} を消した．保存するとディスクからも消える（Ctrl+Z で戻せる）', 'Deleted {0}. Saving removes it from disk (Ctrl+Z brings it back)'],
   diffDeleted: ['削除', 'deleted'], deletedN: ['{0} 個のファイルを消した', 'Deleted {0} files'],
   zipDeleteNote: ['zip ではファイルを消せない．次のファイルを手で消す:', 'A zip cannot delete files. Delete these by hand:'],
+  advanced: ['高度な設定', 'Advanced settings'], advSet: ['（設定あり: {0}）', '(set: {0})'], advMachine: ['高度な設定（増設・変数・赤石・機械の条件）', 'Advanced settings (add-ons, variables, redstone, machine conditions)'],
+  advRecipe: ['高度な設定（条件・確率・Tier・変数）', 'Advanced settings (conditions, chances, tiers, variables)'],
   savedN: ['{0} ファイル保存した．ゲームで /dmb reload', 'Saved {0} files. Run /dmb reload in game'],
 };
 
@@ -1188,6 +1194,17 @@ function globalCard() { return h('section', { class: 'card', id: 'global-card' }
 function problemsCard() { return h('section', { class: 'card', id: 'probs-card' }, h('h2', null, t('checks')), h('ul', { class: 'probs', id: 'probs' })); }
 
 // ----- structure
+// A folded group for settings most machines do not need. Its open state is remembered per key;
+// the summary names what is already set, so nothing hides unnoticed.
+const ADV_OPEN = JSON.parse(localStorage.getItem('dmb-editor-adv') || '{}');
+function advGroup(key, title, setNames, ...children) {
+  const d = h('details', { class: 'adv', 'data-adv': key, open: !!ADV_OPEN[key] },
+    h('summary', null, title, setNames.length ? h('span', { class: 'mute' }, ' ' + t('advSet', setNames.join('・'))) : null), ...children);
+  d.addEventListener('toggle', () => { ADV_OPEN[key] = d.open; localStorage.setItem('dmb-editor-adv', JSON.stringify(ADV_OPEN)); });
+  return d;
+}
+function openAdvAround(el) { for (let d = el && el.closest('details.adv'); d; d = d.parentElement.closest('details.adv')) d.open = true; }
+const has = (o, ...ks) => ks.some(k => o[k] != null && !(Array.isArray(o[k]) && !o[k].length) && !(typeof o[k] === 'object' && !Array.isArray(o[k]) && !Object.keys(o[k]).length));
 function renderStructure(ed, st) {
   if (!st.layers) st.layers = [];
   if (!st.mappings) st.mappings = {};
@@ -1197,6 +1214,8 @@ function renderStructure(ed, st) {
     h('label', null, t('displayName')), textField(st, 'displayName'),
     h('label', null, t('recipeGroup')), h('input', { value: groupsOf(st).join(', '), placeholder: t('commaSep'),
       oninput: e => { const g = e.target.value.split(',').map(s => s.trim()).filter(Boolean); setKey(st, 'recipeGroup', g.length ? g : undefined); changed(); } }),
+  ), advGroup('stBasics', t('advanced'), [['tintColor', t('colour')], ['tier', 'Tier'], ['defaultFacing', t('facing')], ['speedMultiplier', t('speedMul')], ['energyMultiplier', t('energyMul')], ['batchMax', t('batchMinMax')], ['durationPolicy', t('durationEval')]].filter(([k]) => has(st, k)).map(([, l]) => l),
+    h('div', { class: 'grid2' },
     h('label', null, t('colour')), h('span', { class: 'row' }, h('input', { type: 'color', value: st.tintColor || '#888888', oninput: e => { st.tintColor = e.target.value.toUpperCase(); changed(); } }),
       h('button', { class: 'mini', onclick: () => { delete st.tintColor; changed({ editor: true }); } }, t('remove'))),
     h('label', null, 'Tier'), textField(st, 'tier', { num: true, w: 60 }),
@@ -1205,16 +1224,15 @@ function renderStructure(ed, st) {
     h('label', null, t('energyMul')), exprField(st, 'energyMultiplier', { ph: '1.0', ctx: 'energyMul' }),
     h('label', null, t('batchMinMax')), h('span', { class: 'row' }, exprField(st, 'batchMin', { ph: '1', w: 100, ctx: 'batch' }), exprField(st, 'batchMax', { ph: '1', w: 140, ctx: 'batch' })),
     h('label', null, t('durationEval')), selectField(st, 'durationPolicy', [['', t('onStartDefault')], ['perTick', t('perTickEvery')]]),
-  )));
+  ))));
   const shapeCard = h('section', { class: 'card', 'data-sec': 'shape' });
   ed.append(shapeCard); renderShape(shapeCard, st);
   ed.append(mappingsCard(st));
   ed.append(materialsCard(st));
   ed.append(requirementsCard(st));
   ed.append(portsCard(st));
-  ed.append(tierStructuresCard(st));
-  ed.append(variablesCard(st));
-  ed.append(conditionsCard(st, t('machineConds'), t('machineCondsHint')));
+  const advSet = [['tierStructures', t('tierStructs')], ['variables', tx(['変数', 'variables'])], ['periodic', 'periodic'], ['redstoneOutputs', tx(['赤石出力', 'redstone outputs'])], ['conditions', t('machineConds')]].filter(([k]) => has(st, k)).map(([, l]) => l);
+  ed.append(advGroup('stCards', t('advMachine'), advSet, tierStructuresCard(st), variablesCard(st), conditionsCard(st, t('machineConds'), t('machineCondsHint'))));
 }
 
 function renderShape(card, st) {
@@ -1879,21 +1897,22 @@ function renderRecipe(ed, f, r) {
     h('label', null, t('group')), h('span', null, h('input', { value: group, oninput: e => { f.data.group = e.target.value; changed(); } }),
       structuresForGroup(group).length ? h('span', { class: 'mute small' }, '　' + t('runsOn', structuresForGroup(group).map(s => s.displayName || s.name).join(', '))) : null),
     h('label', null, t('displayName')), textField(r, 'name'),
-    h('label', null, 'registryName'), textField(r, 'registryName', { ph: t('regNamePh') }),
     h('label', null, t('durationLabel')), exprField(r, 'duration', { ph: t('durationPh'), ctx: 'duration' }),
+  ), advGroup('rcBasics', t('advanced'), [['registryName', 'registryName'], ['priority', t('priority')], ['parent', t('parent')], ['abstract', t('abstractLabel')]].filter(([k]) => has(r, k)).map(([, l]) => l),
+    h('div', { class: 'grid2' },
+    h('label', null, 'registryName'), textField(r, 'registryName', { ph: t('regNamePh') }),
     h('label', null, t('priority')), textField(r, 'priority', { num: true, w: 60 }),
     h('label', null, t('parent')), selectField(r, 'parent', [['', t('none')], ...parents], { editor: true }),
     h('label', null, ''), boolField(r, 'abstract', t('abstractLabel')),
-  )));
+  ))));
   ed.append(h('div', { class: 'cols' },
     h('section', { class: 'card', 'data-sec': 'inputs' }, h('h2', null, t('inputs')), ioList(r, 'inputs', 'in', group)),
     h('section', { class: 'card', 'data-sec': 'outputs' }, h('h2', null, t('outputs')), ioList(r, 'outputs', 'out', group))));
-  ed.append(conditionsCard(r));
-  ed.append(decoratorsCard(r, group));
-  ed.append(tiersCard(r, group));
-  ed.append(h('section', { class: 'card', 'data-sec': 'varAssign' }, h('h2', null, t('varAssign'), h('span', { class: 'hint' }, t('varAssignHint'))),
-    h('div', { class: 'cols' }, h('div', null, h('div', { class: 'mute small' }, t('onStartLabel')), exprListField(r, 'onStart', 'action', "var('heat') += 10")),
-      h('div', null, h('div', { class: 'mute small' }, t('onCompleteLabel')), exprListField(r, 'onComplete', 'action', "var('runs') += 1")))));
+  const advSet = [['conditions', t('conds')], ['decorators', t('decorators')], ['tiers', t('reqTier')], ['onStart', t('varAssign')], ['onComplete', t('varAssign')]].filter(([k]) => has(r, k)).map(([, l]) => l);
+  ed.append(advGroup('rcCards', t('advRecipe'), [...new Set(advSet)], conditionsCard(r), decoratorsCard(r, group), tiersCard(r, group),
+    h('section', { class: 'card', 'data-sec': 'varAssign' }, h('h2', null, t('varAssign'), h('span', { class: 'hint' }, t('varAssignHint'))),
+      h('div', { class: 'cols' }, h('div', null, h('div', { class: 'mute small' }, t('onStartLabel')), exprListField(r, 'onStart', 'action', "var('heat') += 10")),
+        h('div', null, h('div', { class: 'mute small' }, t('onCompleteLabel')), exprListField(r, 'onComplete', 'action', "var('runs') += 1"))))));
   ed.append(h('div', { class: 'row' },
     h('button', { onclick: () => { f.data.recipes.splice(S.sel.i + 1, 0, cloneRecipe(r, f)); S.sel.i++; changed({ editor: true }); } }, t('dupRecipe')),
     h('button', { class: 'del', onclick: () => { if (!confirm(t('confirmDelete'))) return; f.data.recipes.splice(S.sel.i, 1); S.sel = f.data.recipes.length ? { fi: S.sel.fi, i: Math.max(0, S.sel.i - 1) } : null; changed({ editor: true }); } }, t('del'))));
@@ -2180,6 +2199,7 @@ function jumpTo(x) {
   const top = /^[A-Za-z_]+/.exec(x.path), sec = $(`#editor [data-sec="${(top && KEY_SECTION[top[0]]) || 'basics'}"]`) || $('#editor');
   const field = [...sec.querySelectorAll('input, textarea')].find(el => el.value === x.value) || [...sec.querySelectorAll('input, textarea')].find(el => el.value.includes(x.value));
   const target = field || sec;
+  openAdvAround(target);
   if (target.scrollIntoView) target.scrollIntoView({ block: 'center' });
   if (field) field.focus();
   target.classList.remove('flash'); void target.offsetWidth; target.classList.add('flash');
@@ -2422,7 +2442,7 @@ function markLoadErrors() {
     const sec = document.querySelector(`#editor [data-sec="${m ? KEY_SECTION[m[1]] || 'basics' : 'basics'}"]`);
     if (!sec) continue;
     const row = m && m[2] != null ? sec.querySelectorAll(':scope > div > .ioc')[+m[2]] : null;
-    (row || sec).classList.add('loaderr');
+    (row || sec).classList.add('loaderr'); openAdvAround(sec);
   }
 }
 // After a save the game reloads by itself (when auto-reload is on) and rewrites load_errors.json; pick it up for a while.
