@@ -58,7 +58,7 @@ public class ItemFluidCanister extends ItemDMB implements IFluidContainerItem, I
     private static final Map<String, Integer> fluidColorMap = new HashMap<>();
 
     /** How many empty canisters share a slot; a filled one stands alone. */
-    public static final int EMPTY_STACK_SIZE = 16;
+    public static final int EMPTY_STACK_SIZE = 64;
 
     public static void registerFluidColor(String fluidName, int color) {
         fluidColorMap.put(fluidName.toLowerCase(), color);
