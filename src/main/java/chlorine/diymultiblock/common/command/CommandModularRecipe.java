@@ -374,7 +374,8 @@ public class CommandModularRecipe extends ModCommand {
     }
 
     /**
-     * Applies an edit to the sender's draft, then prints the list. A rejected edit leaves the draft as it was.
+     * Applies an edit to the sender's draft, then prints the list. A rejected edit leaves the draft as it was and
+     * prints only the reason.
      *
      * @param checked true when the command came from a chat button and carries the list's revision
      */
@@ -392,7 +393,9 @@ public class CommandModularRecipe extends ModCommand {
         try {
             edit.accept(draft);
         } catch (IllegalArgumentException e) {
+            // The list is unchanged and its buttons still work; printing it again would push the reason off the chat.
             printErrorToChat(sender, LangHelpers.localize("command.diymultiblock.recipe_edit_failed", e.getMessage()));
+            return Command.SINGLE_SUCCESS;
         }
         sendList(sender, draft);
         return Command.SINGLE_SUCCESS;
