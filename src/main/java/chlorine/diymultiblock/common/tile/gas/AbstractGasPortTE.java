@@ -3,6 +3,7 @@ package chlorine.diymultiblock.common.tile.gas;
 import java.util.Arrays;
 
 import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.StatCollector;
 import net.minecraft.world.World;
@@ -20,6 +21,9 @@ import com.cleanroommc.modularui.value.sync.IntSyncValue;
 import com.cleanroommc.modularui.value.sync.PanelSyncManager;
 import com.cleanroommc.modularui.widgets.ProgressWidget;
 import com.cleanroommc.modularui.widgets.layout.Column;
+import com.cleanroommc.modularui.widgets.slot.ItemSlot;
+import com.cleanroommc.modularui.widgets.slot.ModularSlot;
+import com.cleanroommc.modularui.widgets.slot.SlotGroup;
 
 import chlorine.diymultiblock.Reference;
 import chlorine.diymultiblock.api.enums.EnumIO;
@@ -27,6 +31,7 @@ import chlorine.diymultiblock.api.enums.RedstoneMode;
 import chlorine.diymultiblock.api.modular.IVisitablePort;
 import chlorine.diymultiblock.api.recipe.visitor.IRecipeVisitor;
 import chlorine.diymultiblock.client.gui.DMBGuiTextures;
+import chlorine.diymultiblock.client.gui.handler.ItemStackHandlerBase;
 import chlorine.diymultiblock.client.gui.widget.RedstoneModeWidget;
 import chlorine.diymultiblock.client.gui.widget.TileWidget;
 import chlorine.diymultiblock.config.MachineryConfig;
@@ -37,6 +42,7 @@ import chlorine.diymultiblock.core.persist.nbt.NBTPersist;
 import chlorine.diymultiblock.core.tileentity.AbstractTE;
 import mekanism.api.gas.Gas;
 import mekanism.api.gas.GasStack;
+import mekanism.api.gas.IGasItem;
 import mekanism.api.gas.ITubeConnection;
 
 /*
@@ -54,6 +60,21 @@ public abstract class AbstractGasPortTE extends AbstractTE
     @NBTPersist
     protected final SmartGasTank tank;
     protected boolean tankDirty = false;
+
+    /** One gas item (a canister, a Mekanism tank) to fill from or empty into the tank. */
+    @NBTPersist("gas_item_slot")
+    protected final ItemStackHandlerBase gasItemSlot = new ItemStackHandlerBase(1) {
+
+        @Override
+        public int getSlotLimit(int slot) {
+            return 1;
+        }
+
+        @Override
+        public boolean isItemValid(int slot, ItemStack stack) {
+            return stack != null && stack.getItem() instanceof IGasItem;
+        }
+    };
 
     public AbstractGasPortTE() {
         // Capacity will be set by setTier() in onBlockPlacedBy or readCommon
@@ -145,11 +166,25 @@ public abstract class AbstractGasPortTE extends AbstractTE
 
     @Override
     public boolean processTasks(boolean redstoneCheckPassed) {
+        if (shouldDoWorkThisTick(5) && moveGasItemSlot()) {
+            tankDirty = true;
+            markDirty();
+        }
         if (tankDirty && shouldDoWorkThisTick(20)) {
             tankDirty = false;
             return true;
         }
         return false;
+    }
+
+    /** An input port empties the item into its tank; an output port fills the item from its tank. */
+    private boolean moveGasItemSlot() {
+        ItemStack stack = gasItemSlot.getStackInSlot(0);
+        if (stack == null) return false;
+        boolean moved = getPortDirection() == Direction.OUTPUT ? GasItemSlot.fill(stack, tank)
+            : GasItemSlot.empty(stack, tank);
+        if (moved) gasItemSlot.setStackInSlot(0, stack);
+        return moved;
     }
 
     public boolean canReceiveGas(ForgeDirection from) {
@@ -292,6 +327,13 @@ public abstract class AbstractGasPortTE extends AbstractTE
                 .asWidget());
 
         panel.child(column);
+
+        panel.child(
+            new ItemSlot().slot(
+                new ModularSlot(gasItemSlot, 0).filter(stack -> stack.getItem() instanceof IGasItem)
+                    .slotGroup("gas_item"))
+                .pos(30, 25));
+        syncManager.registerSlotGroup(new SlotGroup("gas_item", 1, 100, true));
 
         syncManager.bindPlayerInventory(data.getPlayer());
         panel.bindPlayerInventory();
