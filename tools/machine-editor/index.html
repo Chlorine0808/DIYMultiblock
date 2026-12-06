@@ -87,6 +87,10 @@ canvas.iso { background: var(--canvas); border-radius: 6px; border: 1px solid va
 .nei { background: #c6c6c6; border: 2px solid #555; border-radius: 3px; padding: 8px; font: 12px Consolas, monospace; color: #222; }
 .nei .slot { display: inline-block; background: #8b8b8b; color: #fff; padding: 1px 5px; margin: 2px; border-radius: 2px; }
 .nei .arrow { font-size: 18px; margin: 0 8px; }
+.nei .head { margin-top: 6px; font-weight: 600; }
+.nei .line { margin-top: 2px; }
+.nei .under { margin-left: 14px; }
+.nei .slot.gone { opacity: .55; }
 .ac { position: absolute; top: 100%; left: 0; z-index: 10; background: var(--field); border: 1px solid var(--teal); border-radius: 3px; box-shadow: 0 3px 10px var(--shadow); min-width: 260px; max-height: 220px; overflow: auto; }
 .ac div { padding: 2px 8px; font: 12px Consolas, monospace; cursor: pointer; display: flex; justify-content: space-between; gap: 12px; }
 .ac div.on { background: var(--tealsoft); }
@@ -590,7 +594,16 @@ const MSG = {
   compMissing: ['⚠ この部品は構造体に無い', '⚠ No such component in the structure'], noComponents: ['この機械に Tier 部品は無い', 'This machine has no tier components'],
   // nei and recipe
   neiCatalyst: ['（触媒）', ' (catalyst)'], neiChance: ['成功率 {0}', 'success {0}'], neiBonus: ['{0} の確率で {1}', '{1} at chance {0}'], neiDraw: ['抽選: {0}', 'draw: {0}'],
-  neiTitle: ['NEI での見え方（だいたい）', 'Roughly how NEI shows it'], neiWork: ['作業量 {0}', 'work {0}'],
+  neiTitle: ['NEI での見え方（だいたい）', 'Roughly how NEI shows it'], neiWork: ['作業量: {0}', 'Duration: {0}'],
+  neiWorkExpr: ['作業量: {0} （マシンによって変わります）', 'Duration: {0} (depends on the machine)'], neiTiers: ['要求されるTier:', 'Required Tiers:'],
+  neiCell: ['マス {0}', 'Cell {0}'], neiConsumed: ['消費する', 'Consumed'], neiKept: ['消費しない', 'Not consumed'], neiBecomes: ['{0} に変わる', 'Becomes {0}'],
+  neiStructIn: ['マス {1} に構造 {0} が要る', 'Needs structure {0} at cell {1}'], neiStructOut: ['マス {1} に構造 {0} を建てる', 'Builds structure {0} at cell {1}'],
+  neiOptional: ['（任意）', '(optional)'], neiConds: ['条件:', 'Conditions:'], neiExtras: ['追加の効果:', 'Extras:'],
+  neiDChance: ['成功率 {0}（外れると何も出ない）', 'Succeeds {0} of the time; a miss produces nothing'],
+  neiDBonus: ['{0} の確率で次を追加で出力する:', '{0} chance of these extra outputs:'],
+  neiDWeighted: ['次から重みに従って {0} 個選ぶ（重み {1}）:', 'Picks {0} of these by weight ({1}):'],
+  neiDOther: ['{0}（エディタでは文面を出せない）', '{0} (the editor cannot word this one)'],
+  cAndJoin: [' かつ ', ' and '], cOrJoin: [' または ', ' or '], cNotPre: ['否定 ', 'not '],
   capturedTitle: ['キャプチャで作ったファイル', 'A captured file'],
   capturedBody: ['ゲームの /dmb recipe save はこのファイル全体を書き直す．条件や式を足すなら，手書きのファイルへ移してから直す．', '/dmb recipe save in game rewrites this whole file. To add conditions or expressions, move the recipe to a hand-written file first.'],
   moveTo: ['手書きファイル {0} へ移す', 'Move to the hand-written file {0}'],
@@ -1716,30 +1729,61 @@ function tiersCard(r, group) {
   return card;
 }
 
+// Numbers as NEI prints them: a constant without a trailing .0, otherwise the expression as written.
+function neiPlain(v) { const r = Math.round(v * 1000) / 1000; return String(r); }
+function neiPercent(v) { return typeof v === 'number' ? neiPlain(v * 100) + '%' : String(v); }
+function neiNumber(v) { return typeof v === 'number' ? neiPlain(v) : String(v ?? 1); }
+function condText(c) {
+  const k = condKind(c);
+  if (k === 'expression') return c.expression;
+  if (k === 'weather') return 'weather ' + c.weather;
+  if (k === 'dimension') return 'dimension ' + c.dimension;
+  if (k === 'block') return 'block ' + idLabel(String(c.block));
+  if (k === 'biome') {
+    const parts = [].concat(c.biome ?? [], c.biomes ?? [], c.tag ?? [], c.tags ?? []).map(String);
+    if (c.minTemp != null || c.maxTemp != null) parts.push(`temp[${c.minTemp ?? ''}, ${c.maxTemp ?? ''}]`);
+    if (c.minHumid != null || c.maxHumid != null) parts.push(`humid[${c.minHumid ?? ''}, ${c.maxHumid ?? ''}]`);
+    return 'biome ' + parts.join(' ');
+  }
+  if (k === 'not') return t('cNotPre') + '(' + condText(c.not) + ')';
+  if (k === 'and' || k === 'or') return [].concat(c[k]).map(x => '(' + condText(x) + ')').join(t(k === 'and' ? 'cAndJoin' : 'cOrJoin'));
+  if (LOGIC.includes(k)) return k + '(' + [].concat(c[k]).map(condText).join(', ') + ')';
+  return JSON.stringify(c);
+}
+function idLabel(id) { return (id && idName(id)) || String(id || '?').replace(/^minecraft:/, ''); }
 function neiCard(r) {
-  const label = o => {
+  const label = (o, dir) => {
     const ty = ioType(o);
     const amt = o.amount != null ? ` ×${o.amount}` : '';
     const pt = o.perTick === true ? '/t' : typeof o.perTick === 'number' ? `/${o.perTick}t` : '';
+    const opt = o.optional ? t('neiOptional') : '';
     if (ty === 'energy') return `⚡ ${o.energy}${pt}`;
     if (ty === 'mana') return `✦ ${o.mana}${pt}`;
-    if (ty === 'symbol') return `▣ ${o.symbol}${o.block ? '→' + o.block : ''}`;
-    if (ty === 'structure') return `▦ ${o.pattern}`;
-    const name = String(o[ty] ?? '').replace(/^minecraft:/, '');
-    return `${name || '?'}${amt}${pt}${o.consume === false ? t('neiCatalyst') : ''}`;
+    if (ty === 'symbol') return `▣ ${t('neiCell', o.symbol)} ${dir === 'in' ? t(o.consume === false ? 'neiKept' : 'neiConsumed') : o.block ? t('neiBecomes', idLabel(o.block)) : ''}${opt}`;
+    if (ty === 'structure') return '▦ ' + t(dir === 'in' ? 'neiStructIn' : 'neiStructOut', o.pattern || '?', o.symbol || 'Q') + opt;
+    const v = String(o[ty] ?? '');
+    const name = ty === 'item' || ty === 'block' ? idLabel(v) : ty === 'ore' ? 'ore:' + v : v.replace(/^minecraft:/, '') || '?';
+    return `${name}${amt}${pt}${o.consume === false ? t('neiCatalyst') : ''}${opt}`;
   };
-  const extra = [];
+  const slots = (list, dir = 'out') => (list || []).map(o => h('span', { class: 'slot', title: JSON.stringify(o) }, label(o, dir)));
+  const extras = [];
   for (const d of r.decorators || []) {
     const k = decoKind(d);
-    if (k === 'chance') extra.push(t('neiChance', d.chance));
-    if (k === 'bonus') { const b = d.bonus || d; extra.push(t('neiBonus', b.chance, (b.outputs || []).map(label).join(', '))); }
-    if (k === 'weighted_random') extra.push(t('neiDraw', (d.outputs || []).map(o => `${label(o)} (${o.weight ?? 1})`).join(' / ')));
+    if (k === 'chance') extras.push(h('div', { class: 'line' }, t('neiDChance', neiPercent(d.chance))));
+    else if (k === 'bonus') { const b = d.bonus || d; extras.push(h('div', { class: 'line' }, t('neiDBonus', neiPercent(b.chance))), h('div', { class: 'under' }, slots(b.outputs))); }
+    else if (k === 'weighted_random') {
+      const outs = d.outputs || [];
+      extras.push(h('div', { class: 'line' }, t('neiDWeighted', neiNumber(d.rolls ?? 1), outs.map(o => neiNumber(o.weight ?? 1)).join(' / '))), h('div', { class: 'under' }, slots(outs)));
+    } else extras.push(h('div', { class: 'line' }, t('neiDOther', d.type || Object.keys(d)[0] || '?')));
   }
+  const conds = r.conditions == null ? [] : [].concat(r.conditions);
+  const dur = r.duration;
   return h('section', { class: 'card' }, h('h2', null, t('neiTitle')),
-    h('div', { class: 'nei' }, (r.inputs || []).map(o => h('span', { class: 'slot' }, label(o))), h('span', { class: 'arrow' }, '➜'),
-      (r.outputs || []).map(o => h('span', { class: 'slot' }, label(o))),
-      h('div', { style: 'margin-top:4px' }, t('neiWork', r.duration ?? '?'), r.tiers ? `　Tier ${JSON.stringify(r.tiers)}` : ''),
-      extra.map(e => h('div', null, e))));
+    h('div', { class: 'nei' }, slots(r.inputs, 'in'), h('span', { class: 'arrow' }, '➜'), slots(r.outputs),
+      h('div', { class: 'line' }, typeof dur === 'string' && !/^\d+$/.test(dur) ? t('neiWorkExpr', dur) : t('neiWork', dur ?? '?')),
+      r.tiers ? h('div', null, h('div', { class: 'head' }, t('neiTiers')), Object.entries(r.tiers).map(([c, v]) => h('div', { class: 'line under' }, `${c}: Tier ${typeof v === 'object' ? JSON.stringify(v) : v}`))) : null,
+      conds.length ? h('div', null, h('div', { class: 'head' }, t('neiConds')), conds.map(c => h('div', { class: 'line under' }, condText(c)))) : null,
+      extras.length ? h('div', null, h('div', { class: 'head' }, t('neiExtras')), extras) : null));
 }
 
 function renderRecipe(ed, f, r) {
