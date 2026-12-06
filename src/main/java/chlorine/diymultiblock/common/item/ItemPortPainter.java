@@ -87,6 +87,16 @@ public class ItemPortPainter extends ItemDMB implements IGuiHolder<PlayerInvento
         return true;
     }
 
+    /**
+     * Ends a block click on the client. Without this a block whose activation answers false (a redstone port, an IC2
+     * cable) lets the click fall through to {@link #onItemRightClick}, and the colour grid opens on top of the paint.
+     */
+    @Override
+    public boolean onItemUse(ItemStack stack, EntityPlayer player, World world, int x, int y, int z, int side,
+        float hitX, float hitY, float hitZ) {
+        return true;
+    }
+
     @Override
     public ItemStack onItemRightClick(ItemStack stack, World world, EntityPlayer player) {
         if (world.isRemote) return stack;
