@@ -26,8 +26,10 @@ import com.cleanroommc.modularui.widgets.ButtonWidget;
 
 import chlorine.diymultiblock.Reference;
 import chlorine.diymultiblock.api.modular.PortColor;
+import chlorine.diymultiblock.common.integration.AE2Painting;
 import chlorine.diymultiblock.core.item.ItemDMB;
 import chlorine.diymultiblock.util.LangHelpers;
+import chlorine.diymultiblock.util.Mods;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 
@@ -81,9 +83,15 @@ public class ItemPortPainter extends ItemDMB implements IGuiHolder<PlayerInvento
         // The client must answer false: PlayerControllerMP sends the click to the server only after
         // onItemUseFirst returns false, and the server is where the block is painted.
         if (world.isRemote) return false;
+        ForgeDirection face = ForgeDirection.getOrientation(side);
+        int colour = paintIndex(stack, player.isSneaking());
+        // AE2's Color Applicator also asks the tile first and the block second.
+        if (Mods.AppliedEnergistics2.isLoaded()
+            && AE2Painting.recolour(world.getTileEntity(x, y, z), face, colour, player)) {
+            return true;
+        }
         Block block = world.getBlock(x, y, z);
-        block
-            .recolourBlock(world, x, y, z, ForgeDirection.getOrientation(side), paintIndex(stack, player.isSneaking()));
+        block.recolourBlock(world, x, y, z, face, colour);
         return true;
     }
 
