@@ -26,8 +26,8 @@ public class CommandModularReload extends ModCommand {
     @Override
     public int run(CommandContext<ICommandSender> context) {
         ICommandSender sender = context.getSource();
-        sender
-            .addChatMessage(new ChatComponentText(EnumChatFormatting.YELLOW + "[DIYMultiblock] Reloading modular..."));
+        sender.addChatMessage(
+            new ChatComponentText(EnumChatFormatting.YELLOW + "[DIY Multiblock!] Reloading modular..."));
 
         MachineryModule machineryModule = DIYMultiblock.machinery;
         if (machineryModule == null) {
@@ -45,7 +45,7 @@ public class CommandModularReload extends ModCommand {
 
         if (LoadErrorReport.total() == 0) {
             sender.addChatMessage(
-                new ChatComponentText(EnumChatFormatting.GREEN + "[DIYMultiblock] Modular reload completed!"));
+                new ChatComponentText(EnumChatFormatting.GREEN + "[DIY Multiblock!] Modular reload completed!"));
         }
         return Command.SINGLE_SUCCESS;
     }

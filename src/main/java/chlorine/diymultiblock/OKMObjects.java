@@ -1,7 +1,7 @@
 package chlorine.diymultiblock;
 
 /**
- * Registry-name definitions for OK Modular's blocks, under the diymultiblock: domain.
+ * Registry-name definitions for DIY Multiblock!'s blocks, under the diymultiblock: domain.
  */
 public enum OKMObjects {
 

@@ -1,4 +1,4 @@
-itemGroup.diymultiblock=DIYMultiblock
+itemGroup.diymultiblock=DIY Multiblock!
 gui.energy_mode.rf=RF
 gui.energy_mode.eu=EU
 gui.sort_inventory=インベントリをソート
@@ -224,12 +224,12 @@ material.perfect=パーフェクト
 # --- Wrench / Structure Wand ---
 item.wrench.name=レンチ
 item.structure_wand.name=ストラクチャーワンド
-chat.diymultiblock.wand.pos1_set=[DIYMultiblock] 位置1を設定: (%d, %d, %d)
-chat.diymultiblock.wand.pos2_set=[DIYMultiblock] 位置2を設定: (%d, %d, %d)
-chat.diymultiblock.wand.scan_ready=[DIYMultiblock] スキャン準備完了! (%d ブロック)
-chat.diymultiblock.wand.cleared=[DIYMultiblock] 全ての位置設定をリセット
-chat.diymultiblock.wand.set_pos1_first=[DIYMultiblock] まず位置1を設定してください! (ブロックを右クリック)
-chat.diymultiblock.wand.area_too_large=[DIYMultiblock] 範囲が広すぎます! 最大 %s ブロック, 現在 %s
+chat.diymultiblock.wand.pos1_set=[DIY Multiblock!] 位置1を設定: (%d, %d, %d)
+chat.diymultiblock.wand.pos2_set=[DIY Multiblock!] 位置2を設定: (%d, %d, %d)
+chat.diymultiblock.wand.scan_ready=[DIY Multiblock!] スキャン準備完了! (%d ブロック)
+chat.diymultiblock.wand.cleared=[DIY Multiblock!] 全ての位置設定をリセット
+chat.diymultiblock.wand.set_pos1_first=[DIY Multiblock!] まず位置1を設定してください! (ブロックを右クリック)
+chat.diymultiblock.wand.area_too_large=[DIY Multiblock!] 範囲が広すぎます! 最大 %s ブロック, 現在 %s
 chat.diymultiblock.wand.use_save_command=保存コマンド: /diymultiblock wand save <名前>
 chat.diymultiblock.wand.shift_right=Shift+右クリックで位置2を設定
 tooltip.diymultiblock.wand.right_click=右クリック: 位置1を設定

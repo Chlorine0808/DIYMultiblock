@@ -1,6 +1,6 @@
 # 式パーサー 変数・関数リファレンス
 
-OKModular の式パーサー（`ExpressionParser`）で使える変数と関数をまとめたリファレンスです。
+DIY Multiblock! の式パーサー（`ExpressionParser`）で使える変数と関数をまとめたリファレンスです。
 式は、JSON レシピの `amount` フィールド、条件の `expression`、構造体の性能係数などに書けます。
 
 ## 関連ドキュメント

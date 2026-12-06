@@ -46,7 +46,7 @@ import org.junit.jupiter.api.io.TempDir;
  *
  * Returning the errors keeps the loader's failure paths testable without a running
  * game. When this was written, the collector forwarded to OKCore's `JsonErrorCollector`,
- * which threw outside the game; OK Modular no longer depends on OKCore.
+ * which threw outside the game; DIY Multiblock! no longer depends on OKCore.
  *
  * 溜めて呼び出し側に渡す形は `StructureValidationVisitor` が既に採っている形でもある。
  */

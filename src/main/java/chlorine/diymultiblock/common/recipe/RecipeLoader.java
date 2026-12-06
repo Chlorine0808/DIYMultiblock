@@ -73,7 +73,7 @@ public class RecipeLoader {
         }
 
         Logger.info("Loaded {} recipes in {} groups", recipes.size(), recipesByGroup.size());
-        ErrorsFile.write(recipesDir, "DIYMultiblock Recipe Errors", errors);
+        ErrorsFile.write(recipesDir, "DIY Multiblock! Recipe Errors", errors);
     }
 
     /** Called for each recipe the parser drops; the load writes them to recipes/errors.txt. */

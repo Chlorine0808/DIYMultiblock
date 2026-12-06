@@ -114,7 +114,7 @@ public class StructureErrorCollector {
         try (PrintWriter writer = new PrintWriter(new FileWriter(errorsFile))) {
             SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
 
-            writer.println("=== DIYMultiblock Structure Errors ===");
+            writer.println("=== DIY Multiblock! Structure Errors ===");
             writer.println("Generated: " + sdf.format(new Date()));
             writer.println("Error count: " + errors.size());
             writer.println();
@@ -174,7 +174,7 @@ public class StructureErrorCollector {
         // Header
         player.addChatMessage(
             new ChatComponentText(
-                EnumChatFormatting.RED + "[DIYMultiblock] "
+                EnumChatFormatting.RED + "[DIY Multiblock!] "
                     + EnumChatFormatting.YELLOW
                     + "Structure config has "
                     + errors.size()

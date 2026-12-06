@@ -1,4 +1,4 @@
-itemGroup.diymultiblock=DIYMultiblock
+itemGroup.diymultiblock=DIY Multiblock!
 gui.energy_mode.rf=RF
 gui.energy_mode.eu=EU
 gui.sort_inventory=Sort Inventory
@@ -226,12 +226,12 @@ material.perfect=Perfect
 # --- Wrench / Structure Wand ---
 item.wrench.name=Wrench
 item.structure_wand.name=Structure Wand
-chat.diymultiblock.wand.pos1_set=[DIYMultiblock] Position 1 set: (%d, %d, %d)
-chat.diymultiblock.wand.pos2_set=[DIYMultiblock] Position 2 set: (%d, %d, %d)
-chat.diymultiblock.wand.scan_ready=[DIYMultiblock] Scan ready! (%d blocks)
-chat.diymultiblock.wand.cleared=[DIYMultiblock] All positions cleared.
-chat.diymultiblock.wand.set_pos1_first=[DIYMultiblock] Set Position 1 first! (Right-click a block)
-chat.diymultiblock.wand.area_too_large=[DIYMultiblock] Area too large! Max %s blocks, got %s
+chat.diymultiblock.wand.pos1_set=[DIY Multiblock!] Position 1 set: (%d, %d, %d)
+chat.diymultiblock.wand.pos2_set=[DIY Multiblock!] Position 2 set: (%d, %d, %d)
+chat.diymultiblock.wand.scan_ready=[DIY Multiblock!] Scan ready! (%d blocks)
+chat.diymultiblock.wand.cleared=[DIY Multiblock!] All positions cleared.
+chat.diymultiblock.wand.set_pos1_first=[DIY Multiblock!] Set Position 1 first! (Right-click a block)
+chat.diymultiblock.wand.area_too_large=[DIY Multiblock!] Area too large! Max %s blocks, got %s
 chat.diymultiblock.wand.use_save_command=Use: /diymultiblock wand save <name>
 chat.diymultiblock.wand.shift_right=Shift+Right-click to set Position 2
 tooltip.diymultiblock.wand.right_click=Right-click: Set Position 1

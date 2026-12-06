@@ -28,9 +28,9 @@ public final class ReportHtml {
     public static String render(List<ScenarioResult> results, Annotations notes, RunInfo info) {
         StringBuilder sb = new StringBuilder();
         sb.append("<!DOCTYPE html>\n<html lang=\"ja\">\n<head>\n<meta charset=\"utf-8\">\n")
-            .append("<title>DIYMultiblock 実機テスト報告</title>\n<style>")
+            .append("<title>DIY Multiblock! 実機テスト報告</title>\n<style>")
             .append(CSS)
-            .append("</style>\n</head>\n<body>\n<h1>DIYMultiblock 実機テスト報告</h1>\n");
+            .append("</style>\n</head>\n<body>\n<h1>DIY Multiblock! 実機テスト報告</h1>\n");
         runInfo(sb, info);
         sectionTable(sb, results);
         fixes(sb, notes);

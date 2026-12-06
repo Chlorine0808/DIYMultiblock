@@ -9,7 +9,7 @@ import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 import io.netty.buffer.ByteBuf;
 
-/** A packet on OK Modular's channel. Each one writes and reads its own bytes. */
+/** A packet on DIY Multiblock!'s channel. Each one writes and reads its own bytes. */
 public abstract class PacketBase implements IMessage {
 
     /** True to run the action on the network thread instead of the main thread. */

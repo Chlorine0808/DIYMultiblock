@@ -1,10 +1,10 @@
-# OK Modular
+# DIY Multiblock!
 
 Modular multiblock machines for Minecraft 1.7.10.
 Structures and recipes are defined in JSON.
 
 Split out of [OmoshiroiKamo](https://github.com/Shigure-Ruiseki/OmoshiroiKamo).
-**OK Modular is a standalone mod — it does not require OmoshiroiKamo.**
+**DIY Multiblock! is a standalone mod — it does not require OmoshiroiKamo.**
 
 > [!CAUTION]
 > **Not a drop-in replacement for OmoshiroiKamo's machinery module.**
@@ -37,7 +37,7 @@ They are there to be read, changed or deleted.
 
 - A directory that already exists is left alone, so a deleted example stays deleted. Delete the directory to get its examples back.
 - The Assembler's own blocks (controller, plain casing, item ports, energy port) and the wrench are made at a crafting table. Every other casing and port is made in the Assembler.
-- The machines run on RF from another mod; OK Modular adds no generator.
+- The machines run on RF from another mod; DIY Multiblock! adds no generator.
 
 ## Documentation
 
@@ -83,13 +83,13 @@ LGPL-3.0. Some code is adapted from [OKCore](https://github.com/Shigure-Ruiseki/
 
 ---
 
-# OK Modular（日本語）
+# DIY Multiblock!（日本語）
 
 Minecraft 1.7.10 用のモジュラーマルチブロック機械 mod である。
 機械の構造とレシピを JSON で定義して、新しいマルチブロック機械を追加できる。
 
 [OmoshiroiKamo](https://github.com/Shigure-Ruiseki/OmoshiroiKamo) の machinery モジュールを分離したものである。
-**OK Modular は単体で動き、OmoshiroiKamo を必要としない。**
+**DIY Multiblock! は単体で動き、OmoshiroiKamo を必要としない。**
 
 > [!CAUTION]
 > **OmoshiroiKamo の machinery モジュールとそのまま入れ替えることはできない。**
@@ -117,12 +117,12 @@ config/diymultiblock/
 
 ### お手本の機械
 
-OK Modular は初回起動時に、`structures/`、`recipes/`、`structure_io/` のうちまだ無いディレクトリを作り、お手本の機械 6 台（Assembler、Metal Former、Pressurized Crusher、Ore Transformer、Phased Alloy Forge、Spatial Shifter）を書き出す。
+DIY Multiblock! は初回起動時に、`structures/`、`recipes/`、`structure_io/` のうちまだ無いディレクトリを作り、お手本の機械 6 台（Assembler、Metal Former、Pressurized Crusher、Ore Transformer、Phased Alloy Forge、Spatial Shifter）を書き出す。
 お手本は読むためのもので、書き換えても消してもよい。
 
 - 既にあるディレクトリには書き出さないので、消したお手本は戻らない。戻すには、そのディレクトリごと消す
 - クラフト台で作れるのは、Assembler 自身の部品（コントローラ、Plain ケーシング、アイテムポート、エネルギーポート）と Wrench だけである。ほかのケーシングとポートは Assembler で作る
-- 機械は他 mod の RF で動く。OK Modular は発電機を追加しない
+- 機械は他 mod の RF で動く。DIY Multiblock! は発電機を追加しない
 
 ## ドキュメント
 

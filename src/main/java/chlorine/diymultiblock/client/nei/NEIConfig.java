@@ -31,7 +31,7 @@ import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 import cpw.mods.fml.common.registry.GameRegistry;
 
 /**
- * NEI configuration for OK Modular.
+ * NEI configuration for DIY Multiblock!.
  */
 public class NEIConfig implements IConfigureNEI {
 

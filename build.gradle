@@ -74,7 +74,7 @@ tasks.register('prepareSelftest') {
             'spawn-npcs=false',
             'generate-structures=false',
             'view-distance=4',
-            'motd=OKModular selftest',
+            'motd=DIY Multiblock! selftest',
         ].join('\n') + '\n', 'UTF-8')
     }
 }

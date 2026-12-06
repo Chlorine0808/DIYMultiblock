@@ -2,7 +2,7 @@ package chlorine.diymultiblock.util;
 
 import cpw.mods.fml.common.Loader;
 
-/** Optional mods OK Modular talks to. The modids are the ones OKCore used. */
+/** Optional mods DIY Multiblock! talks to. The modids are the ones OKCore used. */
 public enum Mods {
 
     AE2FluidCrafting("ae2fc"),

@@ -44,7 +44,7 @@ public final class LoadErrorReport {
         if (lines.isEmpty()) return;
         sender.addChatMessage(
             new ChatComponentText(
-                EnumChatFormatting.RED + "[DIYMultiblock] "
+                EnumChatFormatting.RED + "[DIY Multiblock!] "
                     + EnumChatFormatting.YELLOW
                     + total()
                     + " load error(s). Check:"));

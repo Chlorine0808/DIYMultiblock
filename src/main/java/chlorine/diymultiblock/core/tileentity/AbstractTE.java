@@ -26,7 +26,7 @@ import mcp.mobius.waila.api.IWailaConfigHandler;
 import mcp.mobius.waila.api.IWailaDataAccessor;
 
 /**
- * Base class for tile entities in OK Modular.
+ * Base class for tile entities in DIY Multiblock!.
  * <p>
  * Provides common functionality such as:
  * <ul>

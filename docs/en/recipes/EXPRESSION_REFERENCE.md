@@ -1,6 +1,6 @@
 # Expression Parser Variable & Function Reference
 
-A comprehensive reference for variables, functions, and advanced queries available in OKModular's `ExpressionParser`.
+A comprehensive reference for variables, functions, and advanced queries available in DIY Multiblock!'s `ExpressionParser`.
 These can be used in the `amount` field of JSON recipes, the `expression` key in `Condition` objects, and machine property configurations.
 
 ## Related Documentation
