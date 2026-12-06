@@ -150,6 +150,8 @@ table.paint td, .palette .sw, .map .sym { color: #222; }
   <button id="b-sample" data-t="sample"></button>
   <span class="sp"></span>
   <span class="note" id="dir-note"></span>
+  <button id="b-undo" data-t-title="undoTip">↶</button>
+  <button id="b-redo" data-t-title="redoTip">↷</button>
   <button id="b-saveall" data-t="saveAll"></button>
   <select id="s-lang" data-t-title="langTip"><option value="ja">日本語</option><option value="en">English</option></select>
   <button id="b-theme" data-t-title="themeTip">◐</button>
@@ -641,6 +643,7 @@ const MSG = {
   pWildcardWeight: ['記号 {0}: weights に :* は書けない（ロードエラー）', 'Symbol {0}: :* is not allowed in weights (load error)'],
   pRowCount: ['層ごとの行数がそろっていない（行の順がずれる）', 'Layers differ in row count (rows shift)'], pShapeSymbol: ['shape の記号 {0} にマッピングが無い', 'Shape symbol {0} has no mapping'],
   pPatternRandom: ['確率・重みを持つので structure 入力には使えない', 'Has chance or weights, so it cannot be a structure input'],
+  undoTip: ['元に戻す（Ctrl+Z）', 'Undo (Ctrl+Z)'], redoTip: ['やり直す（Ctrl+Y）', 'Redo (Ctrl+Y)'], nothingToUndo: ['戻す操作が無い', 'Nothing to undo'], nothingToRedo: ['やり直す操作が無い', 'Nothing to redo'],
   savedN: ['{0} ファイル保存した．ゲームで /dmb reload', 'Saved {0} files. Run /dmb reload in game'],
 };
 
@@ -682,6 +685,7 @@ function curObj() {
 }
 function changed(opt = {}) {
   const f = curFile(); if (f) f.dirty = true;
+  scheduleStep();
   renderTree(); renderPreview(); renderProblems();
   if (opt.editor) renderEditor();
 }
@@ -1858,6 +1862,49 @@ async function watchLoadErrors(since) {
   watchLoadErrors.n = tries; step();
 }
 
+// ---------------------------------------------------------------- undo and redo
+// History from the Pharmakeia map editor: undo and redo over snapshots, keeping the newest limit steps.
+class History {
+  constructor(limit = 500) { this.limit = limit; this.past = []; this.future = []; }
+  record(snapshot) { this.past.push(snapshot); if (this.past.length > this.limit) this.past.shift(); this.future = []; }
+  undo(current) { if (this.past.length === 0) return null; this.future.push(current); return this.past.pop(); }
+  redo(current) { if (this.future.length === 0) return null; this.past.push(current); return this.future.pop(); }
+}
+// A snapshot is { path -> file JSON } for every file. Edits within a quiet gap of 600 ms make one step,
+// so typing a word is undone at once. Unchanged files share their string with the previous snapshot.
+const HIST = { history: new History(200), current: new Map(), timer: 0 };
+function fileSnap(f) { return JSON.stringify({ kind: f.kind, data: f.data, single: f.single, form: f.form, wrapper: f.wrapper, captured: f.captured }); }
+function takeSnapshot() {
+  const m = new Map();
+  for (const f of S.files) { const snap = fileSnap(f); const old = HIST.current.get(f.path); m.set(f.path, old === snap ? old : snap); }
+  return m;
+}
+function sameSnapshot(a, b) { if (a.size !== b.size) return false; for (const [k, v] of a) if (b.get(k) !== v) return false; return true; }
+function resetHistory() { clearTimeout(HIST.timer); HIST.history = new History(200); HIST.current = takeSnapshot(); }
+function flushStep() {
+  clearTimeout(HIST.timer); HIST.timer = 0;
+  const now = takeSnapshot();
+  if (!sameSnapshot(now, HIST.current)) { HIST.history.record(HIST.current); HIST.current = now; }
+}
+function scheduleStep() { clearTimeout(HIST.timer); HIST.timer = setTimeout(flushStep, 600); }
+function applySnapshot(m) {
+  const keepPath = curFile() && curFile().path, keepI = S.sel && S.sel.i;
+  const old = new Map(S.files.map(f => [f.path, f]));
+  S.files = [...m].map(([path, snap]) => {
+    const v = JSON.parse(snap), f = old.get(path) || { path, orig: null };
+    Object.assign(f, { kind: v.kind, data: v.data, single: v.single, form: v.form, wrapper: v.wrapper, captured: v.captured });
+    f.dirty = fileText(f) !== f.orig;
+    return f;
+  });
+  const fi = S.files.findIndex(f => f.path === keepPath);
+  S.sel = fi >= 0 ? { fi, i: Math.max(0, Math.min(keepI, (S.files[fi].kind === 'recipe' ? S.files[fi].data.recipes : S.files[fi].data).length - 1)) } : null;
+  if (S.sel && !curObj()) S.sel = null;
+  HIST.current = m;
+  renderAll();
+}
+function undo() { flushStep(); const m = HIST.history.undo(HIST.current); if (m) applySnapshot(m); else toast(t('nothingToUndo')); }
+function redo() { flushStep(); const m = HIST.history.redo(HIST.current); if (m) applySnapshot(m); else toast(t('nothingToRedo')); }
+
 // ---------------------------------------------------------------- diff before saving
 // Line diff by longest common subsequence after trimming the common head and tail. [{ op: ' ' | '+' | '-', text }]
 function lineDiff(a, b) {
@@ -1925,7 +1972,7 @@ function renderPreview() {
   $('#pv').textContent = !f ? '' : mode === 'file' ? fileText(f) : JSON.stringify(curObj(), null, 2);
   $('#b-save').disabled = !f || !S.root;
 }
-function renderAll() { renderTree(); renderEditor(); renderPreview(); renderProblems(); if (S.tab === 'cook') renderCook(); if (S.tab === 'dict') renderDict(); }
+function renderAll() { scheduleStep(); renderTree(); renderEditor(); renderPreview(); renderProblems(); if (S.tab === 'cook') renderCook(); if (S.tab === 'dict') renderDict(); }
 
 function addFile(path, json, handle) {
   const captured = /(^|\/)captured\//.test(path);
@@ -1999,7 +2046,7 @@ async function readFolder() {
   S.dirNote = () => t('editing', root.name, n) + '　' + regNote(); showDirNote();
   if (keepSel) { const fi = S.files.findIndex(x => x.path === keepSel.path); S.sel = fi >= 0 ? { fi, i: Math.min(keepSel.i, (S.files[fi].kind === 'recipe' ? S.files[fi].data.recipes : S.files[fi].data).length - 1) } : null; }
   else S.sel = null;
-  refreshLists(); renderAll();
+  resetHistory(); refreshLists(); renderAll();
   toast(bad.length ? t('unreadable', bad.join(', ')) : t('readN', n));
 }
 // ----- folder memory (as in the Pharmakeia map editor): the picked handle is kept in IndexedDB.
@@ -2163,7 +2210,7 @@ async function readFolderFiles(fileList) {
   S.files.sort((a, b) => a.path.localeCompare(b.path));
   S.readOnlyName = top || t('folderAnon');
   S.dirNote = () => t('readRO', S.readOnlyName, n) + '　' + regNote(); showDirNote();
-  S.sel = null; refreshLists(); renderAll();
+  S.sel = null; resetHistory(); refreshLists(); renderAll();
   toast(bad.length ? t('unreadable', bad.join(', ')) : t('readN', n));
 }
 // A store-only zip, so the changed files can be unpacked over config/diymultiblock in one go.
@@ -2249,7 +2296,7 @@ function loadSample() {
     { name: 'altar_core', anchor: 'Q', mappings: { S: 'minecraft:stone', G: 'minecraft:gold_block:0' }, layers: [['SSS', 'SQS', 'SSS'], ['G G', '   ', 'G G']] },
     { name: 'ore_vein', shape: { type: 'sphere', radius: 3, symbol: 'X' }, mappings: { X: { chance: '1 - sqrt(cell_x^2 + cell_y^2 + cell_z^2) / 3', weights: { 'minecraft:iron_ore': 8, 'minecraft:gold_ore': 2 } } } }] });
   S.sel = { fi: 1, i: 0 }; S.layer = 1;
-  refreshLists(); renderAll();
+  resetHistory(); refreshLists(); renderAll();
 }
 
 // ---------------------------------------------------------------- theme and language
@@ -2276,6 +2323,15 @@ $('#s-lang').onchange = e => { LANG = e.target.value; localStorage.setItem('dmb-
 
 // ---------------------------------------------------------------- wiring
 $('#b-open').onclick = openFolder;
+$('#b-undo').onclick = undo;
+$('#b-redo').onclick = redo;
+// Inside text fields the browser's own undo applies; elsewhere these undo the editor's steps.
+window.addEventListener('keydown', e => {
+  if (!(e.ctrlKey || e.metaKey) || e.target.closest('input, textarea, select')) return;
+  const k = e.key.toLowerCase();
+  if (k === 'z' && !e.shiftKey) { e.preventDefault(); undo(); }
+  else if (k === 'y' || (k === 'z' && e.shiftKey)) { e.preventDefault(); redo(); }
+});
 $('#b-reload').onclick = readFolder;
 $('#b-sample').onclick = loadSample;
 $('#b-files').onclick = () => $('#f-json').click();
