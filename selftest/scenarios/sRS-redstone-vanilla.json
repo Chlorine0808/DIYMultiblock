@@ -53,6 +53,30 @@
     ]
   },
   {
+    "id": "sRS-color-rule",
+    "section": "RS",
+    "title": "A redstone output rule chosen by colour gives a red port its own signal while an unpainted one falls through to the next rule",
+    "source": "run/ingame_check_release.md D7 (RedstoneTester: both R ports read 0 whatever their colour); selftest/config/diymultiblock/structures/selftest_redstone_color.json copies RedstoneTester: red ports give is_running * 15, the rest min(15, floor(heat * 16 / 100)), heat +5 every 20 ticks while running. R ports at [-1, 1, 0] and [1, 1, 0]",
+    "machine": { "structure": "selftest_redstone_color" },
+    "inputs": [ { "item": "minecraft:cobblestone", "amount": 8 } ],
+    "ticks": 110,
+    "steps": [
+      { "at": 3, "action": "paint", "pos": [-1, 1, 0], "color": "red" },
+      { "at": 30, "action": "recordRedstone", "pos": [-1, 1, 0], "label": "red-early" },
+      { "at": 30, "action": "recordRedstone", "pos": [1, 1, 0], "label": "plain-early" },
+      { "at": 100, "action": "recordRedstone", "pos": [-1, 1, 0], "label": "red-late" },
+      { "at": 100, "action": "recordRedstone", "pos": [1, 1, 0], "label": "plain-late" }
+    ],
+    "expect": [
+      { "kind": "formed", "value": true },
+      { "kind": "recipeStarted", "value": true, "from": 5, "to": 100 },
+      { "kind": "nbtValue", "label": "red-early", "key": "weak", "value": 15 },
+      { "kind": "nbtValue", "label": "plain-early", "key": "weak", "value": 0 },
+      { "kind": "nbtValue", "label": "red-late", "key": "weak", "value": 15 },
+      { "kind": "nbtValue", "label": "plain-late", "key": "weak", "min": 2, "max": 5 }
+    ]
+  },
+  {
     "id": "sRS-strong-through-block",
     "section": "RS",
     "title": "A strong port signal powers the solid block it touches, so dust on that block reads the full strength",

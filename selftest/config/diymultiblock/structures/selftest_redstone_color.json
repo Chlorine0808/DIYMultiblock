@@ -1,0 +1,37 @@
+[
+  {
+    "name": "selftest_redstone_color",
+    "displayName": "Selftest Redstone by colour",
+    "recipeGroup": ["SelftestRedstoneColor"],
+    "layers": [
+      { "name": "top",    "rows": ["A B", "   ", "R R"] },
+      { "name": "middle", "rows": ["CCC", "C C", "IQO"] },
+      { "name": "bottom", "rows": ["CCC", "CCC", "CCC"] }
+    ],
+    "mappings": {
+      "C": "diymultiblock:casing_plain:0",
+      "I": { "blocks": ["diymultiblock:item_input:0"] },
+      "O": { "blocks": ["diymultiblock:item_output:0"] },
+      "A": { "block": "diymultiblock:redstone_output:0", "index": 1 },
+      "B": { "block": "diymultiblock:redstone_output:0", "index": 2 },
+      "R": { "blocks": ["diymultiblock:redstone_output:0"] }
+    },
+    "requirements": [
+      { "type": "itemInput", "min": 1 },
+      { "type": "itemOutput", "min": 1 },
+      { "type": "redstoneOutput", "min": 1 }
+    ],
+    "variables": { "t": 0, "heat": 0 },
+    "periodic": [
+      { "interval": 10, "actions": ["var('t') += 1"] },
+      { "interval": 20, "actions": ["var('heat') = max(0, var('heat') + (is_running ? 5 : -2))"] }
+    ],
+    "conditions": [ { "expression": "var('heat') < 100" } ],
+    "redstoneOutputs": [
+      { "signal": "var('t') % 16", "index": 1 },
+      { "signal": "15", "index": 2, "strong": true },
+      { "signal": "is_running * 15", "color": "red" },
+      { "signal": "min(15, floor(var('heat') * 16 / 100))" }
+    ]
+  }
+]

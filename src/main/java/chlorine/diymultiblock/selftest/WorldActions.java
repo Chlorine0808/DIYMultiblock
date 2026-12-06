@@ -1,5 +1,6 @@
 package chlorine.diymultiblock.selftest;
 
+import java.util.Locale;
 import java.util.UUID;
 
 import net.minecraft.block.Block;
@@ -7,11 +8,13 @@ import net.minecraft.world.WorldServer;
 import net.minecraft.world.biome.BiomeGenBase;
 import net.minecraft.world.chunk.Chunk;
 import net.minecraft.world.storage.WorldInfo;
+import net.minecraftforge.common.util.ForgeDirection;
 
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 
+import chlorine.diymultiblock.api.modular.PortColor;
 import chlorine.diymultiblock.common.command.ResourceNames;
 import chlorine.diymultiblock.common.recipe.capture.RecipeCapture;
 import chlorine.diymultiblock.common.recipe.capture.RecipeDraft;
@@ -113,8 +116,19 @@ final class WorldActions {
                 Observer.recordNbt(machine(rig, step), str(a, "label"), obs);
                 break;
             case "recordRedstone":
-                Observer.recordRedstone(machine(rig, step), str(a, "label"), obs);
+                if (a.has("pos")) {
+                    int[] p = triple(a, "pos");
+                    Observer
+                        .recordRedstone(site.world, site.x + p[0], site.y + p[1], site.z + p[2], str(a, "label"), obs);
+                } else {
+                    Observer.recordRedstone(machine(rig, step), str(a, "label"), obs);
+                }
                 break;
+            case "paint": {
+                int[] p = triple(a, "pos");
+                paint(site, p[0], p[1], p[2], str(a, "color"));
+                break;
+            }
             case "snapshot": {
                 String name = str(a, "name");
                 Region r = a.has("from") ? new Region(triple(a, "from"), triple(a, "to"))
@@ -241,6 +255,21 @@ final class WorldActions {
         }
         RecipeDraftManager.getInstance()
             .clear(CAPTURE_OWNER);
+    }
+
+    /** Paints a port as a dye or a painting tool would, through Block#recolourBlock; "none" strips it. */
+    private static void paint(TestSites.Site site, int x, int y, int z, String colorName) {
+        PortColor color = PortColor.fromName(colorName.toUpperCase(Locale.ROOT));
+        if (color == PortColor.NONE && !colorName.equalsIgnoreCase("none")) {
+            throw new IllegalArgumentException("unknown color \"" + colorName + "\"");
+        }
+        int wx = site.x + x, wy = site.y + y, wz = site.z + z;
+        // PortColor declares the dyes in wool order, so the position is the colour index.
+        int index = color == PortColor.NONE ? 16 : color.ordinal();
+        if (!site.world.getBlock(wx, wy, wz)
+            .recolourBlock(site.world, wx, wy, wz, ForgeDirection.UP, index)) {
+            throw new IllegalStateException("the block at " + x + "," + y + "," + z + " did not take " + colorName);
+        }
     }
 
     /** Types a command as the draft owner; {revision} stands for the draft's current revision. */

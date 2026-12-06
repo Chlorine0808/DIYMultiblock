@@ -31,7 +31,8 @@ public final class Step {
             "recipeSave",
             "clearInputs",
             "redstoneMode",
-            "command"));
+            "command",
+            "paint"));
 
     public final int at;
     public final String action;

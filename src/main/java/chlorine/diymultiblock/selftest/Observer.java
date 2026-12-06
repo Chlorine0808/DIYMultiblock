@@ -91,10 +91,14 @@ final class Observer {
     static void recordRedstone(MachineRig rig, String label, Observation obs) {
         int[] p = rig.firstPortCell(false, IPortType.Type.REDSTONE);
         if (p == null) throw new IllegalStateException("the machine has no redstone output port");
-        World w = rig.world();
+        recordRedstone(rig.world(), p[0], p[1], p[2], label, obs);
+    }
+
+    /** What the block at the world position gives towards its top face. */
+    static void recordRedstone(World w, int x, int y, int z, String label, Observation obs) {
         Map<String, String> values = new LinkedHashMap<>();
-        values.put("weak", Integer.toString(w.getIndirectPowerLevelTo(p[0], p[1], p[2], 1)));
-        values.put("strong", Integer.toString(w.isBlockProvidingPowerTo(p[0], p[1], p[2], 1)));
+        values.put("weak", Integer.toString(w.getIndirectPowerLevelTo(x, y, z, 1)));
+        values.put("strong", Integer.toString(w.isBlockProvidingPowerTo(x, y, z, 1)));
         obs.nbt.put(label, values);
     }
 
