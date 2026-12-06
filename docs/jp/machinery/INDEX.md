@@ -85,3 +85,10 @@ Modular Machinery モジュールの技術ドキュメントの一覧です。
 - レシピの選ばれ方
 
 対象者: Player、Modpacker
+
+## 4. OK Modular からの改名
+
+#### [OK Modular からの改名](./RENAME.md)
+以前の名前と ID、JSON に残った旧 ID の読み方、ワールドを引き継げない理由
+
+対象者: OK Modular や OmoshiroiKamo の machinery から移る人

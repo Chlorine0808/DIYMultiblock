@@ -85,3 +85,10 @@ Painting a machine's ports so that only ports of the same colour are treated as 
 - How a recipe is chosen
 
 **Audience**: Players, Modpackers
+
+## 4. Renamed from OK Modular
+
+#### [Renamed from OK Modular](./RENAME.md)
+The old names and ids, how old ids in JSON files are read, and why worlds do not carry over.
+
+**Audience**: anyone updating from OK Modular or OmoshiroiKamo's machinery

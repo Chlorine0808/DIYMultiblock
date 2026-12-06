@@ -3,7 +3,7 @@
 Modular multiblock machines for Minecraft 1.7.10.
 Structures and recipes are defined in JSON.
 
-Split out of [OmoshiroiKamo](https://github.com/Shigure-Ruiseki/OmoshiroiKamo).
+Split out of [OmoshiroiKamo](https://github.com/Shigure-Ruiseki/OmoshiroiKamo). Formerly called OK Modular.
 **DIY Multiblock! is a standalone mod — it does not require OmoshiroiKamo.**
 
 > [!CAUTION]
@@ -49,8 +49,9 @@ They are there to be read, changed or deleted.
 
 ## Migration
 
+- **From OK Modular**: this mod was renamed. Move `config/okmodular/` to `config/diymultiblock/`. See [Renamed from OK Modular](docs/en/machinery/RENAME.md).
 - **From OmoshiroiKamo's machinery**: move `config/omoshiroikamo/modular/{structures,recipes}/` and `tiers.json` into `config/diymultiblock/`.
-- Then re-domain block references inside them to `diymultiblock:`.
+- Old `okmodular:` and `omoshiroikamo:` machinery ids in those files are read as `diymultiblock:` ids, with a warning per id. Replace them to silence the warnings.
 - NBT is now reached only through `nbt(...)` / `has_nbt(...)` — dot notation and the `tile_nbt` condition were removed.
 - The world property `redstone` was renamed to `redstone_signal`. A recipe that still uses `redstone` fails to load with `Unknown variable`.
 - See [EXPRESSION_REFERENCE](docs/en/recipes/EXPRESSION_REFERENCE.md).
@@ -88,7 +89,7 @@ LGPL-3.0. Some code is adapted from [OKCore](https://github.com/Shigure-Ruiseki/
 Minecraft 1.7.10 用のモジュラーマルチブロック機械 mod である。
 機械の構造とレシピを JSON で定義して、新しいマルチブロック機械を追加できる。
 
-[OmoshiroiKamo](https://github.com/Shigure-Ruiseki/OmoshiroiKamo) の machinery モジュールを分離したものである。
+[OmoshiroiKamo](https://github.com/Shigure-Ruiseki/OmoshiroiKamo) の machinery モジュールを分離したものである。以前の名前は OK Modular である。
 **DIY Multiblock! は単体で動き、OmoshiroiKamo を必要としない。**
 
 > [!CAUTION]
@@ -134,8 +135,9 @@ DIY Multiblock! は初回起動時に、`structures/`、`recipes/`、`structure_
 
 ## 移行
 
+- OK Modular から移るときは、`config/okmodular/` を `config/diymultiblock/` へ移す。この mod は改名した。詳しくは [OK Modular からの改名](docs/jp/machinery/RENAME.md) を参照。
 - OmoshiroiKamo の machinery から移るときは、`config/omoshiroikamo/modular/{structures,recipes}/` と `tiers.json` を `config/diymultiblock/` へ移す。
-- そのうえで、ファイルの中のブロック参照を `diymultiblock:` に書き換える。
+- ファイルに残った `okmodular:` と、`omoshiroikamo:` の machinery の ID は、`diymultiblock:` の ID として読む。旧 ID ごとに警告が出るので、書き換えて消す。
 - NBT には `nbt(...)` / `has_nbt(...)` でしかアクセスできなくなった。ドット記法と `tile_nbt` 条件は削除した。
 - 世界プロパティの `redstone` は `redstone_signal` に改名した。`redstone` を書いたままのレシピは、`Unknown variable` で読み込みに失敗する。
 - 詳しくは [EXPRESSION_REFERENCE](docs/jp/recipes/EXPRESSION_REFERENCE.md) を参照。
