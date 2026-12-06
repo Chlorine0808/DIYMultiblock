@@ -33,7 +33,7 @@ import chlorine.diymultiblock.testsupport.JavaSource;
 public class DecoratorDescriptionCoverageTest {
 
     private static final String[] LANGUAGES = { "en_US", "ja_JP" };
-    private static final Pattern KEY = Pattern.compile("\"(okmodular\\.nei\\.decorator\\.[\\w.]+)\"");
+    private static final Pattern KEY = Pattern.compile("\"(diymultiblock\\.nei\\.decorator\\.[\\w.]+)\"");
     private static final String OVERRIDE = "public List<DecoratorDescription> describe()";
 
     @Test
@@ -87,7 +87,7 @@ public class DecoratorDescriptionCoverageTest {
 
     private static Map<String, String> load(String language) throws IOException {
         Map<String, String> entries = new HashMap<>();
-        Path path = Paths.get("src/main/resources/assets/okmodular/lang/" + language + ".lang");
+        Path path = Paths.get("src/main/resources/assets/diymultiblock/lang/" + language + ".lang");
         for (String line : Files.readAllLines(path, StandardCharsets.UTF_8)) {
             int split = line.indexOf('=');
             if (line.startsWith("#") || split <= 0) continue;

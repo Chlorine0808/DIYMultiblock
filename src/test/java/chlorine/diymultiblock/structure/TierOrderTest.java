@@ -18,11 +18,11 @@ class TierOrderTest {
     @Test
     void candidatesComeOutLowestTierFirst() {
         Map<String, Integer> tiers = new HashMap<>();
-        tiers.put("okmodular:casing:2", 3);
-        tiers.put("okmodular:casing:0", 1);
-        tiers.put("okmodular:casing:1", 2);
+        tiers.put("diymultiblock:casing:2", 3);
+        tiers.put("diymultiblock:casing:0", 1);
+        tiers.put("diymultiblock:casing:1", 2);
         assertEquals(
-            Arrays.asList("okmodular:casing:0", "okmodular:casing:1", "okmodular:casing:2"),
+            Arrays.asList("diymultiblock:casing:0", "diymultiblock:casing:1", "diymultiblock:casing:2"),
             BlockResolver.orderByTier(tiers));
     }
 

@@ -59,7 +59,7 @@ public final class DefaultConfigWriter {
     private DefaultConfigWriter() {}
 
     public static String resourcePath(String directory, String file) {
-        return "/assets/okmodular/defaults/" + directory + "/" + file;
+        return "/assets/diymultiblock/defaults/" + directory + "/" + file;
     }
 
     public static void writeMissing(File configDir) {

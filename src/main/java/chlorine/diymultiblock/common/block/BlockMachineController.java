@@ -110,13 +110,14 @@ public class BlockMachineController extends AbstractBlock<TEMachineController> i
     @Override
     public void registerBlockIcons(IIconRegister reg) {
         // Register all textures explicitly without calling super
-        this.baseIcon = reg.registerIcon("okmodular:modular/controller_base");
+        this.baseIcon = reg.registerIcon("diymultiblock:modular/controller_base");
         this.blockIcon = this.baseIcon; // Use baseIcon as blockIcon too
-        this.baseOverlayIcon = reg.registerIcon("okmodular:modularmachineryOverlay/overlay_machine_controller_base");
-        this.overlayIcon = reg.registerIcon("okmodular:modularmachineryOverlay/overlay_machine_controller_idle");
+        this.baseOverlayIcon = reg
+            .registerIcon("diymultiblock:modularmachineryOverlay/overlay_machine_controller_base");
+        this.overlayIcon = reg.registerIcon("diymultiblock:modularmachineryOverlay/overlay_machine_controller_idle");
         this.overlayIconActive = reg
-            .registerIcon("okmodular:modularmachineryOverlay/overlay_machine_controller_active");
-        this.sideOverlayIcon = reg.registerIcon("okmodular:modular/controller_base");
+            .registerIcon("diymultiblock:modularmachineryOverlay/overlay_machine_controller_active");
+        this.sideOverlayIcon = reg.registerIcon("diymultiblock:modular/controller_base");
     }
 
     @Override

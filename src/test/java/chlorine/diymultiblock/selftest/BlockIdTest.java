@@ -21,8 +21,8 @@ class BlockIdTest {
     @Test
     @DisplayName("3 つ目の区切りはメタ")
     void thirdPartIsMeta() {
-        BlockId id = BlockId.parse("okmodular:casing_plain:3");
-        assertEquals("okmodular:casing_plain", id.name);
+        BlockId id = BlockId.parse("diymultiblock:casing_plain:3");
+        assertEquals("diymultiblock:casing_plain", id.name);
         assertEquals(3, id.meta);
     }
 

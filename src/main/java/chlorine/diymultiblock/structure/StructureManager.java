@@ -68,7 +68,7 @@ public class StructureManager {
     }
 
     /**
-     * This mod's config root (e.g. {@code config/okmodular}).
+     * This mod's config root (e.g. {@code config/diymultiblock}).
      */
     public File getConfigDir() {
         return configDir;

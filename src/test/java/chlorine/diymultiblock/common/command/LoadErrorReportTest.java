@@ -19,7 +19,9 @@ class LoadErrorReportTest {
         List<String> lines = LoadErrorReport.lines(2, 0, "structure_io", 3);
 
         assertEquals(
-            Arrays.asList("config/okmodular/structures/errors.txt (2)", "config/okmodular/recipes/errors.txt (3)"),
+            Arrays.asList(
+                "config/diymultiblock/structures/errors.txt (2)",
+                "config/diymultiblock/recipes/errors.txt (3)"),
             lines);
     }
 
@@ -31,7 +33,7 @@ class LoadErrorReportTest {
         assertEquals(1, lines.size());
         assertTrue(
             lines.get(0)
-                .startsWith("config/okmodular/io_patterns/errors.txt"),
+                .startsWith("config/diymultiblock/io_patterns/errors.txt"),
             lines.get(0));
     }
 }

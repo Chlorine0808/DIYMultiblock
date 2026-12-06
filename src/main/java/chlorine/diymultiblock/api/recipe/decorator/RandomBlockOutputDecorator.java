@@ -192,11 +192,14 @@ public class RandomBlockOutputDecorator extends RecipeDecorator {
         String sym = String.valueOf(symbol);
         if (countExpr == null) {
             return Collections.singletonList(
-                new DecoratorDescription("okmodular.nei.decorator.random_block_output.all", sym, weights.toString()));
+                new DecoratorDescription(
+                    "diymultiblock.nei.decorator.random_block_output.all",
+                    sym,
+                    weights.toString()));
         }
         return Collections.singletonList(
             new DecoratorDescription(
-                "okmodular.nei.decorator.random_block_output",
+                "diymultiblock.nei.decorator.random_block_output",
                 sym,
                 number(countExpr),
                 weights.toString()));

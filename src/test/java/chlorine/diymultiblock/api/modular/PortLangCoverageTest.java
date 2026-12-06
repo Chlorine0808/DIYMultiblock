@@ -52,8 +52,8 @@ public class PortLangCoverageTest {
     private static Stream<Arguments> 塗ったときのメッセージ() {
         return keys(
             "",
-            new String[] { "chat.okmodular.port_color_set", "chat.okmodular.port_color_cleared",
-                "tooltip.okmodular.port_color" });
+            new String[] { "chat.diymultiblock.port_color_set", "chat.diymultiblock.port_color_cleared",
+                "tooltip.diymultiblock.port_color" });
     }
 
     @ParameterizedTest(name = "{0} / {1}")
@@ -104,7 +104,7 @@ public class PortLangCoverageTest {
     }
 
     private static Map<String, String> load(String language) throws IOException {
-        String path = "/assets/okmodular/lang/" + language + ".lang";
+        String path = "/assets/diymultiblock/lang/" + language + ".lang";
         Map<String, String> entries = new HashMap<>();
 
         try (InputStream in = PortLangCoverageTest.class.getResourceAsStream(path)) {

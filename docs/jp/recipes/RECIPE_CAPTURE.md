@@ -7,15 +7,15 @@ ID を手で打つ必要がありません。ポートに材料を入れ、コ�
 
 1. 機械を建て、**完成した状態**にします。
 2. 入力ポートに材料を、出力ポートに成果物を入れます。液体も入れられます。
-3. コントローラーを見て（5 ブロック以内）、`/okmodular recipe capture [duration] [energy] [group]` を実行します。
-4. `/okmodular recipe show` で下書きを確認します。量や所要時間を直し、要らない項目を消し、エネルギーを設定します。項目を足したいときは、ポートに入れてからもう一度キャプチャします。
-5. `/okmodular recipe save` を実行します。レシピがファイルに追記され、レシピが再読み込みされます。
+3. コントローラーを見て（5 ブロック以内）、`/diymultiblock recipe capture [duration] [energy] [group]` を実行します。
+4. `/diymultiblock recipe show` で下書きを確認します。量や所要時間を直し、要らない項目を消し、エネルギーを設定します。項目を足したいときは、ポートに入れてからもう一度キャプチャします。
+5. `/diymultiblock recipe save` を実行します。レシピがファイルに追記され、レシピが再読み込みされます。
 
 ポートの中身は**消費されません**。キャプチャは読むだけです。
 
 ## コマンド
 
-すべて `/okmodular recipe` の下にあり、権限レベル 2 が必要です。
+すべて `/diymultiblock recipe` の下にあり、権限レベル 2 が必要です。
 
 | コマンド | 内容 |
 |---|---|
@@ -74,7 +74,7 @@ NBT を持つアイテムは、タグを作り直す `nbt` の代入式付きで
 
 ## 保存先
 
-`save` は `config/okmodular/recipes/captured/<file>.json` に追記します。
+`save` は `config/diymultiblock/recipes/captured/<file>.json` に追記します。
 
 - `group` を省くと、コントローラーの最初のレシピグループになります。グループが無ければ `default` です。
 - `<file>` は、グループ名のうち `[A-Za-z0-9_.-]` 以外の文字を `_` に置き換えたものです。Windows の予約名（`con`・`nul`・`com1` など）と `.`・`..` には、頭に `_` を付けます。たとえば `Ore Crusher` は `Ore_Crusher.json` に保存されます。

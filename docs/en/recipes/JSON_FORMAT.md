@@ -1,6 +1,6 @@
 # Recipe System: JSON Format Reference
 
-Recipes are defined in `config/okmodular/recipes/*.json`. To write one from the items already in a
+Recipes are defined in `config/diymultiblock/recipes/*.json`. To write one from the items already in a
 machine's ports, see [Recipe Capture](./RECIPE_CAPTURE.md).
 
 ## Related Documentation
@@ -163,7 +163,7 @@ for worked examples see the [Expression Examples](./EXPRESSION_EXAMPLES.md).
 An item input can **match** on NBT, and an item input or output can **rewrite** it.
 
 > [!TIP]
-> `/okmodular hand` prints the held item's id, meta and NBT. Use it to see what an `nbt`
+> `/diymultiblock hand` prints the held item's id, meta and NBT. Use it to see what an `nbt`
 > expression actually wrote.
 
 ### `nbtMatch` — how strict the match is
@@ -296,7 +296,7 @@ written once as a named pattern and matched or placed as a unit.
 
 | Key | Meaning |
 |---|---|
-| `pattern` | The pattern's name, from a file in `config/okmodular/structure_io/` |
+| `pattern` | The pattern's name, from a file in `config/diymultiblock/structure_io/` |
 | `symbol` | The structure symbol whose blocks the pattern is anchored to |
 | `amount` | How many anchors must match / are written to. Default 1 |
 | `consume` | Input only. Clears the whole matched arrangement on start |

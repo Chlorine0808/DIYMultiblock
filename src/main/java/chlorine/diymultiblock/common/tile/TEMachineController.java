@@ -216,7 +216,7 @@ public class TEMachineController extends AbstractTE implements IAlignment, IGuiH
         // Check for fixed IO locks
         Map<Character, EnumIO> fixedPorts = entry.getFixedExternalPorts();
         if (fixedPorts.containsKey(foundSymbol)) {
-            player.addChatMessage(new ChatComponentTranslation("chat.okmodular.port_io_fixed"));
+            player.addChatMessage(new ChatComponentTranslation("chat.diymultiblock.port_io_fixed"));
             return true; // Cancel action but return true to prevent other interactions
         }
 
@@ -237,8 +237,8 @@ public class TEMachineController extends AbstractTE implements IAlignment, IGuiH
         }
 
         EnumIO newIo = typeMap.getOrDefault(portType, EnumIO.NONE);
-        player
-            .addChatMessage(new ChatComponentTranslation("chat.okmodular.port_io_set", portType.name(), newIo.name()));
+        player.addChatMessage(
+            new ChatComponentTranslation("chat.diymultiblock.port_io_set", portType.name(), newIo.name()));
 
         setFormed(false);
         clearStructureParts();

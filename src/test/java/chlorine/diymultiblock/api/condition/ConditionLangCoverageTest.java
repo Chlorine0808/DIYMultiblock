@@ -33,11 +33,11 @@ import org.junit.jupiter.params.provider.MethodSource;
  * このテストは一度失敗している。その理由が要点
  * ============================================
  *
- * 最初の版は期待キーを**自分で組み立てていた** — `"okmodular.condition.weather." + weather.name()`。
+ * 最初の版は期待キーを**自分で組み立てていた** — `"diymultiblock.condition.weather." + weather.name()`。
  * それは lang にあり、テストは緑になった。ところが実機に出たのは
  *
  * ```
- * conditions are not met: okmodular.condition.weather.rain
+ * conditions are not met: diymultiblock.condition.weather.rain
  * ```
  *
  * `WeatherCondition` は `weather.name().toLowerCase()` で**小文字のキー**を引いていた。
@@ -104,7 +104,7 @@ public class ConditionLangCoverageTest {
     }
 
     private static Map<String, String> load(String language) throws IOException {
-        String path = "/assets/okmodular/lang/" + language + ".lang";
+        String path = "/assets/diymultiblock/lang/" + language + ".lang";
         Map<String, String> entries = new HashMap<>();
 
         try (InputStream in = ConditionLangCoverageTest.class.getResourceAsStream(path)) {

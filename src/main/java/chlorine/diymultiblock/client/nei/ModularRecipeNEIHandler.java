@@ -451,16 +451,16 @@ public class ModularRecipeNEIHandler extends RecipeHandlerBase {
             if (!requiredTiers.isEmpty()) {
                 currentY += 4;
                 PositionedText tierHeaderText = new PositionedText(
-                    StatCollector.translateToLocal("okmodular.nei.required_tiers"),
+                    StatCollector.translateToLocal("diymultiblock.nei.required_tiers"),
                     0x444444,
                     new Rectangle(0, currentY, 166, 10));
                 allParts.add(new LayoutPartRenderer(tierHeaderText));
                 currentY += 12;
 
                 for (Map.Entry<String, Integer> entry : requiredTiers.entrySet()) {
-                    String componentName = StatCollector.translateToLocal("okmodular.component." + entry.getKey());
+                    String componentName = StatCollector.translateToLocal("diymultiblock.component." + entry.getKey());
                     String tierVal = StatCollector
-                        .translateToLocalFormatted("okmodular.nei.tier_format", entry.getValue());
+                        .translateToLocalFormatted("diymultiblock.nei.tier_format", entry.getValue());
                     String text = " - " + componentName + ": " + tierVal;
                     PositionedText tierText = new PositionedText(
                         text,
@@ -477,7 +477,7 @@ public class ModularRecipeNEIHandler extends RecipeHandlerBase {
             if (conditions != null && !conditions.isEmpty()) {
                 currentY += 4;
                 PositionedText conditionHeaderText = new PositionedText(
-                    StatCollector.translateToLocal("okmodular.nei.conditions"),
+                    StatCollector.translateToLocal("diymultiblock.nei.conditions"),
                     0x444444,
                     new Rectangle(0, currentY, 166, 10));
                 allParts.add(new LayoutPartRenderer(conditionHeaderText));
@@ -526,7 +526,7 @@ public class ModularRecipeNEIHandler extends RecipeHandlerBase {
                     if (durationExpr != null) {
                         currenttip.add(
                             EnumChatFormatting.GRAY + StatCollector
-                                .translateToLocalFormatted("okmodular.nei.duration_expression", durationExpr));
+                                .translateToLocalFormatted("diymultiblock.nei.duration_expression", durationExpr));
                     }
                 }
             }));
@@ -589,7 +589,7 @@ public class ModularRecipeNEIHandler extends RecipeHandlerBase {
                     allParts.add(
                         new LayoutPartRenderer(
                             new PositionedText(
-                                StatCollector.translateToLocal("okmodular.nei.decorators"),
+                                StatCollector.translateToLocal("diymultiblock.nei.decorators"),
                                 0x444444,
                                 new Rectangle(0, currentY, 166, 10))));
                     currentY += 12;

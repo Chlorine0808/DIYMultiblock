@@ -45,7 +45,7 @@ public class MachineryModule {
     private static List<String> cachedGroupNames = new ArrayList<>();
 
     /**
-     * This mod's config root, already resolved (e.g. {@code config/okmodular}) --
+     * This mod's config root, already resolved (e.g. {@code config/diymultiblock}) --
      * <b>not</b> Minecraft's {@code config/}. Append leaf names directly; do not prepend
      * {@link Reference#CONFIG_DIR} again.
      */

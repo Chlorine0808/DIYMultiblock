@@ -124,7 +124,7 @@ public class WailaUtils {
     public static String getSideIOTooltip(ISidedIO handler, ForgeDirection direction) {
         if (handler == null) return null;
         EnumIO io = handler.getSideIO(direction);
-        return LangHelpers.localize("tooltip.okmodular.side_io", LangHelpers.localize(io.getName()));
+        return LangHelpers.localize("tooltip.diymultiblock.side_io", LangHelpers.localize(io.getName()));
     }
 
     public static Vec3 getLocalHit(IWailaDataAccessor accessor) {

@@ -36,12 +36,13 @@ final class ResourceNames {
         }
         if (!known) {
             throw new IllegalArgumentException(
-                LangHelpers.localize("command.okmodular.recipe_unknown_name", kind, name));
+                LangHelpers.localize("command.diymultiblock.recipe_unknown_name", kind, name));
         }
     }
 
     private static IllegalArgumentException unavailable(String kind) {
-        return new IllegalArgumentException(LangHelpers.localize("command.okmodular.recipe_kind_unavailable", kind));
+        return new IllegalArgumentException(
+            LangHelpers.localize("command.diymultiblock.recipe_kind_unavailable", kind));
     }
 
     private static final class Gases {

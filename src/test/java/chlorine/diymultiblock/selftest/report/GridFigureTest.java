@@ -22,7 +22,7 @@ class GridFigureTest {
         g.set(0, 0, 0, "minecraft:stone");
         g.set(1, 0, 0, "minecraft:stone");
         g.set(2, 1, 2, "minecraft:dirt");
-        g.set(1, 2, 1, "okmodular:modular_machine_controller");
+        g.set(1, 2, 1, "diymultiblock:modular_machine_controller");
         g.mark(1, 2, 1, BlockGrid.Marker.CONTROLLER);
         g.mark(0, 0, 0, BlockGrid.Marker.ANCHOR);
         return g;
@@ -109,7 +109,7 @@ class GridFigureTest {
         String html = GridFigure.render("t", sample());
         assertTrue(html.contains("minecraft:stone"));
         assertTrue(html.contains("minecraft:dirt"));
-        assertTrue(html.contains("okmodular:modular_machine_controller"));
+        assertTrue(html.contains("diymultiblock:modular_machine_controller"));
         assertTrue(html.contains("<td class=\"n\">2</td>"));
         assertFalse(html.contains("minecraft:air"));
     }

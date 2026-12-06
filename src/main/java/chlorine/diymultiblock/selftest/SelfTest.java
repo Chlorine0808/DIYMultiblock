@@ -167,7 +167,7 @@ public final class SelfTest {
         if (repo == null) return "unknown";
         File out = null;
         try {
-            out = File.createTempFile("okmodular-selftest-git", ".txt");
+            out = File.createTempFile("diymultiblock-selftest-git", ".txt");
             List<String> cmd = new ArrayList<>();
             cmd.add("git");
             cmd.addAll(Arrays.asList(args));

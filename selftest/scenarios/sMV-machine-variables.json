@@ -3,7 +3,7 @@
     "id": "sMV-recipe-actions",
     "section": "MV",
     "title": "onStart and onComplete run once per recipe, and periodic keeps counting",
-    "source": "docs/superpowers/specs/2026-11-11-machine-variables-design.md §3.6-§3.7; selftest/config/okmodular/structures/selftest_vars.json (heat starts at 5, +1 every 10 ticks)",
+    "source": "docs/superpowers/specs/2026-11-11-machine-variables-design.md §3.6-§3.7; selftest/config/diymultiblock/structures/selftest_vars.json (heat starts at 5, +1 every 10 ticks)",
     "machine": { "structure": "selftest_vars" },
     "inputs": [ { "item": "minecraft:cobblestone", "amount": 2 } ],
     "ticks": 100,
@@ -53,7 +53,7 @@
       { "at": 29, "action": "recordNbt", "label": "formed" },
       { "at": 30, "action": "setBlock", "pos": [1, 1, 0], "block": "minecraft:air" },
       { "at": 36, "action": "recordNbt", "label": "broken" },
-      { "at": 40, "action": "setBlock", "pos": [1, 1, 0], "block": "okmodular:casing_plain:0" },
+      { "at": 40, "action": "setBlock", "pos": [1, 1, 0], "block": "diymultiblock:casing_plain:0" },
       { "at": 52, "action": "recordNbt", "label": "reformed" }
     ],
     "expect": [

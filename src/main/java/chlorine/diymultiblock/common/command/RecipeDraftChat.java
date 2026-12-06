@@ -18,7 +18,7 @@ import chlorine.diymultiblock.util.LangHelpers;
 /** Renders a {@link RecipeDraft} as chat lines with clickable edit fields. */
 final class RecipeDraftChat {
 
-    private static final String COMMAND = "/okmodular recipe ";
+    private static final String COMMAND = "/diymultiblock recipe ";
     /** Enough to choose from without overflowing a chat line. */
     private static final int MAX_ORE_NAMES = 6;
 
@@ -29,7 +29,7 @@ final class RecipeDraftChat {
         lines.add(
             new ChatComponentText(
                 EnumChatFormatting.YELLOW + LangHelpers.localize(
-                    "command.okmodular.recipe_header",
+                    "command.diymultiblock.recipe_header",
                     draft.getGroup(),
                     draft.getDuration(),
                     energyText(draft))));
@@ -42,17 +42,18 @@ final class RecipeDraftChat {
     }
 
     private static String energyText(RecipeDraft draft) {
-        if (draft.getEnergy() == 0) return LangHelpers.localize("command.okmodular.recipe_energy_none");
+        if (draft.getEnergy() == 0) return LangHelpers.localize("command.diymultiblock.recipe_energy_none");
         return LangHelpers.localize(
-            draft.isEnergyPerTick() ? "command.okmodular.recipe_energy_per_tick"
-                : "command.okmodular.recipe_energy_total",
+            draft.isEnergyPerTick() ? "command.diymultiblock.recipe_energy_per_tick"
+                : "command.diymultiblock.recipe_energy_total",
             draft.getEnergy());
     }
 
     private static IChatComponent entryLine(RecipeDraft draft, int number) {
         JsonObject entry = draft.entry(number);
         boolean output = draft.isOutput(number);
-        String side = LangHelpers.localize(output ? "command.okmodular.recipe_out" : "command.okmodular.recipe_in");
+        String side = LangHelpers
+            .localize(output ? "command.diymultiblock.recipe_out" : "command.diymultiblock.recipe_in");
         IChatComponent line = new ChatComponentText(
             EnumChatFormatting.GRAY + " "
                 + number
@@ -64,23 +65,26 @@ final class RecipeDraftChat {
                 + marks(draft, number));
         String at = COMMAND + "at " + draft.getRevision() + " ";
         line.appendSibling(
-            click("command.okmodular.recipe_click_amount", EnumChatFormatting.AQUA, at + "amount " + number + " "));
+            click("command.diymultiblock.recipe_click_amount", EnumChatFormatting.AQUA, at + "amount " + number + " "));
         if (output) {
             line.appendSibling(
                 click(
-                    "command.okmodular.recipe_click_chance",
+                    "command.diymultiblock.recipe_click_chance",
                     EnumChatFormatting.LIGHT_PURPLE,
                     at + "chance " + number + " "));
         } else {
             line.appendSibling(
-                click("command.okmodular.recipe_click_catalyst", EnumChatFormatting.GOLD, at + "catalyst " + number));
+                click(
+                    "command.diymultiblock.recipe_click_catalyst",
+                    EnumChatFormatting.GOLD,
+                    at + "catalyst " + number));
         }
         if (draft.isItem(number) && draft.getOre(number) == null) {
             line.appendSibling(
-                click("command.okmodular.recipe_click_nbt", EnumChatFormatting.GREEN, at + "nbt " + number + " "));
+                click("command.diymultiblock.recipe_click_nbt", EnumChatFormatting.GREEN, at + "nbt " + number + " "));
         }
         line.appendSibling(
-            click("command.okmodular.recipe_click_remove", EnumChatFormatting.RED, at + "remove " + number));
+            click("command.diymultiblock.recipe_click_remove", EnumChatFormatting.RED, at + "remove " + number));
         return line;
     }
 
@@ -88,8 +92,8 @@ final class RecipeDraftChat {
     private static String marks(RecipeDraft draft, int number) {
         StringBuilder marks = new StringBuilder();
         if (!draft.isOutput(number) && draft.isCatalyst(number)) {
-            marks
-                .append(" " + EnumChatFormatting.GOLD + LangHelpers.localize("command.okmodular.recipe_mark_catalyst"));
+            marks.append(
+                " " + EnumChatFormatting.GOLD + LangHelpers.localize("command.diymultiblock.recipe_mark_catalyst"));
         }
         double chance = draft.getChance(number);
         if (chance < 1) marks.append(" " + EnumChatFormatting.LIGHT_PURPLE + percent(chance));
@@ -97,13 +101,13 @@ final class RecipeDraftChat {
             if (draft.isNbtUnwritable(number)) {
                 marks.append(
                     " " + EnumChatFormatting.RED
-                        + LangHelpers.localize("command.okmodular.recipe_mark_nbt_unwritable"));
+                        + LangHelpers.localize("command.diymultiblock.recipe_mark_nbt_unwritable"));
             }
             if (!draft.getNbtMode(number)
                 .equals("ignore") || draft.hasCapturedNbt(number)) {
                 marks.append(
                     " " + EnumChatFormatting.GREEN
-                        + LangHelpers.localize("command.okmodular.recipe_mark_nbt", draft.getNbtMode(number)));
+                        + LangHelpers.localize("command.diymultiblock.recipe_mark_nbt", draft.getNbtMode(number)));
             }
         }
         return marks.toString();
@@ -120,9 +124,9 @@ final class RecipeDraftChat {
         if (draft.isOutput(number) || !draft.isItem(number)) return null;
         String at = COMMAND + "at " + draft.getRevision() + " ore " + number;
         IChatComponent line = new ChatComponentText(
-            EnumChatFormatting.GRAY + "      " + LangHelpers.localize("command.okmodular.recipe_ore_names"));
+            EnumChatFormatting.GRAY + "      " + LangHelpers.localize("command.diymultiblock.recipe_ore_names"));
         if (draft.getOre(number) != null) {
-            line.appendSibling(click("command.okmodular.recipe_click_ore_undo", EnumChatFormatting.YELLOW, at));
+            line.appendSibling(click("command.diymultiblock.recipe_click_ore_undo", EnumChatFormatting.YELLOW, at));
             return line;
         }
         List<String> names = draft.getOreNames(number);
@@ -155,7 +159,7 @@ final class RecipeDraftChat {
             .getAsString() + perTick;
         long amount = entry.has("amount") ? entry.get("amount")
             .getAsLong() : 1;
-        String mB = LangHelpers.localize("command.okmodular.recipe_fluid_amount", amount) + perTick;
+        String mB = LangHelpers.localize("command.diymultiblock.recipe_fluid_amount", amount) + perTick;
         if (entry.has("fluid")) return entry.get("fluid")
             .getAsString() + " "
             + mB;

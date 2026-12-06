@@ -63,7 +63,7 @@ public class ChanceRecipeDecorator extends RecipeDecorator {
     @Override
     public List<DecoratorDescription> describe() {
         return Collections
-            .singletonList(new DecoratorDescription("okmodular.nei.decorator.chance", percent(chanceExpr)));
+            .singletonList(new DecoratorDescription("diymultiblock.nei.decorator.chance", percent(chanceExpr)));
     }
 
     public IExpression getChanceExpression() {

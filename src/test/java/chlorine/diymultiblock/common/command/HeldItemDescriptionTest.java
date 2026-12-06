@@ -9,7 +9,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /**
- * `/okmodular hand` が手持ちアイテムをどう書き出すか。
+ * `/diymultiblock hand` が手持ちアイテムをどう書き出すか。
  *
  * レシピ作者が `nbt` 式の結果を確かめるための道具なので、
  * レシピに書く綴り（`modid:name`）とメタ値をそのまま出す。

@@ -15,13 +15,14 @@ class BlockPaletteTest {
 
     private static final String[] COMMON = { "minecraft:stone", "minecraft:cobblestone", "minecraft:dirt",
         "minecraft:grass", "minecraft:iron_ore", "minecraft:gold_block", "minecraft:glass", "minecraft:leaves",
-        "minecraft:torch", "minecraft:wool:0", "minecraft:wool:14", "okmodular:casing_plain",
-        "okmodular:casing_reinforced", "okmodular:casing_vented", "okmodular:casing_circuitry",
-        "okmodular:modular_item_input", "okmodular:modular_item_output", "okmodular:modular_fluid_input",
-        "okmodular:modular_fluid_output", "okmodular:modular_energy_input", "okmodular:modular_machine_controller",
-        "minecraft:sand", "minecraft:gravel", "minecraft:lapis_block", "minecraft:obsidian", "minecraft:iron_block",
-        "minecraft:quartz_block", "minecraft:emerald_block", "minecraft:diamond_block", "minecraft:gold_ore",
-        "minecraft:coal_ore", "minecraft:glowstone", "minecraft:netherrack", "minecraft:planks" };
+        "minecraft:torch", "minecraft:wool:0", "minecraft:wool:14", "diymultiblock:casing_plain",
+        "diymultiblock:casing_reinforced", "diymultiblock:casing_vented", "diymultiblock:casing_circuitry",
+        "diymultiblock:modular_item_input", "diymultiblock:modular_item_output", "diymultiblock:modular_fluid_input",
+        "diymultiblock:modular_fluid_output", "diymultiblock:modular_energy_input",
+        "diymultiblock:modular_machine_controller", "minecraft:sand", "minecraft:gravel", "minecraft:lapis_block",
+        "minecraft:obsidian", "minecraft:iron_block", "minecraft:quartz_block", "minecraft:emerald_block",
+        "minecraft:diamond_block", "minecraft:gold_ore", "minecraft:coal_ore", "minecraft:glowstone",
+        "minecraft:netherrack", "minecraft:planks" };
 
     @Test
     @DisplayName("同じブロックは同じ色")
@@ -85,7 +86,7 @@ class BlockPaletteTest {
         assertEquals(BlockPalette.colourOf("minecraft:stone"), BlockPalette.colourOf("minecraft:stone:0"));
         assertNotEquals(BlockPalette.colourOf("minecraft:stone"), BlockPalette.colourOf("minecraft:stone:1"));
         assertNotEquals(
-            BlockPalette.colourOf("okmodular:casing_plain:1"),
-            BlockPalette.colourOf("okmodular:casing_plain:2"));
+            BlockPalette.colourOf("diymultiblock:casing_plain:1"),
+            BlockPalette.colourOf("diymultiblock:casing_plain:2"));
     }
 }

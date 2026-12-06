@@ -8,7 +8,7 @@ Split out of [OmoshiroiKamo](https://github.com/Shigure-Ruiseki/OmoshiroiKamo).
 
 > [!CAUTION]
 > **Not a drop-in replacement for OmoshiroiKamo's machinery module.**
-> Block IDs moved from `omoshiroikamo:` to `okmodular:`, so machines in an existing world do not come back.
+> Block IDs moved from `omoshiroikamo:` to `diymultiblock:`, so machines in an existing world do not come back.
 > Back up your world before updating.
 
 ## Required mods
@@ -24,7 +24,7 @@ NEI, Waila, BlockRenderer6343, Thaumcraft, AE2, ThaumicEnergistics, Mekanism, En
 ## Configuration
 
 ```
-config/okmodular/
+config/diymultiblock/
   modular.cfg      worldgen.cfg      tiers.json
   recipes/         structures/       ← each folder gets an errors.txt
   structure_io/
@@ -49,8 +49,8 @@ They are there to be read, changed or deleted.
 
 ## Migration
 
-- **From OmoshiroiKamo's machinery**: move `config/omoshiroikamo/modular/{structures,recipes}/` and `tiers.json` into `config/okmodular/`.
-- Then re-domain block references inside them to `okmodular:`.
+- **From OmoshiroiKamo's machinery**: move `config/omoshiroikamo/modular/{structures,recipes}/` and `tiers.json` into `config/diymultiblock/`.
+- Then re-domain block references inside them to `diymultiblock:`.
 - NBT is now reached only through `nbt(...)` / `has_nbt(...)` — dot notation and the `tile_nbt` condition were removed.
 - The world property `redstone` was renamed to `redstone_signal`. A recipe that still uses `redstone` fails to load with `Unknown variable`.
 - See [EXPRESSION_REFERENCE](docs/en/recipes/EXPRESSION_REFERENCE.md).
@@ -93,7 +93,7 @@ Minecraft 1.7.10 用のモジュラーマルチブロック機械 mod である�
 
 > [!CAUTION]
 > **OmoshiroiKamo の machinery モジュールとそのまま入れ替えることはできない。**
-> ブロック ID が `omoshiroikamo:` から `okmodular:` に変わったので、既存のワールドにある機械は戻らない。
+> ブロック ID が `omoshiroikamo:` から `diymultiblock:` に変わったので、既存のワールドにある機械は戻らない。
 > 更新する前に、ワールドのバックアップを取ること。
 
 ## 前提 mod
@@ -109,7 +109,7 @@ NEI、Waila、BlockRenderer6343、Thaumcraft、AE2、ThaumicEnergistics、Mekani
 ## 設定ファイル
 
 ```
-config/okmodular/
+config/diymultiblock/
   modular.cfg      worldgen.cfg      tiers.json
   recipes/         structures/       ← 各フォルダに errors.txt が出力される
   structure_io/
@@ -134,8 +134,8 @@ OK Modular は初回起動時に、`structures/`、`recipes/`、`structure_io/` 
 
 ## 移行
 
-- OmoshiroiKamo の machinery から移るときは、`config/omoshiroikamo/modular/{structures,recipes}/` と `tiers.json` を `config/okmodular/` へ移す。
-- そのうえで、ファイルの中のブロック参照を `okmodular:` に書き換える。
+- OmoshiroiKamo の machinery から移るときは、`config/omoshiroikamo/modular/{structures,recipes}/` と `tiers.json` を `config/diymultiblock/` へ移す。
+- そのうえで、ファイルの中のブロック参照を `diymultiblock:` に書き換える。
 - NBT には `nbt(...)` / `has_nbt(...)` でしかアクセスできなくなった。ドット記法と `tile_nbt` 条件は削除した。
 - 世界プロパティの `redstone` は `redstone_signal` に改名した。`redstone` を書いたままのレシピは、`Unknown variable` で読み込みに失敗する。
 - 詳しくは [EXPRESSION_REFERENCE](docs/jp/recipes/EXPRESSION_REFERENCE.md) を参照。

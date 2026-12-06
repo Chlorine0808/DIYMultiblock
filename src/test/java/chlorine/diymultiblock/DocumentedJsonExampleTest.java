@@ -61,7 +61,7 @@ public class DocumentedJsonExampleTest {
      * メタが 1 種類しか無いものまで縛ると例が読みにくくなる。
      * だから「この mod のブロックで、メタを持つと分かっているもの」だけを見る。
      */
-    private static final List<String> METAED = Arrays.asList("okmodular:casing_reinforced", "okmodular:glass");
+    private static final List<String> METAED = Arrays.asList("diymultiblock:casing_reinforced", "diymultiblock:glass");
 
     @Test
     @DisplayName("すべての JSON 例が構文として妥当")
@@ -108,11 +108,11 @@ public class DocumentedJsonExampleTest {
     @DisplayName("例に使う mod 接頭辞が実在するものだけ")
     public void test知らない_mod_の_ID_が無い() {
         // ID の実在は確かめられないが、**接頭辞の綴り**なら確かめられる。
-        // okmodular が okmachinery になっているような取り違えはここで落ちる。
+        // diymultiblock が okmachinery になっているような取り違えはここで落ちる。
         List<String> unknown = new ArrayList<>();
         // `modid` は「あなたの mod の ID」を表す docs の書き方。実在しないのが正しい。
         List<String> known = Arrays
-            .asList("minecraft", "okmodular", "modid", "Thaumcraft", "Botania", "Mekanism", "appliedenergistics2");
+            .asList("minecraft", "diymultiblock", "modid", "Thaumcraft", "Botania", "Mekanism", "appliedenergistics2");
 
         for (Path file : markdownFiles()) {
             for (String block : jsonBlocksOf(JavaSource.read(file))) {

@@ -54,7 +54,7 @@ class RecipeDraftChatTest {
 
         assertEquals(3, clicks.size());
         for (ClickEvent click : clicks) assertEquals(ClickEvent.Action.SUGGEST_COMMAND, click.getAction());
-        String at = "/okmodular recipe at " + draft.getRevision();
+        String at = "/diymultiblock recipe at " + draft.getRevision();
         assertEquals(
             at + " amount 3 ",
             clicks.get(0)
@@ -79,7 +79,7 @@ class RecipeDraftChatTest {
 
         assertEquals(4, lines.size(), "header, water, log and its ore names");
         assertEquals(
-            List.of("/okmodular recipe at " + draft.getRevision() + " ore 2 logWood"),
+            List.of("/diymultiblock recipe at " + draft.getRevision() + " ore 2 logWood"),
             clicks(lines.get(3)).stream()
                 .map(ClickEvent::getValue)
                 .toList());

@@ -10,17 +10,17 @@ draft in chat, and save.
 2. Put the inputs in the input ports and the outputs in the output ports. A port may also hold
    fluids.
 3. Look at the controller (within 5 blocks) and run
-   `/okmodular recipe capture [duration] [energy] [group]`.
-4. Read the draft with `/okmodular recipe show`. Fix amounts and the duration, remove
+   `/diymultiblock recipe capture [duration] [energy] [group]`.
+4. Read the draft with `/diymultiblock recipe show`. Fix amounts and the duration, remove
    entries you do not want, and set the energy. To add an entry, put it in a port and capture
    again.
-5. Run `/okmodular recipe save`. The recipe is appended to a file and recipes are reloaded.
+5. Run `/diymultiblock recipe save`. The recipe is appended to a file and recipes are reloaded.
 
 Ports are **not consumed**. Capture only reads them.
 
 ## Commands
 
-All commands live under `/okmodular recipe` and need permission level 2.
+All commands live under `/diymultiblock recipe` and need permission level 2.
 
 | Command | What it does |
 |---|---|
@@ -88,7 +88,7 @@ To match enchantments, add `nbtList` to the JSON by hand after saving.
 
 ## Where it is saved
 
-`save` appends to `config/okmodular/recipes/captured/<file>.json`.
+`save` appends to `config/diymultiblock/recipes/captured/<file>.json`.
 
 - `group` defaults to the controller's first recipe group, or `default` if it has none.
 - `<file>` is the group with every character outside `[A-Za-z0-9_.-]` turned into `_`. Names

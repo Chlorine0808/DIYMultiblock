@@ -3,7 +3,7 @@
 レシピは、単体のブロックではなく配置全体を要求したり生成したりできます。配置は
 「パターン」として 1 度だけ書き、名前でいくつのレシピからでも参照します。
 
-パターンのファイルは `config/okmodular/structure_io/` に置きます（`recipes/` や `structures/`
+パターンのファイルは `config/diymultiblock/structure_io/` に置きます（`recipes/` や `structures/`
 と同じ階層）。ディレクトリ名は設定値です（`modular.cfg` の `structureIoDirectory`）。
 
 > [!NOTE]
@@ -405,7 +405,7 @@ NEI でブロックを検索すると、そのブロックを置くレシピが�
 
 ## 8. コマンド
 
-- `/okmodular reload`: 構造体・パターン・Tier・レシピを再読み込みします。レシピはパターンを
+- `/diymultiblock reload`: 構造体・パターン・Tier・レシピを再読み込みします。レシピはパターンを
   名前で解決するので、パターンのほうが先に読み直されます。
-- `/okmodular recipe ...`: 完成した機械のポートからレシピを作ります。
+- `/diymultiblock recipe ...`: 完成した機械のポートからレシピを作ります。
   [レシピのキャプチャ](../recipes/RECIPE_CAPTURE.md) を参照してください。

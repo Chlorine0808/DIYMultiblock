@@ -402,8 +402,8 @@ public class WrenchOverlayRenderer {
 
                 // Written as two calls rather than one with a ternary key, so that both
                 // keys sit as literals where LangKeyCoverageTest can see them.
-                String text = fixed ? LangHelpers.localize("overlay.okmodular.wrench_port_fixed", kind, io)
-                    : LangHelpers.localize("overlay.okmodular.wrench_port", kind, io);
+                String text = fixed ? LangHelpers.localize("overlay.diymultiblock.wrench_port_fixed", kind, io)
+                    : LangHelpers.localize("overlay.diymultiblock.wrench_port", kind, io);
 
                 double d0 = port.posX + 0.5 - px;
                 // Move downward natively (y moves pos when scaled, note normal rendering)

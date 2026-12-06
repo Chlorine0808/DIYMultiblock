@@ -4,7 +4,7 @@ A recipe can require, or produce, a whole *arrangement* of blocks instead of a s
 arrangement is written once as a **pattern** and referred to by name from as many recipes as you
 like.
 
-Pattern files go in `config/okmodular/structure_io/`, beside `recipes/` and `structures/`. The
+Pattern files go in `config/diymultiblock/structure_io/`, beside `recipes/` and `structures/`. The
 directory name is a config value (`structureIoDirectory` in `modular.cfg`).
 
 > [!NOTE]
@@ -425,7 +425,7 @@ schema versioning, so anything written there is frozen for good.
 
 ## 8. Commands
 
-- `/okmodular reload`: reloads structures, patterns, tiers and recipes. Patterns are reloaded
+- `/diymultiblock reload`: reloads structures, patterns, tiers and recipes. Patterns are reloaded
   before recipes, because a recipe resolves its pattern by name.
-- `/okmodular recipe ...`: builds a recipe from the ports of a formed machine. See
+- `/diymultiblock recipe ...`: builds a recipe from the ports of a formed machine. See
   [Recipe Capture](../recipes/RECIPE_CAPTURE.md).

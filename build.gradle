@@ -38,10 +38,10 @@ def selftestRunDir = file('run/selftest')
 def selftestPort = (project.findProperty('selftest.port') ?: '25571').toString()
 
 tasks.register('prepareSelftest') {
-    group = 'okmodular'
+    group = 'diymultiblock'
     description = 'Resets run/selftest: fresh world, config, report and logs for the in-game selftest.'
     def runDir = selftestRunDir
-    def configSources = [file('src/main/resources/assets/okmodular/defaults'), file('selftest/config/okmodular')]
+    def configSources = [file('src/main/resources/assets/diymultiblock/defaults'), file('selftest/config/diymultiblock')]
     def port = selftestPort
     outputs.upToDateWhen { false }
     doLast {
@@ -49,8 +49,8 @@ tasks.register('prepareSelftest') {
         runDir.listFiles().each { f ->
             if (f.isDirectory() && f.name.startsWith('selftest-world')) f.deleteDir()
         }
-        ['config/okmodular', 'report', 'logs'].each { new File(runDir, it).deleteDir() }
-        def target = new File(runDir, 'config/okmodular').toPath()
+        ['config/diymultiblock', 'report', 'logs'].each { new File(runDir, it).deleteDir() }
+        def target = new File(runDir, 'config/diymultiblock').toPath()
         configSources.each { src ->
             if (!src.isDirectory()) return
             def root = src.toPath()

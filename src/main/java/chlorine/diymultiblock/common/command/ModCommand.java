@@ -11,7 +11,7 @@ import com.mojang.brigadier.context.CommandContext;
 import chlorine.diymultiblock.Reference;
 import chlorine.diymultiblock.util.LangHelpers;
 
-/** A literal under /okmodular, or the root itself when named after the mod. */
+/** A literal under /diymultiblock, or the root itself when named after the mod. */
 public class ModCommand implements Command<ICommandSender> {
 
     private final String commandName;
@@ -20,7 +20,7 @@ public class ModCommand implements Command<ICommandSender> {
         this.commandName = commandName;
     }
 
-    /** The /okmodular root. */
+    /** The /diymultiblock root. */
     public static ModCommand root() {
         return new ModCommand(Reference.MOD_ID);
     }

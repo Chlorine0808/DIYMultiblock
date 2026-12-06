@@ -1,6 +1,6 @@
 # レシピシステム: JSON フォーマットリファレンス
 
-レシピは `config/okmodular/recipes/*.json` で定義されます。機械のポートに入っているアイテムからレシピを作るには、
+レシピは `config/diymultiblock/recipes/*.json` で定義されます。機械のポートに入っているアイテムからレシピを作るには、
 [レシピのキャプチャ](./RECIPE_CAPTURE.md) を参照してください。
 
 ## 関連ドキュメント
@@ -163,7 +163,7 @@
 アイテムの入出力では、NBT の照合（入力）と書き換え（入出力どちらも）ができます。
 
 > [!TIP]
-> 手に持ったアイテムの ID・メタ値・NBT は `/okmodular hand` で確かめられます。
+> 手に持ったアイテムの ID・メタ値・NBT は `/diymultiblock hand` で確かめられます。
 > `nbt` 式が何を書き込んだかを見るときに使ってください。
 
 ### `nbtMatch` による照合の厳しさ
@@ -294,7 +294,7 @@
 
 | キー | 意味 |
 |---|---|
-| `pattern` | パターン名（`config/okmodular/structure_io/` のファイルで定義） |
+| `pattern` | パターン名（`config/diymultiblock/structure_io/` のファイルで定義） |
 | `symbol` | パターンの基準にするブロックの記号 |
 | `amount` | 一致・書き込みを要求するアンカーの数。既定は 1 |
 | `consume` | input のみ。一致した配置を丸ごと消す |

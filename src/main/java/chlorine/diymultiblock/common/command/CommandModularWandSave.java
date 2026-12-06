@@ -43,14 +43,14 @@ public class CommandModularWandSave extends ModCommand {
 
     @Override
     public int run(CommandContext<ICommandSender> context) {
-        printErrorToChat(context.getSource(), LangHelpers.localize("command.okmodular.wand_usage"));
+        printErrorToChat(context.getSource(), LangHelpers.localize("command.diymultiblock.wand_usage"));
         return Command.SINGLE_SUCCESS;
     }
 
     private int save(CommandContext<ICommandSender> context) {
         ICommandSender sender = context.getSource();
         if (!(sender instanceof EntityPlayer player)) {
-            printErrorToChat(sender, LangHelpers.localize("command.okmodular.wand_player_only"));
+            printErrorToChat(sender, LangHelpers.localize("command.diymultiblock.wand_player_only"));
             return Command.SINGLE_SUCCESS;
         }
 
@@ -58,12 +58,12 @@ public class CommandModularWandSave extends ModCommand {
             .getPendingScan(player.getUniqueID());
 
         if (pending == null) {
-            printErrorToChat(sender, LangHelpers.localize("command.okmodular.wand_no_pending"));
+            printErrorToChat(sender, LangHelpers.localize("command.diymultiblock.wand_no_pending"));
             return Command.SINGLE_SUCCESS;
         }
 
         if (pending.dimensionId != player.worldObj.provider.dimensionId) {
-            printErrorToChat(sender, LangHelpers.localize("command.okmodular.wand_different_dimension"));
+            printErrorToChat(sender, LangHelpers.localize("command.diymultiblock.wand_different_dimension"));
             return Command.SINGLE_SUCCESS;
         }
 
@@ -72,7 +72,7 @@ public class CommandModularWandSave extends ModCommand {
             printErrorToChat(
                 sender,
                 LangHelpers.localize(
-                    "chat.okmodular.wand.area_too_large",
+                    "chat.diymultiblock.wand.area_too_large",
                     String.format("%,d", StructureConstants.MAX_WAND_SCAN_BLOCKS),
                     String.format("%,d", blockCount)));
             return Command.SINGLE_SUCCESS;
@@ -81,7 +81,7 @@ public class CommandModularWandSave extends ModCommand {
         String name = StringArgumentType.getString(context, "name");
         sender.addChatMessage(
             new ChatComponentText(
-                EnumChatFormatting.YELLOW + LangHelpers.localize("command.okmodular.wand_scanning", blockCount)));
+                EnumChatFormatting.YELLOW + LangHelpers.localize("command.diymultiblock.wand_scanning", blockCount)));
 
         StructureScanner.ScanResult result = StructureScanner.scan(
             player.worldObj,
@@ -96,15 +96,16 @@ public class CommandModularWandSave extends ModCommand {
                 .getStructuresDir());
 
         if (!result.success) {
-            printErrorToChat(sender, LangHelpers.localize("command.okmodular.scan_failed", result.message));
+            printErrorToChat(sender, LangHelpers.localize("command.diymultiblock.scan_failed", result.message));
             return Command.SINGLE_SUCCESS;
         }
 
         sender.addChatMessage(
             new ChatComponentText(
-                EnumChatFormatting.GREEN + LangHelpers.localize("command.okmodular.scan_success", result.message)));
+                EnumChatFormatting.GREEN + LangHelpers.localize("command.diymultiblock.scan_success", result.message)));
         sender.addChatMessage(
-            new ChatComponentText(EnumChatFormatting.GRAY + LangHelpers.localize("command.okmodular.scan_file", name)));
+            new ChatComponentText(
+                EnumChatFormatting.GRAY + LangHelpers.localize("command.diymultiblock.scan_file", name)));
 
         WandSelectionManager.getInstance()
             .clearPendingScan(player.getUniqueID());

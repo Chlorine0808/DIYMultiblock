@@ -3,7 +3,7 @@
     "id": "s1-asym-north",
     "section": "1",
     "title": "The left-right asymmetric structure forms facing north",
-    "source": "run/TESTING.md §1 回転・鏡像で正しく認識される; docs/jp/structures/JSON_FORMAT.md §4 マッピング; selftest/config/okmodular/structures/selftest_asym.json",
+    "source": "run/TESTING.md §1 回転・鏡像で正しく認識される; docs/jp/structures/JSON_FORMAT.md §4 マッピング; selftest/config/diymultiblock/structures/selftest_asym.json",
     "machine": {
       "structure": "selftest_asym",
       "facing": "NORTH"
@@ -26,7 +26,7 @@
     "id": "s1-asym-east",
     "section": "1",
     "title": "The left-right asymmetric structure forms facing east",
-    "source": "run/TESTING.md §1 回転・鏡像で正しく認識される; docs/jp/structures/JSON_FORMAT.md §4 マッピング; selftest/config/okmodular/structures/selftest_asym.json",
+    "source": "run/TESTING.md §1 回転・鏡像で正しく認識される; docs/jp/structures/JSON_FORMAT.md §4 マッピング; selftest/config/diymultiblock/structures/selftest_asym.json",
     "machine": {
       "structure": "selftest_asym",
       "facing": "EAST"
@@ -49,7 +49,7 @@
     "id": "s1-asym-south",
     "section": "1",
     "title": "The left-right asymmetric structure forms facing south",
-    "source": "run/TESTING.md §1 回転・鏡像で正しく認識される; docs/jp/structures/JSON_FORMAT.md §4 マッピング; selftest/config/okmodular/structures/selftest_asym.json",
+    "source": "run/TESTING.md §1 回転・鏡像で正しく認識される; docs/jp/structures/JSON_FORMAT.md §4 マッピング; selftest/config/diymultiblock/structures/selftest_asym.json",
     "machine": {
       "structure": "selftest_asym",
       "facing": "SOUTH"
@@ -72,7 +72,7 @@
     "id": "s1-asym-west",
     "section": "1",
     "title": "The left-right asymmetric structure forms facing west",
-    "source": "run/TESTING.md §1 回転・鏡像で正しく認識される; docs/jp/structures/JSON_FORMAT.md §4 マッピング; selftest/config/okmodular/structures/selftest_asym.json",
+    "source": "run/TESTING.md §1 回転・鏡像で正しく認識される; docs/jp/structures/JSON_FORMAT.md §4 マッピング; selftest/config/diymultiblock/structures/selftest_asym.json",
     "machine": {
       "structure": "selftest_asym",
       "facing": "WEST"
@@ -95,7 +95,7 @@
     "id": "s1-asym-flip",
     "section": "1",
     "title": "The mirrored asymmetric structure forms",
-    "source": "run/TESTING.md §1 回転・鏡像で正しく認識される; docs/jp/structures/JSON_FORMAT.md §4 マッピング; selftest/config/okmodular/structures/selftest_asym.json",
+    "source": "run/TESTING.md §1 回転・鏡像で正しく認識される; docs/jp/structures/JSON_FORMAT.md §4 マッピング; selftest/config/diymultiblock/structures/selftest_asym.json",
     "machine": {
       "structure": "selftest_asym",
       "flip": "HORIZONTAL"
@@ -118,7 +118,7 @@
     "id": "s1-asym-broken",
     "section": "1",
     "title": "A missing casing block keeps the structure from forming and says why",
-    "source": "run/TESTING.md §1 5x5 などの構造が組み上がって機械になる (its negative); docs/jp/structures/JSON_FORMAT.md §2 layers; selftest/config/okmodular/structures/selftest_asym.json",
+    "source": "run/TESTING.md §1 5x5 などの構造が組み上がって機械になる (its negative); docs/jp/structures/JSON_FORMAT.md §2 layers; selftest/config/diymultiblock/structures/selftest_asym.json",
     "machine": {
       "structure": "selftest_asym",
       "cells": {
@@ -147,11 +147,11 @@
     "id": "s1-tier-3",
     "section": "1",
     "title": "Casing casing_plain:2 gives the casing component tier 3",
-    "source": "run/TESTING.md §1 tiers を書いた部品の Tier が反映される; docs/jp/structures/JSON_FORMAT.md §4 部品ごとの Tier; selftest/config/okmodular/structures/selftest_tiered.json",
+    "source": "run/TESTING.md §1 tiers を書いた部品の Tier が反映される; docs/jp/structures/JSON_FORMAT.md §4 部品ごとの Tier; selftest/config/diymultiblock/structures/selftest_tiered.json",
     "machine": {
       "structure": "selftest_tiered",
       "cells": {
-        "C*": "okmodular:casing_plain:2"
+        "C*": "diymultiblock:casing_plain:2"
       }
     },
     "ticks": 10,
@@ -171,11 +171,11 @@
     "id": "s1-tier-1",
     "section": "1",
     "title": "Casing casing_plain:0 gives the casing component tier 1",
-    "source": "run/TESTING.md §1 tiers を書いた部品の Tier が反映される; docs/jp/structures/JSON_FORMAT.md §4 部品ごとの Tier; selftest/config/okmodular/structures/selftest_tiered.json",
+    "source": "run/TESTING.md §1 tiers を書いた部品の Tier が反映される; docs/jp/structures/JSON_FORMAT.md §4 部品ごとの Tier; selftest/config/diymultiblock/structures/selftest_tiered.json",
     "machine": {
       "structure": "selftest_tiered",
       "cells": {
-        "C*": "okmodular:casing_plain:0"
+        "C*": "diymultiblock:casing_plain:0"
       }
     },
     "ticks": 10,
@@ -195,7 +195,7 @@
     "id": "s1-anchor-q",
     "section": "1",
     "title": "A structure output anchored on Q writes relative to the controller",
-    "source": "run/TESTING.md §1 アンカーの解決（構造 IO の Q / 記号）; docs/jp/structures/STRUCTURE_IO.md §5 アンカー, §6 出力として; selftest/config/okmodular/structure_io/selftest_anchor.json selftest_anchor_q",
+    "source": "run/TESTING.md §1 アンカーの解決（構造 IO の Q / 記号）; docs/jp/structures/STRUCTURE_IO.md §5 アンカー, §6 出力として; selftest/config/diymultiblock/structure_io/selftest_anchor.json selftest_anchor_q",
     "machine": {
       "structure": "selftest_anchor"
     },
@@ -231,7 +231,7 @@
     "id": "s1-anchor-symbol",
     "section": "1",
     "title": "A structure output anchored on the symbol A writes relative to that block",
-    "source": "run/TESTING.md §1 アンカーの解決（構造 IO の Q / 記号）; docs/jp/structures/STRUCTURE_IO.md §5 アンカー, §6 出力として; selftest/config/okmodular/structure_io/selftest_anchor.json selftest_anchor_a",
+    "source": "run/TESTING.md §1 アンカーの解決（構造 IO の Q / 記号）; docs/jp/structures/STRUCTURE_IO.md §5 アンカー, §6 出力として; selftest/config/diymultiblock/structure_io/selftest_anchor.json selftest_anchor_a",
     "machine": {
       "structure": "selftest_anchor"
     },
@@ -273,7 +273,7 @@
     "id": "s1-air-symbol",
     "section": "1",
     "title": "A decorator pointed at the air symbol _ changes every empty cell",
-    "source": "run/TESTING.md §1 ⚠ Q と _ は位置を記録する（項目 V）; docs/jp/structures/JSON_FORMAT.md §6 予約記号; docs/jp/recipes/DECORATORS.md §1 per_position_probability; selftest/config/okmodular/recipes/selftest_anchor.json selftest_anchor_air",
+    "source": "run/TESTING.md §1 ⚠ Q と _ は位置を記録する（項目 V）; docs/jp/structures/JSON_FORMAT.md §6 予約記号; docs/jp/recipes/DECORATORS.md §1 per_position_probability; selftest/config/diymultiblock/recipes/selftest_anchor.json selftest_anchor_air",
     "machine": {
       "structure": "selftest_anchor"
     },

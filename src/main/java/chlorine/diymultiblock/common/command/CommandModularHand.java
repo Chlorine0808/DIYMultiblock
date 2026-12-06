@@ -33,13 +33,13 @@ public class CommandModularHand extends ModCommand {
     public int run(CommandContext<ICommandSender> context) {
         ICommandSender sender = context.getSource();
         if (!(sender instanceof EntityPlayer player)) {
-            printErrorToChat(sender, LangHelpers.localize("command.okmodular.hand_player_only"));
+            printErrorToChat(sender, LangHelpers.localize("command.diymultiblock.hand_player_only"));
             return Command.SINGLE_SUCCESS;
         }
 
         ItemStack held = player.getCurrentEquippedItem();
         if (held == null) {
-            printErrorToChat(sender, LangHelpers.localize("command.okmodular.hand_empty"));
+            printErrorToChat(sender, LangHelpers.localize("command.diymultiblock.hand_empty"));
             return Command.SINGLE_SUCCESS;
         }
 
@@ -53,7 +53,7 @@ public class CommandModularHand extends ModCommand {
         sender.addChatMessage(
             new ChatComponentText(
                 EnumChatFormatting.GRAY
-                    + (nbt != null ? "NBT: " + nbt : LangHelpers.localize("command.okmodular.hand_no_nbt"))));
+                    + (nbt != null ? "NBT: " + nbt : LangHelpers.localize("command.diymultiblock.hand_no_nbt"))));
         return Command.SINGLE_SUCCESS;
     }
 }

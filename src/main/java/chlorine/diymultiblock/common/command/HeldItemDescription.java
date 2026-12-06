@@ -3,7 +3,7 @@ package chlorine.diymultiblock.common.command;
 import net.minecraft.nbt.NBTTagCompound;
 
 /**
- * How {@code /okmodular hand} writes out the held item, in the spelling a recipe uses.
+ * How {@code /diymultiblock hand} writes out the held item, in the spelling a recipe uses.
  */
 final class HeldItemDescription {
 

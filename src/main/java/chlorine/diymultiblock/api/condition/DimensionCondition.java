@@ -28,7 +28,8 @@ public class DimensionCondition implements ICondition {
 
     @Override
     public String getDescription() {
-        return StatCollector.translateToLocalFormatted("okmodular.condition.dimension", allowedDimensions.toString());
+        return StatCollector
+            .translateToLocalFormatted("diymultiblock.condition.dimension", allowedDimensions.toString());
     }
 
     @Override

@@ -143,7 +143,7 @@ public class CommandModularRecipe extends ModCommand {
                             if (OreDictionary.getOres(name)
                                 .isEmpty())
                                 throw new IllegalArgumentException(
-                                    LangHelpers.localize("command.okmodular.recipe_unknown_ore", name));
+                                    LangHelpers.localize("command.diymultiblock.recipe_unknown_ore", name));
                             draft.setOre(IntegerArgumentType.getInteger(ctx, "number"), name);
                         }))));
     }
@@ -264,7 +264,7 @@ public class CommandModularRecipe extends ModCommand {
 
     @Override
     public int run(CommandContext<ICommandSender> context) {
-        printErrorToChat(context.getSource(), LangHelpers.localize("command.okmodular.recipe_usage"));
+        printErrorToChat(context.getSource(), LangHelpers.localize("command.diymultiblock.recipe_usage"));
         return Command.SINGLE_SUCCESS;
     }
 
@@ -275,16 +275,16 @@ public class CommandModularRecipe extends ModCommand {
 
         TEMachineController controller = lookedAtController(player);
         if (controller == null) {
-            printErrorToChat(sender, LangHelpers.localize("command.okmodular.recipe_no_machine"));
+            printErrorToChat(sender, LangHelpers.localize("command.diymultiblock.recipe_no_machine"));
             return Command.SINGLE_SUCCESS;
         }
         if (!controller.isFormed()) {
-            printErrorToChat(sender, LangHelpers.localize("command.okmodular.recipe_not_formed"));
+            printErrorToChat(sender, LangHelpers.localize("command.diymultiblock.recipe_not_formed"));
             return Command.SINGLE_SUCCESS;
         }
         String name = group != null ? group : controller.getRecipeGroup();
         if (!CapturedRecipeFile.isValidGroup(name)) {
-            printErrorToChat(sender, LangHelpers.localize("command.okmodular.recipe_bad_group", name));
+            printErrorToChat(sender, LangHelpers.localize("command.diymultiblock.recipe_bad_group", name));
             return Command.SINGLE_SUCCESS;
         }
         RecipeDraft draft;
@@ -292,11 +292,13 @@ public class CommandModularRecipe extends ModCommand {
             draft = RecipeCapture.capture(controller, captureDuration(context), name);
         } catch (IllegalArgumentException e) {
             // Merged amounts can overflow an int with creative or ME-backed ports.
-            printErrorToChat(sender, LangHelpers.localize("command.okmodular.recipe_capture_failed", e.getMessage()));
+            printErrorToChat(
+                sender,
+                LangHelpers.localize("command.diymultiblock.recipe_capture_failed", e.getMessage()));
             return Command.SINGLE_SUCCESS;
         }
         if (draft == null) {
-            printErrorToChat(sender, LangHelpers.localize("command.okmodular.recipe_nothing_captured"));
+            printErrorToChat(sender, LangHelpers.localize("command.diymultiblock.recipe_nothing_captured"));
             return Command.SINGLE_SUCCESS;
         }
         draft.setEnergy(captureEnergy(context), true);
@@ -322,14 +324,14 @@ public class CommandModularRecipe extends ModCommand {
             .get(player.getUniqueID());
         if (draft == null) return noDraft(sender);
         if (checked && IntegerArgumentType.getInteger(context, REVISION) != draft.getRevision()) {
-            printErrorToChat(sender, LangHelpers.localize("command.okmodular.recipe_list_outdated"));
+            printErrorToChat(sender, LangHelpers.localize("command.diymultiblock.recipe_list_outdated"));
             sendList(sender, draft);
             return Command.SINGLE_SUCCESS;
         }
         try {
             edit.accept(draft);
         } catch (IllegalArgumentException e) {
-            printErrorToChat(sender, LangHelpers.localize("command.okmodular.recipe_edit_failed", e.getMessage()));
+            printErrorToChat(sender, LangHelpers.localize("command.diymultiblock.recipe_edit_failed", e.getMessage()));
         }
         sendList(sender, draft);
         return Command.SINGLE_SUCCESS;
@@ -343,14 +345,14 @@ public class CommandModularRecipe extends ModCommand {
             .get(id);
         if (draft == null) return noDraft(sender);
         if (!draft.hasEntries()) {
-            printErrorToChat(sender, LangHelpers.localize("command.okmodular.recipe_empty_draft"));
+            printErrorToChat(sender, LangHelpers.localize("command.diymultiblock.recipe_empty_draft"));
             return Command.SINGLE_SUCCESS;
         }
         File file;
         try {
             file = RecipeCapture.save(draft);
         } catch (IOException | IllegalStateException | IllegalArgumentException e) {
-            printErrorToChat(sender, LangHelpers.localize("command.okmodular.recipe_save_failed", e.getMessage()));
+            printErrorToChat(sender, LangHelpers.localize("command.diymultiblock.recipe_save_failed", e.getMessage()));
             return Command.SINGLE_SUCCESS;
         }
         RecipeDraftManager.getInstance()
@@ -361,12 +363,12 @@ public class CommandModularRecipe extends ModCommand {
             // The write stays; the draft is gone, so the message names the file to fix by hand.
             printErrorToChat(
                 sender,
-                LangHelpers.localize("command.okmodular.recipe_reload_failed", file.getPath(), e.getMessage()));
+                LangHelpers.localize("command.diymultiblock.recipe_reload_failed", file.getPath(), e.getMessage()));
             return Command.SINGLE_SUCCESS;
         }
         sender.addChatMessage(
             new ChatComponentText(
-                EnumChatFormatting.GREEN + LangHelpers.localize("command.okmodular.recipe_saved", file.getPath())));
+                EnumChatFormatting.GREEN + LangHelpers.localize("command.diymultiblock.recipe_saved", file.getPath())));
         // Recipes that failed to load are written to errors.txt, not thrown.
         LoadErrorReport.toChat(sender);
         return Command.SINGLE_SUCCESS;
@@ -379,17 +381,17 @@ public class CommandModularRecipe extends ModCommand {
             .clear(player.getUniqueID());
         sender.addChatMessage(
             new ChatComponentText(
-                EnumChatFormatting.YELLOW + LangHelpers.localize("command.okmodular.recipe_discarded")));
+                EnumChatFormatting.YELLOW + LangHelpers.localize("command.diymultiblock.recipe_discarded")));
         return Command.SINGLE_SUCCESS;
     }
 
     private int playerOnly(ICommandSender sender) {
-        printErrorToChat(sender, LangHelpers.localize("command.okmodular.recipe_player_only"));
+        printErrorToChat(sender, LangHelpers.localize("command.diymultiblock.recipe_player_only"));
         return Command.SINGLE_SUCCESS;
     }
 
     private int noDraft(ICommandSender sender) {
-        printErrorToChat(sender, LangHelpers.localize("command.okmodular.recipe_no_draft"));
+        printErrorToChat(sender, LangHelpers.localize("command.diymultiblock.recipe_no_draft"));
         return Command.SINGLE_SUCCESS;
     }
 

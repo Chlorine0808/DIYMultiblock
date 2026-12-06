@@ -13,7 +13,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
-// Recipe errors went to OKCore's json_errors.txt at the config root, and only /okmodular reload
+// Recipe errors went to OKCore's json_errors.txt at the config root, and only /diymultiblock reload
 // wrote it, so a mistake in a recipe was invisible after a plain server start (selftest
 // s5.5-structure-input-rejected). Every load now writes recipes/errors.txt.
 class RecipeErrorsFileTest {

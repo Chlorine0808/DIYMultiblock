@@ -78,7 +78,7 @@ public class PerPositionProbabilityDecorator extends RecipeDecorator {
     public List<DecoratorDescription> describe() {
         return Collections.singletonList(
             new DecoratorDescription(
-                "okmodular.nei.decorator.per_position_probability",
+                "diymultiblock.nei.decorator.per_position_probability",
                 String.valueOf(symbol),
                 percent(chanceExpr)));
     }

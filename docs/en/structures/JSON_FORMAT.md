@@ -1,12 +1,12 @@
 # Structure System: JSON Format Reference
 
-This reference describes the JSON format used to define multiblock structures. Files should be placed in `config/okmodular/structures/`.
+This reference describes the JSON format used to define multiblock structures. Files should be placed in `config/diymultiblock/structures/`.
 
 ## Related Documentation
 
 - [Structure IO](./STRUCTURE_IO.md) — the same `layers` / `mappings` vocabulary used to make a
   whole arrangement of blocks one recipe input or output. Files live in
-  `config/okmodular/structure_io/`. **The reserved symbols differ slightly**: `Q` there is the
+  `config/diymultiblock/structure_io/`. **The reserved symbols differ slightly**: `Q` there is the
   default anchor rather than a fixed controller.
 - [Expression Reference](../recipes/EXPRESSION_REFERENCE.md) — the names a performance modifier expression can use
 - [Machine Conditions](../machinery/MACHINE_CONDITIONS.md) — how to write `conditions`
@@ -94,12 +94,12 @@ performance multipliers; `durationPolicy` governs the recipe's work amount.
 Mappings link the characters in `layers` to block IDs.
 
 ### String Format
-`"F": "okmodular:basaltStructure:*"` (the wildcard `*` may be used for metadata)
+`"F": "diymultiblock:basaltStructure:*"` (the wildcard `*` may be used for metadata)
 
 ### Object Format (partly planned)
 ```json
 "S": {
-  "block": "okmodular:casing_plain:0",
+  "block": "diymultiblock:casing_plain:0",
   "max": 1
 }
 ```
@@ -108,8 +108,8 @@ Mappings link the characters in `layers` to block IDs.
 ```json
 "A": {
   "blocks": [
-    "okmodular:casing_plain:0",
-    "okmodular:casing_reinforced:0"
+    "diymultiblock:casing_plain:0",
+    "diymultiblock:casing_reinforced:0"
   ]
 }
 ```
@@ -119,8 +119,8 @@ A `blocks` entry may also be an object, with the block ID under `id`.
 ```json
 "A": {
   "blocks": [
-    { "id": "okmodular:casing_plain:0" },
-    { "id": "okmodular:casing_reinforced:0" }
+    { "id": "diymultiblock:casing_plain:0" },
+    { "id": "diymultiblock:casing_reinforced:0" }
   ]
 }
 ```
@@ -139,16 +139,16 @@ A part of the machine can carry a tier that depends on the material it was built
   "G": {
     "component": "glass",
     "tiers": {
-      "okmodular:glass:1": 1,
-      "okmodular:glass:2": 2
+      "diymultiblock:glass:1": 1,
+      "diymultiblock:glass:2": 2
     }
   },
   "C": {
     "component": "casing",
     "tiers": {
-      "okmodular:casing_reinforced:0": 1,
-      "okmodular:casing_reinforced:1": 2,
-      "okmodular:casing_reinforced:2": 3
+      "diymultiblock:casing_reinforced:0": 1,
+      "diymultiblock:casing_reinforced:1": 2,
+      "diymultiblock:casing_reinforced:2": 3
     }
   }
 }
@@ -156,13 +156,13 @@ A part of the machine can carry a tier that depends on the material it was built
 
 `component` names the part and `tiers` says which tier each block counts as.
 When a recipe asks for `"tier": { "glass": 2 }`, the settings above make it valid only on
-structures built with `okmodular:glass:2`.
+structures built with `diymultiblock:glass:2`.
 
 The machine blueprint picks the tier it shows and builds from its stack size: one blueprint
 shows and builds the lowest tier of every tiered part, N blueprints the N-th lowest, and more
 blueprints than a part has tiers its highest. Tiers are counted in the order of their numbers,
-so in the example above three blueprints build `okmodular:glass:2` and
-`okmodular:casing_reinforced:2`. The blueprint is not used up. A survival build keeps a block of
+so in the example above three blueprints build `diymultiblock:glass:2` and
+`diymultiblock:casing_reinforced:2`. The blueprint is not used up. A survival build keeps a block of
 another tier that already stands in place. A structure built from any tier
 still forms the machine.
 
@@ -300,8 +300,8 @@ An `offsets` entry may be written two ways.
 Either form with fewer than three entries is **skipped silently, that entry only**.
 
 ## 8. Commands
-- `/okmodular reload`: Reloads structure definitions, recipe definitions and tier definitions.
-- `/okmodular recipe ...`: Builds a recipe from the ports of a formed machine. See [Recipe Capture](../recipes/RECIPE_CAPTURE.md).
+- `/diymultiblock reload`: Reloads structure definitions, recipe definitions and tier definitions.
+- `/diymultiblock recipe ...`: Builds a recipe from the ports of a formed machine. See [Recipe Capture](../recipes/RECIPE_CAPTURE.md).
 
 ## 9. Machine Variables and Redstone Outputs
 
@@ -320,7 +320,7 @@ the [Expression Reference](../recipes/EXPRESSION_REFERENCE.md#machine-variables)
 | The structure forms | Each starts at its initial value |
 | Saving and reloading the world | Kept |
 | The structure breaks | Cleared |
-| `/okmodular reload` changes `variables` | Names still declared keep their value, new names take their initial value, removed names are dropped |
+| `/diymultiblock reload` changes `variables` | Names still declared keep their value, new names take their initial value, removed names are dropped |
 
 ### `periodic` — assigning every few ticks
 
@@ -359,7 +359,7 @@ A recipe that wants its own rate can set it in `onStart` for `periodic` to read.
 | `color` | any | Applies only to ports painted this colour (`red`, `light_blue`, ...) |
 | `strong` | `false` | `true` gives the strong signal too, which powers through the block the port touches |
 
-Each redstone output port (`okmodular:modular_redstone_output`) takes **the first entry that
+Each redstone output port (`diymultiblock:modular_redstone_output`) takes **the first entry that
 applies to it**; a port no entry applies to gives 0. An entry with neither `index` nor `color`
 applies to every port, so put it last as the fallback.
 

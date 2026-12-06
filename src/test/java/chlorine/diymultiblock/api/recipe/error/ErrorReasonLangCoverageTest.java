@@ -119,7 +119,7 @@ public class ErrorReasonLangCoverageTest {
     // ========== 補助 ==========
 
     private static Map<String, String> load(String language) throws IOException {
-        String path = "/assets/okmodular/lang/" + language + ".lang";
+        String path = "/assets/diymultiblock/lang/" + language + ".lang";
         Map<String, String> entries = new HashMap<>();
 
         try (InputStream in = ErrorReasonLangCoverageTest.class.getResourceAsStream(path)) {

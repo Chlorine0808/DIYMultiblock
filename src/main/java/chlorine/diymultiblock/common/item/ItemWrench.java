@@ -56,7 +56,7 @@ public class ItemWrench extends ItemOK implements IToolHammer {
                     nbt.setInteger("LinkedZ", z);
                     nbt.setInteger("LinkedDim", world.provider.dimensionId);
                     stack.setTagCompound(nbt);
-                    player.addChatMessage(new ChatComponentTranslation("chat.okmodular.wrench_linked", x, y, z));
+                    player.addChatMessage(new ChatComponentTranslation("chat.diymultiblock.wrench_linked", x, y, z));
                     return true;
                 }
                 return false;
@@ -125,7 +125,7 @@ public class ItemWrench extends ItemOK implements IToolHammer {
                     nbt.removeTag("LinkedY");
                     nbt.removeTag("LinkedZ");
                     nbt.removeTag("LinkedDim");
-                    player.addChatMessage(new ChatComponentTranslation("chat.okmodular.wrench_unlinked"));
+                    player.addChatMessage(new ChatComponentTranslation("chat.diymultiblock.wrench_unlinked"));
                 }
             }
             return true; // Cancel breaking
@@ -277,13 +277,13 @@ public class ItemWrench extends ItemOK implements IToolHammer {
         if (nbt != null && nbt.hasKey("LinkedX")) {
             list.add(
                 LangHelpers.localize(
-                    "tooltip.okmodular.wrench_linked",
+                    "tooltip.diymultiblock.wrench_linked",
                     nbt.getInteger("LinkedX"),
                     nbt.getInteger("LinkedY"),
                     nbt.getInteger("LinkedZ"),
                     nbt.getInteger("LinkedDim")));
         } else {
-            list.add(LangHelpers.localize("tooltip.okmodular.wrench_unlinked"));
+            list.add(LangHelpers.localize("tooltip.diymultiblock.wrench_unlinked"));
         }
     }
 

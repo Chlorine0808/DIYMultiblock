@@ -73,7 +73,7 @@ You can choose what happens when the conditions stop holding while a recipe is r
 
 ## 3. Tips
 
-Errors are logged on `/okmodular reload`.
+Errors are logged on `/diymultiblock reload`.
 
 ### The condition text is worded by the server
 

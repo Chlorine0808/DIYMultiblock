@@ -263,20 +263,20 @@ public class HarvestBlockDecorator extends RecipeDecorator {
         String level = number(harvestLevelExpr);
         DecoratorDescription tool = tool();
         DecoratorDescription line = tool == null
-            ? new DecoratorDescription("okmodular.nei.decorator.harvest_block", level)
-            : new DecoratorDescription("okmodular.nei.decorator.harvest_block.with", tool, level);
+            ? new DecoratorDescription("diymultiblock.nei.decorator.harvest_block", level)
+            : new DecoratorDescription("diymultiblock.nei.decorator.harvest_block.with", tool, level);
         return Collections.singletonList(line);
     }
 
     /** Silk touch wins over shears, as it does when mining. */
     private DecoratorDescription tool() {
-        if (silkTouch) return new DecoratorDescription("okmodular.nei.decorator.harvest_block.silk_touch");
-        if (shear) return new DecoratorDescription("okmodular.nei.decorator.harvest_block.shear");
+        if (silkTouch) return new DecoratorDescription("diymultiblock.nei.decorator.harvest_block.silk_touch");
+        if (shear) return new DecoratorDescription("diymultiblock.nei.decorator.harvest_block.shear");
         if (fortune <= 0) return null;
         // Vanilla names levels 1 to 10 in roman numerals
         Object level = fortune <= 10 ? new DecoratorDescription("enchantment.level." + fortune)
             : String.valueOf(fortune);
-        return new DecoratorDescription("okmodular.nei.decorator.harvest_block.fortune", level);
+        return new DecoratorDescription("diymultiblock.nei.decorator.harvest_block.fortune", level);
     }
 
     public static IModularRecipe fromJson(IModularRecipe recipe, JsonObject json) {

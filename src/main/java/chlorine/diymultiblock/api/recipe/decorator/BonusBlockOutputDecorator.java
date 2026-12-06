@@ -73,8 +73,8 @@ public class BonusBlockOutputDecorator extends RecipeDecorator {
 
     @Override
     public List<DecoratorDescription> describe() {
-        return Collections
-            .singletonList(new DecoratorDescription("okmodular.nei.decorator.bonus_block_output", percent(chanceExpr)));
+        return Collections.singletonList(
+            new DecoratorDescription("diymultiblock.nei.decorator.bonus_block_output", percent(chanceExpr)));
     }
 
     @Override

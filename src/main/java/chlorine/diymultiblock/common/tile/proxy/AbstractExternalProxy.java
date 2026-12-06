@@ -219,7 +219,7 @@ public abstract class AbstractExternalProxy implements IExternalPortProxy {
      */
     protected String buildErrorMessage() {
         return LangHelpers.localize(
-            "chat.okmodular.port_error",
+            "chat.diymultiblock.port_error",
             controller.xCoord,
             controller.yCoord,
             controller.zCoord,

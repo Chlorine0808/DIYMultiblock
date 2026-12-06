@@ -33,16 +33,16 @@ final class BlockPalette {
         FIXED.put("minecraft:glowstone", "#c7924a");
         FIXED.put("minecraft:netherrack", "#7a2f2f");
         FIXED.put("minecraft:planks", "#a8834f");
-        FIXED.put("okmodular:casing_plain", "#9aa0a6");
-        FIXED.put("okmodular:casing_reinforced", "#4c5560");
-        FIXED.put("okmodular:casing_vented", "#b9a37a");
-        FIXED.put("okmodular:casing_circuitry", "#2e8b6e");
-        FIXED.put("okmodular:modular_machine_controller", "#d33b3b");
-        FIXED.put("okmodular:modular_item_input", "#3b78d3");
-        FIXED.put("okmodular:modular_item_output", "#e08a2c");
-        FIXED.put("okmodular:modular_fluid_input", "#2cc4d8");
-        FIXED.put("okmodular:modular_fluid_output", "#8e44ad");
-        FIXED.put("okmodular:modular_energy_input", "#e6d12e");
+        FIXED.put("diymultiblock:casing_plain", "#9aa0a6");
+        FIXED.put("diymultiblock:casing_reinforced", "#4c5560");
+        FIXED.put("diymultiblock:casing_vented", "#b9a37a");
+        FIXED.put("diymultiblock:casing_circuitry", "#2e8b6e");
+        FIXED.put("diymultiblock:modular_machine_controller", "#d33b3b");
+        FIXED.put("diymultiblock:modular_item_input", "#3b78d3");
+        FIXED.put("diymultiblock:modular_item_output", "#e08a2c");
+        FIXED.put("diymultiblock:modular_fluid_input", "#2cc4d8");
+        FIXED.put("diymultiblock:modular_fluid_output", "#8e44ad");
+        FIXED.put("diymultiblock:modular_energy_input", "#e6d12e");
     }
 
     private BlockPalette() {}

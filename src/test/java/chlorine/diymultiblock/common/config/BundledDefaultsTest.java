@@ -60,12 +60,12 @@ import chlorine.diymultiblock.testsupport.JavaSource;
  * pattern name nothing defines, and two recipes whose generated registry names collide (the
  * loader keys recipes by that name across all files, so the later one replaces the earlier).
  *
- * The examples must load with DIYMultiblock alone, so only minecraft: and okmodular: IDs are
+ * The examples must load with DIYMultiblock alone, so only minecraft: and diymultiblock: IDs are
  * allowed, and recipe files are read in the platform charset, so they must be ASCII.
  */
 class BundledDefaultsTest {
 
-    private static final Path RESOURCE_ROOT = Paths.get("src/main/resources/assets/okmodular/defaults");
+    private static final Path RESOURCE_ROOT = Paths.get("src/main/resources/assets/diymultiblock/defaults");
     private static final Path DECORATOR_SOURCES = JavaSource.MAIN.resolve("api/recipe/decorator");
     private static final Pattern NAMESPACED = Pattern.compile("\"([A-Za-z0-9_]+):[A-Za-z_]");
 
@@ -590,7 +590,7 @@ class BundledDefaultsTest {
                 while (m.find()) {
                     String mod = m.group(1);
                     assertTrue(
-                        mod.equals("minecraft") || mod.equals("okmodular"),
+                        mod.equals("minecraft") || mod.equals("diymultiblock"),
                         dir + "/" + file + " needs another mod: " + mod);
                 }
             }
@@ -599,10 +599,10 @@ class BundledDefaultsTest {
 
     /**
      * Item IDs only resolve in game; outside it an unknown one is a warning and the recipe still
-     * loads. So the okmodular: half is checked here against the names this mod registers.
+     * loads. So the diymultiblock: half is checked here against the names this mod registers.
      */
     @Test
-    void okmodularIdsExist() {
+    void diymultiblockIdsExist() {
         Set<String> blocks = new HashSet<>();
         for (OKMObjects object : OKMObjects.values()) blocks.add(object.name);
         for (String design : new String[] { "plain", "reinforced", "vented", "circuitry" }) {
@@ -610,7 +610,7 @@ class BundledDefaultsTest {
         }
         Set<String> items = new HashSet<>(java.util.Arrays.asList("wrench", "structure_wand", "fluid_canister"));
         Set<String> parts = new HashSet<>(java.util.Arrays.asList("ingot", "plate", "gear", "dust"));
-        Pattern id = Pattern.compile("\"okmodular:([a-z_]+)(?::(\\d+|\\*))?\"");
+        Pattern id = Pattern.compile("\"diymultiblock:([a-z_]+)(?::(\\d+|\\*))?\"");
 
         DefaultConfigWriter.MANIFEST.forEach((dir, files) -> {
             for (String file : files) {

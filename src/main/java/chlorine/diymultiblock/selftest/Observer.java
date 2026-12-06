@@ -177,7 +177,7 @@ final class Observer {
         }
     }
 
-    /** Every *error* file and captured recipe file under config/okmodular, keyed by its relative path. */
+    /** Every *error* file and captured recipe file under config/diymultiblock, keyed by its relative path. */
     private static void readCheckedFiles(Map<String, String> out) {
         File dir = StructureManager.getInstance()
             .getConfigDir();

@@ -25,11 +25,11 @@ public class LayoutPartBlock extends LayoutPartItem {
     public static RecipeLayoutPart<?> of(BlockInput in) {
         List<String> notes = new ArrayList<>();
         notes.add(cellNote(in.getSymbol()));
-        notes.add(note(in.isConsume() ? "okmodular.nei.block.consumed" : "okmodular.nei.block.kept"));
+        notes.add(note(in.isConsume() ? "diymultiblock.nei.block.consumed" : "diymultiblock.nei.block.kept"));
         String shown = in.getBlock();
         if (in.getReplace() != null) {
             // The cell holds the replace block; the block field is what it turns into
-            notes.add(note("okmodular.nei.block.becomes", in.getBlock()));
+            notes.add(note("diymultiblock.nei.block.becomes", in.getBlock()));
             shown = in.getReplace();
         }
         return create(shown, in.getAmount(), notes);
@@ -38,7 +38,7 @@ public class LayoutPartBlock extends LayoutPartItem {
     public static RecipeLayoutPart<?> of(BlockOutput out) {
         List<String> notes = new ArrayList<>();
         notes.add(cellNote(out.getSymbol()));
-        if (out.getReplace() != null) notes.add(note("okmodular.nei.block.replaces", out.getReplace()));
+        if (out.getReplace() != null) notes.add(note("diymultiblock.nei.block.replaces", out.getReplace()));
         return create(out.getBlock(), out.getAmount(), notes);
     }
 
@@ -55,7 +55,7 @@ public class LayoutPartBlock extends LayoutPartItem {
     }
 
     private static String cellNote(char symbol) {
-        return note("okmodular.nei.block.cell", String.valueOf(symbol));
+        return note("diymultiblock.nei.block.cell", String.valueOf(symbol));
     }
 
     private static String note(String key, Object... args) {

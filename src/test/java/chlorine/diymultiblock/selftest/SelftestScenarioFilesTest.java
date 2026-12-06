@@ -32,8 +32,8 @@ import chlorine.diymultiblock.selftest.scenario.ScenarioParser;
 class SelftestScenarioFilesTest {
 
     private static final File SCENARIOS = new File("selftest/scenarios");
-    private static final File[] STRUCTURE_DIRS = { new File("selftest/config/okmodular/structures"),
-        new File("src/main/resources/assets/okmodular/defaults/structures") };
+    private static final File[] STRUCTURE_DIRS = { new File("selftest/config/diymultiblock/structures"),
+        new File("src/main/resources/assets/diymultiblock/defaults/structures") };
 
     private static List<Scenario> all() throws IOException {
         File[] files = SCENARIOS.listFiles((d, n) -> n.endsWith(".json"));

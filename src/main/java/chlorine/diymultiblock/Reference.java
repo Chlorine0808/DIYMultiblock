@@ -34,7 +34,7 @@ public class Reference {
      * Single source of truth for the config layout. Everything under it is one level deep:
      *
      * <pre>
-     * config/okmodular/
+     * config/diymultiblock/
      *   modular.cfg      worldgen.cfg      tiers.json
      *   recipes/         structures/
      * </pre>

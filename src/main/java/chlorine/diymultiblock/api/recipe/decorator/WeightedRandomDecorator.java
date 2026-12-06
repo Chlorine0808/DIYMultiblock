@@ -130,7 +130,7 @@ public class WeightedRandomDecorator extends RecipeDecorator {
         }
         return Collections.singletonList(
             new DecoratorDescription(
-                "okmodular.nei.decorator.weighted_random",
+                "diymultiblock.nei.decorator.weighted_random",
                 String.valueOf(rolls),
                 weights.toString()));
     }

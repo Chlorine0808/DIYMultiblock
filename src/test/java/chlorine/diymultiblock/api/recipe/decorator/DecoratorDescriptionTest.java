@@ -39,8 +39,8 @@ public class DecoratorDescriptionTest {
         assertEquals(
             Collections.singletonList(
                 line(
-                    "okmodular.nei.decorator.harvest_block.with",
-                    line("okmodular.nei.decorator.harvest_block.fortune", line("enchantment.level.2")),
+                    "diymultiblock.nei.decorator.harvest_block.with",
+                    line("diymultiblock.nei.decorator.harvest_block.fortune", line("enchantment.level.2")),
                     "2")),
             new HarvestBlockDecorator(BARE, 2, false, false, new ConstantExpression(2)).describe());
 
@@ -48,13 +48,13 @@ public class DecoratorDescriptionTest {
         assertEquals(
             Collections.singletonList(
                 line(
-                    "okmodular.nei.decorator.harvest_block.with",
-                    line("okmodular.nei.decorator.harvest_block.silk_touch"),
+                    "diymultiblock.nei.decorator.harvest_block.with",
+                    line("diymultiblock.nei.decorator.harvest_block.silk_touch"),
                     "0")),
             new HarvestBlockDecorator(BARE, 0, true, true, new ConstantExpression(0)).describe());
 
         assertEquals(
-            Collections.singletonList(line("okmodular.nei.decorator.harvest_block", "tier")),
+            Collections.singletonList(line("diymultiblock.nei.decorator.harvest_block", "tier")),
             new HarvestBlockDecorator(BARE, 0, false, false, ExpressionParser.parseExpression("tier")).describe());
     }
 
@@ -62,13 +62,13 @@ public class DecoratorDescriptionTest {
     @DisplayName("確率は定数なら百分率、式ならそのまま")
     public void testChance() {
         assertEquals(
-            Collections.singletonList(line("okmodular.nei.decorator.chance", "25%")),
+            Collections.singletonList(line("diymultiblock.nei.decorator.chance", "25%")),
             new ChanceRecipeDecorator(BARE, new ConstantExpression(0.25)).describe());
         assertEquals(
-            Collections.singletonList(line("okmodular.nei.decorator.chance", "12.5%")),
+            Collections.singletonList(line("diymultiblock.nei.decorator.chance", "12.5%")),
             new ChanceRecipeDecorator(BARE, new ConstantExpression(0.125)).describe());
         assertEquals(
-            Collections.singletonList(line("okmodular.nei.decorator.chance", "(tier * 0.1)")),
+            Collections.singletonList(line("diymultiblock.nei.decorator.chance", "(tier * 0.1)")),
             new ChanceRecipeDecorator(BARE, ExpressionParser.parseExpression("tier * 0.1")).describe());
     }
 
@@ -83,7 +83,7 @@ public class DecoratorDescriptionTest {
             1);
 
         assertEquals(
-            Collections.singletonList(line("okmodular.nei.decorator.weighted_random", "1", "70 / 30")),
+            Collections.singletonList(line("diymultiblock.nei.decorator.weighted_random", "1", "70 / 30")),
             decorator.describe());
     }
 
@@ -93,14 +93,14 @@ public class DecoratorDescriptionTest {
         BlockOutput block = new BlockOutput('L', "minecraft:leaves", null, 1, false, null);
 
         assertEquals(
-            Collections.singletonList(line("okmodular.nei.decorator.per_position_probability", "L", "5%")),
+            Collections.singletonList(line("diymultiblock.nei.decorator.per_position_probability", "L", "5%")),
             new PerPositionProbabilityDecorator(BARE, new ConstantExpression(0.05), 'L', block).describe());
         assertEquals(
-            Collections.singletonList(line("okmodular.nei.decorator.bonus_block_output", "50%")),
+            Collections.singletonList(line("diymultiblock.nei.decorator.bonus_block_output", "50%")),
             new BonusBlockOutputDecorator(BARE, new ConstantExpression(0.5), Collections.singletonList(block))
                 .describe());
         assertEquals(
-            Collections.singletonList(line("okmodular.nei.decorator.random_block_output", "L", "3", "2 / 1")),
+            Collections.singletonList(line("diymultiblock.nei.decorator.random_block_output", "L", "3", "2 / 1")),
             new RandomBlockOutputDecorator(
                 BARE,
                 'L',
@@ -109,7 +109,7 @@ public class DecoratorDescriptionTest {
                     new RandomBlockOutputDecorator.WeightedBlockOutput(block, 2),
                     new RandomBlockOutputDecorator.WeightedBlockOutput(block, 1))).describe());
         assertEquals(
-            Collections.singletonList(line("okmodular.nei.decorator.random_block_output.all", "L", "1")),
+            Collections.singletonList(line("diymultiblock.nei.decorator.random_block_output.all", "L", "1")),
             new RandomBlockOutputDecorator(
                 BARE,
                 'L',
@@ -121,7 +121,7 @@ public class DecoratorDescriptionTest {
     @DisplayName("requirement は条件と触媒をそれぞれ 1 行にする")
     public void testRequirement() {
         assertEquals(
-            Collections.singletonList(line("okmodular.nei.decorator.requirement.catalysts")),
+            Collections.singletonList(line("diymultiblock.nei.decorator.requirement.catalysts")),
             new RequirementDecorator(BARE, null, Collections.singletonList(new EnergyInput(10))).describe());
         assertEquals(Collections.emptyList(), new RequirementDecorator(BARE, null).describe());
     }

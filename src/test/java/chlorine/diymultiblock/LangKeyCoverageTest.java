@@ -75,9 +75,9 @@ public class LangKeyCoverageTest {
     static {
         Map<String, String> map = new LinkedHashMap<>();
         map.put("gui.port_type.", "PortLangCoverageTest が IPortType.Type を回して覆っている");
-        map.put("okmodular.condition.weather.", "ConditionLangCoverageTest が WeatherCondition.Weather を回して覆っている");
+        map.put("diymultiblock.condition.weather.", "ConditionLangCoverageTest が WeatherCondition.Weather を回して覆っている");
         map.put("machinery.design.", "覆うテストは無い。ケーシングのデザイン名は JSON 由来で、集合が静的に決まらない");
-        map.put("okmodular.component.", "覆うテストは無い。コンポーネント名は構造 JSON 由来");
+        map.put("diymultiblock.component.", "覆うテストは無い。コンポーネント名は構造 JSON 由来");
         map.put("structure.", "覆うテストは無い。構造名は JSON 由来");
         RUNTIME_PREFIXES = Collections.unmodifiableMap(map);
     }
@@ -167,7 +167,7 @@ public class LangKeyCoverageTest {
 
     private static Map<String, String> load(String language) throws IOException {
         Map<String, String> entries = new LinkedHashMap<>();
-        Path path = Paths.get("src/main/resources/assets/okmodular/lang/" + language + ".lang");
+        Path path = Paths.get("src/main/resources/assets/diymultiblock/lang/" + language + ".lang");
         for (String line : Files.readAllLines(path, StandardCharsets.UTF_8)) {
             line = line.trim();
             if (line.isEmpty() || line.startsWith("#")) continue;

@@ -36,12 +36,12 @@ class MachineryRecipesTest {
             .map(MachineryRecipesTest::outputKey)
             .collect(Collectors.toSet());
         for (String needed : Arrays.asList(
-            "okmodular:modular_machine_controller:0",
-            "okmodular:casing_plain:0",
-            "okmodular:modular_item_input:0",
-            "okmodular:modular_item_output:0",
-            "okmodular:modular_energy_input:0",
-            "okmodular:wrench:0")) {
+            "diymultiblock:modular_machine_controller:0",
+            "diymultiblock:casing_plain:0",
+            "diymultiblock:modular_item_input:0",
+            "diymultiblock:modular_item_output:0",
+            "diymultiblock:modular_energy_input:0",
+            "diymultiblock:wrench:0")) {
             assertTrue(outputs.contains(needed), "no crafting recipe makes " + needed);
         }
     }
@@ -64,7 +64,7 @@ class MachineryRecipesTest {
     @Test
     void inputAndOutputPortsDiffer() {
         List<MachineryRecipes.Shape> ports = MachineryRecipes.SHAPES.stream()
-            .filter(s -> s.output.startsWith("okmodular:modular_item_"))
+            .filter(s -> s.output.startsWith("diymultiblock:modular_item_"))
             .collect(Collectors.toList());
         assertEquals(2, ports.size());
         assertFalse(

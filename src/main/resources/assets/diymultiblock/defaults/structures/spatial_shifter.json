@@ -1,0 +1,104 @@
+[
+  {
+    "name": "SpatialShifter",
+    "displayName": "Spatial Shifter",
+    "recipeGroup": [
+      "SpatialShifter"
+    ],
+    "tintColor": "#5B3F8C",
+    "layers": [
+      {
+        "name": "roof",
+        "rows": [
+          "CCCCC",
+          "CCCCC",
+          "CCCCC",
+          "CCCCC",
+          "CCCCC"
+        ]
+      },
+      {
+        "name": "upper",
+        "rows": [
+          "CGGGC",
+          "G   G",
+          "G   G",
+          "G   G",
+          "CGGGC"
+        ]
+      },
+      {
+        "name": "middle",
+        "rows": [
+          "CGGGC",
+          "G   G",
+          "G   G",
+          "G   G",
+          "CPQPC"
+        ]
+      },
+      {
+        "name": "lower",
+        "rows": [
+          "CGGGC",
+          "G   G",
+          "G   G",
+          "G   G",
+          "CPPPC"
+        ]
+      },
+      {
+        "name": "floor",
+        "rows": [
+          "CCCCC",
+          "CDDDC",
+          "CDDDC",
+          "CDDDC",
+          "CCCCC"
+        ]
+      }
+    ],
+    "mappings": {
+      "C": {
+        "component": "casing",
+        "tiers": {
+          "diymultiblock:casing_plain:0": 1,
+          "diymultiblock:casing_plain:1": 2,
+          "diymultiblock:casing_plain:2": 3,
+          "diymultiblock:casing_plain:3": 4,
+          "diymultiblock:casing_plain:4": 5,
+          "diymultiblock:casing_plain:5": 6
+        }
+      },
+      "G": "minecraft:glass",
+      "P": {
+        "blocks": [
+          "diymultiblock:casing_plain:*",
+          "diymultiblock:modular_item_input:*",
+          "diymultiblock:modular_item_output:*",
+          "diymultiblock:modular_energy_input:*"
+        ]
+      },
+      "D": {
+        "blocks": [
+          "minecraft:stone",
+          "minecraft:cobblestone"
+        ]
+      }
+    },
+    "requirements": [
+      {
+        "type": "itemInput",
+        "min": 1
+      },
+      {
+        "type": "itemOutput",
+        "min": 1
+      },
+      {
+        "type": "energyInput",
+        "min": 1
+      }
+    ]
+  }
+]

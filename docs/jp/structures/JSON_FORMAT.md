@@ -1,11 +1,11 @@
 # 構造体システム: JSON フォーマットリファレンス
 
-このリファレンスでは、マルチブロック構造体を定義するための JSON 形式について説明します。ファイルは `config/okmodular/structures/` に配置してください。
+このリファレンスでは、マルチブロック構造体を定義するための JSON 形式について説明します。ファイルは `config/diymultiblock/structures/` に配置してください。
 
 ## 関連ドキュメント
 
 - [構造 IO](./STRUCTURE_IO.md)：この文書と同じ `layers` / `mappings` の書き方で、
-  ブロックの配置そのものをレシピの入出力にする仕組みです。ファイルは `config/okmodular/structure_io/` に置きます。
+  ブロックの配置そのものをレシピの入出力にする仕組みです。ファイルは `config/diymultiblock/structure_io/` に置きます。
   予約記号の扱いは一部違います（`Q` は固定ではなくアンカーの既定値）。
 - [式のリファレンス](../recipes/EXPRESSION_REFERENCE.md)：性能係数の式で使える名前
 - [機械の稼働条件](../machinery/MACHINE_CONDITIONS.md)：`conditions` の書き方
@@ -90,12 +90,12 @@
 マッピングは、`layers` 内の文字とブロック ID を対応づけます。
 
 ### 文字列形式
-`"F": "okmodular:basaltStructure:*"`（メタデータにはワイルドカード `*` を使えます）
+`"F": "diymultiblock:basaltStructure:*"`（メタデータにはワイルドカード `*` を使えます）
 
 ### オブジェクト形式 (一部実装予定)
 ```json
 "S": {
-  "block": "okmodular:casing_plain:0",
+  "block": "diymultiblock:casing_plain:0",
   "max": 1
 }
 ```
@@ -104,8 +104,8 @@
 ```json
 "A": {
   "blocks": [
-    "okmodular:casing_plain:0",
-    "okmodular:casing_reinforced:0"
+    "diymultiblock:casing_plain:0",
+    "diymultiblock:casing_reinforced:0"
   ]
 }
 ```
@@ -115,8 +115,8 @@
 ```json
 "A": {
   "blocks": [
-    { "id": "okmodular:casing_plain:0" },
-    { "id": "okmodular:casing_reinforced:0" }
+    { "id": "diymultiblock:casing_plain:0" },
+    { "id": "diymultiblock:casing_reinforced:0" }
   ]
 }
 ```
@@ -135,16 +135,16 @@
   "G": {
     "component": "glass",
     "tiers": {
-      "okmodular:glass:1": 1,
-      "okmodular:glass:2": 2
+      "diymultiblock:glass:1": 1,
+      "diymultiblock:glass:2": 2
     }
   },
   "C": {
     "component": "casing",
     "tiers": {
-      "okmodular:casing_reinforced:0": 1,
-      "okmodular:casing_reinforced:1": 2,
-      "okmodular:casing_reinforced:2": 3
+      "diymultiblock:casing_reinforced:0": 1,
+      "diymultiblock:casing_reinforced:1": 2,
+      "diymultiblock:casing_reinforced:2": 3
     }
   }
 }
@@ -152,11 +152,11 @@
 
 `component` が部品の名前、`tiers` が「そのブロックなら何 Tier か」の表です。
 レシピ側で `"tier": { "glass": 2 }` と指定されていれば、
-上の設定では `okmodular:glass:2` を使って組んだ構造体でのみそのレシピが有効になります。
+上の設定では `diymultiblock:glass:2` を使って組んだ構造体でのみそのレシピが有効になります。
 
 マシンの設計図は、重ねた枚数でホロ表示と建造に使う Tier を選びます。
 1 枚なら各部品の最も低い Tier、N 枚なら低いほうから N 番目、部品の Tier の数より多ければ最も高い Tier です。
-順番は Tier の数値で数えるため、上の例で 3 枚重ねると `okmodular:glass:2` と `okmodular:casing_reinforced:2` で建造します。
+順番は Tier の数値で数えるため、上の例で 3 枚重ねると `diymultiblock:glass:2` と `diymultiblock:casing_reinforced:2` で建造します。
 建造しても設計図は減りません。サバイバルで建造するとき、別の Tier のブロックが既に置いてあればそのまま残します。どの Tier で組んだ構造体でもマシンは成立します。
 
 > [!WARNING]
@@ -292,8 +292,8 @@
 どちらの形でも、3 要素未満の項目はエラーにならずに、その項目だけが読み飛ばされます。
 
 ## 8. コマンド
-- `/okmodular reload`: 構造体定義、レシピ定義、Tier定義をリロードします。
-- `/okmodular recipe ...`: 完成した機械のポートからレシピを作ります。[レシピのキャプチャ](../recipes/RECIPE_CAPTURE.md) を参照してください。
+- `/diymultiblock reload`: 構造体定義、レシピ定義、Tier定義をリロードします。
+- `/diymultiblock recipe ...`: 完成した機械のポートからレシピを作ります。[レシピのキャプチャ](../recipes/RECIPE_CAPTURE.md) を参照してください。
 
 ## 9. 機械の変数とレッドストーン出力
 
@@ -311,7 +311,7 @@
 | 構造が完成する | 初期値から始まる |
 | ワールドを保存して読み込み直す | 残る |
 | 構造が崩れる | 消える |
-| `/okmodular reload` で `variables` を書き換える | 宣言に残った名前は値を保ち、増えた名前は初期値になり、消えた名前は捨てられる |
+| `/diymultiblock reload` で `variables` を書き換える | 宣言に残った名前は値を保ち、増えた名前は初期値になり、消えた名前は捨てられる |
 
 ### `periodic` — 数 tick ごとに代入する
 
@@ -349,7 +349,7 @@
 | `color` | 指定なし | この色に塗ったポートだけに当てはまります（`red`、`light_blue` など） |
 | `strong` | `false` | `true` なら強い信号も出し、ポートに接したブロック越しにも届きます |
 
-レッドストーン出力ポート（`okmodular:modular_redstone_output`）は、**当てはまる最初の要素**を使います。どの要素にも当てはまらないポートは 0 を出します。
+レッドストーン出力ポート（`diymultiblock:modular_redstone_output`）は、**当てはまる最初の要素**を使います。どの要素にも当てはまらないポートは 0 を出します。
 `index` も `color` も無い要素はすべてのポートに当てはまるので、最後に置くと「その他」になります。
 
 - 完成している間、2 tick ごとに `periodic` の直後で評価します。止まっている間も評価します

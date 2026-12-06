@@ -185,9 +185,9 @@ public abstract class AbstractPortBlock<T extends AbstractTE> extends AbstractTi
             player.addChatMessage(
                 wanted.isColored()
                     ? new ChatComponentTranslation(
-                        "chat.okmodular.port_color_set",
+                        "chat.diymultiblock.port_color_set",
                         LangHelpers.localize(wanted.getUnlocalizedName()))
-                    : new ChatComponentTranslation("chat.okmodular.port_color_cleared"));
+                    : new ChatComponentTranslation("chat.diymultiblock.port_color_cleared"));
         }
         return true;
     }
@@ -359,8 +359,9 @@ public abstract class AbstractPortBlock<T extends AbstractTE> extends AbstractTi
             PortColor color = port.getPortColor();
             if (color.isColored()) {
                 tooltip.add(
-                    LangHelpers
-                        .localize("tooltip.okmodular.port_color", LangHelpers.localize(color.getUnlocalizedName())));
+                    LangHelpers.localize(
+                        "tooltip.diymultiblock.port_color",
+                        LangHelpers.localize(color.getUnlocalizedName())));
             }
         }
 

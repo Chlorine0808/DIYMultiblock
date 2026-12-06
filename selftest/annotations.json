@@ -19,7 +19,7 @@
     {
       "commit": "667b3b9",
       "scenario": "s5.5-structure-input-rejected",
-      "summary": "Recipe load errors only reached a file through /okmodular reload (OKCore's json_errors.txt at the config root); every load now writes recipes/errors.txt beside the recipe JSON"
+      "summary": "Recipe load errors only reached a file through /diymultiblock reload (OKCore's json_errors.txt at the config root); every load now writes recipes/errors.txt beside the recipe JSON"
     }
   ]
 }

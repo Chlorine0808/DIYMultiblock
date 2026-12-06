@@ -113,11 +113,11 @@ public class RequirementDecorator extends RecipeDecorator {
         if (extraCondition != null) {
             lines.add(
                 new DecoratorDescription(
-                    "okmodular.nei.decorator.requirement.condition",
+                    "diymultiblock.nei.decorator.requirement.condition",
                     extraCondition.getDescription()));
         }
         if (!requirements.isEmpty())
-            lines.add(new DecoratorDescription("okmodular.nei.decorator.requirement.catalysts"));
+            lines.add(new DecoratorDescription("diymultiblock.nei.decorator.requirement.catalysts"));
         return lines;
     }
 

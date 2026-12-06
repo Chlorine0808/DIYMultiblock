@@ -71,6 +71,6 @@ public abstract class AbstractPortItemBlock extends ItemBlockOK {
         if (!color.isColored()) return;
 
         list.add(
-            LangHelpers.localize("tooltip.okmodular.port_color", LangHelpers.localize(color.getUnlocalizedName())));
+            LangHelpers.localize("tooltip.diymultiblock.port_color", LangHelpers.localize(color.getUnlocalizedName())));
     }
 }

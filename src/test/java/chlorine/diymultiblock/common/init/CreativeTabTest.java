@@ -22,7 +22,7 @@ class CreativeTabTest {
     @Test
     void theTabIsNamedAfterTheMod() {
         assertNotNull(DIYMultiblockCreativeTab.TAB);
-        assertEquals("okmodular", DIYMultiblockCreativeTab.TAB.getTabLabel());
+        assertEquals("diymultiblock", DIYMultiblockCreativeTab.TAB.getTabLabel());
     }
 
     @Test
