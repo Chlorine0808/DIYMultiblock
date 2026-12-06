@@ -1,0 +1,76 @@
+[
+  {
+    "id": "sRS-vanilla-parts",
+    "section": "RS",
+    "title": "A weak port signal reaches vanilla dust, lamps, a repeater, a comparator and a piston, but not through a solid block",
+    "source": "run/ingame_check_2026-11-12.md §2 バニラの部品; selftest/config/diymultiblock/structures/selftest_redstone.json (signal 13, weak). Dust next to the port reads 13 and loses 1 per block; the comparator passes 13 on; stone touching a weak port is not powered, so dust on it stays 0",
+    "machine": { "structure": "selftest_redstone" },
+    "ticks": 80,
+    "steps": [
+      { "at": 1, "action": "fill", "from": [2, 0, 0], "to": [3, 0, 0], "block": "minecraft:stone" },
+      { "at": 1, "action": "setBlock", "pos": [0, 0, -2], "block": "minecraft:stone" },
+      { "at": 2, "action": "fill", "from": [1, 1, 0], "to": [3, 1, 0], "block": "minecraft:redstone_wire" },
+      { "at": 2, "action": "setBlock", "pos": [4, 1, 0], "block": "minecraft:redstone_lamp" },
+      { "at": 2, "action": "setBlock", "pos": [-1, 1, 0], "block": "minecraft:unpowered_repeater:3" },
+      { "at": 2, "action": "setBlock", "pos": [-2, 1, 0], "block": "minecraft:redstone_lamp" },
+      { "at": 2, "action": "setBlock", "pos": [0, 1, -1], "block": "minecraft:unpowered_comparator:0" },
+      { "at": 2, "action": "setBlock", "pos": [0, 1, -2], "block": "minecraft:redstone_wire" },
+      { "at": 2, "action": "setBlock", "pos": [0, 2, 0], "block": "minecraft:piston:1" },
+      { "at": 2, "action": "setBlock", "pos": [0, 1, 1], "block": "minecraft:stone" },
+      { "at": 2, "action": "setBlock", "pos": [0, 2, 1], "block": "minecraft:redstone_wire" }
+    ],
+    "snapshots": { "around": { "from": [-3, -1, -3], "to": [5, 4, 2] } },
+    "expect": [
+      { "kind": "formed", "value": true },
+      { "kind": "blockAt", "snapshot": "around", "pos": [1, 1, 0], "block": "minecraft:redstone_wire:13" },
+      { "kind": "blockAt", "snapshot": "around", "pos": [2, 1, 0], "block": "minecraft:redstone_wire:12" },
+      { "kind": "blockAt", "snapshot": "around", "pos": [3, 1, 0], "block": "minecraft:redstone_wire:11" },
+      { "kind": "blockAt", "snapshot": "around", "pos": [4, 1, 0], "block": "minecraft:lit_redstone_lamp" },
+      { "kind": "blockAt", "snapshot": "around", "pos": [-1, 1, 0], "block": "minecraft:powered_repeater:3" },
+      { "kind": "blockAt", "snapshot": "around", "pos": [-2, 1, 0], "block": "minecraft:lit_redstone_lamp" },
+      { "kind": "blockAt", "snapshot": "around", "pos": [0, 1, -2], "block": "minecraft:redstone_wire:13" },
+      { "kind": "blockAt", "snapshot": "around", "pos": [0, 2, 0], "block": "minecraft:piston:9" },
+      { "kind": "blockAt", "snapshot": "around", "pos": [0, 3, 0], "block": "minecraft:piston_head:1" },
+      { "kind": "blockAt", "snapshot": "around", "pos": [0, 2, 1], "block": "minecraft:redstone_wire" }
+    ]
+  },
+  {
+    "id": "sRS-strong-through-block",
+    "section": "RS",
+    "title": "A strong port signal powers the solid block it touches, so dust on that block reads the full strength",
+    "source": "run/ingame_check_2026-11-12.md §1 \"strong\": true のとき不透過ブロック越しに届くか（ProjectRed の代わりにバニラのダストで見る）; selftest/config/diymultiblock/structures/selftest_redstone_strong.json (signal 13, strong)",
+    "machine": { "structure": "selftest_redstone_strong" },
+    "ticks": 80,
+    "steps": [
+      { "at": 2, "action": "setBlock", "pos": [0, 1, 1], "block": "minecraft:stone" },
+      { "at": 2, "action": "setBlock", "pos": [0, 2, 1], "block": "minecraft:redstone_wire" }
+    ],
+    "snapshots": { "around": { "from": [-1, 0, -1], "to": [1, 3, 2] } },
+    "expect": [
+      { "kind": "formed", "value": true },
+      { "kind": "blockAt", "snapshot": "around", "pos": [0, 2, 1], "block": "minecraft:redstone_wire:13" }
+    ]
+  },
+  {
+    "id": "sRS-reload-keeps-signal",
+    "section": "RS",
+    "title": "Right after a chunk reload the port still gives its signal, so a lamp on it does not blink",
+    "source": "run/ingame_check_2026-11-12.md §5 ワールドを保存して入り直した直後に信号が一瞬 0 にならないか; TERedstoneOutputPort writeCommon / readCommon (signalLevel); RedstoneSignal#expire starts its clock on the first tick after a load",
+    "machine": { "structure": "selftest_redstone" },
+    "ticks": 90,
+    "steps": [
+      { "at": 2, "action": "setBlock", "pos": [1, 1, 0], "block": "minecraft:redstone_lamp" },
+      { "at": 50, "action": "unloadReload" },
+      { "at": 50, "action": "recordRedstone", "label": "reloaded" },
+      { "at": 52, "action": "recordRedstone", "label": "next" },
+      { "at": 56, "action": "snapshot", "name": "after" }
+    ],
+    "snapshots": { "after": { "from": [1, 1, 0], "to": [1, 1, 0] } },
+    "expect": [
+      { "kind": "chunkReloaded" },
+      { "kind": "nbtValue", "label": "reloaded", "key": "weak", "value": 13 },
+      { "kind": "nbtValue", "label": "next", "key": "weak", "value": 13 },
+      { "kind": "blockAt", "snapshot": "after", "pos": [1, 1, 0], "block": "minecraft:lit_redstone_lamp" }
+    ]
+  }
+]
