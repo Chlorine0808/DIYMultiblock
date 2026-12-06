@@ -11,6 +11,7 @@ import chlorine.diymultiblock.client.nei.NEIConfig;
 import chlorine.diymultiblock.common.command.ModCommands;
 import chlorine.diymultiblock.common.dump.RegistryDump;
 import chlorine.diymultiblock.common.recipe.capture.RecipeDraftManager;
+import chlorine.diymultiblock.common.reload.ConfigAutoReload;
 import chlorine.diymultiblock.config.MachineryConfig;
 import chlorine.diymultiblock.config.WorldGenConfig;
 import chlorine.diymultiblock.integration.waila.BlockProvider;
@@ -62,6 +63,8 @@ public class DIYMultiblock {
 
     /** The machinery module, set at construction. */
     public static MachineryModule machinery;
+
+    private final ConfigAutoReload autoReload = new ConfigAutoReload();
 
     @EventHandler
     public void onConstruction(FMLConstructionEvent event) {
@@ -124,11 +127,17 @@ public class DIYMultiblock {
 
     @EventHandler
     public void onServerStarted(FMLServerStartedEvent event) {
+        if (machinery != null && MachineryModule.getConfigDir() != null) {
+            autoReload.start(
+                MachineryModule.getConfigDir()
+                    .toPath());
+        }
         SelfTest.onServerStarted(MinecraftServer.getServer());
     }
 
     @EventHandler
     public void onServerStopped(FMLServerStoppedEvent event) {
+        autoReload.stop();
         RecipeDraftManager.getInstance()
             .clearAll();
     }

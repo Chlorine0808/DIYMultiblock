@@ -15,6 +15,18 @@ public class MachineryConfig {
         ConfigurationManager.registerConfig(MachineryConfig.class);
     }
 
+    @Config.Comment("Reload structures, recipes and patterns by themselves when a JSON file in config/diymultiblock changes (the same as /dmb reload)")
+    @Config.DefaultBoolean(true)
+    public static boolean autoReload = true;
+
+    @Config.Comment("Tell players in chat which files an automatic reload picked up and how many load errors it left")
+    @Config.DefaultBoolean(true)
+    public static boolean autoReloadAnnounce = true;
+
+    @Config.Comment("Send that message to every player instead of operators only (single player always gets it)")
+    @Config.DefaultBoolean(false)
+    public static boolean autoReloadAnnounceToAll = false;
+
     @Config.Comment("Show a filled canister for every registered fluid in the creative tab / NEI")
     @Config.DefaultBoolean(false)
     public static boolean showAllCanisters;
