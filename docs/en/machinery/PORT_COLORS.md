@@ -27,8 +27,9 @@ For managing several kinds of recipe through one machine.
 | **Right-click with a bucket of water** | Washes the colour off (the water is not used up) |
 | **Shift + Right-click with AE2's Color Applicator** | Paints |
 | **Right-click with IC2's Painter** | Paints |
-| **Right-click with the Port Painter** | Paints with the painter's colour (no dye used); sneak to wash |
-| **Right-click the air with the Port Painter** | Picks the next colour (sneak for the previous one) |
+| **Right-click with the Port Painter** | Paints with the painter's colour (no dye used), or washes when the painter holds washing; sneak to wash |
+| **Right-click the air with the Port Painter** | Opens a grid of the sixteen colours and washing; a click picks one |
+| **Sneak and right-click the air with the Port Painter** | Steps to the next colour |
 
 The Port Painter is crafted from red, green and blue dye over an iron ingot and a stick.
 
