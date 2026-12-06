@@ -121,6 +121,11 @@ canvas.iso { background: var(--canvas); border-radius: 6px; border: 1px solid va
 .toast { position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); background: var(--head); color: var(--headink); padding: 6px 14px; border-radius: 4px; opacity: 0; transition: opacity .2s; pointer-events: none; }
 .toast.on { opacity: 1; }
 table.paint td, .palette .sw, .map .sym { color: #222; }
+.idhint { font-size: 11px; color: var(--mute); max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.idhint.warn { color: var(--warn); }
+.probs li.jump { cursor: pointer; } .probs li.jump:hover { text-decoration: underline; }
+#global-card summary { font-weight: 600; cursor: pointer; }
+.regnote.old { color: #f0b35a; }
 .capcard { border-color: var(--capline) !important; background: var(--capcard) !important; }
 </style>
 </head>
@@ -169,7 +174,14 @@ table.paint td, .palette .sw, .map .sym { color: #222; }
 <input type="file" id="f-dir" webkitdirectory multiple hidden>
 <input type="file" id="f-items" accept=".txt,.json" hidden>
 <datalist id="dl-items"></datalist>
+<datalist id="dl-blocks"></datalist>
 <datalist id="dl-patterns"></datalist>
+<datalist id="dl-fluids"></datalist>
+<datalist id="dl-gases"></datalist>
+<datalist id="dl-aspects"></datalist>
+<datalist id="dl-ores"></datalist>
+<datalist id="dl-biomes"></datalist>
+<datalist id="dl-dims"></datalist>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -575,6 +587,20 @@ const MSG = {
   idsAdded: ['{0} 個の ID を補完に足した', 'Added {0} IDs to completion'], copied: ['コピーした', 'Copied'],
   savedOne: ['{0} を保存した．ゲームで /dmb reload', 'Saved {0}. Run /dmb reload in game'], cannotSave: ['保存できない: {0}', 'Cannot save: {0}'],
   noChanges: ['変えたファイルが無い', 'No changed files'], zipped: ['{0} ファイルを zip にした．config/diymultiblock に展開して /dmb reload', 'Zipped {0} files. Unpack into config/diymultiblock and run /dmb reload'],
+  // registry dump and global checks
+  regLoaded: ['登録表 {0}', 'registry {0}'], regOld: ['登録表が古い（{0}）．ゲームで /dmb dump', 'The registry is old ({0}). Run /dmb dump in game'],
+  regNone: ['登録表なし（ゲームを 1 度起動すると dump/ ができる）', 'No registry (start the game once to write dump/)'],
+  unknownId: ['⚠ 登録表に無い', '⚠ not in the registry'], oreEntries: ['{0} 件: {1}', '{0} entries: {1}'], oreEmpty: ['⚠ 鉱石辞書に無い', '⚠ not in the ore dictionary'],
+  global: ['全体の確認（{0} 件）', 'Checks across all files ({0})'], globalNone: ['全体の確認：問題なし', 'Checks across all files: no problems'],
+  gUnknownItem: ['{0}: ID {1} は登録表に無い', '{0}: ID {1} is not in the registry'], gUnknownFluid: ['{0}: 液体 {1} は登録表に無い', '{0}: fluid {1} is not in the registry'],
+  gUnknownGas: ['{0}: ガス {1} は登録表に無い', '{0}: gas {1} is not in the registry'], gUnknownAspect: ['{0}: アスペクト {1} は登録表に無い', '{0}: aspect {1} is not in the registry'],
+  gUnknownOre: ['{0}: 鉱石辞書 {1} は登録表に無い', '{0}: ore name {1} is not in the registry'], gUnknownBiome: ['{0}: バイオーム {1} は登録表に無い', '{0}: biome {1} is not in the registry'],
+  gUnknownDim: ['{0}: ディメンション {1} は登録表に無い', '{0}: dimension {1} is not in the registry'],
+  gNoController: ['{0}: コントローラ Q が無い', '{0}: no controller Q'], gNoRecipes: ['{0}: どのレシピグループにもレシピが無い（使われていない）', '{0}: none of its recipe groups has recipes (unused)'],
+  gNoStructure: ['{0}: グループ {1} を受け持つ構造体が無い', '{0}: no structure serves group {1}'],
+  gNoPort: ['{0}: {1}の{2}を使うが，構造体 {3} にその種類のポートが無い', '{0}: uses {1} {2}, but structure {3} has no port of that kind'],
+  gUnusedPattern: ['構造 IO {0} はどのレシピからも使われていない', 'Structure IO {0} is not used by any recipe'],
+  dirIn: ['入力', 'input'], dirOut: ['出力', 'output'],
   savedN: ['{0} ファイル保存した．ゲームで /dmb reload', 'Saved {0} files. Run /dmb reload in game'],
 };
 
@@ -871,7 +897,7 @@ function renderTree() {
 
 // ---------------------------------------------------------------- editor
 function renderEditor() {
-  const ed = $('#editor'); ed.replaceChildren();
+  const ed = $('#editor'); ed.replaceChildren(globalCard());
   const f = curFile();
   if (!f) {
     ed.append(h('section', { class: 'card' }, h('h2', null, t('startTitle')),
@@ -883,6 +909,7 @@ function renderEditor() {
   else renderRecipe(ed, f, f.data.recipes[S.sel.i]);
 }
 
+function globalCard() { return h('section', { class: 'card', id: 'global-card' }); }
 function problemsCard() { return h('section', { class: 'card', id: 'probs-card' }, h('h2', null, t('checks')), h('ul', { class: 'probs', id: 'probs' })); }
 
 // ----- structure
@@ -1011,8 +1038,7 @@ function mappingsCard(st) {
   for (const [c, m] of Object.entries(st.mappings)) {
     const mode = mappingMode(m);
     const body = h('div');
-    if (mode === 'single') body.append(h('input', { value: m, list: 'dl-items', style: 'width:320px', placeholder: 'modid:block:meta',
-      oninput: e => { st.mappings[c] = e.target.value; changed(); } }));
+    if (mode === 'single') { const holder = { v: m }; const f = idField(holder, 'v', 'block', 320); f.querySelector('input').addEventListener('input', () => { st.mappings[c] = holder.v ?? ''; }); body.append(f); }
     else if (mode === 'cands') {
       const ids = m.blocks.map(b => (typeof b === 'string' ? b : b.id || t('noId')));
       body.append(h('textarea', { rows: Math.max(2, ids.length), value: ids.join('\n'), placeholder: t('onePerLine'),
@@ -1121,13 +1147,13 @@ function ioType(o) {
 const IO_FIELDS = {
   item: [['item', 'fId', 'item'], ['amount', 'fAmount', 'expr']],
   ore: [['ore', 'fName', 'ore'], ['amount', 'fAmount', 'expr']],
-  fluid: [['fluid', 'fName', 'text'], ['amount', 'mB', 'expr'], ['perTick', '', 'pertick']],
-  gas: [['gas', 'fName', 'text'], ['amount', 'mB', 'expr'], ['perTick', '', 'pertick']],
+  fluid: [['fluid', 'fName', 'fluid'], ['amount', 'mB', 'expr'], ['perTick', '', 'pertick']],
+  gas: [['gas', 'fName', 'gas'], ['amount', 'mB', 'expr'], ['perTick', '', 'pertick']],
   energy: [['energy', 'fAmount', 'expr'], ['perTick', '', 'pertick']],
   mana: [['mana', 'fAmount', 'expr'], ['perTick', '', 'pertick']],
-  essentia: [['essentia', 'fAspect', 'text'], ['amount', 'fAmount', 'expr'], ['perTick', '', 'pertick']],
-  vis: [['vis', 'fAspect', 'text'], ['amount', 'fAmount', 'expr'], ['perTick', '', 'pertick']],
-  symbol: [['symbol', 'fSymbol', 'symbol'], ['replace', 'fReplace', 'item'], ['block', 'fBlock', 'item'], ['amount', 'fMaxCount', 'expr']],
+  essentia: [['essentia', 'fAspect', 'aspect'], ['amount', 'fAmount', 'expr'], ['perTick', '', 'pertick']],
+  vis: [['vis', 'fAspect', 'aspect'], ['amount', 'fAmount', 'expr'], ['perTick', '', 'pertick']],
+  symbol: [['symbol', 'fSymbol', 'symbol'], ['replace', 'fReplace', 'block'], ['block', 'fBlock', 'block'], ['amount', 'fMaxCount', 'expr']],
   structure: [['pattern', 'fPattern', 'pattern'], ['symbol', 'fAnchor', 'symbol'], ['amount', 'fAnchors', 'expr']],
 };
 const KNOWN_IO_KEYS = new Set(['type', 'item', 'ore', 'fluid', 'gas', 'energy', 'mana', 'essentia', 'vis', 'symbol', 'pattern', 'replace', 'block',
@@ -1148,7 +1174,9 @@ function ioCard(o, list, j, dir, group, onStructural) {
   for (const [k, label, kind] of IO_FIELDS[ty]) {
     let f;
     if (kind === 'expr') f = exprField(o, k, { w: 130, ctx: ty === 'energy' || ty === 'mana' ? 'energy' : dir === 'in' ? 'amountIn' : 'amountOut' });
-    else if (kind === 'item') f = textField(o, k, { list: 'dl-items', w: 230, ph: 'modid:name:meta' });
+    else if (kind === 'item' || kind === 'block') f = idField(o, k, kind);
+    else if (kind === 'ore') f = oreField(o, k);
+    else if (DUMP_LISTS[kind]) f = textField(o, k, { w: 140, list: DUMP_LISTS[kind] });
     else if (kind === 'pattern') f = textField(o, k, { list: 'dl-patterns', w: 140 });
     else if (kind === 'symbol') f = selectField(o, k, symbolsForGroup(group).map(c => [c, c + (RESERVED[c] ? ' ' + tx(RESERVED[c]) : '')]).concat(o[k] && !symbolsForGroup(group).includes(o[k]) ? [[o[k], o[k] + t('notInStructure')]] : []));
     else if (kind === 'pertick') {
@@ -1209,9 +1237,9 @@ function conditionsCard(r, title = t('conds'), hint = t('condsHint')) {
       .map(([v, l]) => h('option', { value: v, selected: v === kind }, l))));
     if (kind === 'expression') row.append(exprField(c, 'expression', { raw: true, ph: 'day % 28 == 0', w: 340, ctx: 'cond' }));
     else if (kind === 'weather') row.append(selectField(c, 'weather', [['rain', t('rain')], ['thunder', t('thunder')], ['clear', t('clear')]]));
-    else if (kind === 'dimension') row.append(textField(c, 'dimension', { num: true, w: 60 }), h('span', { class: 'mute small' }, t('dimHint')));
-    else if (kind === 'biome') row.append(textField(c, 'biome', { w: 180, ph: 'Plains' }));
-    else if (kind === 'block') row.append(textField(c, 'block', { w: 220, list: 'dl-items' }), h('span', { class: 'mute small' }, t('placedAt')));
+    else if (kind === 'dimension') row.append(textField(c, 'dimension', { num: true, w: 60, list: 'dl-dims' }), h('span', { class: 'mute small' }, t('dimHint')));
+    else if (kind === 'biome') row.append(textField(c, 'biome', { w: 180, ph: 'Plains', list: 'dl-biomes' }));
+    else if (kind === 'block') row.append(idField(c, 'block', 'block'), h('span', { class: 'mute small' }, t('placedAt')));
     else row.append(h('div', { style: 'width:100%' }, rawJsonField(() => c, v => { arr[j] = v; sync(); }, 3)));
     row.append(h('div', { class: 'tail' }, h('button', { class: 'mini del', onclick: () => { arr.splice(j, 1); sync(); changed({ editor: true }); } }, '×')));
     card.append(row);
@@ -1359,6 +1387,7 @@ function moveToHandFile(f, r) {
 
 // ---------------------------------------------------------------- problems
 function renderProblems() {
+  renderGlobal();
   const ul = $('#probs'); if (!ul) return;
   const f = curFile(), o = curObj(); const out = [];
   const add = (lv, m) => out.push([lv, m]);
@@ -1412,6 +1441,166 @@ function renderProblems() {
   ul.replaceChildren(...(out.length ? out.filter(([, m]) => !seen.has(m) && seen.add(m)).map(([lv, m]) => h('li', { class: lv }, m)) : [h('li', { class: 'info' }, t('pNone'))]));
 }
 
+// ---------------------------------------------------------------- registry dump (config/diymultiblock/dump, written by the game)
+// S.reg: { items: Map id -> { variants: [{ meta, name }] }, blocks: Map id -> { metas, name }, fluids/gases/aspects: Map name -> label,
+//          ores: Map name -> [entries], biomes: Set, dims: Map id -> name, generated: [Date] }
+const DUMP_LISTS = { fluid: 'dl-fluids', gas: 'dl-gases', aspect: 'dl-aspects' };
+function emptyReg() { return { items: new Map(), blocks: new Map(), fluids: new Map(), gases: new Map(), aspects: new Map(), ores: new Map(), biomes: new Set(), dims: new Map(), generated: [] }; }
+function loadDump(name, json) {
+  const r = S.reg || (S.reg = emptyReg());
+  const rows = (json && json.entries) || [];
+  if (json && json.generated) r.generated.push(new Date(json.generated));
+  const kind = name.replace(/\.json$/, '');
+  for (const e of rows) {
+    if (kind === 'items') { const it = r.items.get(e.id) || { variants: [] }; it.variants.push({ meta: e.meta || 0, name: e.name || '' }); r.items.set(e.id, it); }
+    else if (kind === 'blocks') r.blocks.set(e.id, { metas: e.metas || [0], name: e.name || '' });
+    else if (kind === 'fluids') r.fluids.set(e.name, e.displayName || '');
+    else if (kind === 'gases') r.gases.set(e.name, e.displayName || '');
+    else if (kind === 'aspects') r.aspects.set(e.tag, e.name || '');
+    else if (kind === 'oredict') r.ores.set(e.name, e.entries || []);
+    else if (kind === 'biomes') r.biomes.add(e.name);
+    else if (kind === 'dimensions') r.dims.set(e.id, e.name || '');
+  }
+}
+function regNote() {
+  const r = S.reg;
+  if (!r || !r.generated.length) return t('regNone');
+  const at = new Date(Math.min(...r.generated));
+  const text = at.toLocaleString(LANG === 'en' ? 'en-GB' : 'ja-JP');
+  return Date.now() - at > 3 * 86400e3 ? t('regOld', text) : t('regLoaded', text);
+}
+// "modid:name:meta" or "modid:name:*" -> "modid:name"; a bare name means minecraft.
+function idBase(id) {
+  const p = String(id).trim().split(':');
+  if (p.length >= 3 && /^(\d+|\*)$/.test(p.at(-1))) p.pop();
+  if (p.length === 1) p.unshift('minecraft');
+  return p.join(':');
+}
+function idName(id) {
+  const r = S.reg; if (!r) return '';
+  const base = idBase(id), meta = Number(String(id).split(':')[2]) || 0;
+  const it = r.items.get(base);
+  if (it) return (it.variants.find(v => v.meta === meta) || it.variants[0]).name;
+  return (r.blocks.get(base) || {}).name || '';
+}
+// true when there is no registry to compare with, so nothing is flagged before the game has run
+function idKnown(id) {
+  const r = S.reg; if (!r || !r.items.size || !id) return true;
+  if (/^ore:/.test(id)) return r.ores.has(id.slice(4));
+  const base = idBase(id);
+  return r.items.has(base) || r.blocks.has(base);
+}
+function idField(o, k, kind, w = 230) {
+  const hint = h('span', { class: 'idhint' });
+  const show = () => {
+    const v = o[k]; const known = idKnown(v);
+    hint.className = 'idhint' + (known ? '' : ' warn');
+    hint.textContent = !v ? '' : known ? idName(v) : t('unknownId');
+    hint.title = hint.textContent;
+  };
+  const inp = h('input', { value: o[k] ?? '', list: kind === 'block' ? 'dl-blocks' : 'dl-items', style: `width:${w}px`, placeholder: 'modid:name:meta',
+    oninput: e => { setKey(o, k, e.target.value || undefined); show(); changed(); } });
+  show();
+  return h('span', { class: 'row' }, inp, hint);
+}
+function oreField(o, k) {
+  const hint = h('span', { class: 'idhint' });
+  const show = () => {
+    const r = S.reg, v = o[k];
+    if (!r || !r.ores.size || !v) { hint.textContent = ''; hint.title = ''; return; }
+    const list = r.ores.get(v);
+    hint.className = 'idhint' + (list ? '' : ' warn');
+    hint.textContent = list ? t('oreEntries', list.length, list.slice(0, 4).map(x => idName(x) || x).join(', ')) : t('oreEmpty');
+    hint.title = list ? list.map(x => `${x}  ${idName(x)}`).join('\n') : '';
+  };
+  const inp = h('input', { value: o[k] ?? '', list: 'dl-ores', style: 'width:160px', oninput: e => { setKey(o, k, e.target.value || undefined); show(); changed(); } });
+  show();
+  return h('span', { class: 'row' }, inp, hint);
+}
+
+// ---------------------------------------------------------------- checks across all files
+const PORT_OF = { item: 'item', ore: 'item', fluid: 'fluid', gas: 'gas', energy: 'energy', mana: 'mana', essentia: 'essentia', vis: 'vis' };
+function mappingIds(m) {
+  if (typeof m === 'string') return [m];
+  if (!m || typeof m !== 'object') return [];
+  return [...(m.blocks || []).map(b => (typeof b === 'string' ? b : b && b.id)), ...Object.keys(m.tiers || {})].filter(Boolean);
+}
+function structureHasPort(st, kind, dir) {
+  const ids = Object.values({ ...defaultMappings(), ...(st.mappings || {}) }).flatMap(mappingIds).map(idBase);
+  const want = `diymultiblock:${kind}_${dir === 'in' ? 'input' : 'output'}`;
+  if (ids.some(x => x === want || x === want + '_me')) return true;
+  const reqs = Array.isArray(st.requirements) ? st.requirements.map(r => r.type) : Object.keys(st.requirements || {});
+  return reqs.includes(kind + (dir === 'in' ? 'Input' : 'Output'));
+}
+// Conditions nest through and / or / not; yields every leaf object.
+function* condLeaves(c) {
+  if (Array.isArray(c)) { for (const x of c) yield* condLeaves(x); return; }
+  if (!c || typeof c !== 'object') return;
+  const nested = ['and', 'or', 'not', 'nand', 'nor', 'xor'].filter(k => k in c);
+  if (nested.length) { for (const k of nested) yield* condLeaves(c[k]); return; }
+  yield c;
+}
+function globalIssues() {
+  const out = [], r = S.reg, hasReg = r && r.items.size;
+  const add = (lv, msg, fi, i) => out.push({ lv, msg, fi, i });
+  const usedPatterns = new Set();
+  const checkName = (map, key, v, label, fi, i) => { if (hasReg && map.size && v != null && v !== '' && !map.has(v)) add('warn', t(key, label, v), fi, i); };
+  S.files.forEach((f, fi) => {
+    if (f.kind === 'structure') f.data.forEach((st, i) => {
+      const label = st.name || t('noName');
+      for (const m of Object.values(st.mappings || {})) for (const id of mappingIds(m)) if (!idKnown(id)) add('warn', t('gUnknownItem', label, id), fi, i);
+      if (st.name === 'default') return;
+      if ((st.layers || []).length && !(st.layers || []).some(l => getRows(l).some(row => row.includes('Q')))) add('err', t('gNoController', label), fi, i);
+      if (!groupsOf(st).some(g => S.files.some(x => x.kind === 'recipe' && x.data.group === g && x.data.recipes.length))) add('info', t('gNoRecipes', label), fi, i);
+    });
+    if (f.kind !== 'recipe') return;
+    const group = f.data.group, sts = structuresForGroup(group);
+    if (f.data.recipes.length && !sts.length) add('warn', t('gNoStructure', f.path, group), fi, 0);
+    f.data.recipes.forEach((rc, i) => {
+      const label = `${f.path} › ${rc.name || rc.registryName || '#' + (i + 1)}`;
+      const ios = [...(rc.inputs || []).map(o => [o, 'in']), ...(rc.outputs || []).map(o => [o, 'out'])];
+      for (const d of rc.decorators || []) for (const o of (d.bonus || d).outputs || []) ios.push([o, 'out']);
+      const portsSeen = new Set();
+      for (const [o, dir] of ios) {
+        const ty = ioType(o);
+        if (o.pattern) usedPatterns.add(o.pattern);
+        if (ty === 'item' && !idKnown(o.item)) add('warn', t('gUnknownItem', label, o.item), fi, i);
+        if (ty === 'symbol') for (const k of ['block', 'replace']) if (o[k] && !idKnown(o[k])) add('warn', t('gUnknownItem', label, o[k]), fi, i);
+        if (hasReg) {
+          if (ty === 'fluid') checkName(r.fluids, 'gUnknownFluid', o.fluid, label, fi, i);
+          if (ty === 'gas') checkName(r.gases, 'gUnknownGas', o.gas, label, fi, i);
+          if (ty === 'essentia' || ty === 'vis') checkName(r.aspects, 'gUnknownAspect', o[ty], label, fi, i);
+          if (ty === 'ore') checkName(r.ores, 'gUnknownOre', o.ore, label, fi, i);
+        }
+        const port = PORT_OF[ty], key = port + dir;
+        if (port && !portsSeen.has(key)) {
+          portsSeen.add(key);
+          for (const st of sts) if (!structureHasPort(st, port, dir)) add('warn', t('gNoPort', label, tx(IO_LABEL[port]), t(dir === 'in' ? 'dirIn' : 'dirOut'), st.name), fi, i);
+        }
+      }
+      if (hasReg) for (const c of condLeaves(rc.conditions)) {
+        if (c.block && !idKnown(c.block)) add('warn', t('gUnknownItem', label, c.block), fi, i);
+        for (const b of [].concat(c.biome ?? [])) if (r.biomes.size && typeof b === 'string' && ![...r.biomes].some(x => x.toLowerCase() === b.toLowerCase())) add('warn', t('gUnknownBiome', label, b), fi, i);
+        for (const dm of [].concat(c.dimension ?? [])) if (r.dims.size && typeof dm === 'number' && !r.dims.has(dm)) add('warn', t('gUnknownDim', label, dm), fi, i);
+      }
+    });
+  });
+  for (const p of S.patterns) if (!usedPatterns.has(p)) add('info', t('gUnusedPattern', p));
+  const seen = new Set();
+  return out.filter(x => !seen.has(x.msg) && seen.add(x.msg));
+}
+function renderGlobal() {
+  const card = $('#global-card'); if (!card) return;
+  const issues = globalIssues();
+  if (!issues.length) { card.replaceChildren(h('div', { class: 'small mute' }, t('globalNone'))); return; }
+  const rank = { err: 0, warn: 1, info: 2 };
+  issues.sort((a, b) => rank[a.lv] - rank[b.lv]);
+  card.replaceChildren(h('details', { open: S.globalOpen ?? issues.some(x => x.lv !== 'info'), ontoggle: e => { S.globalOpen = e.target.open; } },
+    h('summary', null, t('global', issues.length)),
+    h('ul', { class: 'probs' }, issues.map(x => h('li', { class: x.lv + (x.fi != null ? ' jump' : ''),
+      onclick: x.fi != null ? () => { S.sel = { fi: x.fi, i: x.i }; S.layer = 0; renderAll(); } : null }, x.msg)))));
+}
+
 // ---------------------------------------------------------------- preview / io
 function fileText(f) {
   const data = f.kind === 'structure' && f.single && f.data.length === 1 ? f.data[0] : f.data;
@@ -1445,8 +1634,18 @@ function addFile(path, json, handle) {
   if (old >= 0) S.files[old] = f; else S.files.push(f);
 }
 function refreshLists() {
-  $('#dl-items').replaceChildren(...[...S.items].sort().map(v => h('option', { value: v })));
-  $('#dl-patterns').replaceChildren(...[...S.patterns].sort().map(v => h('option', { value: v })));
+  const fill = (id, pairs) => $('#' + id).replaceChildren(...pairs.map(([v, l]) => h('option', { value: v, label: l || null })));
+  const r = S.reg;
+  const items = new Map([...S.items].map(v => [v, '']));
+  if (r) for (const [id, e] of r.items) for (const v of e.variants) { items.set(v.meta ? `${id}:${v.meta}` : id, v.name); if (v.meta === 0 && e.variants.length > 1) items.set(id + ':0', v.name); }
+  fill('dl-items', [...items].sort((a, b) => a[0].localeCompare(b[0])));
+  const blocks = new Map(BUILTIN_ITEMS.map(v => [v, '']));
+  if (r) for (const [id, e] of r.blocks) { blocks.set(id, e.name); if (e.metas.length > 1) { blocks.set(id + ':*', e.name); for (const m of e.metas) blocks.set(`${id}:${m}`, e.name); } }
+  fill('dl-blocks', [...blocks].sort((a, b) => a[0].localeCompare(b[0])));
+  fill('dl-fluids', r ? [...r.fluids] : []); fill('dl-gases', r ? [...r.gases] : []); fill('dl-aspects', r ? [...r.aspects] : []);
+  fill('dl-ores', r ? [...r.ores.keys()].map(k => [k, String(r.ores.get(k).length)]) : []);
+  fill('dl-biomes', r ? [...r.biomes].map(b => [b]) : []); fill('dl-dims', r ? [...r.dims].map(([id, nm]) => [String(id), nm]) : []);
+  fill('dl-patterns', [...S.patterns].sort().map(v => [v]));
 }
 
 async function openFolder() {
@@ -1474,8 +1673,11 @@ async function readFolder() {
     }
   };
   await walk(root, '');
+  S.reg = null;
+  try { const dd = await root.getDirectoryHandle('dump'); for await (const [name, hd] of dd.entries()) if (hd.kind === 'file' && name.endsWith('.json')) { try { loadDump(name, JSON.parse(await (await hd.getFile()).text())); } catch { bad.push('dump/' + name); } } }
+  catch { /* no dump yet */ }
   S.files.sort((a, b) => a.path.localeCompare(b.path));
-  S.dirNote = () => t('editing', root.name, n); showDirNote();
+  S.dirNote = () => t('editing', root.name, n) + '　' + regNote(); showDirNote();
   if (keepSel) { const fi = S.files.findIndex(x => x.path === keepSel.path); S.sel = fi >= 0 ? { fi, i: Math.min(keepSel.i, (S.files[fi].kind === 'structure' ? S.files[fi].data : S.files[fi].data.recipes).length - 1) } : null; }
   else S.sel = null;
   refreshLists(); renderAll();
@@ -1590,10 +1792,11 @@ function renderCook() {
 // ---------------------------------------------------------------- folders without the File System Access API (Firefox)
 const CAN_WRITE_FOLDER = !!window.showDirectoryPicker;
 async function readFolderFiles(fileList) {
-  S.files = []; S.patterns = new Set(); S.root = null; S.dir = null;
+  S.files = []; S.patterns = new Set(); S.root = null; S.dir = null; S.reg = null;
   let n = 0, top = ''; const bad = [];
   for (const file of fileList) {
     const segs = (file.webkitRelativePath || file.name).split('/');
+    if (segs.at(-2) === 'dump' && file.name.endsWith('.json')) { try { loadDump(file.name, JSON.parse(await file.text())); } catch { bad.push('dump/' + file.name); } continue; }
     const at = segs.findIndex(x => ['structures', 'recipes', 'structure_io'].includes(x));
     if (at < 0 || !file.name.endsWith('.json')) continue;
     top = segs.slice(0, at).join('/');
@@ -1601,7 +1804,7 @@ async function readFolderFiles(fileList) {
   }
   S.files.sort((a, b) => a.path.localeCompare(b.path));
   S.readOnlyName = top || t('folderAnon');
-  S.dirNote = () => t('readRO', S.readOnlyName, n); showDirNote();
+  S.dirNote = () => t('readRO', S.readOnlyName, n) + '　' + regNote(); showDirNote();
   S.sel = null; refreshLists(); renderAll();
   toast(bad.length ? t('unreadable', bad.join(', ')) : t('readN', n));
 }
