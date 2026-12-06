@@ -34,6 +34,30 @@ Every file has this shape:
 One broken entry does not stop the dump: it is skipped, a warning goes to the log, and the
 failure is counted in the chat reply.
 
+## Icons
+
+`/dmb dump icons` (permission level 2) renders every item stack's inventory icon into one atlas. It needs the game
+client: on a dedicated server, or when the sender is not the local player of a single-player world, it only says so.
+It never runs automatically, and only one run can be active at a time.
+
+It draws the same stacks as `items.json` (one per creative-tab variant) off-screen, 32 stacks per client tick, so the
+game keeps running. Progress goes to the chat every 10 % and at the end. A stack that fails to render is skipped
+and listed in `failed`; it does not stop the run.
+
+| File | Content |
+|---|---|
+| `icons.png` | The atlas: 32 px cells, 64 per row, as many rows as needed, transparent background |
+| `icons.json` | The cell of each icon |
+
+```text
+{ "generated": "2026-12-06T10:00:00", "size": 32, "columns": 64,
+  "entries": [ { "id": "minecraft:wool:14", "x": 0, "y": 32 }, ... ],
+  "failed": [ "modid:thing:3", ... ] }
+```
+
+`id` is `modid:name` for meta 0 and `modid:name:meta` otherwise. `x` and `y` are the pixel offset of the cell's
+top-left corner. Failed stacks take no cell.
+
 ## Load errors
 
 `load_errors.json` is not a registry. The game rewrites it after every load: at startup, after `/dmb reload`
