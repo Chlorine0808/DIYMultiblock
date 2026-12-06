@@ -583,7 +583,7 @@ class BundledDefaultsTest {
     }
 
     @Test
-    void onlyVanillaAndOkmodularIds() {
+    void onlyVanillaAndDiyMultiblockIds() {
         DefaultConfigWriter.MANIFEST.forEach((dir, files) -> {
             for (String file : files) {
                 Matcher m = NAMESPACED.matcher(new String(bytes(dir, file), StandardCharsets.UTF_8));
