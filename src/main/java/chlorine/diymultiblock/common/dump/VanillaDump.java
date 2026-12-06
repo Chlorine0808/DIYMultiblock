@@ -92,8 +92,10 @@ final class VanillaDump {
                 try {
                     WorldProvider provider = WorldProvider.getProviderForDimension(id);
                     row.addProperty("name", provider.getDimensionName());
-                    row.addProperty("provider", provider.getClass()
-                        .getName());
+                    row.addProperty(
+                        "provider",
+                        provider.getClass()
+                            .getName());
                 } catch (Throwable t) {
                     row.add("name", com.google.gson.JsonNull.INSTANCE);
                 }

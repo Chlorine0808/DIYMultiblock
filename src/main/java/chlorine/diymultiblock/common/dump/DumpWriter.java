@@ -22,6 +22,9 @@ final class DumpWriter {
         if (!dir.isDirectory() && !dir.mkdirs()) {
             throw new IOException("cannot create " + dir);
         }
-        Files.write(new File(dir, fileName).toPath(), GSON.toJson(json).getBytes(StandardCharsets.UTF_8));
+        Files.write(
+            new File(dir, fileName).toPath(),
+            GSON.toJson(json)
+                .getBytes(StandardCharsets.UTF_8));
     }
 }
