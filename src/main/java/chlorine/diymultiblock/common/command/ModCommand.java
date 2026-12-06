@@ -11,18 +11,13 @@ import com.mojang.brigadier.context.CommandContext;
 import chlorine.diymultiblock.Reference;
 import chlorine.diymultiblock.util.LangHelpers;
 
-/** A literal under /diymultiblock, or the root itself when named after the mod. */
+/** A literal under /diymultiblock, or one of the roots themselves (see {@link ModCommands}). */
 public class ModCommand implements Command<ICommandSender> {
 
     private final String commandName;
 
     public ModCommand(String commandName) {
         this.commandName = commandName;
-    }
-
-    /** The /diymultiblock root. */
-    public static ModCommand root() {
-        return new ModCommand(Reference.MOD_ID);
     }
 
     public String getCommandName() {

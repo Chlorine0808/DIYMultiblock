@@ -300,6 +300,9 @@ An `offsets` entry may be written two ways.
 Either form with fewer than three entries is **skipped silently, that entry only**.
 
 ## 8. Commands
+
+Every command also works under the short form `/dmb` (for example `/dmb reload`).
+
 - `/diymultiblock reload`: Reloads structure definitions, recipe definitions and tier definitions.
 - `/diymultiblock recipe ...`: Builds a recipe from the ports of a formed machine. See [Recipe Capture](../recipes/RECIPE_CAPTURE.md).
 

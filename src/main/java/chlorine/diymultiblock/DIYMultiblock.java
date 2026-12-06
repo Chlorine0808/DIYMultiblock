@@ -8,12 +8,7 @@ import com.gtnewhorizon.gtnhlib.client.model.loading.ModelRegistry;
 import com.gtnewhorizon.gtnhlib.config.ConfigException;
 
 import chlorine.diymultiblock.client.nei.NEIConfig;
-import chlorine.diymultiblock.common.command.CommandModularHand;
-import chlorine.diymultiblock.common.command.CommandModularList;
-import chlorine.diymultiblock.common.command.CommandModularRecipe;
-import chlorine.diymultiblock.common.command.CommandModularReload;
-import chlorine.diymultiblock.common.command.CommandModularWand;
-import chlorine.diymultiblock.common.command.ModCommand;
+import chlorine.diymultiblock.common.command.ModCommands;
 import chlorine.diymultiblock.common.recipe.capture.RecipeDraftManager;
 import chlorine.diymultiblock.config.MachineryConfig;
 import chlorine.diymultiblock.config.WorldGenConfig;
@@ -110,15 +105,8 @@ public class DIYMultiblock {
 
     @EventHandler
     public void onServerStarting(FMLServerStartingEvent event) {
-        BrigadierApi.getCommandDispatcher()
-            .register(
-                ModCommand.root()
-                    .make()
-                    .then(new CommandModularReload().make())
-                    .then(new CommandModularList().make())
-                    .then(new CommandModularWand().make())
-                    .then(new CommandModularHand().make())
-                    .then(new CommandModularRecipe().make()));
+        ModCommands.roots()
+            .forEach(BrigadierApi.getCommandDispatcher()::register);
     }
 
     @EventHandler
