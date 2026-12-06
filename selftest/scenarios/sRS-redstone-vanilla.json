@@ -136,5 +136,105 @@
       { "kind": "nbtValue", "label": "next", "key": "weak", "value": 13 },
       { "kind": "blockAt", "snapshot": "after", "pos": [1, 1, 0], "block": "minecraft:lit_redstone_lamp" }
     ]
+  },
+  {
+    "id": "sRS-input-wire-beside",
+    "section": "RS",
+    "title": "Dust that runs past a redstone input port or turns a corner beside it gives the port its level",
+    "source": "run/ingame_check_release_2026-12-06.md K-R3 (dust beside the input port gave no signal; only dust on top did). Vanilla dust powers a side block only when it points straight at it, so a wire that runs past or bends gives 0. selftest/config/diymultiblock/structures/selftest_redstone_input.json (input port at [0, 1, 0], var seen = redstone_input every 5 ticks)",
+    "machine": {
+      "structure": "selftest_redstone_input"
+    },
+    "ticks": 70,
+    "steps": [
+      {
+        "at": 2,
+        "action": "fill",
+        "from": [
+          1,
+          1,
+          -1
+        ],
+        "to": [
+          1,
+          1,
+          1
+        ],
+        "block": "minecraft:redstone_wire"
+      },
+      {
+        "at": 3,
+        "action": "setBlock",
+        "pos": [
+          1,
+          1,
+          2
+        ],
+        "block": "minecraft:redstone_block"
+      },
+      {
+        "at": 25,
+        "action": "recordNbt",
+        "label": "past"
+      },
+      {
+        "at": 27,
+        "action": "fill",
+        "from": [
+          1,
+          1,
+          -1
+        ],
+        "to": [
+          1,
+          1,
+          2
+        ],
+        "block": "minecraft:air"
+      },
+      {
+        "at": 28,
+        "action": "setBlock",
+        "pos": [
+          1,
+          1,
+          0
+        ],
+        "block": "minecraft:redstone_wire"
+      },
+      {
+        "at": 29,
+        "action": "setBlock",
+        "pos": [
+          1,
+          1,
+          1
+        ],
+        "block": "minecraft:redstone_block"
+      },
+      {
+        "at": 50,
+        "action": "recordNbt",
+        "label": "corner"
+      }
+    ],
+    "expect": [
+      {
+        "kind": "formed",
+        "value": true
+      },
+      {
+        "kind": "nbtValue",
+        "label": "past",
+        "key": "variables.seen",
+        "value": 14
+      },
+      {
+        "kind": "nbtValue",
+        "label": "corner",
+        "key": "variables.seen",
+        "value": 15
+      }
+    ]
   }
 ]

@@ -377,7 +377,8 @@ applies to every port, so put it last as the fallback.
 ### Redstone input ports
 
 A redstone input port (`diymultiblock:redstone_input`) takes a signal on every face and gives out
-none. `redstone_input` reads the strongest signal the machine's input ports receive (0 - 15), so
+none. Dust lying beside it counts at its own level, even when the wire runs past the port or turns
+there instead of pointing at it. `redstone_input` reads the strongest signal the machine's input ports receive (0 - 15), so
 `periodic`, `conditions`, recipe conditions and `redstoneOutputs` can react to it. Unlike
 `redstone_signal`, which is what reaches the controller itself, it reads the ports wherever they
 sit in the structure. A structure can require the port with the `redstoneInput` requirement.

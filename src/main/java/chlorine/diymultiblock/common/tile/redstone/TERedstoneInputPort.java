@@ -1,5 +1,6 @@
 package chlorine.diymultiblock.common.tile.redstone;
 
+import net.minecraft.init.Blocks;
 import net.minecraft.util.IIcon;
 import net.minecraftforge.common.util.ForgeDirection;
 
@@ -27,11 +28,22 @@ public class TERedstoneInputPort extends AbstractTE implements IVisitablePort, I
         this.tier = tier;
     }
 
-    /** Read when asked, so it is never a tick behind the wire next to it. */
+    /**
+     * Read when asked, so it is never a tick behind the wire next to it. Dust lying beside the port counts at its
+     * own level: vanilla dust powers a side block only when it points straight at it, not when it runs past or turns.
+     */
     @Override
     public int getReceivedLevel() {
         if (worldObj == null) return 0;
-        return Math.min(15, worldObj.getStrongestIndirectPower(xCoord, yCoord, zCoord));
+        int level = worldObj.getStrongestIndirectPower(xCoord, yCoord, zCoord);
+        for (int side = 2; side < 6; side++) {
+            ForgeDirection d = ForgeDirection.getOrientation(side);
+            int x = xCoord + d.offsetX, z = zCoord + d.offsetZ;
+            if (worldObj.getBlock(x, yCoord, z) == Blocks.redstone_wire) {
+                level = Math.max(level, worldObj.getBlockMetadata(x, yCoord, z));
+            }
+        }
+        return Math.min(15, level);
     }
 
     @Override
