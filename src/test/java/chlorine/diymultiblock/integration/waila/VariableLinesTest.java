@@ -26,4 +26,15 @@ class VariableLinesTest {
     void noVariablesNoLines() {
         assertEquals(List.of(), VariableLines.lines(new LinkedHashMap<>()));
     }
+
+    /** run/ingame_check_release_2026-12-06.md K-V1: the list got in the way when not wanted. */
+    @Test
+    void theListShowsOnlyWhileSneakingAndAHintStandsInForIt() {
+        Map<String, Double> vars = new LinkedHashMap<>();
+        vars.put("t", 3.0);
+
+        assertEquals(List.of("hint"), VariableLines.tooltip(vars, false, "Variables:", "hint"));
+        assertEquals(List.of("Variables:", "  t = 3"), VariableLines.tooltip(vars, true, "Variables:", "hint"));
+        assertEquals(List.of(), VariableLines.tooltip(new LinkedHashMap<>(), false, "Variables:", "hint"));
+    }
 }

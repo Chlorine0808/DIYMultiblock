@@ -397,6 +397,7 @@ gui.status.redstone_off=レッドストーン信号で停止中
 waila.me.online=ME ネットワークに接続中
 waila.me.no_channel=ME チャンネルがありません
 waila.diymultiblock.variables=変数:
+waila.diymultiblock.variables_sneak=§7スニークで変数を表示
 waila.me.offline=ME ネットワークに接続していません
 
 # --- /diymultiblock recipe ---

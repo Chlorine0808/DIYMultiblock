@@ -14,6 +14,19 @@ public final class VariableLines {
 
     private VariableLines() {}
 
+    /** The header and the variables while sneaking, otherwise only the hint; nothing for a machine without any. */
+    public static List<String> tooltip(Map<String, Double> variables, boolean sneaking, String header, String hint) {
+        List<String> out = new ArrayList<>();
+        if (variables.isEmpty()) return out;
+        if (!sneaking) {
+            out.add(hint);
+            return out;
+        }
+        out.add(header);
+        out.addAll(lines(variables));
+        return out;
+    }
+
     public static List<String> lines(Map<String, Double> variables) {
         List<String> lines = new ArrayList<>();
         for (Map.Entry<String, Double> e : variables.entrySet()) {

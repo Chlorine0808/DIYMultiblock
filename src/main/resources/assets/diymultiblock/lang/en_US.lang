@@ -394,6 +394,7 @@ gui.status.redstone_off=Paused by redstone
 waila.me.online=ME network online
 waila.me.no_channel=No ME channel
 waila.diymultiblock.variables=Variables:
+waila.diymultiblock.variables_sneak=§7Sneak to see the variables
 waila.me.offline=ME network offline
 
 # --- /diymultiblock recipe ---
