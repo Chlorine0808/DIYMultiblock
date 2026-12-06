@@ -7,7 +7,8 @@ It needs no server; open it in a browser. It is still a prototype.
 
 - In Chrome or Edge, press "Open folder" and pick `config/diymultiblock` (or the `config` folder above it). The editor reads and writes it directly.
 - In Firefox, "Open folder" only reads. "Changes as zip" packs the changed files into one zip to unpack over `config/diymultiblock`.
-- After saving, run `/dmb reload` in game.
+- After saving, the game reloads by itself a moment later (auto-reload, on by default; see [Reloading](../structures/JSON_FORMAT.md#automatic-reload)). If you turned it off, run `/dmb reload`.
+- The files and fields that failed to load are written to `dump/load_errors.json` after every reload (see [Registry dump](./REGISTRY_DUMP.md#load-errors)).
 
 ## Display
 

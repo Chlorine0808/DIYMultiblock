@@ -23,6 +23,7 @@
 | `enchantments.json` | `id`，`name`（lang キー），`displayName`，`maxLevel` |
 | `gases.json` | `name`，`displayName`．Mekanism があるときだけ |
 | `aspects.json` | `tag`，`name`，`components`（タグの配列）．Thaumcraft があるときだけ |
+| `load_errors.json` | `file`，`kind`，`object`，`key`，`message`．[読み込みエラー](#読み込みエラー)を見る |
 
 どのファイルも次の形をしている．
 
@@ -32,3 +33,30 @@
 
 壊れた項目が 1 つあっても書き出しは止まらない．その項目を飛ばし，ログに警告を残し，
 失敗数をチャットの返答に数える．
+
+## 読み込みエラー
+
+`load_errors.json` はレジストリではない．読み込みのたびにゲームが書き直す．対象は起動時，`/dmb reload` のあと，自動の読み直しのあとである．
+ローダーが読み捨てたものを並べるので，エディタはそのファイルとフィールドに印を付けられる．
+`entries` が空なら直前の読み込みにエラーはなく，エディタは印を消す．
+
+```text
+{ "file": "recipes/captured/foo.json", "kind": "recipe", "object": 2, "key": "duration", "message": "..." }
+```
+
+| フィールド | 意味 |
+|---|---|
+| `file` | `config/diymultiblock` からの相対パス（区切りは `/`）．必ずある |
+| `kind` | `structure`，`recipe`，`pattern` のどれか |
+| `object` | 構造体かパターンの名前，またはレシピがそのファイルの `recipes` 配列の何番目か（0 始まりの数）．不明なら出さない |
+| `key` | オブジェクトの中の JSON キー．`layers[1]`，`mappings.C`，`outputs[0]` など．不明なら出さない |
+| `message` | エラーの文面 |
+
+ローダーごとに分かる範囲は次のとおりである．
+
+- 構造体: 検証エラーではファイルと構造体名．`key` は `layers` か `layers[n]` である．読めなかったファイルは `file` だけになる．
+- パターン: ファイルとパターン名．パーサーが分かる範囲で `key` は `anchor`，`name`，`layers`，`shape`，`shape.type`，`shape.offset`，`mappings`，`mappings.X` のどれかである．
+- レシピ: ファイルと位置は必ずある．`key` は例外が出たときに読んでいたトップレベルのキー，出力が不正なときは `outputs[n]` である．JSON として読めなかったファイルはログにだけ出て，項目は作らない．
+
+ファイルを特定できないエラー（起動時の例外など）は，`errors.txt` とログにだけ残る．
+書き出しに失敗しても読み込みは止まらず，ログに残すだけである．

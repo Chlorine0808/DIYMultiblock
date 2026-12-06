@@ -7,7 +7,8 @@
 
 - Chrome か Edge で開き，「フォルダを開く」で `config/diymultiblock`（またはその親の `config`）を選ぶ．その場で読み書きできる．
 - Firefox では「フォルダを開く」で読むだけになる．変更は「変更を zip で」で 1 つの zip にまとめ，`config/diymultiblock` に展開する．
-- 保存したら，ゲームで `/dmb reload` を打つ．
+- 保存すると，少し待ってゲームが自動で読み直す（自動リロード．既定でオン．[リロード](../structures/JSON_FORMAT.md#自動リロード)を見る）．オフにしてあるときは `/dmb reload` を打つ．
+- 読み込みに失敗したファイルとフィールドは，読み直しのたびに `dump/load_errors.json` へ書かれる（[レジストリの書き出し](./REGISTRY_DUMP.md#読み込みエラー)を見る）．
 
 ## 表示
 

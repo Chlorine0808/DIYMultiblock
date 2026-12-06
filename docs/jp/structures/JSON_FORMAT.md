@@ -298,6 +298,19 @@
 - `/diymultiblock reload`: 構造体定義、レシピ定義、Tier定義をリロードします。
 - `/diymultiblock recipe ...`: 完成した機械のポートからレシピを作ります。[レシピのキャプチャ](../recipes/RECIPE_CAPTURE.md) を参照してください。
 
+### 自動リロード
+
+ワールドかサーバーが動いている間，ゲームは `config/diymultiblock` とその下のフォルダをすべて見張る．`.json` ファイルが変わると
+（手で保存してもエディタで保存しても），ファイルの変更が半秒止まってから `/dmb reload` と同じ読み直しを行う．
+いくつものファイルを一度に保存しても読み直しは 1 回である．`dump/` の下の変更と，`.json` 以外のファイルは無視する．
+読み直しはサーバースレッドで動く．同じ読み直しなので，`dump/load_errors.json` も書かれる．
+
+| 設定（`config/diymultiblock/modular.cfg`） | 既定 | 意味 |
+|---|---|---|
+| `autoReload` | `true` | JSON ファイルが変わると自動で読み直す．`false` なら `/dmb reload` を使う |
+| `autoReloadAnnounce` | `true` | 拾ったファイルと残った読み込みエラーの件数をチャットで知らせる |
+| `autoReloadAnnounceToAll` | `false` | その知らせをオペレーターだけでなく全員に送る（シングルプレイでは常に届く） |
+
 ## 9. 機械の変数とレッドストーン出力
 
 ### `variables` — 機械の変数を宣言する
