@@ -20,7 +20,7 @@ The mod writes the game's registries to JSON files so the browser editor can com
 | `oredict.json` | `name`, `entries` (list of `modid:name:meta`, `*` for any meta) |
 | `biomes.json` | `name`, `id`, `temperature`, `rainfall`, `types` (BiomeDictionary tags) |
 | `dimensions.json` | `id`, `name`, `provider` (`name` is null when the provider cannot be built) |
-| `enchantments.json` | `id`, `name` (lang key), `displayName`, `maxLevel` |
+| `enchantments.json` | `id`, `name` (lang key), `displayName`, `mod` (see [Which mod](#which-mod)), `maxLevel` |
 | `gases.json` | `name`, `displayName`. Only with Mekanism |
 | `aspects.json` | `tag`, `name`, `components` (list of tags). Only with Thaumcraft |
 | `load_errors.json` | `file`, `kind`, `object`, `key`, `message`. See [Load errors](#load-errors) |
@@ -33,6 +33,13 @@ Every file has this shape:
 
 One broken entry does not stop the dump: it is skipped, a warning goes to the log, and the
 failure is counted in the chat reply.
+
+### Which mod
+
+Items, blocks and fluids carry the registering mod in their registry name. Enchantments do not, so the dump looks at the
+jar their class loaded from. Classes under `net.minecraft.` are `minecraft`. When one jar holds several mods, the mod
+whose main class shares the longest package wins. When nothing matches, `mod` is left out. A mod that reuses another
+mod's class (or a vanilla one) is reported as that class's owner.
 
 ## Icons
 

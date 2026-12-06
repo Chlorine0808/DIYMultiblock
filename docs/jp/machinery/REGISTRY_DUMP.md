@@ -20,7 +20,7 @@
 | `oredict.json` | `name`，`entries`（`modid:name:meta` の配列．任意の meta は `*`） |
 | `biomes.json` | `name`，`id`，`temperature`，`rainfall`，`types`（BiomeDictionary のタグ） |
 | `dimensions.json` | `id`，`name`，`provider`（プロバイダを作れないとき `name` は null） |
-| `enchantments.json` | `id`，`name`（lang キー），`displayName`，`maxLevel` |
+| `enchantments.json` | `id`，`name`（lang キー），`displayName`，`mod`（[mod の割り出し](#mod-の割り出し)を見る），`maxLevel` |
 | `gases.json` | `name`，`displayName`．Mekanism があるときだけ |
 | `aspects.json` | `tag`，`name`，`components`（タグの配列）．Thaumcraft があるときだけ |
 | `load_errors.json` | `file`，`kind`，`object`，`key`，`message`．[読み込みエラー](#読み込みエラー)を見る |
@@ -33,6 +33,12 @@
 
 壊れた項目が 1 つあっても書き出しは止まらない．その項目を飛ばし，ログに警告を残し，
 失敗数をチャットの返答に数える．
+
+### mod の割り出し
+
+アイテム，ブロック，流体は登録名に登録した mod を含む．エンチャントは含まないので，クラスを読み込んだ jar から割り出す．
+`net.minecraft.` の下のクラスは `minecraft` とする．1 つの jar に mod が複数あるときは，メインクラスのパッケージが最も長く一致する mod を選ぶ．
+どれにも当たらなければ `mod` を書かない．別の mod のクラス（またはバニラのクラス）を流用した項目は，そのクラスの持ち主として出る．
 
 ## アイコン
 

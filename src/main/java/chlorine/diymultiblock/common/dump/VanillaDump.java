@@ -125,6 +125,9 @@ final class VanillaDump {
                 row.addProperty("id", enchantment.effectId);
                 row.addProperty("name", enchantment.getName());
                 row.addProperty("displayName", StatCollector.translateToLocal(enchantment.getName()));
+                // The enchantment list keeps no owner; the class's jar is the best clue.
+                String mod = ModOwner.ofClass(enchantment.getClass());
+                if (mod != null) row.addProperty("mod", mod);
                 row.addProperty("maxLevel", enchantment.getMaxLevel());
                 return row;
             });
