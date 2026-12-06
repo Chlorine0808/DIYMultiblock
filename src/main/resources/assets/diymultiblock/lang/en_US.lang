@@ -224,6 +224,7 @@ material.perfect=Perfect
 
 # --- Wrench / Structure Wand ---
 item.diymultiblock.wrench.name=Wrench
+item.diymultiblock.port_painter.name=Port Painter
 item.diymultiblock.structure_wand.name=Structure Wand
 chat.diymultiblock.wand.pos1_set=[DIY Multiblock!] Position 1 set: (%d, %d, %d)
 chat.diymultiblock.wand.pos2_set=[DIY Multiblock!] Position 2 set: (%d, %d, %d)
@@ -244,6 +245,7 @@ tooltip.diymultiblock.wand.size=Size: %dx%dx%d
 chat.diymultiblock.wrench_linked=Wrench linked to Controller at (%d, %d, %d)
 chat.diymultiblock.wrench_type_selected=Selected port type: %s
 chat.diymultiblock.wrench_unlinked=Unlinked.
+chat.diymultiblock.port_painter_color=Painter colour: %s
 overlay.diymultiblock.wrench_port=[ %s : %s ]
 overlay.diymultiblock.wrench_port_fixed=[ %s : %s - fixed ]
 # --- Fluid Canister ---
@@ -359,6 +361,7 @@ tooltip.diymultiblock.side_io=§7This side: §b%s
 
 # --- Wrench tooltip --
 tooltip.diymultiblock.wrench_unlinked=§eNot linked §8- sneak + right-click a controller
+tooltip.diymultiblock.port_painter_usage=§8Right-click a port to paint, sneak to wash; right-click the air for the next colour
 tooltip.diymultiblock.wrench_linked=§7Linked controller: §a%d, %d, %d §8(dim %d)
 
 # --- Machine status (ErrorReason) ---

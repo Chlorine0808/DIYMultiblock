@@ -5,6 +5,7 @@ import net.minecraft.item.ItemStack;
 import chlorine.diymultiblock.common.item.ItemFluidCanister;
 import chlorine.diymultiblock.common.item.ItemMachineBlueprint;
 import chlorine.diymultiblock.common.item.ItemMaterialPart;
+import chlorine.diymultiblock.common.item.ItemPortPainter;
 import chlorine.diymultiblock.common.item.ItemStructureWand;
 import chlorine.diymultiblock.common.item.ItemWrench;
 import chlorine.diymultiblock.core.item.ItemDMB;
@@ -22,7 +23,8 @@ public enum MachineryItems {
     DUST(new ItemMaterialPart("dust")),
     WRENCH(new ItemWrench()),
     STRUCTURE_WAND(new ItemStructureWand()),
-    FLUID_CANISTER(new ItemFluidCanister()),;
+    FLUID_CANISTER(new ItemFluidCanister()),
+    PORT_PAINTER(new ItemPortPainter()),;
     // spotless: on
 
     public static final MachineryItems[] VALUES = values();

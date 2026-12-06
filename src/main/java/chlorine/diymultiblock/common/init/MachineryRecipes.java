@@ -57,7 +57,9 @@ public final class MachineryRecipes {
         new Shape("diymultiblock:redstone_output", 0, 1, new String[] { " Q ", "RCR", " Q " },
             'Q', "minecraft:comparator", 'R', "minecraft:redstone", 'C', CASING),
         new Shape("diymultiblock:wrench", 0, 1, new String[] { "I I", " I ", " I " },
-            'I', "ingotIron")));
+            'I', "ingotIron"),
+        new Shape("diymultiblock:port_painter", 0, 1, new String[] { "RGB", " I ", " S " },
+            'R', "dyeRed", 'G', "dyeGreen", 'B', "dyeBlue", 'I', "ingotIron", 'S', "stickWood")));
     // spotless:on
 
     private MachineryRecipes() {}

@@ -222,6 +222,7 @@ material.perfect=パーフェクト
 
 # --- Wrench / Structure Wand ---
 item.diymultiblock.wrench.name=レンチ
+item.diymultiblock.port_painter.name=ポートの塗装具
 item.diymultiblock.structure_wand.name=ストラクチャーワンド
 chat.diymultiblock.wand.pos1_set=[DIY Multiblock!] 位置1を設定: (%d, %d, %d)
 chat.diymultiblock.wand.pos2_set=[DIY Multiblock!] 位置2を設定: (%d, %d, %d)
@@ -242,6 +243,7 @@ tooltip.diymultiblock.wand.size=サイズ: %dx%dx%d
 chat.diymultiblock.wrench_linked=レンチをコントローラにリンクしました: (%d, %d, %d)
 chat.diymultiblock.wrench_type_selected=ポートタイプを選択しました: %s
 chat.diymultiblock.wrench_unlinked=リンクを解除しました。
+chat.diymultiblock.port_painter_color=塗装具の色: %s
 overlay.diymultiblock.wrench_port=[ %s : %s ]
 overlay.diymultiblock.wrench_port_fixed=[ %s : %s - 固定 ]
 # --- Fluid Canister ---
@@ -362,6 +364,7 @@ tooltip.diymultiblock.side_io=§7この面: §b%s
 
 # --- レンチのツールチップ ---
 tooltip.diymultiblock.wrench_unlinked=§e未リンク §8- スニーク + 右クリックでコントローラにリンク
+tooltip.diymultiblock.port_painter_usage=§8右クリックでポートを塗る。スニークで色を落とす。空中で右クリックすると次の色
 tooltip.diymultiblock.wrench_linked=§7リンク先コントローラ: §a%d, %d, %d §8(ディメンション %d)
 
 # --- 機械の状態 (ErrorReason) ---
