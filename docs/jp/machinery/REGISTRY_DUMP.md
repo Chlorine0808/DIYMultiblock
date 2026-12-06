@@ -22,6 +22,7 @@
 | `dimensions.json` | `id`，`name`，`provider`（プロバイダを作れないとき `name` は null） |
 | `enchantments.json` | `id`，`name`（lang キー），`displayName`，`mod`（[mod の割り出し](#mod-の割り出し)を見る），`maxLevel` |
 | `entities.json` | `name`（EntityList の名前），`displayName`（lang にあるとき），`mod`，`id`（グローバル ID があるとき），`class`，`living`，`monster`，`egg`（スポーンエッグがあるか） |
+| `drops.json` | `name`，`mod`，`drops`，`rare`．`/dmb dump` のときだけ．[ドロップ](#ドロップ)を見る |
 | `gases.json` | `name`，`displayName`．Mekanism があるときだけ |
 | `aspects.json` | `tag`，`name`，`components`（タグの配列）．Thaumcraft があるときだけ |
 | `load_errors.json` | `file`，`kind`，`object`，`key`，`message`．[読み込みエラー](#読み込みエラー)を見る |
@@ -41,6 +42,31 @@
 エンチャントと残りのエンティティには記録が無いので，クラスを読み込んだ jar から割り出す．
 `net.minecraft.` の下のクラスは `minecraft` とする．1 つの jar に mod が複数あるときは，メインクラスのパッケージが最も長く一致する mod を選ぶ．
 どれにも当たらなければ `mod` を書かない．別の mod のクラス（またはバニラのクラス）を流用した項目は，そのクラスの持ち主として出る．
+
+## ドロップ
+
+`drops.json` は `EntityLiving` のすべての mob について，倒したときに落とす物を並べる．
+mob を作るにはワールドが要るので，起動時には書かず，`/dmb dump` のときだけ書く（前回のファイルは残る）．
+
+mob を 1 体作り，ワールドに置かないまま，プレイヤーに倒されたときと同じ順で落とし物を呼ぶ．
+`dropFewItems` と `dropEquipment` の結果に対して `LivingDropsEvent` も投げるので，他の mod がイベントで足す落とし物も入る．
+これを 200 回くり返して数える．ドロップ増加（Looting）は 0 である．
+
+```text
+{ "name": "Zombie", "mod": "minecraft",
+  "drops": [ { "id": "minecraft:rotten_flesh", "meta": 0, "chance": 0.68, "min": 1, "max": 2 } ],
+  "rare":  [ { "id": "minecraft:iron_ingot", "meta": 0, "chance": 0.34, "min": 1, "max": 1 } ] }
+```
+
+| フィールド | 意味 |
+|---|---|
+| `drops` | 普通の落とし物．`chance` は 200 回のうち落とした割合，`min` と `max` は落としたときの個数の幅 |
+| `rare` | `dropRareDrop` の落とし物を 50 回数えたもの．バニラはこれを 2.5 % の確率でしか呼ばないので，実際の確率は `chance` × 0.025 になる |
+
+- 回数で数えるので，確率は目安である．1 % 未満の落とし物は漏れることがある．
+- 作ったばかりの mob なので，装備や種類（羊の色，スライムの大きさなど）は初期値のときの落とし物になる．
+- イベントの中で直接ワールドにアイテムを出す mod があると，その分は数えられず，ワールドの原点付近に落ちる．
+- mob を作れない，または落とし物の途中で例外が出た mob は飛ばし，失敗数に数える．
 
 ## アイコン
 

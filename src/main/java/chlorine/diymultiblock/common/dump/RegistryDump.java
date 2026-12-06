@@ -6,6 +6,8 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.function.Function;
 
+import net.minecraft.world.WorldServer;
+
 import org.apache.logging.log4j.Level;
 
 import chlorine.diymultiblock.MachineryModule;
@@ -40,6 +42,11 @@ public final class RegistryDump {
     }
 
     public static Map<String, FileResult> run() {
+        return run(null);
+    }
+
+    /** With a world, drops.json is written too; mobs need one to be built. */
+    public static Map<String, FileResult> run(WorldServer world) {
         File dir = dumpDir();
         String generated = DumpFormat.timestamp(new Date());
         Map<String, FileResult> results = new LinkedHashMap<>();
@@ -51,6 +58,9 @@ public final class RegistryDump {
         dumpFile(results, dir, generated, "dimensions.json", VanillaDump::dimensions);
         dumpFile(results, dir, generated, "enchantments.json", VanillaDump::enchantments);
         dumpFile(results, dir, generated, "entities.json", EntityDump::entities);
+        if (world != null) {
+            dumpFile(results, dir, generated, "drops.json", out -> DropDump.drops(out, world));
+        }
         if (Mods.Mekanism.isLoaded()) {
             dumpFile(results, dir, generated, "gases.json", MekanismDump::gases);
         }

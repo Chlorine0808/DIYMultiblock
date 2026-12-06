@@ -22,6 +22,7 @@ The mod writes the game's registries to JSON files so the browser editor can com
 | `dimensions.json` | `id`, `name`, `provider` (`name` is null when the provider cannot be built) |
 | `enchantments.json` | `id`, `name` (lang key), `displayName`, `mod` (see [Which mod](#which-mod)), `maxLevel` |
 | `entities.json` | `name` (EntityList name), `displayName` (when the lang has one), `mod`, `id` (global id, when it has one), `class`, `living`, `monster`, `egg` (has a spawn egg) |
+| `drops.json` | `name`, `mod`, `drops`, `rare`. Only from `/dmb dump`. See [Drops](#drops) |
 | `gases.json` | `name`, `displayName`. Only with Mekanism |
 | `aspects.json` | `tag`, `name`, `components` (list of tags). Only with Thaumcraft |
 | `load_errors.json` | `file`, `kind`, `object`, `key`, `message`. See [Load errors](#load-errors) |
@@ -42,6 +43,31 @@ Items, blocks and fluids carry the registering mod in their registry name. Entit
 at the jar their class loaded from. Classes under `net.minecraft.` are `minecraft`. When one jar holds several mods, the mod
 whose main class shares the longest package wins. When nothing matches, `mod` is left out. A mod that reuses another
 mod's class (or a vanilla one) is reported as that class's owner.
+
+## Drops
+
+`drops.json` lists what every `EntityLiving` mob drops when killed. Building a mob needs a world, so the file is not
+written at startup, only by `/dmb dump` (the previous file stays until then).
+
+The dump builds one mob, keeps it out of the world, and calls its loot methods in the order a player kill does.
+`LivingDropsEvent` is posted on the result of `dropFewItems` and `dropEquipment`, so drops other mods add through the
+event are included. This repeats 200 times with Looting 0.
+
+```text
+{ "name": "Zombie", "mod": "minecraft",
+  "drops": [ { "id": "minecraft:rotten_flesh", "meta": 0, "chance": 0.68, "min": 1, "max": 2 } ],
+  "rare":  [ { "id": "minecraft:iron_ingot", "meta": 0, "chance": 0.34, "min": 1, "max": 1 } ] }
+```
+
+| Field | Meaning |
+|---|---|
+| `drops` | Ordinary drops. `chance` is the share of the 200 kills that dropped it; `min` and `max` are the count range when it dropped |
+| `rare` | `dropRareDrop` counted 50 times. Vanilla calls it only 2.5 % of the time, so the real chance is `chance` × 0.025 |
+
+- The chances come from counting, so treat them as estimates. Drops under 1 % can be missed.
+- The mob is fresh, so equipment and variants (sheep colour, slime size and so on) are the defaults.
+- A mod that spawns items straight into the world from the event is not counted, and those items land near the world origin.
+- A mob that cannot be built, or that throws while dropping, is skipped and counted as a failure.
 
 ## Icons
 

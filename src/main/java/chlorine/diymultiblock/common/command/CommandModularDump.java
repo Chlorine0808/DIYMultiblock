@@ -4,6 +4,7 @@ import java.util.Map;
 
 import net.minecraft.command.ICommandSender;
 import net.minecraft.entity.player.EntityPlayer;
+import net.minecraftforge.common.DimensionManager;
 
 import com.mojang.brigadier.Command;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
@@ -49,7 +50,7 @@ public class CommandModularDump extends ModCommand {
     public int run(CommandContext<ICommandSender> context) {
         ICommandSender sender = context.getSource();
         sendLocalizedMessage(sender, "command.diymultiblock.dump_start");
-        Map<String, RegistryDump.FileResult> results = RegistryDump.run();
+        Map<String, RegistryDump.FileResult> results = RegistryDump.run(DimensionManager.getWorld(0));
         int failures = 0;
         for (RegistryDump.FileResult result : results.values()) {
             failures += result.failures;
