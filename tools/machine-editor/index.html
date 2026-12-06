@@ -133,6 +133,7 @@ table.paint td, .palette .sw, .map .sym { color: #222; }
 <header>
   <h1><span data-t="appTitle"></span> <span class="note" data-t="prototype"></span></h1>
   <button id="b-open" data-t="open" data-t-title="openTip"></button>
+  <button id="b-reopen" hidden></button>
   <button id="b-reload" data-t="reload" data-t-title="reloadTip"></button>
   <button id="b-files" data-t="readJson"></button>
   <button id="b-items" data-t="readItems" data-t-title="readItemsTip"></button>
@@ -601,6 +602,7 @@ const MSG = {
   gNoPort: ['{0}: {1}の{2}を使うが，構造体 {3} にその種類のポートが無い', '{0}: uses {1} {2}, but structure {3} has no port of that kind'],
   gUnusedPattern: ['構造 IO {0} はどのレシピからも使われていない', 'Structure IO {0} is not used by any recipe'],
   dirIn: ['入力', 'input'], dirOut: ['出力', 'output'],
+  reopen: ['前回のフォルダ {0} を開く', 'Reopen {0}'], reopenTip: ['ブラウザが読み書きの許可を聞き直す', 'The browser asks again for permission to read and write'],
   savedN: ['{0} ファイル保存した．ゲームで /dmb reload', 'Saved {0} files. Run /dmb reload in game'],
 };
 
@@ -1650,8 +1652,10 @@ function refreshLists() {
 
 async function openFolder() {
   if (!CAN_WRITE_FOLDER) { $('#f-dir').click(); return; }
-  try { S.dir = await showDirectoryPicker({ mode: 'readwrite', id: 'diymultiblock-config' }); }
+  const remembered = await recallFolder();
+  try { S.dir = await showDirectoryPicker({ mode: 'readwrite', id: 'diymultiblock-config', ...(remembered ? { startIn: remembered } : {}) }); }
   catch { return; }
+  await rememberFolder(S.dir);
   await readFolder();
 }
 async function readFolder() {
@@ -1682,6 +1686,36 @@ async function readFolder() {
   else S.sel = null;
   refreshLists(); renderAll();
   toast(bad.length ? t('unreadable', bad.join(', ')) : t('readN', n));
+}
+// ----- folder memory (as in the Pharmakeia map editor): the picked handle is kept in IndexedDB.
+// The memory is a convenience; when it fails the user picks the folder again, so nothing here throws.
+function folderStore(mode, action) {
+  return new Promise((resolve, reject) => {
+    const open = indexedDB.open('dmb-machine-editor', 1);
+    open.onupgradeneeded = () => open.result.createObjectStore('folders');
+    open.onerror = () => reject(open.error);
+    open.onsuccess = () => {
+      const db = open.result, tr = db.transaction('folders', mode), req = action(tr.objectStore('folders'));
+      tr.oncomplete = () => { db.close(); resolve(req.result); };
+      tr.onerror = () => { db.close(); reject(tr.error); };
+    };
+  });
+}
+async function recallFolder() { try { return window.indexedDB ? (await folderStore('readonly', st => st.get('config'))) ?? null : null; } catch { return null; } }
+async function rememberFolder(handle) { try { if (window.indexedDB) await folderStore('readwrite', st => st.put(handle, 'config')); } catch { /* picked again next time */ } }
+// At start, opens the remembered folder when the browser still allows it; otherwise offers a button, since asking needs a click.
+async function restoreFolder() {
+  if (!CAN_WRITE_FOLDER) return;
+  const handle = await recallFolder();
+  if (!handle) return;
+  try { if ((await handle.queryPermission({ mode: 'readwrite' })) === 'granted') { S.dir = handle; await readFolder(); return; } }
+  catch { return; }
+  const b = $('#b-reopen');
+  b.hidden = false; b.dataset.name = handle.name; b.textContent = t('reopen', handle.name); b.title = t('reopenTip');
+  b.onclick = async () => {
+    try { if ((await handle.requestPermission({ mode: 'readwrite' })) !== 'granted') return; } catch { return; }
+    b.hidden = true; S.dir = handle; await readFolder();
+  };
 }
 async function saveFile(f) {
   if (!S.root) return false;
@@ -1908,6 +1942,7 @@ function applyLang() {
   document.querySelectorAll('[data-t]').forEach(el => { el.textContent = t(el.dataset.t); });
   document.querySelectorAll('[data-t-title]').forEach(el => { el.title = t(el.dataset.tTitle); });
   if (!CAN_WRITE_FOLDER) { $('#b-saveall').textContent = t('saveAllZip'); $('#b-open').title = t('openTipRO'); }
+  const ro = $('#b-reopen'); if (!ro.hidden) { ro.textContent = t('reopen', ro.dataset.name); ro.title = t('reopenTip'); }
   $('#s-lang').value = LANG;
   showDirNote();
 }
@@ -1961,6 +1996,7 @@ window.addEventListener('beforeunload', e => { if (S.files.some(f => f.dirty) &&
 applyLang();
 refreshLists();
 loadSample();
+restoreFolder();
 </script>
 </body>
 </html>
