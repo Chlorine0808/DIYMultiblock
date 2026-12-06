@@ -140,6 +140,14 @@ table.paint td, .palette .sw, .map .sym { color: #222; }
 .trial .vars { display: grid; grid-template-columns: auto 90px; gap: 3px 8px; align-items: center; margin: 4px 0; }
 .trial .vars code { font: 11px Consolas, monospace; }
 .trial .res { font: 600 13px Consolas, monospace; }
+.ilist .it { display: grid; grid-template-columns: 1fr auto; gap: 0 8px; padding: 2px 4px; border-radius: 3px; cursor: grab; }
+.ilist .it:hover { background: var(--tealsoft); }
+.ilist .it code { font: 11px Consolas, monospace; color: var(--teal); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ilist .it span { font-size: 11px; color: var(--mute); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 150px; }
+.palette .sw { flex-direction: column; height: auto; min-height: 26px; line-height: 1.1; padding: 2px 5px; }
+.palette .sw .nm { font: 400 9px "Segoe UI", sans-serif; max-width: 84px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.palette.drop { outline: 2px dashed var(--teal); }
+input.drop { outline: 2px dashed var(--teal); }
 .capcard { border-color: var(--capline) !important; background: var(--capcard) !important; }
 </style>
 </head>
@@ -168,6 +176,7 @@ table.paint td, .palette .sw, .map .sym { color: #222; }
       <button data-tab="json" class="on">JSON</button>
       <button data-tab="dict" data-t="tabDict" data-t-title="tabDictTip"></button>
       <button data-tab="cook" data-t="tabCook" data-t-title="tabCookTip"></button>
+      <button data-tab="items" data-t="tabItems" data-t-title="tabItemsTip"></button>
     </div>
     <div class="tab" id="tab-json">
       <div class="bar">
@@ -185,6 +194,7 @@ table.paint td, .palette .sw, .map .sym { color: #222; }
     </div>
     <div class="tab ref" id="tab-dict" hidden></div>
     <div class="tab ref" id="tab-cook" hidden></div>
+    <div class="tab ref" id="tab-items" hidden></div>
   </section>
 </div>
 <input type="file" id="f-json" accept=".json" multiple hidden>
@@ -651,6 +661,11 @@ const MSG = {
   trial: ['試算', 'Try it'], trialHint: ['値を入れると結果がその場で出る（乱数は入れた値に固定）', 'Enter values to see the result at once (random numbers use the value given)'],
   trialResult: ['結果: {0}', 'Result: {0}'], trialUsed: ['使われる値: {0}', 'Value used: {0}'], trialAssign: ['{0} は {1} になる', '{0} becomes {1}'],
   trialNone: ['この式は変数を使わない', 'This expression uses no variables'], trialNeedExpr: ['式を入れると試算できる', 'Type an expression to try it'],
+  tabItems: ['アイテム', 'Items'], tabItemsTip: ['登録表から探して欄やパレットへドラッグする', 'Search the registry and drag into fields or the palette'],
+  itemSearch: ['探す（ID・表示名）', 'Search (ID, display name)'], itemsKind: ['種類', 'Kind'], kItems: ['アイテム', 'items'], kBlocks: ['ブロック', 'blocks'],
+  itemsHint: ['ドラッグで欄・パレットへ．押すと最後に選んだ ID の欄へ入る', 'Drag into a field or the palette. Click to put it in the last ID field selected'],
+  itemsMore: ['ほか {0} 件（もっと絞る）', '{0} more (narrow the search)'], itemsNoReg: ['登録表が無いので，よく使う ID だけ出す', 'No registry, so only common IDs are listed'],
+  paletteDrop: ['ブロックをここへドラッグすると記号が増える', 'Drag a block here to add a symbol'],
   savedN: ['{0} ファイル保存した．ゲームで /dmb reload', 'Saved {0} files. Run /dmb reload in game'],
 };
 
@@ -1149,10 +1164,20 @@ function renderShape(card, st) {
       h('input', { type: 'number', min: 1, value: D || 3, style: 'width:48px', onchange: e => resize(W || 3, +e.target.value) })),
   );
 
-  const palette = h('div', { class: 'palette' }, symbols.map(c => h('div', {
+  const swName = c => { const m = st.mappings[c]; if (c in RESERVED) return tx(RESERVED[c]); const id = typeof m === 'string' ? m : describeFirst(m); return (id && idName(id)) || (id || '').replace(/^minecraft:/, ''); };
+  const palette = h('div', { class: 'palette', title: t('paletteDrop'),
+    ondragover: e => { e.preventDefault(); e.currentTarget.classList.add('drop'); },
+    ondragleave: e => e.currentTarget.classList.remove('drop'),
+    ondrop: e => {
+      e.preventDefault();
+      const id = e.dataTransfer.getData('text/plain').trim(); if (!id) return;
+      let c = Object.keys(st.mappings).find(k => st.mappings[k] === id);
+      if (!c) { c = nextSymbol(st); st.mappings[c] = id; }
+      S.brush = c; changed({ editor: true });
+    } }, symbols.map(c => h('div', {
     class: 'sw' + (c === S.brush ? ' sel' : ''), style: `background:${symColor(c)}`, title: tx(RESERVED[c]) || describeMapping(st.mappings[c]),
     onclick: () => { S.brush = c; renderShape(card, st); },
-  }, c === ' ' ? '·' : c)), h('button', { class: 'mini', onclick: () => { const c = nextSymbol(st); st.mappings[c] = ''; S.brush = c; changed({ editor: true }); } }, t('addSymbol')));
+  }, c === ' ' ? '·' : c, h('span', { class: 'nm' }, swName(c)))), h('button', { class: 'mini', onclick: () => { const c = nextSymbol(st); st.mappings[c] = ''; S.brush = c; changed({ editor: true }); } }, t('addSymbol')));
 
   const paint = (x, z, td) => {
     const rows = [...getRows(st.layers[S.layer])];
@@ -1812,6 +1837,7 @@ function idField(o, k, kind, w = 230) {
   };
   const inp = h('input', { value: o[k] ?? '', list: kind === 'block' ? 'dl-blocks' : 'dl-items', style: `width:${w}px`, placeholder: 'modid:name:meta',
     oninput: e => { setKey(o, k, e.target.value || undefined); show(); changed(); } });
+  acceptIdDrop(inp);
   show();
   return h('span', { class: 'row' }, inp, hint);
 }
@@ -1828,6 +1854,42 @@ function oreField(o, k) {
   const inp = h('input', { value: o[k] ?? '', list: 'dl-ores', style: 'width:160px', oninput: e => { setKey(o, k, e.target.value || undefined); show(); changed(); } });
   show();
   return h('span', { class: 'row' }, inp, hint);
+}
+
+// ---------------------------------------------------------------- item panel
+function panelEntries(kind) {
+  const r = S.reg, out = new Map();
+  if (kind === 'blocks') { for (const id of BUILTIN_ITEMS) out.set(id, ''); if (r) for (const [id, e] of r.blocks) { out.set(id, e.name); if (e.metas.length > 1) for (const m of e.metas) out.set(`${id}:${m}`, e.name); } }
+  else { for (const id of S.items) out.set(id, ''); if (r) for (const [id, e] of r.items) for (const v of e.variants) out.set(v.meta ? `${id}:${v.meta}` : id, v.name); }
+  return [...out];
+}
+function renderItems() {
+  const box = $('#tab-items'), q = (S.itemQ || '').toLowerCase(), kind = S.itemKind || 'items';
+  const search = h('input', { class: 'search', placeholder: t('itemSearch'), value: S.itemQ || '',
+    oninput: e => { S.itemQ = e.target.value; renderItems(); const el = $('#tab-items .search'); el.focus(); el.setSelectionRange(el.value.length, el.value.length); } });
+  const kindSel = h('select', { onchange: e => { S.itemKind = e.target.value; renderItems(); } },
+    [['items', t('kItems')], ['blocks', t('kBlocks')]].map(([v, l]) => h('option', { value: v, selected: v === kind }, l)));
+  const hits = panelEntries(kind).filter(([id, nm]) => !q || id.toLowerCase().includes(q) || (nm || '').toLowerCase().includes(q));
+  const LIMIT = 300;
+  box.replaceChildren(search, h('div', { class: 'row' }, h('span', { class: 'mute small' }, t('itemsKind')), kindSel),
+    h('div', { class: 'small mute' }, S.reg ? t('itemsHint') : t('itemsNoReg')),
+    h('div', { class: 'ilist' }, hits.slice(0, LIMIT).map(([id, nm]) => h('div', { class: 'it', draggable: 'true', title: id + (nm ? '\n' + nm : ''),
+      ondragstart: e => { e.dataTransfer.setData('text/plain', id); e.dataTransfer.effectAllowed = 'copy'; },
+      onclick: () => putId(id) }, h('code', null, id), h('span', null, nm)))),
+    hits.length > LIMIT ? h('div', { class: 'small mute' }, t('itemsMore', hits.length - LIMIT)) : null);
+}
+// Puts an ID into the ID field selected last, or copies it.
+function putId(id) {
+  const inp = S.lastId;
+  if (!inp || !inp.isConnected) { navigator.clipboard.writeText(id); toast(t('copied')); return; }
+  inp.value = id; inp.dispatchEvent(new Event('input')); inp.focus();
+}
+// Lets a field take an ID dropped from the item panel, replacing what it held.
+function acceptIdDrop(inp) {
+  inp.addEventListener('dragover', e => { e.preventDefault(); inp.classList.add('drop'); });
+  inp.addEventListener('dragleave', () => inp.classList.remove('drop'));
+  inp.addEventListener('drop', e => { e.preventDefault(); inp.classList.remove('drop'); const id = e.dataTransfer.getData('text/plain').trim(); if (id) { inp.value = id; inp.dispatchEvent(new Event('input')); } });
+  inp.addEventListener('focus', () => { S.lastId = inp; });
 }
 
 // ---------------------------------------------------------------- checks across all files
@@ -2240,9 +2302,10 @@ function newRecipe() {
 function showTab(name) {
   S.tab = name;
   document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === name));
-  for (const k of ['json', 'dict', 'cook']) $('#tab-' + k).hidden = k !== name;
+  for (const k of ['json', 'dict', 'cook', 'items']) $('#tab-' + k).hidden = k !== name;
   if (name === 'dict') renderDict();
   if (name === 'cook') renderCook();
+  if (name === 'items') renderItems();
 }
 // Puts text at the caret of the last focused expression field; replace = overwrite the whole field.
 function insertExpr(text, replace) {
