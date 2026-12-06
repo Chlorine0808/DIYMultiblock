@@ -30,6 +30,7 @@ public class RequirementRegistry {
         register("visInput", VisRequirement::fromJson);
         register("visOutput", VisRequirement::fromJson);
         register("redstoneOutput", RedstoneRequirement::fromJson);
+        register("redstoneInput", RedstoneRequirement::fromJson);
     }
 
     /**

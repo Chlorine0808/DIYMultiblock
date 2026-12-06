@@ -1,0 +1,27 @@
+[
+  {
+    "name": "selftest_redstone_input",
+    "displayName": "Selftest Redstone input",
+    "recipeGroup": ["SelftestRedstoneInput"],
+    "layers": [
+      { "name": "top",    "rows": ["   ", " N ", "   "] },
+      { "name": "middle", "rows": ["CCC", "CQC", "CCC"] },
+      { "name": "bottom", "rows": ["CCC", "CIC", "COC"] }
+    ],
+    "mappings": {
+      "C": "diymultiblock:casing_plain:0",
+      "I": { "blocks": ["diymultiblock:item_input:0"] },
+      "O": { "blocks": ["diymultiblock:item_output:0"] },
+      "N": { "blocks": ["diymultiblock:redstone_input:0"] }
+    },
+    "requirements": [
+      { "type": "itemInput", "min": 1 },
+      { "type": "itemOutput", "min": 1 },
+      { "type": "redstoneInput", "min": 1 }
+    ],
+    "variables": { "seen": -1 },
+    "periodic": [
+      { "interval": 5, "actions": ["var('seen') = redstone_input"] }
+    ]
+  }
+]

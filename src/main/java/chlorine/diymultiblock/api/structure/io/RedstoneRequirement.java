@@ -9,7 +9,7 @@ import chlorine.diymultiblock.api.modular.IModularPort;
 import chlorine.diymultiblock.api.modular.IPortType;
 
 /**
- * Requirement for redstone output ports.
+ * Requirement for redstone output ports ({@code redstoneOutput}) or input ports ({@code redstoneInput}).
  */
 public class RedstoneRequirement implements IStructureRequirement {
 
@@ -45,7 +45,9 @@ public class RedstoneRequirement implements IStructureRequirement {
 
         if (te instanceof IModularPort) {
             IModularPort port = (IModularPort) te;
-            return port.getPortType() == IPortType.Type.REDSTONE;
+            IPortType.Direction wanted = type.toLowerCase()
+                .contains("input") ? IPortType.Direction.INPUT : IPortType.Direction.OUTPUT;
+            return port.getPortType() == IPortType.Type.REDSTONE && port.getPortDirection() == wanted;
         }
 
         return false;

@@ -175,7 +175,7 @@ still forms the machine.
 ## 5. Requirements
 Requirements define the internal components (ports) the machine must have.
 
-Available types: `itemInput`, `itemOutput`, `fluidInput`, `fluidOutput`, `energyInput`, `energyOutput`, `manaInput`, `manaOutput`, `gasInput`, `gasOutput`, `essentiaInput`, `essentiaOutput`, `visInput`, `visOutput`, `redstoneOutput`
+Available types: `itemInput`, `itemOutput`, `fluidInput`, `fluidOutput`, `energyInput`, `energyOutput`, `manaInput`, `manaOutput`, `gasInput`, `gasOutput`, `essentiaInput`, `essentiaOutput`, `visInput`, `visOutput`, `redstoneOutput`, `redstoneInput`
 
 ### Array Format
 ```json
@@ -373,3 +373,11 @@ applies to every port, so put it last as the fallback.
   falls to 0 within 10 ticks.
 - `redstone` reads the strongest signal the machine's ports give out.
 - A structure can require the port with the `redstoneOutput` requirement.
+
+### Redstone input ports
+
+A redstone input port (`diymultiblock:redstone_input`) takes a signal on every face and gives out
+none. `redstone_input` reads the strongest signal the machine's input ports receive (0 - 15), so
+`periodic`, `conditions`, recipe conditions and `redstoneOutputs` can react to it. Unlike
+`redstone_signal`, which is what reaches the controller itself, it reads the ports wherever they
+sit in the structure. A structure can require the port with the `redstoneInput` requirement.

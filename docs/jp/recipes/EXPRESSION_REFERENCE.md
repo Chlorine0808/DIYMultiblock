@@ -172,6 +172,7 @@ fluid_f_out("lava")   item_f_in("minecraft:coal")
 - `is_running`: 機械がレシピを動かしているか（1 か 0）。赤石や機械の `conditions` でレシピが一時停止している間は 0 です
 - `is_waiting`: 出力先が埋まっていて待たされているか（1 か 0）
 - `redstone`: 機械のレッドストーン出力ポートが出している強度のうち最大のもの（0 - 15）
+- `redstone_input`: 機械のレッドストーン入力ポートが受けている強度のうち最大のもの（0 - 15）
   - 最後にポートへ渡した強度を返すので、ポートの `signal` の中で読んでも循環しません
 - `timeplaced`: 機械が設置されてからの累積時間（tick）
 - `timecontinue`: 機械が連続稼働している時間（tick）

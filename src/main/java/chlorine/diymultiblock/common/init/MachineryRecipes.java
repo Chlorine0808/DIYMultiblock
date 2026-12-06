@@ -56,6 +56,8 @@ public final class MachineryRecipes {
             'R', "minecraft:redstone_block", 'I', "ingotIron", 'C', CASING),
         new Shape("diymultiblock:redstone_output", 0, 1, new String[] { " Q ", "RCR", " Q " },
             'Q', "minecraft:comparator", 'R', "minecraft:redstone", 'C', CASING),
+        new Shape("diymultiblock:redstone_input", 0, 1, new String[] { " Q ", "RCR", " Q " },
+            'Q', "minecraft:repeater", 'R', "minecraft:redstone", 'C', CASING),
         new Shape("diymultiblock:wrench", 0, 1, new String[] { "I I", " I ", " I " },
             'I', "ingotIron"),
         new Shape("diymultiblock:port_painter", 0, 1, new String[] { "RGB", " I ", " S " },

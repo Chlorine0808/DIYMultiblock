@@ -20,6 +20,7 @@ import net.minecraftforge.oredict.OreDictionary;
 
 import chlorine.diymultiblock.api.modular.IModularPort;
 import chlorine.diymultiblock.api.modular.IPortType;
+import chlorine.diymultiblock.api.modular.port.IRedstoneInputPort;
 import chlorine.diymultiblock.api.modular.port.IRedstoneOutputPort;
 import chlorine.diymultiblock.api.recipe.core.IMachineState;
 import chlorine.diymultiblock.api.recipe.core.IModularRecipe;
@@ -100,6 +101,17 @@ public class MachineStateAgent implements IMachineState {
     @Override
     public int getEnergyPerTick() {
         return processAgent.getEnergyPerTick();
+    }
+
+    @Override
+    public int getRedstoneInput() {
+        int strongest = 0;
+        for (IModularPort port : controller.getPortManager()
+            .getInputPorts(IPortType.Type.REDSTONE)) {
+            if (port instanceof IRedstoneInputPort redstone)
+                strongest = Math.max(strongest, redstone.getReceivedLevel());
+        }
+        return strongest;
     }
 
     @Override

@@ -77,6 +77,28 @@
     ]
   },
   {
+    "id": "sRS-input-port",
+    "section": "RS",
+    "title": "A redstone input port passes the signal it receives to redstone_input, and 0 once the signal is gone",
+    "source": "run/ingame_check_release.md B3 (入力ポートもほしい); selftest/config/diymultiblock/structures/selftest_redstone_input.json (input port at [0, 1, 0], var seen = redstone_input every 5 ticks)",
+    "machine": { "structure": "selftest_redstone_input" },
+    "ticks": 70,
+    "steps": [
+      { "at": 10, "action": "recordNbt", "label": "dark" },
+      { "at": 12, "action": "setBlock", "pos": [1, 1, 0], "block": "minecraft:redstone_block" },
+      { "at": 30, "action": "recordNbt", "label": "lit" },
+      { "at": 32, "action": "setBlock", "pos": [1, 1, 0], "block": "minecraft:air" },
+      { "at": 32, "action": "setBlock", "pos": [0, 2, 0], "block": "minecraft:redstone_torch:5" },
+      { "at": 50, "action": "recordNbt", "label": "torch" }
+    ],
+    "expect": [
+      { "kind": "formed", "value": true },
+      { "kind": "nbtValue", "label": "dark", "key": "variables.seen", "value": 0 },
+      { "kind": "nbtValue", "label": "lit", "key": "variables.seen", "value": 15 },
+      { "kind": "nbtValue", "label": "torch", "key": "variables.seen", "value": 0 }
+    ]
+  },
+  {
     "id": "sRS-strong-through-block",
     "section": "RS",
     "title": "A strong port signal powers the solid block it touches, so dust on that block reads the full strength",

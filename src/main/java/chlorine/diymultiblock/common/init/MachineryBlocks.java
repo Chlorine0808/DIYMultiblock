@@ -12,6 +12,7 @@ import chlorine.diymultiblock.common.block.BlockItemInputPort;
 import chlorine.diymultiblock.common.block.BlockItemOutputPort;
 import chlorine.diymultiblock.common.block.BlockMachineCasing;
 import chlorine.diymultiblock.common.block.BlockMachineController;
+import chlorine.diymultiblock.common.block.BlockRedstoneInputPort;
 import chlorine.diymultiblock.common.block.BlockRedstoneOutputPort;
 import chlorine.diymultiblock.core.block.BlockDMB;
 import chlorine.diymultiblock.core.block.IBlock;
@@ -43,6 +44,7 @@ public enum MachineryBlocks {
     ENERGY_INPUT_PORT(BlockEnergyInputPort.create()),
     ENERGY_OUTPUT_PORT(BlockEnergyOutputPort.create()),
     REDSTONE_OUTPUT_PORT(BlockRedstoneOutputPort.create()),
+    REDSTONE_INPUT_PORT(BlockRedstoneInputPort.create()),
 
     // Optional mod blocks (initialized in preInit via helper classes)
     ITEM_OUTPUT_PORT_ME,

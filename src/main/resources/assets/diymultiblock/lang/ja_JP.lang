@@ -63,6 +63,7 @@ tile.diymultiblock.fluid_output.name=液体搬出口 ティア%d
 tile.diymultiblock.energy_input.name=エネルギー搬入口 ティア%d
 tile.diymultiblock.energy_output.name=エネルギー搬出口 ティア%d
 tile.diymultiblock.redstone_output.name=レッドストーン出力口 ティア%d
+tile.diymultiblock.redstone_input.name=レッドストーン入力口 ティア%d
 tile.diymultiblock.gas_input.name=ガス搬入口 ティア%d
 tile.diymultiblock.gas_output.name=ガス搬出口 ティア%d
 tile.diymultiblock.mana_input.name=マナ搬入口 ティア%d

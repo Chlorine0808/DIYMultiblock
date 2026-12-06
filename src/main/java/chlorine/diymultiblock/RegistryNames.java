@@ -25,6 +25,7 @@ public enum RegistryNames {
     VIS_INPUT("vis_input"),
     VIS_OUTPUT("vis_output"),
     REDSTONE_OUTPUT("redstone_output"),
+    REDSTONE_INPUT("redstone_input"),
     VIS_BRIDGE("vis_bridge"),
     MACHINE_CONTROLLER("machine_controller"),
 

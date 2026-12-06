@@ -168,7 +168,7 @@
 ## 5. 要件 (Requirements)
 要件は、マシンが備えていなければならない内部コンポーネント（ポート）を定義します。
 
-利用可能なタイプ: `itemInput`, `itemOutput`, `fluidInput`, `fluidOutput`, `energyInput`, `energyOutput`, `manaInput`, `manaOutput`, `gasInput`, `gasOutput`, `essentiaInput`, `essentiaOutput`, `visInput`, `visOutput`, `redstoneOutput`
+利用可能なタイプ: `itemInput`, `itemOutput`, `fluidInput`, `fluidOutput`, `energyInput`, `energyOutput`, `manaInput`, `manaOutput`, `gasInput`, `gasOutput`, `essentiaInput`, `essentiaOutput`, `visInput`, `visOutput`, `redstoneOutput`, `redstoneInput`
 
 ### 配列形式
 ```json
@@ -360,3 +360,9 @@
 - 機械がポートに強度を渡さなくなる（壊れる、アンロードされる、ポートが構造から外れる）と、ポートは 10 tick 以内に 0 に落ちます
 - 機械が出している最大の強度は `redstone` で読めます
 - 要件の `redstoneOutput` で、ポートを必須にできます
+
+### レッドストーン入力ポート
+
+レッドストーン入力ポート（`diymultiblock:redstone_input`）は全面で信号を受け、信号は出しません。
+`redstone_input` は、機械の入力ポートが受けている最も強い信号（0〜15）を返すので、`periodic`・`conditions`・レシピの条件・`redstoneOutputs` から使えます。
+コントローラー自身に届く信号を返す `redstone_signal` と違い、構造のどこにあるポートでも読みます。要件の `redstoneInput` で、ポートを必須にできます。

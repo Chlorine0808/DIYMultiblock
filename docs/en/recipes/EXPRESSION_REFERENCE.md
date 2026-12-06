@@ -175,6 +175,7 @@ means something where the kind holds more than one:
 - `is_running`: Whether the machine is running a recipe (1 or 0). It reads 0 while redstone or the machine's `conditions` hold a recipe paused
 - `is_waiting`: Whether the machine is held up waiting for output room (1 or 0)
 - `redstone`: The strongest signal the machine's redstone output ports give out (0 - 15).
+- `redstone_input`: The strongest signal the machine's redstone input ports receive (0 - 15).
   It is the strength last handed to the ports, so reading it in a port's own `signal` is not a cycle
 - `timeplaced`: Cumulative time since the machine was placed (ticks)
 - `timecontinue`: Continuous uptime of the machine (ticks)

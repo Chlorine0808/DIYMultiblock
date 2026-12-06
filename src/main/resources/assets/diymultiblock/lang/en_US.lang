@@ -63,6 +63,7 @@ tile.diymultiblock.fluid_output.name=Fluid Output Port Tier %d
 tile.diymultiblock.energy_input.name=Energy Input Port Tier %d
 tile.diymultiblock.energy_output.name=Energy Output Port Tier %d
 tile.diymultiblock.redstone_output.name=Redstone Output Port Tier %d
+tile.diymultiblock.redstone_input.name=Redstone Input Port Tier %d
 tile.diymultiblock.gas_input.name=Gas Input Port Tier %d
 tile.diymultiblock.gas_output.name=Gas Output Port Tier %d
 tile.diymultiblock.mana_input.name=Mana Input Port Tier %d
