@@ -16,11 +16,13 @@ import com.gtnewhorizon.gtnhlib.client.renderer.TessellatorManager;
 import com.gtnewhorizon.structurelib.alignment.enumerable.Flip;
 import com.gtnewhorizon.structurelib.alignment.enumerable.Rotation;
 
+import chlorine.diymultiblock.api.modular.PortColor;
 import chlorine.diymultiblock.common.block.BlockMachineCasing;
 import chlorine.diymultiblock.common.block.BlockMachineController;
 import chlorine.diymultiblock.common.item.AbstractPortItemBlock;
 import chlorine.diymultiblock.config.MachineryConfig;
 import chlorine.diymultiblock.core.helper.RenderHelpers;
+import chlorine.diymultiblock.core.tileentity.AbstractTE;
 
 public class ItemPortRenderer implements IItemRenderer {
 
@@ -61,7 +63,14 @@ public class ItemPortRenderer implements IItemRenderer {
             renderMachineCasing(casing, meta, type);
         } else {
             // ===== BASE BLOCK (PORTS) =====
-            renderer.renderBlockAsItem(block, meta, 1.0F);
+            // A broken port carries its colour in the item NBT; the item shows it as the block did.
+            PortColor color = AbstractTE.readPortColor(stack.getTagCompound());
+            if (color.isColored()) {
+                PortOverlayISBRH
+                    .renderInventoryCube(block, meta, color.tintOr(MachineryConfig.getDefaultTintColorInt()));
+            } else {
+                renderer.renderBlockAsItem(block, meta, 1.0F);
+            }
 
             // ===== OVERLAY (PORTS) =====
             if (stack.getItem() instanceof AbstractPortItemBlock) {

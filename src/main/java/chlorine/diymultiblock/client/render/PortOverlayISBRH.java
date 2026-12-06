@@ -46,11 +46,14 @@ public class PortOverlayISBRH implements ISimpleBlockRenderingHandler {
         // Note: BlockMachineController is handled by ItemPortRenderer.renderMachineController()
         // This method is called by ItemPortRenderer via renderer.renderBlockAsItem() for Ports
 
+        renderInventoryCube(block, metadata, MachineryConfig.getDefaultTintColorInt());
+    }
+
+    /** The tinted base cube of a port item; a painted port's item passes its colour. */
+    public static void renderInventoryCube(Block block, int metadata, int tintColor) {
         Tessellator tess = Tessellator.instance;
         IIcon baseIcon = block.getIcon(0, metadata);
 
-        // Get tint color from config
-        int tintColor = MachineryConfig.getDefaultTintColorInt();
         float r = ((tintColor >> 16) & 0xFF) / 255.0f;
         float g = ((tintColor >> 8) & 0xFF) / 255.0f;
         float b = (tintColor & 0xFF) / 255.0f;
