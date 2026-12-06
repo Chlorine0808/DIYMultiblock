@@ -163,6 +163,12 @@ details.adv { margin: 0 0 12px; }
 details.adv > summary { cursor: pointer; color: var(--teal); font-weight: 600; font-size: 12px; margin: 2px 0 8px; }
 details.adv > summary .mute { font-weight: normal; }
 section.card details.adv { margin: 8px 0 0; }
+.guide { border-left: 4px solid var(--teal); }
+.guide ol { margin: 0; padding-left: 20px; }
+.guide li { margin: 3px 0; }
+.guide li.done { color: var(--mute); }
+.guide li .how { color: var(--mute); font-size: 11px; }
+.guide li.todo b { color: var(--ink); }
 .card.loaderr, .ioc.loaderr { outline: 2px solid var(--err); outline-offset: 1px; }
 .cgroup { border-left: 3px solid var(--ochre); padding-left: 8px; margin: 4px 0 4px 4px; width: 100%; }
 .trial { margin-top: 8px; border-top: 1px dashed var(--tealline); padding-top: 6px; }
@@ -727,7 +733,7 @@ const MSG = {
   mats: ['材料表', 'Materials'], matsHint: ['建てるのに要るブロックの数．Q はコントローラ，空気と「任意」は数えない', 'Blocks needed to build it. Q is the controller; air and "any" are not counted'],
   matsBlueprints: ['設計図の枚数', 'Blueprints stacked'], matsTierNote: ['部品の Tier は設計図と同じ選び方（1 枚なら最も低い Tier，N 枚なら低いほうから N 番目）', 'Component tiers are picked as the blueprint does (1: the lowest tier, N: the Nth lowest)'],
   matsFirstCand: ['候補の 1 つ目', 'first candidate'], matsUnknown: ['（割り当てが無い）', '(no mapping)'], matsStacks: ['{0} スタック + {1}', '{0} stacks + {1}'], matsTotal: ['合計 {0} 個', '{0} blocks in all'],
-  newMenuTitle: ['新しい構造体', 'New structure'], newEmpty: ['空の 3×3×3', 'Empty 3×3×3'], newEmptyDesc: ['外枠だけの機械', 'Just the casing'],
+  newMenuTitle: ['新しい構造体', 'New structure'], newEmpty: ['空の 3×3×3', 'Empty 3×3×3'], newEmptyDesc: ['外枠だけの機械．外枠の記号 C にはケーシングとポートのどちらも置ける', 'Just the casing. Symbol C takes the casing or any port'],
   newFromSample: ['お手本から（レシピ付き）', 'From a sample machine (with recipes)'], newCancel: ['やめる', 'Cancel'],
   saveAllTip: ['変更を全部保存（Ctrl+S）', 'Save every change (Ctrl+S)'], keysTip: ['キーボードの操作（?）', 'Keyboard shortcuts (?)'], keysTitle: ['キーボードの操作', 'Keyboard shortcuts'],
   keyList: [[['Ctrl+S', '変更を全部保存（差分を見てから）'], ['Ctrl+Z / Ctrl+Y', '元に戻す・やり直す（入力欄の外）'], ['Ctrl+F', '全体検索'], ['Delete / Backspace', '選んでいる構造体・構造 IO・レシピを消す（入力欄の外）'],
@@ -741,6 +747,25 @@ const MSG = {
   zipDeleteNote: ['zip ではファイルを消せない．次のファイルを手で消す:', 'A zip cannot delete files. Delete these by hand:'],
   advanced: ['高度な設定', 'Advanced settings'], advSet: ['（設定あり: {0}）', '(set: {0})'], advMachine: ['高度な設定（増設・変数・赤石・機械の条件）', 'Advanced settings (add-ons, variables, redstone, machine conditions)'],
   advRecipe: ['高度な設定（条件・確率・Tier・変数）', 'Advanced settings (conditions, chances, tiers, variables)'],
+  guideTitle: ['はじめに：機械が動くまでの手順', 'Getting started: what the machine needs to run'], guideRecipeTitle: ['はじめに：レシピが動くまでの手順', 'Getting started: what the recipe needs to run'],
+  guideHint: ['全部そろうとこの欄は消える', 'This card goes away once everything is in place'],
+  gName: ['名前（name）を決める', 'Give it a name'], gNameHow: ['基本の欄．レシピのグループも同じ名前にすると分かりやすい', 'In the basics. Using the same name for the recipe group keeps it simple'],
+  gQ: ['形にコントローラ Q をちょうど 1 個置く', 'Place exactly one controller Q in the shape'], gQHow: ['パレットの Q を選んで形の表を塗る（今 {0} 個）', 'Pick Q in the palette and paint the shape table (now {0})'],
+  gMap: ['形の記号すべてにブロックを割り当てる', 'Give every symbol in the shape a block'], gMapHow: ['マッピングの欄．足りない記号: {0}', 'In the mappings. Missing: {0}'],
+  gPorts: ['入出力のポートを置ける記号を作る', 'Let a symbol take the ports'], gPortsHow: ['マッピングを「候補」にして diymultiblock:item_input:* などを足す．足りないポート: {0}', 'Make a mapping a candidate list and add diymultiblock:item_input:* and the like. Missing: {0}'],
+  gPortsAny: ['ポートのブロックがどの記号にも無い', 'No symbol takes a port block'],
+  gRecipe: ['この機械のレシピを作る', 'Make a recipe for this machine'], gRecipeHow: ['レシピは recipeGroup（{0}）で機械に結び付く', 'Recipes reach the machine through recipeGroup ({0})'], gRecipeBtn: ['レシピを作る', 'Make a recipe'],
+  gMachine: ['動かす機械を決める', 'Choose the machine that runs it'], gMachineHow: ['基本の「グループ」を機械の recipeGroup と同じにする', 'Set the group in the basics to the machine\'s recipeGroup'],
+  gIn: ['入力を入れる', 'Add the inputs'], gInHow: ['ID や量が空の入力がある', 'An input has an empty ID or amount'],
+  gOut: ['出力を入れる', 'Add the outputs'], gOutHow: ['ID や量が空の出力がある', 'An output has an empty ID or amount'],
+  gDur: ['作業量（duration）を決める', 'Set the duration'], gDurHow: ['tick 数．20 で 1 秒（速度 1 のとき）', 'In ticks. 20 is one second at speed 1'],
+  gRPorts: ['機械に入出力のポートがある', 'The machine has the ports'], gRPortsHow: ['機械の構造体に足りないポート: {0}', 'Ports the machine is missing: {0}'],
+  rMenuTitle: ['新しいレシピ', 'New recipe'], rMenuMachine: ['動かす機械', 'Machine'], rMenuNone: ['（まだ機械が無い）', '(no machine yet)'],
+  rtEmpty: ['空（入力 1・出力 1）', 'Empty (one input, one output)'], rtEmptyD: ['アイテムを 1 つ入れて 1 つ出す．ID を入れるだけ', 'One item in, one item out. Just fill in the IDs'],
+  rtPower: ['電気で加工する', 'Process with power'], rtPowerD: ['アイテム 1 つと毎 tick 32 の電気で 1 つ出す', 'One item plus 32 power per tick makes one item'],
+  rtFluid: ['液体を使う', 'Use a fluid'], rtFluidD: ['アイテムと水 1000 mB と電気で 1 つ出す', 'An item, 1000 mB of water and power make one item'],
+  rtCatalyst: ['減らない道具（触媒）を使う', 'Use a tool that is not used up (catalyst)'], rtCatalystD: ['道具は入っていれば良く，減らない', 'The tool only needs to be there; it is not used up'],
+  rtBonus: ['ときどきおまけが出る', 'Sometimes a bonus'], rtBonusD: ['10 % の確率で追加の出力が出る', 'A 10 % chance of an extra output'],
   savedN: ['{0} ファイル保存した．ゲームで /dmb reload', 'Saved {0} files. Run /dmb reload in game'],
 };
 
@@ -783,6 +808,7 @@ function curObj() {
 function changed(opt = {}) {
   const f = curFile(); if (f) f.dirty = true;
   scheduleStep();
+  refreshGuide();
   const mc = $('#editor [data-sec="materials"]'); if (mc && f && f.kind === 'structure' && curObj()) mc.replaceWith(materialsCard(curObj()));
   renderTree(); renderPreview(); renderProblems();
   if (opt.editor) renderEditor();
@@ -1158,7 +1184,7 @@ function renderTree() {
     tr.append(fileRow(f, fi));
     f.data.forEach((p, i) => tr.append(h('div', { class: 'item' + (isSel(fi, i) ? ' sel' : ''), onclick: pick(fi, i) }, p.name || t('noName'))));
   });
-  tr.append(h('h3', null, t('recipes'), h('button', { class: 'mini', onclick: () => newRecipe() }, t('newBtn'))));
+  tr.append(h('h3', null, t('recipes'), h('button', { class: 'mini', onclick: () => openRecipeMenu() }, t('newBtn'))));
   S.files.forEach((f, fi) => {
     if (f.kind !== 'recipe') return;
     tr.append(fileRow(f, fi));
@@ -1205,9 +1231,55 @@ function advGroup(key, title, setNames, ...children) {
 }
 function openAdvAround(el) { for (let d = el && el.closest('details.adv'); d; d = d.parentElement.closest('details.adv')) d.open = true; }
 const has = (o, ...ks) => ks.some(k => o[k] != null && !(Array.isArray(o[k]) && !o[k].length) && !(typeof o[k] === 'object' && !Array.isArray(o[k]) && !Object.keys(o[k]).length));
+// Steps a new machine needs, each with whether it is done and where to do it.
+function structureSteps(st) {
+  const cells = (st.layers || []).flatMap(getRows).join('');
+  const nQ = [...cells].filter(c => c === 'Q').length;
+  const used = [...new Set(cells)].filter(c => c !== ' ' && c !== '_' && c !== 'Q');
+  const missing = used.filter(c => !mappingIds((st.mappings || {})[c]).length && !mappingIds(defaultMappings()[c]).length);
+  const groups = groupsOf(st).length ? groupsOf(st) : [st.name];
+  const recipes = S.files.filter(f => f.kind === 'recipe' && groups.includes(f.data.group)).flatMap(f => f.data.recipes);
+  const need = new Set();
+  for (const r of recipes) for (const [list, dir] of [[r.inputs, 'in'], [r.outputs, 'out']]) for (const o of list || []) { const k = PORT_OF[ioType(o)]; if (k && !structureHasPort(st, k, dir)) need.add(k + (dir === 'in' ? 'Input' : 'Output')); }
+  const anyPort = Object.values({ ...defaultMappings(), ...(st.mappings || {}) }).flatMap(mappingIds).some(id => /^diymultiblock:\w+_(input|output)/.test(id));
+  return [
+    { ok: !!st.name, title: t('gName'), how: t('gNameHow') },
+    { ok: nQ === 1, title: t('gQ'), how: t('gQHow', nQ) },
+    { ok: !missing.length, title: t('gMap'), how: t('gMapHow', missing.join(' ')) },
+    { ok: recipes.length ? !need.size : anyPort, title: t('gPorts'), how: recipes.length ? t('gPortsHow', [...need].join(', ')) : t('gPortsAny') },
+    { ok: recipes.length > 0, title: t('gRecipe'), how: t('gRecipeHow', groups.join(', ')), btn: [t('gRecipeBtn'), () => openRecipeMenu(st)] },
+  ];
+}
+function recipeSteps(f, r) {
+  const group = f.data.group || '', sts = structuresForGroup(group);
+  const filled = o => { const ty = ioType(o); return ty === 'energy' || ty === 'mana' || ty === 'symbol' || ty === 'structure' ? true : !!String(o[ty] ?? '').trim() && o.amount !== ''; };
+  const need = new Set();
+  for (const [list, dir] of [[r.inputs, 'in'], [r.outputs, 'out']]) for (const o of list || []) { const k = PORT_OF[ioType(o)]; if (k && sts.length && !sts.some(st => structureHasPort(st, k, dir))) need.add(k + (dir === 'in' ? 'Input' : 'Output')); }
+  const outs = [...(r.outputs || []), ...(r.decorators || []).flatMap(d => (d.bonus || d).outputs || [])];
+  return [
+    { ok: sts.length > 0, title: t('gMachine'), how: t('gMachineHow') },
+    { ok: (r.inputs || []).length > 0 && (r.inputs || []).every(filled), title: t('gIn'), how: t('gInHow') },
+    { ok: outs.length > 0 && outs.every(filled), title: t('gOut'), how: t('gOutHow') },
+    { ok: r.duration != null || !!r.parent, title: t('gDur'), how: t('gDurHow') },
+    { ok: !need.size, title: t('gRPorts'), how: t('gRPortsHow', [...need].join(', ')) },
+  ];
+}
+// Shown only while a step is missing, so finished machines stay quiet.
+function guideCard(title, steps) {
+  if (steps.every(x => x.ok)) return null;
+  return h('section', { class: 'card guide' }, h('h2', null, title, h('span', { class: 'hint' }, t('guideHint'))),
+    h('ol', null, steps.map(x => h('li', { class: x.ok ? 'done' : 'todo' }, x.ok ? '✓ ' : '', h('b', null, x.title),
+      x.ok ? null : h('div', { class: 'how' }, x.how), !x.ok && x.btn ? h('button', { class: 'mini pri', onclick: x.btn[1] }, x.btn[0]) : null))));
+}
+function refreshGuide() {
+  const slot = $('#guide-slot'), f = curFile(), o = curObj(); if (!slot || !f || !o) return;
+  const g = f.kind === 'structure' && o.name !== 'default' ? guideCard(t('guideTitle'), structureSteps(o)) : f.kind === 'recipe' && !o.abstract ? guideCard(t('guideRecipeTitle'), recipeSteps(f, o)) : null;
+  slot.replaceChildren(...(g ? [g] : []));
+}
 function renderStructure(ed, st) {
   if (!st.layers) st.layers = [];
   if (!st.mappings) st.mappings = {};
+  ed.append(h('div', { id: 'guide-slot' })); refreshGuide();
   ed.append(problemsCard());
   ed.append(h('section', { class: 'card', 'data-sec': 'basics' }, h('h2', null, t('basics')), h('div', { class: 'grid2' },
     h('label', null, 'name'), textField(st, 'name', { ph: t('idPh') }),
@@ -1889,6 +1961,7 @@ function renderRecipe(ed, f, r) {
     h('h2', null, t('capturedTitle')),
     h('div', { class: 'small' }, t('capturedBody')),
     h('div', { class: 'row' }, h('button', { class: 'pri', onclick: () => moveToHandFile(f, r) }, t('moveTo', `recipes/${safeName(group)}.json`)))));
+  ed.append(h('div', { id: 'guide-slot' })); refreshGuide();
   ed.append(problemsCard());
   ed.append(neiCard(r));
   const parents = f.data.recipes.filter(x => x.abstract && x !== r && x.registryName).map(x => [x.registryName]);
@@ -2745,7 +2818,8 @@ function newStructure() {
   let i = 1; while (allStructures().some(s => s.name === 'NewMachine' + i)) i++;
   f.data.push({ name: 'NewMachine' + i, displayName: 'New Machine ' + i, recipeGroup: ['NewMachine' + i],
     layers: [{ name: 'top', rows: ['CCC', 'CCC', 'CCC'] }, { name: 'middle', rows: ['CCC', 'C C', 'CQC'] }, { name: 'bottom', rows: ['CCC', 'CCC', 'CCC'] }],
-    mappings: { C: 'diymultiblock:casing_plain:*' }, requirements: [{ type: 'itemInput', min: 1 }, { type: 'itemOutput', min: 1 }] });
+    mappings: { C: { blocks: ['diymultiblock:casing_plain:*', 'diymultiblock:item_input:*', 'diymultiblock:item_output:*', 'diymultiblock:energy_input:*'] } },
+    requirements: [{ type: 'itemInput', min: 1 }, { type: 'itemOutput', min: 1 }] });
   f.dirty = true; S.sel = { fi: S.files.indexOf(f), i: f.data.length - 1 }; S.layer = 0; renderAll();
 }
 function newPattern() {
@@ -2756,7 +2830,35 @@ function newPattern() {
   S.patterns.add('pattern' + i);
   f.dirty = true; S.sel = { fi: S.files.indexOf(f), i: f.data.length - 1 }; S.layer = 0; refreshLists(); renderAll();
 }
-function newRecipe() {
+const RECIPE_TEMPLATES = [
+  ['rtEmpty', () => ({ duration: 100, inputs: [{ item: '', amount: 1 }], outputs: [{ item: '', amount: 1 }] })],
+  ['rtPower', () => ({ duration: 100, inputs: [{ item: '', amount: 1 }, { energy: 32, perTick: true }], outputs: [{ item: '', amount: 1 }] })],
+  ['rtFluid', () => ({ duration: 100, inputs: [{ item: '', amount: 1 }, { fluid: 'water', amount: 1000 }, { energy: 32, perTick: true }], outputs: [{ item: '', amount: 1 }] })],
+  ['rtCatalyst', () => ({ duration: 100, inputs: [{ item: '', amount: 1, consume: false }, { item: '', amount: 1 }], outputs: [{ item: '', amount: 1 }] })],
+  ['rtBonus', () => ({ duration: 100, inputs: [{ item: '', amount: 1 }], outputs: [{ item: '', amount: 1 }], decorators: [{ bonus: { chance: 0.1, outputs: [{ item: '', amount: 1 }] } }] })],
+];
+function openRecipeMenu(machine) {
+  const sts = allStructures().filter(x => x.name !== 'default');
+  const cur = machine || (curFile() && curFile().kind === 'structure' ? curObj() : curFile() && curFile().kind === 'recipe' ? structuresForGroup(curFile().data.group)[0] : null) || sts[0];
+  const close = () => m.remove();
+  const sel = h('select', null, sts.length ? sts.map(x => h('option', { value: x.name, selected: x === cur }, `${x.displayName || x.name}（${groupsOf(x)[0] || x.name}）`)) : h('option', { value: '' }, t('rMenuNone')));
+  const choice = ([key, make]) => h('div', { class: 'fh', onclick: () => {
+    close();
+    const st = sts.find(x => x.name === sel.value);
+    newRecipe(st ? groupsOf(st)[0] || st.name : undefined, { name: tx(MSG[key]), ...make() });
+  } }, h('b', null, t(key)), h('div', { class: 'small mute' }, t(key + 'D')));
+  const m = h('div', { class: 'modal', 'data-esc': '1', onclick: e => { if (e.target === m) close(); } }, h('div', { class: 'box', style: 'width:min(520px,92vw)' },
+    h('h2', null, t('rMenuTitle')),
+    h('div', { class: 'body flist' }, h('div', { class: 'row' }, h('span', { class: 'small mute' }, t('rMenuMachine')), sel), RECIPE_TEMPLATES.map(choice)),
+    h('div', { class: 'foot' }, h('button', { onclick: close }, t('newCancel')))));
+  document.body.append(m);
+}
+function newRecipe(groupArg, body) {
+  if (groupArg !== undefined) {
+    let f = S.files.find(x => x.kind === 'recipe' && !x.captured && x.data.group === groupArg);
+    if (!f) { f = { path: `recipes/${safeName(groupArg)}.json`, kind: 'recipe', data: { group: groupArg, recipes: [] }, dirty: true, orig: null }; S.files.push(f); }
+    f.data.recipes.push(body); f.dirty = true; S.sel = { fi: S.files.indexOf(f), i: f.data.recipes.length - 1 }; renderAll(); return;
+  }
   let f = curFile();
   if (!f || f.kind !== 'recipe') {
     const st = f && f.kind === 'structure' ? curObj() : allStructures()[0];
