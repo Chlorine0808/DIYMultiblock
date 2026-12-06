@@ -23,6 +23,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 
 import chlorine.diymultiblock.config.MachineryConfig;
+import chlorine.diymultiblock.json.LegacyIds;
 import chlorine.diymultiblock.structure.StructureException;
 import chlorine.diymultiblock.structure.migration.StructureMigrationRegistry;
 import chlorine.diymultiblock.util.ErrorsFile;
@@ -146,6 +147,7 @@ public final class StructurePatternLoader {
         JsonElement root;
         try (Reader reader = new InputStreamReader(Files.newInputStream(file.toPath()), StandardCharsets.UTF_8)) {
             root = new JsonParser().parse(reader);
+            LegacyIds.upgrade(root);
         } catch (Exception e) {
             errors.add(StructureException.parseError(file.getName(), e.getMessage(), e));
             return 0;

@@ -30,6 +30,7 @@ import chlorine.diymultiblock.common.tier.TierConfigLoader;
 import chlorine.diymultiblock.common.tile.StructureTintCache;
 import chlorine.diymultiblock.common.tile.TEMachineController;
 import chlorine.diymultiblock.core.event.MemoryEventHandler;
+import chlorine.diymultiblock.json.LegacyIds;
 import chlorine.diymultiblock.structure.BlockResolver;
 import chlorine.diymultiblock.structure.CustomStructureRegistry;
 import chlorine.diymultiblock.structure.StructureManager;
@@ -136,6 +137,7 @@ public class MachineryModule {
 
     public void reload(ICommandSender sender) throws Exception {
         boolean hasErrors = false;
+        LegacyIds.resetWarnings();
 
         try {
             StructureManager.getInstance()

@@ -32,6 +32,7 @@ import chlorine.diymultiblock.api.structure.core.StructureLayer;
 import chlorine.diymultiblock.api.structure.core.TierStructureRef;
 import chlorine.diymultiblock.api.structure.core.TieredBlockMapping;
 import chlorine.diymultiblock.json.AbstractJsonReader;
+import chlorine.diymultiblock.json.LegacyIds;
 import chlorine.diymultiblock.json.ParsingContext;
 import chlorine.diymultiblock.structure.migration.StructureMigrationRegistry;
 import chlorine.diymultiblock.util.Logger;
@@ -83,6 +84,7 @@ public class StructureJsonReader extends AbstractJsonReader<StructureJsonReader.
         FileData fileData = new FileData();
         try (Reader reader = new InputStreamReader(is, StandardCharsets.UTF_8)) {
             JsonElement root = new JsonParser().parse(reader);
+            LegacyIds.upgrade(root);
 
             // Apply migrations
             fileData.dirty = StructureMigrationRegistry.migrate(root);

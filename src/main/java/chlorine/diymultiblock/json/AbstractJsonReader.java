@@ -91,7 +91,9 @@ public abstract class AbstractJsonReader<T> {
         try (FileReader fileReader = new FileReader(file)) {
             JsonReader reader = new JsonReader(fileReader);
             reader.setLenient(true);
-            return new JsonParser().parse(reader);
+            JsonElement root = new JsonParser().parse(reader);
+            LegacyIds.upgrade(root);
+            return root;
         } catch (JsonSyntaxException e) {
             Logger.log(Level.ERROR, "Malformed JSON file (perhaps empty or corrupted): {} {}", file.getName(), e);
             return null;

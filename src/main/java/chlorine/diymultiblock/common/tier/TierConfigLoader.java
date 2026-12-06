@@ -15,6 +15,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 
 import chlorine.diymultiblock.Reference;
+import chlorine.diymultiblock.json.LegacyIds;
 import chlorine.diymultiblock.util.Logger;
 
 /**
@@ -128,6 +129,7 @@ public class TierConfigLoader {
     private void readConfig(File file) {
         try (FileReader reader = new FileReader(file)) {
             JsonElement root = new JsonParser().parse(reader);
+            LegacyIds.upgrade(root);
             if (!root.isJsonObject()) return;
 
             JsonObject rootObj = root.getAsJsonObject();

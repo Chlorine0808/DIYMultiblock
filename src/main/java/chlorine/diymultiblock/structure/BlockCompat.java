@@ -7,7 +7,8 @@ import java.util.Map;
  * Remap table for block IDs that were renamed or removed, applied when reading structure and
  * recipe JSON so files written against an older build still resolve.
  *
- * The table is empty. Add entries here when a block this mod owns is renamed or removed.
+ * The table is empty. Ids from before the rename to DIY Multiblock! are read by
+ * {@link chlorine.diymultiblock.json.LegacyIds} instead, as each file is parsed.
  */
 public class BlockCompat {
 
