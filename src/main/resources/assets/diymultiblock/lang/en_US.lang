@@ -257,7 +257,7 @@ config.chlorineGasGen=Chlorine
 config.fluorineGasGen=Fluorine
 
 # --- Structure wand command ---
-command.diymultiblock.wand_usage=Usage: /diymultiblock wand save <name>
+command.diymultiblock.wand_usage=Usage: %s wand save <name>
 command.diymultiblock.wand_player_only=This command must be run by a player.
 command.diymultiblock.wand_no_pending=No pending scan. Select an area with the structure wand first.
 command.diymultiblock.wand_different_dimension=The selected area is in another dimension.
@@ -405,7 +405,7 @@ command.diymultiblock.recipe_no_machine=Look at a machine controller (within 5 b
 command.diymultiblock.recipe_not_formed=The machine is not formed.
 command.diymultiblock.recipe_bad_group=Invalid group name "%s". The group name must not be blank.
 command.diymultiblock.recipe_nothing_captured=Every port is empty, so there is nothing to capture.
-command.diymultiblock.recipe_no_draft=No recipe draft. Run /diymultiblock recipe capture first.
+command.diymultiblock.recipe_no_draft=No recipe draft. Run %s recipe capture first.
 command.diymultiblock.recipe_empty_draft=The draft is empty; nothing to save.
 command.diymultiblock.recipe_capture_failed=Cannot capture the ports: %s
 command.diymultiblock.recipe_list_outdated=That button is from an older list. Use the list below.

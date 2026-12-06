@@ -43,7 +43,7 @@ public class CommandModularWandSave extends ModCommand {
 
     @Override
     public int run(CommandContext<ICommandSender> context) {
-        printErrorToChat(context.getSource(), LangHelpers.localize("command.diymultiblock.wand_usage"));
+        printErrorToChat(context.getSource(), LangHelpers.localize("command.diymultiblock.wand_usage", root(context)));
         return Command.SINGLE_SUCCESS;
     }
 

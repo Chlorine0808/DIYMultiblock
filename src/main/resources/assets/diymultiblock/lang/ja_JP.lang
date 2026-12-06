@@ -255,7 +255,7 @@ config.chlorineGasGen=塩素
 config.fluorineGasGen=フッ素
 
 # --- Structure wand command ---
-command.diymultiblock.wand_usage=使い方: /diymultiblock wand save <名前>
+command.diymultiblock.wand_usage=使い方: %s wand save <名前>
 command.diymultiblock.wand_player_only=このコマンドはプレイヤーが実行してください。
 command.diymultiblock.wand_no_pending=スキャン待ちの選択範囲がありません。先にストラクチャーワンドで範囲を選択してください。
 command.diymultiblock.wand_different_dimension=選択範囲が別のディメンションにあります。
@@ -408,7 +408,7 @@ command.diymultiblock.recipe_no_machine=マシンのコントローラーを見�
 command.diymultiblock.recipe_not_formed=マシンが組み上がっていません。
 command.diymultiblock.recipe_bad_group=グループ名 "%s" は使えません。空でない名前にしてください。
 command.diymultiblock.recipe_nothing_captured=すべてのポートが空なので，取り込む内容がありません。
-command.diymultiblock.recipe_no_draft=下書きがありません。先に /diymultiblock recipe capture を実行してください。
+command.diymultiblock.recipe_no_draft=下書きがありません。先に %s recipe capture を実行してください。
 command.diymultiblock.recipe_empty_draft=下書きが空なので保存できません。
 command.diymultiblock.recipe_capture_failed=ポートを取り込めません: %s
 command.diymultiblock.recipe_list_outdated=古い一覧のボタンです。下の一覧を使ってください。

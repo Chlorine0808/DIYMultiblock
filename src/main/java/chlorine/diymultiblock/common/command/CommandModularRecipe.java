@@ -383,7 +383,7 @@ public class CommandModularRecipe extends ModCommand {
         if (!(sender instanceof EntityPlayer player)) return playerOnly(sender);
         RecipeDraft draft = RecipeDraftManager.getInstance()
             .get(player.getUniqueID());
-        if (draft == null) return noDraft(sender);
+        if (draft == null) return noDraft(context);
         if (checked && IntegerArgumentType.getInteger(context, REVISION) != draft.getRevision()) {
             printErrorToChat(sender, LangHelpers.localize("command.diymultiblock.recipe_list_outdated"));
             sendList(sender, draft);
@@ -404,7 +404,7 @@ public class CommandModularRecipe extends ModCommand {
         UUID id = player.getUniqueID();
         RecipeDraft draft = RecipeDraftManager.getInstance()
             .get(id);
-        if (draft == null) return noDraft(sender);
+        if (draft == null) return noDraft(context);
         if (!draft.hasEntries()) {
             printErrorToChat(sender, LangHelpers.localize("command.diymultiblock.recipe_empty_draft"));
             return Command.SINGLE_SUCCESS;
@@ -451,8 +451,10 @@ public class CommandModularRecipe extends ModCommand {
         return Command.SINGLE_SUCCESS;
     }
 
-    private int noDraft(ICommandSender sender) {
-        printErrorToChat(sender, LangHelpers.localize("command.diymultiblock.recipe_no_draft"));
+    private int noDraft(CommandContext<ICommandSender> context) {
+        printErrorToChat(
+            context.getSource(),
+            LangHelpers.localize("command.diymultiblock.recipe_no_draft", root(context)));
         return Command.SINGLE_SUCCESS;
     }
 
