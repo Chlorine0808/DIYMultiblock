@@ -78,7 +78,7 @@ For an assignment, it shows the variable's value after the assignment.
 
 ## Search across files
 
-The "Find" tab on the right (Ctrl+Shift+F) searches every field of every file. You can search for an ID, a variable name or part of an expression. Keys such as the variable names in `variables` are searched too.
+The "Find" tab on the right (Ctrl+F) searches every field of every file. You can search for an ID, a variable name or part of an expression. Keys such as the variable names in `variables` are searched too.
 With "Whole field" ticked, only fields whose whole content matches are listed. Clicking a result opens that structure or recipe and moves to the field.
 
 ## Biome scatter
@@ -110,7 +110,8 @@ The copy is renamed to `My<Name>`, and each `registryName` to `my_<original name
 |---|---|
 | Ctrl+S | Save every change (after the diff) |
 | Ctrl+Z / Ctrl+Y | Undo and redo (outside text fields) |
-| Ctrl+Shift+F | Search across files |
+| Ctrl+F | Search across files |
+| Delete / Backspace | Delete the selected structure, structure IO or recipe (outside text fields) |
 | Alt+↑ / Alt+↓ | Layer above or below |
 | 1–9 | Pick a palette colour (outside text fields) |
 
@@ -119,3 +120,21 @@ The copy is renamed to `My<Name>`, and each `registryName` to `my_<original name
 Running `/dmb dump icons` in the game writes `icons.png` and `icons.json` with the items' icons to `dump/` ([Registry dump](./REGISTRY_DUMP.md)).
 The editor reads both when it opens the folder and shows icons in the item list, the palette swatches, next to ID fields and in the materials table.
 Icons are never written automatically, so run it again after changing mods. Items without an icon show their name only. The browser's own completion list cannot show icons.
+
+## Deleting
+
+- Press Delete or Backspace outside a text field to delete the structure, structure IO or recipe selected in the list on the left. Ctrl+Z brings it back.
+- To delete a whole file, use the × that appears when you hover over its name in the list. The file is removed from disk when you save, and until then Ctrl+Z brings it back. The diff before saving lists it as "deleted".
+- A zip cannot delete files. Delete the files listed in the `DELETE_THESE_FILES.txt` inside the zip by hand.
+
+## Getting started and advanced settings
+
+At the top of a structure or recipe, "Getting started" lists what it still needs in order to run. The card goes away once everything is in place.
+
+- Structure: a name, exactly one controller Q, a block for every symbol in the shape, a symbol that takes the ports, and a recipe for the machine
+- Recipe: the machine that runs it (group), inputs, outputs, duration, and the machine's ports
+
+"New" for recipes asks for the machine and a template (empty, process with power, use a fluid, a tool that is not used up, sometimes a bonus).
+
+Settings most machines and recipes do not need are folded under "Advanced settings". For a structure these are colour, tier, facing, speed and power multipliers, batch size and duration evaluation, plus add-ons, variables, redstone outputs and machine conditions. For a recipe they are registryName, priority, parent and abstract, plus conditions, decorators, required tiers and variable assignments.
+The fold's title names what is already set, and the browser remembers whether it was open. Jumping there from the search or a load error opens it.
