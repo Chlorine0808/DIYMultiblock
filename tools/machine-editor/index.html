@@ -188,7 +188,8 @@ canvas.iso { cursor: crosshair; }
   <span class="note" id="dir-note"></span>
   <button id="b-undo" data-t-title="undoTip">↶</button>
   <button id="b-redo" data-t-title="redoTip">↷</button>
-  <button id="b-saveall" data-t="saveAll"></button>
+  <button id="b-saveall" data-t="saveAll" data-t-title="saveAllTip"></button>
+  <button id="b-keys" data-t-title="keysTip">⌨</button>
   <select id="s-lang" data-t-title="langTip"><option value="ja">日本語</option><option value="en">English</option></select>
   <button id="b-theme" data-t-title="themeTip">◐</button>
 </header>
@@ -717,6 +718,11 @@ const MSG = {
   matsFirstCand: ['候補の 1 つ目', 'first candidate'], matsUnknown: ['（割り当てが無い）', '(no mapping)'], matsStacks: ['{0} スタック + {1}', '{0} stacks + {1}'], matsTotal: ['合計 {0} 個', '{0} blocks in all'],
   newMenuTitle: ['新しい構造体', 'New structure'], newEmpty: ['空の 3×3×3', 'Empty 3×3×3'], newEmptyDesc: ['外枠だけの機械', 'Just the casing'],
   newFromSample: ['お手本から（レシピ付き）', 'From a sample machine (with recipes)'], newCancel: ['やめる', 'Cancel'],
+  saveAllTip: ['変更を全部保存（Ctrl+S）', 'Save every change (Ctrl+S)'], keysTip: ['キーボードの操作（?）', 'Keyboard shortcuts (?)'], keysTitle: ['キーボードの操作', 'Keyboard shortcuts'],
+  keyList: [[['Ctrl+S', '変更を全部保存（差分を見てから）'], ['Ctrl+Z / Ctrl+Y', '元に戻す・やり直す（入力欄の外）'], ['Ctrl+Shift+F', '全体検索'],
+    ['Alt+↑ / Alt+↓', '上の層・下の層へ'], ['1〜9', 'パレットの色を選ぶ（入力欄の外）'], ['?', 'この一覧']],
+    [['Ctrl+S', 'Save every change (after the diff)'], ['Ctrl+Z / Ctrl+Y', 'Undo and redo (outside text fields)'], ['Ctrl+Shift+F', 'Search across files'],
+    ['Alt+↑ / Alt+↓', 'Layer above or below'], ['1–9', 'Pick a palette colour (outside text fields)'], ['?', 'This list']]],
   savedN: ['{0} ファイル保存した．ゲームで /dmb reload', 'Saved {0} files. Run /dmb reload in game'],
 };
 
@@ -2604,7 +2610,7 @@ const TEMPLATES = [{"key":"pressurized_crusher","t":["1 入力 1 出力の基本
 function openNewMenu() {
   const close = () => m.remove();
   const choice = (title, desc, run) => h('div', { class: 'fh', onclick: () => { close(); run(); } }, h('b', null, title), h('div', { class: 'small mute' }, desc));
-  const m = h('div', { class: 'modal', onclick: e => { if (e.target === m) close(); } }, h('div', { class: 'box', style: 'width:min(520px,92vw)' },
+  const m = h('div', { class: 'modal', 'data-esc': '1', onclick: e => { if (e.target === m) close(); } }, h('div', { class: 'box', style: 'width:min(520px,92vw)' },
     h('h2', null, t('newMenuTitle')),
     h('div', { class: 'body flist' }, choice(t('newEmpty'), t('newEmptyDesc'), newStructure),
       h('div', { class: 'small mute', style: 'margin-top:8px' }, t('newFromSample')),
@@ -2873,8 +2879,31 @@ $('#s-lang').onchange = e => { LANG = e.target.value; localStorage.setItem('dmb-
 // ---------------------------------------------------------------- wiring
 $('#b-open').onclick = openFolder;
 $('#b-undo').onclick = undo;
+function showKeys() {
+  const close = () => m.remove();
+  const m = h('div', { class: 'modal', 'data-esc': '1', onclick: e => { if (e.target === m) close(); } }, h('div', { class: 'box', style: 'width:min(460px,92vw)' },
+    h('h2', null, t('keysTitle')),
+    h('div', { class: 'body' }, h('table', { class: 'mats' }, tx(MSG.keyList).map(([k, d]) => h('tr', null, h('td', null, h('code', null, k)), h('td', null, d))))),
+    h('div', { class: 'foot' }, h('button', { onclick: close }, 'OK'))));
+  document.body.append(m);
+}
+$('#b-keys').onclick = showKeys;
+// Shortcuts that work everywhere (save, search) and ones that only work outside text fields (layers, palette, help).
 window.addEventListener('keydown', e => {
-  if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === 'f') { e.preventDefault(); showTab('find'); $('#tab-find .search').focus(); }
+  const k = e.key.toLowerCase(), mod = e.ctrlKey || e.metaKey, inField = !!e.target.closest('input, textarea, select');
+  if (mod && !e.shiftKey && k === 's') { e.preventDefault(); $('#b-saveall').click(); return; }
+  if (mod && e.shiftKey && k === 'f') { e.preventDefault(); showTab('find'); $('#tab-find .search').focus(); return; }
+  if (e.key === 'Escape') { const m = document.querySelector('.modal[data-esc]'); if (m) m.remove(); return; }
+  if (inField || mod) return;
+  const st = curObj(), layered = st && Array.isArray(st.layers) && st.layers.length && $('#editor table.paint');
+  if (e.altKey && (e.key === 'ArrowUp' || e.key === 'ArrowDown') && layered) {
+    e.preventDefault(); S.layer = Math.max(0, Math.min(st.layers.length - 1, S.layer + (e.key === 'ArrowUp' ? -1 : 1))); renderAll(); return;
+  }
+  if (/^[1-9]$/.test(e.key) && layered) {
+    const sws = document.querySelectorAll('#editor .palette .sw'); const sw = sws[+e.key - 1];
+    if (sw) { e.preventDefault(); sw.click(); } return;
+  }
+  if (e.key === '?') { e.preventDefault(); showKeys(); }
 });
 $('#b-redo').onclick = redo;
 // Inside text fields the browser's own undo applies; elsewhere these undo the editor's steps.
