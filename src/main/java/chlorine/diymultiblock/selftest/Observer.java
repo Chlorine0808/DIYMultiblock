@@ -181,7 +181,9 @@ final class Observer {
         }
     }
 
-    /** Every *error* file and captured recipe file under config/diymultiblock, keyed by its relative path. */
+    /**
+     * Every *error* file, captured recipe file and dump file under config/diymultiblock, keyed by its relative path.
+     */
     private static void readCheckedFiles(Map<String, String> out) {
         File dir = StructureManager.getInstance()
             .getConfigDir();
@@ -189,15 +191,16 @@ final class Observer {
         Path root = dir.toPath();
         try (Stream<Path> paths = Files.walk(root)) {
             paths.filter(Files::isRegularFile)
-                // Error reports, and the recipe files a capture saved, whose shape scenarios check.
-                .filter(
-                    p -> p.getFileName()
+                // Error reports, the recipe files a capture saved and the registry dump, whose shape scenarios check.
+                .filter(p -> {
+                    String parent = p.getParent()
+                        .getFileName()
+                        .toString();
+                    return p.getFileName()
                         .toString()
-                        .contains("error")
-                        || p.getParent()
-                            .getFileName()
-                            .toString()
-                            .equals("captured"))
+                        .contains("error") || parent.equals("captured")
+                        || parent.equals("dump");
+                })
                 .forEach(p -> {
                     try {
                         out.put(
