@@ -29,6 +29,7 @@ public final class ModCommands {
             .then(new CommandModularWand().make())
             .then(new CommandModularHand().make())
             .then(new CommandModularNbt().make())
-            .then(new CommandModularRecipe().make());
+            .then(new CommandModularRecipe().make())
+            .then(new CommandModularDump().make());
     }
 }

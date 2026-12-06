@@ -9,11 +9,14 @@ import com.gtnewhorizon.gtnhlib.config.ConfigException;
 
 import chlorine.diymultiblock.client.nei.NEIConfig;
 import chlorine.diymultiblock.common.command.ModCommands;
+import chlorine.diymultiblock.common.dump.RegistryDump;
 import chlorine.diymultiblock.common.recipe.capture.RecipeDraftManager;
+import chlorine.diymultiblock.common.reload.ConfigAutoReload;
 import chlorine.diymultiblock.config.MachineryConfig;
 import chlorine.diymultiblock.config.WorldGenConfig;
 import chlorine.diymultiblock.integration.waila.BlockProvider;
 import chlorine.diymultiblock.selftest.SelfTest;
+import chlorine.diymultiblock.util.Logger;
 import chlorine.diymultiblock.util.MinecraftHelpers;
 import chlorine.diymultiblock.util.Mods;
 import cpw.mods.fml.common.Mod;
@@ -22,6 +25,7 @@ import cpw.mods.fml.common.Mod.Instance;
 import cpw.mods.fml.common.SidedProxy;
 import cpw.mods.fml.common.event.FMLConstructionEvent;
 import cpw.mods.fml.common.event.FMLInitializationEvent;
+import cpw.mods.fml.common.event.FMLLoadCompleteEvent;
 import cpw.mods.fml.common.event.FMLPostInitializationEvent;
 import cpw.mods.fml.common.event.FMLPreInitializationEvent;
 import cpw.mods.fml.common.event.FMLServerStartedEvent;
@@ -59,6 +63,8 @@ public class DIYMultiblock {
 
     /** The machinery module, set at construction. */
     public static MachineryModule machinery;
+
+    private final ConfigAutoReload autoReload = new ConfigAutoReload();
 
     @EventHandler
     public void onConstruction(FMLConstructionEvent event) {
@@ -104,6 +110,16 @@ public class DIYMultiblock {
     }
 
     @EventHandler
+    public void loadComplete(FMLLoadCompleteEvent event) {
+        // Every mod has registered by now; the editor reads these files for ID completion.
+        try {
+            RegistryDump.run();
+        } catch (Throwable t) {
+            Logger.log(org.apache.logging.log4j.Level.WARN, "Registry dump failed", t);
+        }
+    }
+
+    @EventHandler
     public void onServerStarting(FMLServerStartingEvent event) {
         ModCommands.roots()
             .forEach(BrigadierApi.getCommandDispatcher()::register);
@@ -111,11 +127,17 @@ public class DIYMultiblock {
 
     @EventHandler
     public void onServerStarted(FMLServerStartedEvent event) {
+        if (machinery != null && MachineryModule.getConfigDir() != null) {
+            autoReload.start(
+                MachineryModule.getConfigDir()
+                    .toPath());
+        }
         SelfTest.onServerStarted(MinecraftServer.getServer());
     }
 
     @EventHandler
     public void onServerStopped(FMLServerStoppedEvent event) {
+        autoReload.stop();
         RecipeDraftManager.getInstance()
             .clearAll();
     }

@@ -4,6 +4,7 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
+import net.minecraft.entity.player.EntityPlayer;
 import net.minecraftforge.common.MinecraftForge;
 
 import chlorine.diymultiblock.common.handler.FluidPhysicsHandler;
@@ -51,4 +52,9 @@ public class MachineryCommon {
 
     /** Called in init, after the module's init. Nothing to render on the server. */
     public void registerRenderers() {}
+
+    /** Starts /dmb dump icons for this player; false when this side cannot render icons for them. */
+    public boolean startIconDump(EntityPlayer player) {
+        return false;
+    }
 }

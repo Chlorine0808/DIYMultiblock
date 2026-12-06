@@ -22,6 +22,8 @@ import cpw.mods.fml.common.registry.GameRegistry;
 public class StructureValidationVisitor implements IStructureVisitor {
 
     private final List<String> errors = new ArrayList<>();
+    // The JSON key each error is about, parallel to errors; null where there is none.
+    private final List<String> errorKeys = new ArrayList<>();
     private IStructureEntry currentEntry;
     private Map<Character, ?> externalMappings;
 
@@ -33,13 +35,23 @@ public class StructureValidationVisitor implements IStructureVisitor {
         return errors;
     }
 
+    /** The JSON key of each error, in the order of {@link #getErrors}; null entries have no key. */
+    public List<String> getErrorKeys() {
+        return errorKeys;
+    }
+
     public boolean hasErrors() {
         return !errors.isEmpty();
     }
 
     private void addError(String message) {
+        addError(null, message);
+    }
+
+    private void addError(String key, String message) {
         String prefix = currentEntry != null ? "[" + currentEntry.getName() + "] " : "";
         errors.add(prefix + message);
+        errorKeys.add(key);
     }
 
     @Override
@@ -62,7 +74,7 @@ public class StructureValidationVisitor implements IStructureVisitor {
     private void validateShape(IStructureEntry entry) {
         List<IStructureLayer> layers = entry.getLayers();
         if (layers == null || layers.isEmpty()) {
-            addError("No layers defined");
+            addError("layers", "No layers defined");
             return;
         }
 
@@ -70,7 +82,7 @@ public class StructureValidationVisitor implements IStructureVisitor {
         IStructureLayer firstLayer = layers.get(0);
         if (firstLayer.getRows() == null || firstLayer.getRows()
             .isEmpty()) {
-            addError("Layer 0 has no rows");
+            addError("layers[0]", "Layer 0 has no rows");
             return;
         }
 
@@ -87,18 +99,21 @@ public class StructureValidationVisitor implements IStructureVisitor {
             List<String> rows = layer.getRows();
 
             if (rows == null || rows.isEmpty()) {
-                addError("Layer " + l + " has no rows");
+                addError("layers[" + l + "]", "Layer " + l + " has no rows");
                 continue;
             }
 
             if (rows.size() != expectedDepth) {
-                addError("Layer " + l + " has " + rows.size() + " rows, expected " + expectedDepth);
+                addError(
+                    "layers[" + l + "]",
+                    "Layer " + l + " has " + rows.size() + " rows, expected " + expectedDepth);
             }
 
             for (int r = 0; r < rows.size(); r++) {
                 String row = rows.get(r);
                 if (row.length() != expectedWidth) {
                     addError(
+                        "layers[" + l + "]",
                         "Layer " + l + " row " + r + " has length " + row.length() + ", expected " + expectedWidth);
                 }
 
@@ -115,16 +130,18 @@ public class StructureValidationVisitor implements IStructureVisitor {
                     }
 
                     if (!hasMapping && symbol != '_' && symbol != 'Q') {
-                        addError("Unknown symbol '" + symbol + "' at Layer " + l + " row " + r + " col " + c);
+                        addError(
+                            "layers[" + l + "]",
+                            "Unknown symbol '" + symbol + "' at Layer " + l + " row " + r + " col " + c);
                     }
                 }
             }
         }
 
         if (qCount == 0) {
-            addError("No controller 'Q' found");
+            addError("layers", "No controller 'Q' found");
         } else if (qCount > 1) {
-            addError("Multiple controllers 'Q' found (" + qCount + "), must be exactly 1");
+            addError("layers", "Multiple controllers 'Q' found (" + qCount + "), must be exactly 1");
         }
     }
 

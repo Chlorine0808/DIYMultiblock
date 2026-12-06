@@ -1,0 +1,227 @@
+package chlorine.diymultiblock.client.icons;
+
+import java.awt.image.BufferedImage;
+import java.io.File;
+import java.nio.ByteBuffer;
+import java.util.Date;
+import java.util.List;
+import java.util.Map;
+
+import javax.imageio.ImageIO;
+
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.FontRenderer;
+import net.minecraft.client.renderer.OpenGlHelper;
+import net.minecraft.client.renderer.RenderHelper;
+import net.minecraft.client.renderer.entity.RenderItem;
+import net.minecraft.client.shader.Framebuffer;
+import net.minecraft.item.ItemStack;
+import net.minecraft.util.ChatComponentText;
+
+import org.lwjgl.BufferUtils;
+import org.lwjgl.opengl.GL11;
+import org.lwjgl.opengl.GL12;
+
+import chlorine.diymultiblock.common.dump.DumpFormat;
+import chlorine.diymultiblock.common.dump.DumpWriter;
+import chlorine.diymultiblock.common.dump.IconAtlas;
+import chlorine.diymultiblock.common.dump.IconJob;
+import chlorine.diymultiblock.common.dump.ItemBlockDump;
+import chlorine.diymultiblock.common.dump.RegistryDump;
+import chlorine.diymultiblock.util.LangHelpers;
+import chlorine.diymultiblock.util.Logger;
+import cpw.mods.fml.client.FMLClientHandler;
+import cpw.mods.fml.common.FMLCommonHandler;
+import cpw.mods.fml.common.eventhandler.SubscribeEvent;
+import cpw.mods.fml.common.gameevent.TickEvent;
+import cpw.mods.fml.relauncher.Side;
+import cpw.mods.fml.relauncher.SideOnly;
+
+/**
+ * Renders every item stack's inventory icon into icons.png, a few dozen per client tick.
+ * Registers itself on the FML bus only while a dump runs.
+ */
+@SideOnly(Side.CLIENT)
+public final class IconDumper {
+
+    private static IconDumper running;
+
+    private final Minecraft mc = Minecraft.getMinecraft();
+    private final List<Map.Entry<String, ItemStack>> stacks;
+    private final IconJob job;
+    private final BufferedImage atlas;
+    private final Framebuffer buffer;
+    private final RenderItem renderItem = new RenderItem();
+    private final ByteBuffer pixels = BufferUtils.createByteBuffer(IconAtlas.SIZE * IconAtlas.SIZE * 4);
+
+    private IconDumper(List<Map.Entry<String, ItemStack>> stacks) {
+        this.stacks = stacks;
+        this.job = new IconJob(stacks.size());
+        this.atlas = new BufferedImage(
+            IconAtlas.COLUMNS * IconAtlas.SIZE,
+            Math.max(1, IconAtlas.rows(stacks.size())) * IconAtlas.SIZE,
+            BufferedImage.TYPE_INT_ARGB);
+        this.buffer = new Framebuffer(IconAtlas.SIZE, IconAtlas.SIZE, true);
+    }
+
+    /** Must be called on the client thread. */
+    public static void start() {
+        if (running != null) {
+            say("command.diymultiblock.dump_icons_busy");
+            return;
+        }
+        if (!OpenGlHelper.isFramebufferEnabled()) {
+            say("command.diymultiblock.dump_icons_no_fbo");
+            return;
+        }
+        running = new IconDumper(ItemBlockDump.allStacks());
+        say("command.diymultiblock.dump_icons_start", running.job.total());
+        FMLCommonHandler.instance()
+            .bus()
+            .register(running);
+    }
+
+    @SubscribeEvent
+    public void onClientTick(TickEvent.ClientTickEvent event) {
+        if (event.phase != TickEvent.Phase.END) return;
+        try {
+            renderBatch();
+            int milestone = job.pollMilestone();
+            if (milestone >= 0) {
+                say("command.diymultiblock.dump_icons_progress", milestone, job.processed(), job.total());
+            }
+            if (job.finished()) finish();
+        } catch (Throwable t) {
+            Logger.error("Icon dump aborted: " + t);
+            say("command.diymultiblock.dump_icons_error", String.valueOf(t));
+            stop();
+        }
+    }
+
+    private void renderBatch() {
+        int count = job.batchSize();
+        int from = job.processed();
+        for (int i = from; i < from + count; i++) {
+            Map.Entry<String, ItemStack> entry = stacks.get(i);
+            ItemStack stack = entry.getValue();
+            String id = IconAtlas.id(entry.getKey(), stack.getItemDamage());
+            try {
+                int[] argb = renderOne(stack);
+                int cell = job.success(id);
+                atlas.setRGB(
+                    IconAtlas.x(cell),
+                    IconAtlas.y(cell),
+                    IconAtlas.SIZE,
+                    IconAtlas.SIZE,
+                    argb,
+                    0,
+                    IconAtlas.SIZE);
+            } catch (Throwable t) {
+                Logger.warn("Icon dump skipped " + id + ": " + t);
+                job.fail(id);
+            }
+        }
+    }
+
+    /** Draws one stack into the off-screen buffer and reads it back as straight-alpha ARGB. */
+    private int[] renderOne(ItemStack stack) {
+        buffer.bindFramebuffer(true);
+        GL11.glPushAttrib(GL11.GL_ALL_ATTRIB_BITS);
+        GL11.glMatrixMode(GL11.GL_PROJECTION);
+        GL11.glPushMatrix();
+        GL11.glMatrixMode(GL11.GL_MODELVIEW);
+        GL11.glPushMatrix();
+        try {
+            GL11.glClearColor(0f, 0f, 0f, 0f);
+            GL11.glClear(GL11.GL_COLOR_BUFFER_BIT | GL11.GL_DEPTH_BUFFER_BIT);
+            GL11.glMatrixMode(GL11.GL_PROJECTION);
+            GL11.glLoadIdentity();
+            // 16 GUI pixels over 32 buffer pixels: scale 2.
+            GL11.glOrtho(0.0, 16.0, 16.0, 0.0, 1000.0, 3000.0);
+            GL11.glMatrixMode(GL11.GL_MODELVIEW);
+            GL11.glLoadIdentity();
+            GL11.glTranslatef(0f, 0f, -2000f);
+            GL11.glEnable(GL11.GL_DEPTH_TEST);
+            GL11.glEnable(GL11.GL_BLEND);
+            OpenGlHelper
+                .glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA, GL11.GL_ONE, GL11.GL_ONE_MINUS_SRC_ALPHA);
+            RenderHelper.enableGUIStandardItemLighting();
+            GL11.glEnable(GL12.GL_RESCALE_NORMAL);
+            FontRenderer font = stack.getItem()
+                .getFontRenderer(stack);
+            if (font == null) font = mc.fontRenderer;
+            renderItem.renderItemAndEffectIntoGUI(font, mc.getTextureManager(), stack, 0, 0);
+            GL11.glFlush();
+            pixels.clear();
+            GL11.glPixelStorei(GL11.GL_PACK_ALIGNMENT, 1);
+            GL11.glReadPixels(0, 0, IconAtlas.SIZE, IconAtlas.SIZE, GL11.GL_RGBA, GL11.GL_UNSIGNED_BYTE, pixels);
+            return toArgb(pixels);
+        } finally {
+            RenderHelper.disableStandardItemLighting();
+            GL11.glMatrixMode(GL11.GL_PROJECTION);
+            GL11.glPopMatrix();
+            GL11.glMatrixMode(GL11.GL_MODELVIEW);
+            GL11.glPopMatrix();
+            GL11.glPopAttrib();
+            mc.getFramebuffer()
+                .bindFramebuffer(true);
+        }
+    }
+
+    /** Flips GL's bottom-up rows and undoes the alpha premultiplication of the blend. */
+    private static int[] toArgb(ByteBuffer rgba) {
+        int size = IconAtlas.SIZE;
+        int[] argb = new int[size * size];
+        for (int row = 0; row < size; row++) {
+            int dstRow = size - 1 - row;
+            for (int col = 0; col < size; col++) {
+                int at = (row * size + col) * 4;
+                int r = rgba.get(at) & 0xFF;
+                int g = rgba.get(at + 1) & 0xFF;
+                int b = rgba.get(at + 2) & 0xFF;
+                int a = rgba.get(at + 3) & 0xFF;
+                if (a > 0 && a < 255) {
+                    r = Math.min(255, r * 255 / a);
+                    g = Math.min(255, g * 255 / a);
+                    b = Math.min(255, b * 255 / a);
+                }
+                argb[dstRow * size + col] = (a << 24) | (r << 16) | (g << 8) | b;
+            }
+        }
+        return argb;
+    }
+
+    private void finish() {
+        File dir = RegistryDump.dumpDir();
+        try {
+            BufferedImage used = atlas
+                .getSubimage(0, 0, atlas.getWidth(), Math.max(1, IconAtlas.rows(job.rendered())) * IconAtlas.SIZE);
+            if (!dir.isDirectory() && !dir.mkdirs()) throw new java.io.IOException("cannot create " + dir);
+            ImageIO.write(used, "png", new File(dir, "icons.png"));
+            DumpWriter.write(dir, "icons.json", job.toJson(DumpFormat.timestamp(new Date())));
+            say("command.diymultiblock.dump_icons_done", job.rendered(), job.failed(), dir.getPath());
+        } catch (Throwable t) {
+            Logger.error("Icon dump could not be written: " + t);
+            say("command.diymultiblock.dump_icons_error", String.valueOf(t));
+        }
+        stop();
+    }
+
+    private void stop() {
+        FMLCommonHandler.instance()
+            .bus()
+            .unregister(this);
+        buffer.deleteFramebuffer();
+        mc.getFramebuffer()
+            .bindFramebuffer(true);
+        running = null;
+    }
+
+    private static void say(String key, Object... params) {
+        Minecraft mc = FMLClientHandler.instance()
+            .getClient();
+        if (mc.thePlayer != null) {
+            mc.thePlayer.addChatMessage(new ChatComponentText(LangHelpers.localize(key, params)));
+        }
+    }
+}

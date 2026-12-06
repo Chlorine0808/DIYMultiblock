@@ -10,6 +10,10 @@ public class StructureException extends RuntimeException {
     private final ErrorType type;
     private final String fileName;
     private final String entryName;
+    // Where the editor should mark the error; set by loaders that know more than fileName/entryName say.
+    private String locationFile;
+    private String locationObject;
+    private String locationKey;
 
     /**
      * Error categories.
@@ -98,6 +102,34 @@ public class StructureException extends RuntimeException {
 
     public String getEntryName() {
         return entryName;
+    }
+
+    /** Records where the error is for the editor: the file relative to the config root, the object and the key. */
+    public StructureException at(String file, String object, String key) {
+        this.locationFile = file;
+        this.locationObject = object;
+        this.locationKey = key;
+        return this;
+    }
+
+    /** Records the JSON key the error is about, keeping any file and object already set. */
+    public StructureException withKey(String key) {
+        this.locationKey = key;
+        return this;
+    }
+
+    /** The file relative to the config root, or null when the loader did not say. */
+    public String getLocationFile() {
+        return locationFile;
+    }
+
+    /** The object (structure or pattern name) the error is in, falling back to the entry name. */
+    public String getLocationObject() {
+        return locationObject != null ? locationObject : entryName;
+    }
+
+    public String getLocationKey() {
+        return locationKey;
     }
 
     /**

@@ -1,6 +1,8 @@
 package chlorine.diymultiblock;
 
 import net.minecraft.block.Block;
+import net.minecraft.client.Minecraft;
+import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.Item;
 import net.minecraftforge.client.MinecraftForgeClient;
 import net.minecraftforge.common.MinecraftForge;
@@ -8,6 +10,7 @@ import net.minecraftforge.common.MinecraftForge;
 import com.gtnewhorizon.gtnhlib.itemrendering.TexturedItemRenderer;
 
 import chlorine.diymultiblock.client.handler.FluidFogHandler;
+import chlorine.diymultiblock.client.icons.IconDumper;
 import chlorine.diymultiblock.client.render.ItemPortRenderer;
 import chlorine.diymultiblock.client.render.PortOverlayISBRH;
 import chlorine.diymultiblock.client.render.StructureWandRenderer;
@@ -55,5 +58,18 @@ public class MachineryClient extends MachineryCommon {
         MinecraftForge.EVENT_BUS.register(new FluidFogHandler());
         MinecraftForge.EVENT_BUS.register(new StructureWandRenderer());
         MinecraftForge.EVENT_BUS.register(new WrenchOverlayRenderer());
+    }
+
+    @Override
+    public boolean startIconDump(EntityPlayer player) {
+        Minecraft mc = Minecraft.getMinecraft();
+        // Only the local player of a single-player world: the icons come from this client's GL context.
+        if (!mc.isSingleplayer() || mc.thePlayer == null
+            || !mc.thePlayer.getUniqueID()
+                .equals(player.getUniqueID())) {
+            return false;
+        }
+        mc.func_152344_a(IconDumper::start);
+        return true;
     }
 }

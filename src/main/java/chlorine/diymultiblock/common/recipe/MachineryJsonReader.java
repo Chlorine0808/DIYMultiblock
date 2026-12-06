@@ -10,6 +10,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 
 import chlorine.diymultiblock.api.recipe.parser.JsonKeyRenames;
+import chlorine.diymultiblock.common.dump.LoadErrorEntry;
 import chlorine.diymultiblock.json.AbstractJsonReader;
 import chlorine.diymultiblock.util.Logger;
 
@@ -20,6 +21,12 @@ public class MachineryJsonReader extends AbstractJsonReader<List<JsonObject>> {
 
     /** Key under which each recipe carries the name of the file it came from. */
     public static final String SOURCE_FILE_KEY = "_sourceFile";
+
+    /** Key under which each recipe carries its file's path below the recipes folder, with forward slashes. */
+    public static final String SOURCE_PATH_KEY = "_sourcePath";
+
+    /** Key under which each recipe carries its position in its file's recipes array. */
+    public static final String SOURCE_INDEX_KEY = "_sourceIndex";
 
     public MachineryJsonReader(File path) {
         super(path);
@@ -63,8 +70,8 @@ public class MachineryJsonReader extends AbstractJsonReader<List<JsonObject>> {
                         + " entries in "
                         + file.getName());
 
-                for (JsonElement element : recipesArr) {
-                    JsonObject m = parseEntry(element, file);
+                for (int i = 0; i < recipesArr.size(); i++) {
+                    JsonObject m = parseEntry(recipesArr.get(i), file, i);
                     if (m != null) {
                         if (!m.has("group")) {
                             m.addProperty("group", group);
@@ -73,7 +80,7 @@ public class MachineryJsonReader extends AbstractJsonReader<List<JsonObject>> {
                     }
                 }
             } else {
-                JsonObject m = parseEntry(obj, file);
+                JsonObject m = parseEntry(obj, file, 0);
                 if (m != null) {
                     list.add(m);
                 }
@@ -84,8 +91,8 @@ public class MachineryJsonReader extends AbstractJsonReader<List<JsonObject>> {
                 "[MachineryJsonReader] Found top-level recipes array with " + arr.size()
                     + " entries in "
                     + file.getName());
-            for (JsonElement e : arr) {
-                JsonObject m = parseEntry(e, file);
+            for (int i = 0; i < arr.size(); i++) {
+                JsonObject m = parseEntry(arr.get(i), file, i);
                 if (m != null) {
                     list.add(m);
                 }
@@ -99,15 +106,22 @@ public class MachineryJsonReader extends AbstractJsonReader<List<JsonObject>> {
         return list;
     }
 
-    private JsonObject parseEntry(JsonElement e, File source) {
+    private JsonObject parseEntry(JsonElement e, File source, int index) {
         if (!e.isJsonObject()) return null;
         JsonObject m = e.getAsJsonObject();
         // MachineryRecipeLoader receives every file's recipes flattened into one
         // list, so the origin has to travel with the recipe or its parse errors
         // cannot name a file.
         m.addProperty(SOURCE_FILE_KEY, source.getName());
+        // The editor's error list needs the folder and the position too.
+        m.addProperty(SOURCE_PATH_KEY, pathBelowRoot(source));
+        m.addProperty(SOURCE_INDEX_KEY, index);
         // Upgrade here too so readers of the cached list (scanGroupNames) see the new keys.
         JsonKeyRenames.upgrade(m, JsonKeyRenames.Scope.RECIPE);
         return m;
+    }
+
+    private String pathBelowRoot(File source) {
+        return path.isDirectory() ? LoadErrorEntry.relativePath(path.toPath(), source.toPath()) : source.getName();
     }
 }

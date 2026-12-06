@@ -306,6 +306,19 @@ Every command also works under the short form `/dmb` (for example `/dmb reload`)
 - `/diymultiblock reload`: Reloads structure definitions, recipe definitions and tier definitions.
 - `/diymultiblock recipe ...`: Builds a recipe from the ports of a formed machine. See [Recipe Capture](../recipes/RECIPE_CAPTURE.md).
 
+### Automatic reload
+
+While a world or server is running, the game watches `config/diymultiblock` and every folder below it. When a `.json` file changes
+(saved by hand or by the editor), it runs the same reload as `/dmb reload` once the files have been quiet for half a second,
+so saving several files at once reloads once. Changes under `dump/` and files that are not `.json` are ignored.
+The reload runs on the server thread. Because it is the same reload, it also writes `dump/load_errors.json`.
+
+| Option (`config/diymultiblock/modular.cfg`) | Default | Meaning |
+|---|---|---|
+| `autoReload` | `true` | Reload by itself when a JSON file changes. When `false`, use `/dmb reload` |
+| `autoReloadAnnounce` | `true` | Tell players in chat which files were picked up and how many load errors remain |
+| `autoReloadAnnounceToAll` | `false` | Send that message to every player instead of operators only (single player always gets it) |
+
 ## 9. Machine Variables and Redstone Outputs
 
 ### `variables` — declaring the machine's variables

@@ -13,6 +13,7 @@ import com.gtnewhorizon.structurelib.alignment.constructable.IMultiblockInfoCont
 import chlorine.diymultiblock.api.condition.Conditions;
 import chlorine.diymultiblock.common.command.LoadErrorReport;
 import chlorine.diymultiblock.common.config.DefaultConfigWriter;
+import chlorine.diymultiblock.common.dump.LoadErrorDump;
 import chlorine.diymultiblock.common.fluid.EnumFluidMaterial;
 import chlorine.diymultiblock.common.fluid.ModFluidGases;
 import chlorine.diymultiblock.common.init.MachineryBlocks;
@@ -124,6 +125,7 @@ public class MachineryModule {
             .loadAll(configDir);
         RecipeLoader.getInstance()
             .loadAll(configDir);
+        LoadErrorDump.writeCurrent();
     }
 
     /**
@@ -159,6 +161,7 @@ public class MachineryModule {
             PacketHandler.sendToAll(new PacketReloadNEI());
         });
 
+        LoadErrorDump.writeCurrent();
         // Each loader wrote errors.txt beside its JSON; a step that threw has already said so above.
         LoadErrorReport.toChat(sender);
     }
