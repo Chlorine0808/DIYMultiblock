@@ -21,6 +21,12 @@ public class Reference {
     public static final String GUI_FACTORY = Tags.MOD_GROUP + ".config.GuiConfigFactory";
 
     public static final String PREFIX_MOD = MOD_ID + ":";
+
+    /** The name a block or item is translated under: tile.diymultiblock.item_input.name, and so on. */
+    public static String unlocalizedName(String registryName) {
+        return MOD_ID + "." + registryName;
+    }
+
     public static final String PREFIX_GUI = PREFIX_MOD + "textures/gui/";
     public static final String PREFIX_BLOCK = PREFIX_MOD + "textures/blocks/";
     public static final String PREFIX_ITEM = PREFIX_MOD + "textures/items/";

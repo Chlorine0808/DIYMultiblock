@@ -8,6 +8,7 @@ import java.util.Map;
 import net.minecraftforge.fluids.Fluid;
 import net.minecraftforge.fluids.FluidRegistry;
 
+import chlorine.diymultiblock.Reference;
 import chlorine.diymultiblock.common.block.BlockFluidBase;
 import chlorine.diymultiblock.common.block.BlockLiquidBase;
 import chlorine.diymultiblock.common.item.ItemBlockFluid;
@@ -43,13 +44,14 @@ public class ModFluidGases {
             FLUIDS.put(mat, fluid);
 
             // 2. Block registration
-            String blockName = (mat.isGaseous() ? "gas." : "liquid.") + mat.getName();
+            // No gas/liquid in the name: fixing a material's state must not change its block's id.
+            String blockName = "fluid_" + mat.getName();
             BlockFluidBase block = (BlockFluidBase) new BlockLiquidBase(fluid, null).setMaterial(mat)
                 .setQuantaPerBlock(mat.getQuantaPerBlock())
                 .setDrag(mat.getDrag())
-                .setBlockName(blockName);
+                .setBlockName(Reference.unlocalizedName(blockName));
 
-            GameRegistry.registerBlock(block, ItemBlockFluid.class, block.getUnlocalizedName());
+            GameRegistry.registerBlock(block, ItemBlockFluid.class, blockName);
             BLOCKS.put(mat, block);
 
             // 3. Forge's fluid block links itself to a fluid that has no block yet, so by now the
