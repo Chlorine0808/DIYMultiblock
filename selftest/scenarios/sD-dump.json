@@ -1,0 +1,19 @@
+[
+  {
+    "id": "sD-dump-entities-drops",
+    "section": "D",
+    "title": "/dmb dump writes entities.json and drops.json and names the mod behind enchantments",
+    "source": "docs/jp/machinery/REGISTRY_DUMP.md (entities.json, drops.json, mod の割り出し); src/main/java/chlorine/diymultiblock/common/dump/DropDump.java",
+    "ticks": 10,
+    "steps": [
+      { "at": 2, "action": "command", "line": "/dmb dump" }
+    ],
+    "expect": [
+      { "kind": "fileContains", "path": "dump/entities.json", "text": "\"name\": \"Zombie\"" },
+      { "kind": "fileContains", "path": "dump/entities.json", "text": "\"class\": \"net.minecraft.entity.monster.EntityZombie\"" },
+      { "kind": "fileContains", "path": "dump/drops.json", "text": "\"id\": \"minecraft:rotten_flesh\"" },
+      { "kind": "fileContains", "path": "dump/drops.json", "text": "\"id\": \"minecraft:iron_ingot\"" },
+      { "kind": "fileContains", "path": "dump/enchantments.json", "text": "\"mod\": \"minecraft\"" }
+    ]
+  }
+]
