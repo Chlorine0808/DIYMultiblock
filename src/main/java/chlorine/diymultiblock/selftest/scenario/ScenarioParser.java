@@ -218,7 +218,16 @@ public final class ScenarioParser {
         int amount = intOr(i, "amount", 1);
         if (i.has("item")) return new InputSpec(InputSpec.Kind.ITEM, str(i, "item"), amount, str(i, "name"));
         if (i.has("fluid")) return new InputSpec(InputSpec.Kind.FLUID, str(i, "fluid"), amount);
-        throw new ScenarioParseException("input needs item, fluid or energy");
+        if (i.has("mana")) {
+            return new InputSpec(
+                InputSpec.Kind.MANA,
+                null,
+                i.get("mana")
+                    .getAsInt());
+        }
+        if (i.has("gas")) return new InputSpec(InputSpec.Kind.GAS, str(i, "gas"), amount);
+        if (i.has("essentia")) return new InputSpec(InputSpec.Kind.ESSENTIA, str(i, "essentia"), amount);
+        throw new ScenarioParseException("input needs item, fluid, energy, mana, gas or essentia");
     }
 
     private static Step step(JsonElement el) {

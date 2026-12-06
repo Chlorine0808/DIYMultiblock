@@ -137,7 +137,7 @@ class ScenarioParserTest {
             "[" + scen("a", ",\"steps\":[{\"at\":1,\"action\":\"insert\",\"inputs\":[{\"itme\":\"x\"}]}]") + "]")
                 .get(0);
         assertNotNull(bad.parseError);
-        assertTrue(bad.parseError.contains("item, fluid or energy"), bad.parseError);
+        assertTrue(bad.parseError.contains("item, fluid, energy, mana, gas or essentia"), bad.parseError);
         Scenario missing = parse("[" + scen("b", ",\"steps\":[{\"at\":1,\"action\":\"insert\"}]") + "]").get(0);
         assertTrue(missing.parseError.contains("inputs"), missing.parseError);
         Scenario good = parse(
@@ -161,6 +161,25 @@ class ScenarioParserTest {
         assertEquals(7, in.get(1).amount);
         assertEquals(InputSpec.Kind.ENERGY, in.get(2).kind);
         assertEquals(9, in.get(2).amount);
+    }
+
+    @Test
+    @DisplayName("inputs はマナ・ガス・Essentia も読む")
+    void inputsReadManaGasAndEssentia() {
+        List<InputSpec> in = ScenarioParser.inputs(
+            new com.google.gson.JsonParser()
+                .parse(
+                    "{\"inputs\":[{\"mana\":1000},{\"gas\":\"hydrogen\",\"amount\":500},"
+                        + "{\"essentia\":\"ignis\",\"amount\":8}]}")
+                .getAsJsonObject());
+        assertEquals(InputSpec.Kind.MANA, in.get(0).kind);
+        assertEquals(1000, in.get(0).amount);
+        assertEquals(InputSpec.Kind.GAS, in.get(1).kind);
+        assertEquals("hydrogen", in.get(1).id);
+        assertEquals(500, in.get(1).amount);
+        assertEquals(InputSpec.Kind.ESSENTIA, in.get(2).kind);
+        assertEquals("ignis", in.get(2).id);
+        assertEquals(8, in.get(2).amount);
     }
 
     @Test

@@ -33,13 +33,20 @@ import chlorine.diymultiblock.common.integration.structurelib.MachineControllerI
 import chlorine.diymultiblock.common.item.ItemMachineBlueprint;
 import chlorine.diymultiblock.common.tile.TEMachineController;
 import chlorine.diymultiblock.common.tile.energy.AbstractEnergyIOPortTE;
+import chlorine.diymultiblock.common.tile.essentia.AbstractEssentiaPortTE;
 import chlorine.diymultiblock.common.tile.fluid.AbstractFluidPortTE;
+import chlorine.diymultiblock.common.tile.gas.AbstractGasPortTE;
 import chlorine.diymultiblock.common.tile.item.AbstractItemIOPortTE;
+import chlorine.diymultiblock.common.tile.mana.AbstractManaPortTE;
 import chlorine.diymultiblock.selftest.scenario.InputSpec;
 import chlorine.diymultiblock.selftest.scenario.MachineSpec;
 import chlorine.diymultiblock.structure.CustomStructureRegistry;
 import chlorine.diymultiblock.structure.StructureCellLocator;
 import chlorine.diymultiblock.structure.StructureManager;
+import mekanism.api.gas.Gas;
+import mekanism.api.gas.GasRegistry;
+import mekanism.api.gas.GasStack;
+import thaumcraft.api.aspects.Aspect;
 
 /** Builds a scenario's machine at its site with the controller on the origin, and fills or empties its ports. */
 final class MachineRig {
@@ -161,6 +168,15 @@ final class MachineRig {
                     break;
                 case ENERGY:
                     insertEnergy(in.amount);
+                    break;
+                case MANA:
+                    insertMana(in.amount);
+                    break;
+                case GAS:
+                    insertGas(in.id, in.amount);
+                    break;
+                case ESSENTIA:
+                    insertEssentia(in.id, in.amount);
                     break;
                 default:
                     throw new IllegalArgumentException("unknown input kind " + in.kind);
@@ -287,6 +303,39 @@ final class MachineRig {
             remaining -= n;
         }
         if (remaining > 0) throw new IllegalStateException(remaining + " RF did not fit the energy inputs");
+    }
+
+    private void insertMana(int amount) {
+        int remaining = amount;
+        for (AbstractManaPortTE port : ports(true, IPortType.Type.MANA, AbstractManaPortTE.class)) {
+            int n = Math.min(port.getAvailableSpaceForMana(), remaining);
+            port.recieveMana(n);
+            remaining -= n;
+        }
+        if (remaining > 0) throw new IllegalStateException(remaining + " mana did not fit the mana inputs");
+    }
+
+    private void insertGas(String name, int amount) {
+        Gas gas = GasRegistry.getGas(name);
+        if (gas == null) throw new IllegalArgumentException("unknown gas \"" + name + "\"");
+        int remaining = amount;
+        for (AbstractGasPortTE port : ports(true, IPortType.Type.GAS, AbstractGasPortTE.class)) {
+            if (remaining <= 0) break;
+            remaining -= port.internalReceiveGas(new GasStack(gas, remaining), true);
+        }
+        if (remaining > 0)
+            throw new IllegalStateException(remaining + " mB of " + name + " did not fit the gas inputs");
+    }
+
+    private void insertEssentia(String tag, int amount) {
+        Aspect aspect = Aspect.getAspect(tag);
+        if (aspect == null) throw new IllegalArgumentException("unknown aspect \"" + tag + "\"");
+        int remaining = amount;
+        for (AbstractEssentiaPortTE port : ports(true, IPortType.Type.ESSENTIA, AbstractEssentiaPortTE.class)) {
+            if (remaining <= 0) break;
+            remaining = port.addToContainer(aspect, remaining);
+        }
+        if (remaining > 0) throw new IllegalStateException(remaining + " " + tag + " did not fit the essentia inputs");
     }
 
     private static TEMachineController controllerAt(TestSites.Site site) {
