@@ -27,6 +27,7 @@ public final class Step {
             "recipeCapture",
             "recipeAmountOf",
             "recipeEdit",
+            "recipeAdd",
             "recipeSave",
             "clearInputs",
             "redstoneMode"));

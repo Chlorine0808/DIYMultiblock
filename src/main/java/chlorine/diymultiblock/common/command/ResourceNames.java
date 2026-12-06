@@ -5,15 +5,16 @@ import chlorine.diymultiblock.util.Mods;
 import thaumcraft.api.aspects.Aspect;
 
 /**
- * Checks a kind and name typed into the add command. Each mod's API is touched only after
+ * Checks a kind and name typed into the add command (and the selftest's recipeAdd step). Each mod's API is touched only
+ * after
  * that mod is known to be loaded, inside its own holder class.
  */
-final class ResourceNames {
+public final class ResourceNames {
 
     private ResourceNames() {}
 
     /** @throws IllegalArgumentException with a chat-ready message when the kind or name is unusable */
-    static void check(String kind, String name) {
+    public static void check(String kind, String name) {
         boolean known;
         switch (kind) {
             case "mana":

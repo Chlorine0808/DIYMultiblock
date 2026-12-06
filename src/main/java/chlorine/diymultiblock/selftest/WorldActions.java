@@ -12,9 +12,11 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 
+import chlorine.diymultiblock.common.command.ResourceNames;
 import chlorine.diymultiblock.common.recipe.capture.RecipeCapture;
 import chlorine.diymultiblock.common.recipe.capture.RecipeDraft;
 import chlorine.diymultiblock.common.recipe.capture.RecipeDraftManager;
+import chlorine.diymultiblock.common.recipe.capture.ResourceEntries;
 import chlorine.diymultiblock.selftest.judge.Observation;
 import chlorine.diymultiblock.selftest.scenario.Region;
 import chlorine.diymultiblock.selftest.scenario.ScenarioParser;
@@ -90,6 +92,9 @@ final class WorldActions {
             case "recipeEdit":
                 recipeEdit(a);
                 break;
+            case "recipeAdd":
+                recipeAdd(a);
+                break;
             case "recipeSave":
                 recipeSave();
                 break;
@@ -132,16 +137,16 @@ final class WorldActions {
             .put(CAPTURE_OWNER, draft);
     }
 
-    /** Sets the amount of the first draft entry naming the given item or fluid. */
+    /** Sets the amount of the first draft entry naming the given item or fluid, or of the first mana entry. */
     private static void recipeAmountOf(JsonObject a) {
         RecipeDraft draft = captured();
-        String key = a.has("fluid") ? "fluid" : "item";
-        String name = str(a, key);
+        String key = a.has("fluid") ? "fluid" : a.has("mana") ? "mana" : "item";
+        String name = key.equals("mana") ? null : str(a, key);
         for (int n = 1; n <= draft.size(); n++) {
             JsonObject entry = draft.entry(n);
-            if (entry.has(key) && entry.get(key)
+            if (entry.has(key) && (name == null || entry.get(key)
                 .getAsString()
-                .equals(name)) {
+                .equals(name))) {
                 draft.setAmount(
                     n,
                     a.get("amount")
@@ -172,6 +177,40 @@ final class WorldActions {
             default:
                 throw new IllegalArgumentException("unknown recipeEdit op " + str(a, "op"));
         }
+    }
+
+    /**
+     * Adds mana, a gas, an essentia or a vis entry by hand, as the add command does. With "refused"
+     * the step expects the check to turn the entry down with a message containing that text.
+     */
+    private static void recipeAdd(JsonObject a) {
+        RecipeDraft draft = captured();
+        String kind = str(a, "kind");
+        String name = a.has("name") ? str(a, "name") : null;
+        String refused = a.has("refused") ? str(a, "refused") : null;
+        try {
+            ResourceNames.check(kind, name);
+        } catch (IllegalArgumentException e) {
+            if (refused != null && e.getMessage()
+                .contains(refused)) return;
+            throw new IllegalStateException("recipeAdd " + kind + " was refused: " + e.getMessage(), e);
+        }
+        if (refused != null) {
+            throw new IllegalStateException(
+                "recipeAdd " + kind + " " + name + " was accepted; expected a refusal containing \"" + refused + "\"");
+        }
+        boolean output = str(a, "side").equals("out");
+        boolean perTick = a.has("perTick") && a.get("perTick")
+            .getAsBoolean();
+        draft.add(
+            output,
+            ResourceEntries.json(
+                kind,
+                name,
+                a.get("amount")
+                    .getAsInt(),
+                perTick,
+                output));
     }
 
     /** Matches the id with or without its meta, as in "minecraft:log" or "minecraft:log:0". */
