@@ -31,7 +31,7 @@ import org.junit.jupiter.api.Test;
  * this.lightOpacity = this.isOpaqueCube() ? 255 : 0;
  * </pre>
  *
- * `BlockOK.isOpaqueCube()` は `isOpaque` を返す。そして `isOpaque = true` は
+ * `BlockDMB.isOpaqueCube()` は `isOpaque` を返す。そして `isOpaque = true` は
  * **フィールド初期化子**なので、**`super()` が返るまで走らない**。
  * つまり上の 2 行が走る時点では `false` で、
  * **この mod の全ブロックが `lightOpacity 0` で固定されていた。**
@@ -55,7 +55,7 @@ import org.junit.jupiter.api.Test;
  *
  * **`isOpaque` は描画の話。** コントローラとポートは半透明のオーバーレイパスを出すために
  * `isOpaque = false` にしているが、**プレイヤーから見れば中身の詰まったブロック**。
- * 描画の都合が世界の明るさを決めてはいけないので、`BlockOK` は無条件に
+ * 描画の都合が世界の明るさを決めてはいけないので、`BlockDMB` は無条件に
  * 「光を遮る」側で申告し、本当に透けるブロックだけが自分の
  * コンストラクタで `setLightOpacity(0)` を呼ぶ（`super()` の後なので勝つ）。
  *
@@ -72,7 +72,7 @@ import org.junit.jupiter.api.Test;
 @DisplayName("ブロックの光の透過")
 public class BlockLightOpacityTest {
 
-    private static final Path BLOCK_OK = Paths.get("src/main/java/chlorine/diymultiblock/core/block/BlockOK.java");
+    private static final Path BLOCK_OK = Paths.get("src/main/java/chlorine/diymultiblock/core/block/BlockDMB.java");
 
     private static final Path VISION = Paths
         .get("src/main/java/chlorine/diymultiblock/api/recipe/expression/VisionFunctionExpression.java");
@@ -91,7 +91,7 @@ public class BlockLightOpacityTest {
         abstract boolean solid();
     }
 
-    /** `BlockOK` と同じことをする。フィールド初期化子で true を入れる。 */
+    /** `BlockDMB` と同じことをする。フィールド初期化子で true を入れる。 */
     private static final class SubclassInitialisingAField extends SuperclassReadingAVirtual {
 
         private boolean isSolid = true;
@@ -114,13 +114,13 @@ public class BlockLightOpacityTest {
     // ========== 申告している場所 ==========
 
     @Test
-    @DisplayName("BlockOK が光の遮蔽を自分で申告している")
+    @DisplayName("BlockDMB が光の遮蔽を自分で申告している")
     public void testBlockOKが申告している() {
         String source = read(BLOCK_OK);
 
         assertTrue(
             source.contains("setLightOpacity(SOLID)"),
-            "BlockOK が setLightOpacity を呼んでいない。" + "Block のコンストラクタ任せだと全ブロックが 0 になる");
+            "BlockDMB が setLightOpacity を呼んでいない。" + "Block のコンストラクタ任せだと全ブロックが 0 になる");
         assertTrue(source.contains("SOLID = 255"), "遮蔽値が 255 でない");
     }
 

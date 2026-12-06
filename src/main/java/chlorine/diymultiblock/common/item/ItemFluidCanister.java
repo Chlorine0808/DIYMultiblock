@@ -35,7 +35,7 @@ import com.gtnewhorizon.gtnhlib.itemrendering.ItemWithTextures;
 import chlorine.diymultiblock.Reference;
 import chlorine.diymultiblock.client.render.MaskedBlockItemTexture;
 import chlorine.diymultiblock.config.MachineryConfig;
-import chlorine.diymultiblock.core.item.ItemOK;
+import chlorine.diymultiblock.core.item.ItemDMB;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 
@@ -44,7 +44,7 @@ import cpw.mods.fml.relauncher.SideOnly;
  * Tints its texture based on the contained fluid.
  * Can be used like a bucket to place/pick up fluids.
  */
-public class ItemFluidCanister extends ItemOK implements IFluidContainerItem, ItemWithTextures {
+public class ItemFluidCanister extends ItemDMB implements IFluidContainerItem, ItemWithTextures {
 
     private static final Map<String, Integer> fluidColorMap = new HashMap<>();
 

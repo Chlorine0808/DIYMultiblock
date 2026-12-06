@@ -9,13 +9,13 @@ import net.minecraft.item.ItemStack;
 import chlorine.diymultiblock.core.block.IBlock;
 import chlorine.diymultiblock.core.block.IBlockRarityProvider;
 
-public class ItemBlockOK extends ItemBlockWithMetadata implements IItem {
+public class ItemBlockDMB extends ItemBlockWithMetadata implements IItem {
 
     protected IBlockRarityProvider rarityProvider = null;
 
     private final IBlock blockType;
 
-    public ItemBlockOK(Block block) {
+    public ItemBlockDMB(Block block) {
         super(block, block);
 
         if (block instanceof IBlock) {

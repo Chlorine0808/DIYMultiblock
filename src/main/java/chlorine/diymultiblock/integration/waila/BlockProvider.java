@@ -9,8 +9,8 @@ import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.world.World;
 
-import chlorine.diymultiblock.core.block.BlockOK;
-import chlorine.diymultiblock.core.tileentity.TileEntityOK;
+import chlorine.diymultiblock.core.block.BlockDMB;
+import chlorine.diymultiblock.core.tileentity.TileEntityDMB;
 import cpw.mods.fml.common.event.FMLInterModComms;
 import mcp.mobius.waila.api.IWailaConfigHandler;
 import mcp.mobius.waila.api.IWailaDataAccessor;
@@ -43,16 +43,16 @@ public class BlockProvider implements IWailaDataProvider {
     }
 
     /**
-     * Registers against {@link BlockOK} / {@link TileEntityOK} rather than against the
+     * Registers against {@link BlockDMB} / {@link TileEntityDMB} rather than against the
      * interfaces, because WAILA only looks at the class handed over here. Every block in this
      * mod descends from those two, and the dispatch below narrows to the interfaces.
      */
     public static void load(IWailaRegistrar registrar) {
-        registrar.registerStackProvider(INSTANCE, BlockOK.class);
-        registrar.registerHeadProvider(INSTANCE, BlockOK.class);
-        registrar.registerBodyProvider(INSTANCE, BlockOK.class);
-        registrar.registerTailProvider(INSTANCE, BlockOK.class);
-        registrar.registerNBTProvider(INSTANCE, TileEntityOK.class);
+        registrar.registerStackProvider(INSTANCE, BlockDMB.class);
+        registrar.registerHeadProvider(INSTANCE, BlockDMB.class);
+        registrar.registerBodyProvider(INSTANCE, BlockDMB.class);
+        registrar.registerTailProvider(INSTANCE, BlockDMB.class);
+        registrar.registerNBTProvider(INSTANCE, TileEntityDMB.class);
     }
 
     @Override

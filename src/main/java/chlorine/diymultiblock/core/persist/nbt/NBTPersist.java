@@ -7,15 +7,15 @@ import java.lang.annotation.Target;
 
 import net.minecraft.nbt.NBTTagCompound;
 
-import chlorine.diymultiblock.core.tileentity.TileEntityOK;
+import chlorine.diymultiblock.core.tileentity.TileEntityDMB;
 
 /**
  * If this field should be persisted in Tile Entities.
  * Fields that are a subtype of {@link INBTSerializable} must not be null, they should
  * have a dummy value that will then be populated with the actual values.
  * It will automatically be added to
- * {@link TileEntityOK#writeCommon(NBTTagCompound)}
- * and {@link TileEntityOK#readCommon(NBTTagCompound)}.
+ * {@link TileEntityDMB#writeCommon(NBTTagCompound)}
+ * and {@link TileEntityDMB#readCommon(NBTTagCompound)}.
  *
  * @author rubensworks
  *

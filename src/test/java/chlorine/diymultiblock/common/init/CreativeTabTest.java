@@ -8,8 +8,8 @@ import net.minecraft.block.material.Material;
 
 import org.junit.jupiter.api.Test;
 
-import chlorine.diymultiblock.core.block.BlockOK;
-import chlorine.diymultiblock.core.item.ItemOK;
+import chlorine.diymultiblock.core.block.BlockDMB;
+import chlorine.diymultiblock.core.item.ItemDMB;
 
 /**
  * Every block and item of this mod must show up in the creative inventory.
@@ -27,11 +27,11 @@ class CreativeTabTest {
 
     @Test
     void aBlockIsPutInTheTab() {
-        assertSame(DIYMultiblockCreativeTab.TAB, new BlockOK("test_block", Material.iron).getCreativeTabToDisplayOn());
+        assertSame(DIYMultiblockCreativeTab.TAB, new BlockDMB("test_block", Material.iron).getCreativeTabToDisplayOn());
     }
 
     @Test
     void anItemIsPutInTheTab() {
-        assertSame(DIYMultiblockCreativeTab.TAB, new ItemOK("test_item").getCreativeTab());
+        assertSame(DIYMultiblockCreativeTab.TAB, new ItemDMB("test_item").getCreativeTab());
     }
 }

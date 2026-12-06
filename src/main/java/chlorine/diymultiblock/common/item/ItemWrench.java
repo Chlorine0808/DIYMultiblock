@@ -19,7 +19,7 @@ import chlorine.diymultiblock.api.modular.IMachineController;
 import chlorine.diymultiblock.api.modular.IPortType;
 import chlorine.diymultiblock.common.network.PacketHandler;
 import chlorine.diymultiblock.common.network.PacketToggleSide;
-import chlorine.diymultiblock.core.item.ItemOK;
+import chlorine.diymultiblock.core.item.ItemDMB;
 import chlorine.diymultiblock.core.tileentity.ISidedIO;
 import chlorine.diymultiblock.util.LangHelpers;
 import cofh.api.item.IToolHammer;
@@ -29,7 +29,7 @@ import cofh.api.item.IToolHammer;
  * TODO: Add Wrench texture
  * TODO: Add announcement when change io
  */
-public class ItemWrench extends ItemOK implements IToolHammer {
+public class ItemWrench extends ItemDMB implements IToolHammer {
 
     public ItemWrench() {
         super("wrench");

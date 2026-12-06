@@ -9,9 +9,9 @@ import com.cleanroommc.modularui.drawable.UITexture;
 
 import chlorine.diymultiblock.Reference;
 
-public final class OKGuiTextures {
+public final class DMBGuiTextures {
 
-    private OKGuiTextures() {}
+    private DMBGuiTextures() {}
 
     public static final UITexture VANILLA_SEARCH_BACKGROUND = UITexture.builder()
         .location(Reference.MOD_ID, "gui/vanilla_search")

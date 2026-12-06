@@ -11,11 +11,11 @@ import net.minecraft.util.StatCollector;
 import chlorine.diymultiblock.api.modular.PortColor;
 import chlorine.diymultiblock.client.util.IconRegistry;
 import chlorine.diymultiblock.common.block.AbstractPortBlock;
-import chlorine.diymultiblock.core.item.ItemBlockOK;
+import chlorine.diymultiblock.core.item.ItemBlockDMB;
 import chlorine.diymultiblock.core.tileentity.AbstractTE;
 import chlorine.diymultiblock.util.LangHelpers;
 
-public abstract class AbstractPortItemBlock extends ItemBlockOK {
+public abstract class AbstractPortItemBlock extends ItemBlockDMB {
 
     public AbstractPortItemBlock(Block block) {
         super(block);

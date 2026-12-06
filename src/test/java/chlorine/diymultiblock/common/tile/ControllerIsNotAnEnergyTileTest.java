@@ -23,7 +23,7 @@ public class ControllerIsNotAnEnergyTileTest {
     @ValueSource(
         strings = { "ic2.api.energy.tile.IEnergySink", "ic2.api.energy.tile.IEnergySource",
             "cofh.api.energy.IEnergyReceiver", "cofh.api.energy.IEnergyProvider",
-            "chlorine.diymultiblock.core.energy.IOKEnergyTile",
+            "chlorine.diymultiblock.core.energy.IDMBEnergyTile",
             "chlorine.diymultiblock.common.tile.energy.AbstractEnergyIOPortTE" })
     @DisplayName("エネルギーの型を継承しない")
     public void testHasNoEnergyType(String type) throws Exception {

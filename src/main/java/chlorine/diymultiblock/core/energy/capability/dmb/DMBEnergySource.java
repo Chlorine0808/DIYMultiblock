@@ -1,16 +1,16 @@
-package chlorine.diymultiblock.core.energy.capability.ok;
+package chlorine.diymultiblock.core.energy.capability.dmb;
 
 import net.minecraftforge.common.util.ForgeDirection;
 
-import chlorine.diymultiblock.core.energy.IOKEnergySource;
+import chlorine.diymultiblock.core.energy.IDMBEnergySource;
 import chlorine.diymultiblock.core.energy.capability.EnergySource;
 
-public class OKEnergySource implements EnergySource {
+public class DMBEnergySource implements EnergySource {
 
-    private final IOKEnergySource provider;
+    private final IDMBEnergySource provider;
     private final ForgeDirection side;
 
-    public OKEnergySource(IOKEnergySource provider, ForgeDirection side) {
+    public DMBEnergySource(IDMBEnergySource provider, ForgeDirection side) {
         this.provider = provider;
         this.side = side;
     }

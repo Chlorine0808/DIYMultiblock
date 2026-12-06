@@ -97,8 +97,8 @@ public class WailaDispatchTest {
         // 「OKCore が自分のインタフェースで登録していて一致しない」のと同じ穴に落ちる。
         String provider = JavaSource.stripComments(JavaSource.read(PROVIDER));
 
-        assertTrue(provider.contains("BlockOK.class"), "ブロックを BlockOK.class で登録していない。ここのブロックは全部 BlockOK の子孫");
-        assertTrue(provider.contains("TileEntityOK.class"), "TileEntity を TileEntityOK.class で登録していない");
+        assertTrue(provider.contains("BlockDMB.class"), "ブロックを BlockDMB.class で登録していない。ここのブロックは全部 BlockDMB の子孫");
+        assertTrue(provider.contains("TileEntityDMB.class"), "TileEntity を TileEntityDMB.class で登録していない");
     }
 
     @Test

@@ -7,7 +7,7 @@ import chlorine.diymultiblock.common.item.ItemMachineBlueprint;
 import chlorine.diymultiblock.common.item.ItemMaterialPart;
 import chlorine.diymultiblock.common.item.ItemStructureWand;
 import chlorine.diymultiblock.common.item.ItemWrench;
-import chlorine.diymultiblock.core.item.ItemOK;
+import chlorine.diymultiblock.core.item.ItemDMB;
 import chlorine.diymultiblock.util.Logger;
 import cpw.mods.fml.common.registry.GameRegistry;
 import lombok.Getter;
@@ -39,9 +39,9 @@ public enum MachineryItems {
     }
 
     @Getter
-    private final ItemOK item;
+    private final ItemDMB item;
 
-    MachineryItems(ItemOK item) {
+    MachineryItems(ItemDMB item) {
         this.item = item;
     }
 

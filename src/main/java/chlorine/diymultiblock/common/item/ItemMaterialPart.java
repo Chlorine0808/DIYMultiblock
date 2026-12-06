@@ -12,7 +12,7 @@ import net.minecraft.util.IIcon;
 import net.minecraft.util.StatCollector;
 
 import chlorine.diymultiblock.Reference;
-import chlorine.diymultiblock.core.item.ItemOK;
+import chlorine.diymultiblock.core.item.ItemDMB;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 
@@ -20,7 +20,7 @@ import cpw.mods.fml.relauncher.SideOnly;
  * Define the type of intermediate material.
  * This is a template of new materials.
  */
-public class ItemMaterialPart extends ItemOK {
+public class ItemMaterialPart extends ItemDMB {
 
     private final String partType; // "ingot", "plate", "gear"
 

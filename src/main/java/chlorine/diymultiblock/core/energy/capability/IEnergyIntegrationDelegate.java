@@ -82,12 +82,12 @@ public interface IEnergyIntegrationDelegate {
 
     /**
      * Priority for this delegate. Higher priority delegates are checked first.
-     * Used to establish fallback order (IOKEnergy > EnderIO > CoFH RF).
+     * Used to establish fallback order (IDMBEnergy > EnderIO > CoFH RF).
      *
      * <p>
      * <b>Recommended Priority Values:</b>
      * <ul>
-     * <li>100+: Internal systems (IOKEnergy - implicit, not delegated)</li>
+     * <li>100+: Internal systems (IDMBEnergy - implicit, not delegated)</li>
      * <li>10-99: Advanced mod APIs (EnderIO, IC2, GregTech)</li>
      * <li>0-9: Standard APIs (CoFH RF - default)</li>
      * </ul>

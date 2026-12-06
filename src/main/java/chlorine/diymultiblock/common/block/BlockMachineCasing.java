@@ -22,8 +22,8 @@ import chlorine.diymultiblock.common.tier.TierConfigLoader;
 import chlorine.diymultiblock.common.tier.TierManager;
 import chlorine.diymultiblock.common.tile.StructureTintCache;
 import chlorine.diymultiblock.config.MachineryConfig;
-import chlorine.diymultiblock.core.block.BlockOK;
-import chlorine.diymultiblock.core.item.ItemBlockOK;
+import chlorine.diymultiblock.core.block.BlockDMB;
+import chlorine.diymultiblock.core.item.ItemBlockDMB;
 import chlorine.diymultiblock.util.LangHelpers;
 import chlorine.diymultiblock.util.MinecraftHelpers;
 import cpw.mods.fml.relauncher.Side;
@@ -35,7 +35,7 @@ import cpw.mods.fml.relauncher.SideOnly;
  * Metadata is the tier, 0-15; the first enabledTierCount (modular.cfg) appear in creative and NEI.
  * Plain tier 0 is crafted (MachineryRecipes); every other design and tier comes from the example Assembler.
  */
-public class BlockMachineCasing extends BlockOK implements IModularBlockTint, IBlockColor {
+public class BlockMachineCasing extends BlockDMB implements IModularBlockTint, IBlockColor {
 
     private static final int TIERS = 16;
 
@@ -142,7 +142,7 @@ public class BlockMachineCasing extends BlockOK implements IModularBlockTint, IB
         }
     }
 
-    public static class ItemBlockMachineCasing extends ItemBlockOK {
+    public static class ItemBlockMachineCasing extends ItemBlockDMB {
 
         public ItemBlockMachineCasing(Block block) {
             super(block);

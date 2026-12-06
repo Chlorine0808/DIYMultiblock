@@ -12,7 +12,7 @@ import net.minecraftforge.common.util.ForgeDirection;
 import chlorine.diymultiblock.Reference;
 import chlorine.diymultiblock.RegistryNames;
 import chlorine.diymultiblock.common.tile.vis.TileVisBridge;
-import chlorine.diymultiblock.core.block.BlockOK;
+import chlorine.diymultiblock.core.block.BlockDMB;
 import cpw.mods.fml.common.registry.GameRegistry;
 
 /**
@@ -20,7 +20,7 @@ import cpw.mods.fml.common.registry.GameRegistry;
  * When placed, it absorbs Vis from the block face that was clicked.
  * TODO: Add texture and model
  */
-public class BlockVisBridge extends BlockOK {
+public class BlockVisBridge extends BlockDMB {
 
     public BlockVisBridge() {
         super(RegistryNames.VIS_BRIDGE.name, Material.iron);

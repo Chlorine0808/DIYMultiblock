@@ -12,7 +12,7 @@ import net.minecraftforge.fluids.FluidTankInfo;
 import net.minecraftforge.fluids.IFluidHandler;
 
 import chlorine.diymultiblock.api.enums.EnumIO;
-import chlorine.diymultiblock.core.energy.IOKEnergyTile;
+import chlorine.diymultiblock.core.energy.IDMBEnergyTile;
 import chlorine.diymultiblock.core.gas.GasTankInfo;
 import chlorine.diymultiblock.core.gas.IGasHandler;
 import chlorine.diymultiblock.core.tileentity.ISidedIO;
@@ -24,7 +24,7 @@ import vazkii.botania.api.mana.IManaBlock;
 
 public class WailaUtils {
 
-    public static String getEnergyTransfer(IOKEnergyTile handler) {
+    public static String getEnergyTransfer(IDMBEnergyTile handler) {
         return LangHelpers.localize("gui.energy_transfer", handler.getEnergyTransfer());
     }
 

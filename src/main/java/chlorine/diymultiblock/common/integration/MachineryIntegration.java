@@ -25,7 +25,7 @@ import chlorine.diymultiblock.common.tile.proxy.ExternalFluidProxy;
 import chlorine.diymultiblock.common.tile.proxy.ExternalGasProxy;
 import chlorine.diymultiblock.common.tile.proxy.ExternalItemProxy;
 import chlorine.diymultiblock.common.tile.proxy.ExternalManaProxy;
-import chlorine.diymultiblock.core.energy.IOKEnergyTile;
+import chlorine.diymultiblock.core.energy.IDMBEnergyTile;
 import chlorine.diymultiblock.core.energy.capability.EnergyIntegrationRegistry;
 import chlorine.diymultiblock.core.energy.capability.IEnergyIntegrationDelegate;
 import chlorine.diymultiblock.core.gas.IGasHandler;
@@ -84,9 +84,9 @@ public class MachineryIntegration {
             return null;
         });
 
-        // Energy Proxy (unified OKEnergy system)
+        // Energy Proxy (unified DMBEnergy system)
         BlockResolver.registerProxyFactory(IPortType.Type.ENERGY, (controller, coords, tile, io) -> {
-            if (tile instanceof IOKEnergyTile || tile instanceof cofh.api.energy.IEnergyReceiver
+            if (tile instanceof IDMBEnergyTile || tile instanceof cofh.api.energy.IEnergyReceiver
                 || tile instanceof cofh.api.energy.IEnergyProvider) {
                 return new ExternalEnergyProxy((TEMachineController) controller, coords, io);
             }
@@ -204,7 +204,7 @@ public class MachineryIntegration {
 
             @Override
             public int getPriority() {
-                return 10; // Higher than CoFH RF (0), lower than IOKEnergy (implicit 100)
+                return 10; // Higher than CoFH RF (0), lower than IDMBEnergy (implicit 100)
             }
         }
     }

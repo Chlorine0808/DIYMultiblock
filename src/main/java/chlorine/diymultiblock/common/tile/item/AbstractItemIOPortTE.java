@@ -44,7 +44,7 @@ import chlorine.diymultiblock.api.modular.IPortType;
 import chlorine.diymultiblock.api.modular.IVisitablePort;
 import chlorine.diymultiblock.api.modular.port.IItemPort;
 import chlorine.diymultiblock.api.recipe.visitor.IRecipeVisitor;
-import chlorine.diymultiblock.client.gui.OKGuiTextures;
+import chlorine.diymultiblock.client.gui.DMBGuiTextures;
 import chlorine.diymultiblock.client.gui.handler.ItemStackHandlerBase;
 import chlorine.diymultiblock.client.gui.widget.RedstoneModeWidget;
 import chlorine.diymultiblock.client.gui.widget.TileWidget;
@@ -364,7 +364,7 @@ public abstract class AbstractItemIOPortTE extends AbstractTE
         panel.child(
             new ButtonWidget<>().size(18)
                 .pos(-20, 24)
-                .overlay(OKGuiTextures.SOLID_DOWN_ARROW_ICON)
+                .overlay(DMBGuiTextures.SOLID_DOWN_ARROW_ICON)
                 .onMousePressed(button -> {
                     if (button == 0) {
                         Interactable.playButtonClickSound();

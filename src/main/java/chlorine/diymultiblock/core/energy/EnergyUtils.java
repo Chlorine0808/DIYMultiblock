@@ -14,10 +14,10 @@ import chlorine.diymultiblock.core.energy.capability.EnergySource;
 import chlorine.diymultiblock.core.energy.capability.cofh.CoFHEnergyHandler;
 import chlorine.diymultiblock.core.energy.capability.cofh.CoFHEnergyProvider;
 import chlorine.diymultiblock.core.energy.capability.cofh.CoFHEnergyReceiver;
+import chlorine.diymultiblock.core.energy.capability.dmb.DMBEnergySink;
+import chlorine.diymultiblock.core.energy.capability.dmb.DMBEnergySource;
 import chlorine.diymultiblock.core.energy.capability.ic2.IC2EnergySink;
 import chlorine.diymultiblock.core.energy.capability.ic2.IC2EnergySource;
-import chlorine.diymultiblock.core.energy.capability.ok.OKEnergySink;
-import chlorine.diymultiblock.core.energy.capability.ok.OKEnergySource;
 import cofh.api.energy.IEnergyHandler;
 import cofh.api.energy.IEnergyProvider;
 import cofh.api.energy.IEnergyReceiver;
@@ -54,8 +54,8 @@ public class EnergyUtils {
             }
         }
 
-        if (obj instanceof IOKEnergySource provider) {
-            EnergySource source = new OKEnergySource(provider, side);
+        if (obj instanceof IDMBEnergySource provider) {
+            EnergySource source = new DMBEnergySource(provider, side);
 
             if (source != null) {
                 return source;
@@ -101,8 +101,8 @@ public class EnergyUtils {
             }
         }
 
-        if (obj instanceof IOKEnergySink receiver) {
-            EnergySink source = new OKEnergySink(receiver, side);
+        if (obj instanceof IDMBEnergySink receiver) {
+            EnergySink source = new DMBEnergySink(receiver, side);
 
             if (source != null) {
                 return source;

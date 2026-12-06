@@ -26,7 +26,7 @@ import chlorine.diymultiblock.api.enums.EnumIO;
 import chlorine.diymultiblock.api.enums.RedstoneMode;
 import chlorine.diymultiblock.api.modular.IVisitablePort;
 import chlorine.diymultiblock.api.recipe.visitor.IRecipeVisitor;
-import chlorine.diymultiblock.client.gui.OKGuiTextures;
+import chlorine.diymultiblock.client.gui.DMBGuiTextures;
 import chlorine.diymultiblock.client.gui.widget.RedstoneModeWidget;
 import chlorine.diymultiblock.client.gui.widget.TileWidget;
 import chlorine.diymultiblock.config.MachineryConfig;
@@ -277,7 +277,7 @@ public abstract class AbstractGasPortTE extends AbstractTE
 
         column.child(
             new ProgressWidget().value(new DoubleValue((double) this.tank.getStored() / this.tank.getMaxGas()))
-                .texture(OKGuiTextures.BASIC_BAR, 64)
+                .texture(DMBGuiTextures.BASIC_BAR, 64)
                 .size(64, 16));
 
         column.child(

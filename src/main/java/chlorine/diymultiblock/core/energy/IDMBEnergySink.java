@@ -8,7 +8,7 @@ import cofh.api.energy.IEnergyReceiver;
  * Interface for tile entities that can receive energy.
  * IC2 integration is handled separately by IC2EnergyAdapter.
  */
-public interface IOKEnergySink extends IEnergyReceiver, IOKEnergyTile {
+public interface IDMBEnergySink extends IEnergyReceiver, IDMBEnergyTile {
 
     int receiveEnergy(ForgeDirection side, int amount, boolean simulate);
 

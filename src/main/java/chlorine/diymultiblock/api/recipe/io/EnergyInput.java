@@ -13,7 +13,7 @@ import chlorine.diymultiblock.api.recipe.core.RecipeTickResult;
 import chlorine.diymultiblock.api.recipe.expression.ArithmeticExpression;
 import chlorine.diymultiblock.api.recipe.expression.ExpressionParser;
 import chlorine.diymultiblock.api.recipe.visitor.IRecipeVisitor;
-import chlorine.diymultiblock.core.energy.IOKEnergySource;
+import chlorine.diymultiblock.core.energy.IDMBEnergySource;
 import chlorine.diymultiblock.util.Logger;
 
 /**
@@ -57,12 +57,12 @@ public class EnergyInput extends AbstractModularRecipeInput {
 
     @Override
     protected boolean isCorrectPort(IModularPort port) {
-        return port instanceof IOKEnergySource;
+        return port instanceof IDMBEnergySource;
     }
 
     @Override
     protected long consume(IModularPort port, long remaining, boolean simulate, ConditionContext context) {
-        IOKEnergySource energyPort = (IOKEnergySource) port;
+        IDMBEnergySource energyPort = (IDMBEnergySource) port;
         int stored = energyPort.getEnergyStored();
         if (stored > 0) {
             int extract = (int) Math.min((long) stored, remaining);

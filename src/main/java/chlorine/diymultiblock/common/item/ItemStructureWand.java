@@ -13,7 +13,7 @@ import net.minecraft.util.ChunkCoordinates;
 import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.world.World;
 
-import chlorine.diymultiblock.core.item.ItemOK;
+import chlorine.diymultiblock.core.item.ItemDMB;
 import chlorine.diymultiblock.structure.StructureConstants;
 import chlorine.diymultiblock.structure.WandSelectionManager;
 import chlorine.diymultiblock.util.LangHelpers;
@@ -26,7 +26,7 @@ import cpw.mods.fml.relauncher.SideOnly;
  * Shift + Right-click: set position 2 and prepare scan
  * Shift + Left-click: clear all positions
  */
-public class ItemStructureWand extends ItemOK {
+public class ItemStructureWand extends ItemDMB {
 
     private static final String NBT_POS1_X = "pos1X";
     private static final String NBT_POS1_Y = "pos1Y";

@@ -7,7 +7,7 @@ import net.minecraft.util.EnumChatFormatting;
 
 import org.lwjgl.opengl.GL11;
 
-import chlorine.diymultiblock.client.gui.OKGuiTextures;
+import chlorine.diymultiblock.client.gui.DMBGuiTextures;
 import codechicken.lib.gui.GuiDraw;
 
 public class PositionedEnergy implements INEIPositionedRenderer {
@@ -30,12 +30,12 @@ public class PositionedEnergy implements INEIPositionedRenderer {
         int y = position.y + (position.height - barHeight) / 2;
 
         // Draw Background
-        OKGuiTextures.ENERGY_BAR_BACKGROUND.draw(x, y, barWidth, barHeight);
+        DMBGuiTextures.ENERGY_BAR_BACKGROUND.draw(x, y, barWidth, barHeight);
 
         // Draw Foreground (based on amount)
         if (amount > 0) {
             int drawHeight = barHeight;
-            OKGuiTextures.ENERGY_BAR_FOREGROUND.draw(x, y + barHeight - drawHeight, barWidth, drawHeight);
+            DMBGuiTextures.ENERGY_BAR_FOREGROUND.draw(x, y + barHeight - drawHeight, barWidth, drawHeight);
         }
 
         if (amount > 0) {

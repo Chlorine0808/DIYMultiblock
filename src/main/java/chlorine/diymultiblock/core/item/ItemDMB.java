@@ -12,22 +12,22 @@ import chlorine.diymultiblock.RegistryNames;
 import chlorine.diymultiblock.common.init.DIYMultiblockCreativeTab;
 import cpw.mods.fml.common.registry.GameRegistry;
 
-public class ItemOK extends Item implements IItem {
+public class ItemDMB extends Item implements IItem {
 
     protected String name;
 
-    public ItemOK() {
+    public ItemDMB() {
         setHasSubtypes(true);
         setCreativeTab(DIYMultiblockCreativeTab.TAB);
     }
 
-    public ItemOK(String name) {
+    public ItemDMB(String name) {
         this();
         this.name = name;
         setUnlocalizedName(Reference.unlocalizedName(name));
     }
 
-    public ItemOK(RegistryNames registryName) {
+    public ItemDMB(RegistryNames registryName) {
         this(registryName.name);
     }
 
@@ -40,19 +40,19 @@ public class ItemOK extends Item implements IItem {
         return this;
     }
 
-    public ItemOK setName(String name) {
+    public ItemDMB setName(String name) {
         this.name = name;
         setUnlocalizedName(Reference.unlocalizedName(name));
         return this;
     }
 
-    public ItemOK setName(RegistryNames registryName) {
+    public ItemDMB setName(RegistryNames registryName) {
         this.setName(registryName.name);
         return this;
     }
 
     @Override
-    public ItemOK setTextureName(String textureName) {
+    public ItemDMB setTextureName(String textureName) {
         this.iconString = textureName;
         return this;
     }

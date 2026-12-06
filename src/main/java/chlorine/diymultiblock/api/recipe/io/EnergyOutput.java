@@ -15,7 +15,7 @@ import chlorine.diymultiblock.api.recipe.core.RecipeTickResult;
 import chlorine.diymultiblock.api.recipe.expression.ArithmeticExpression;
 import chlorine.diymultiblock.api.recipe.expression.ExpressionParser;
 import chlorine.diymultiblock.api.recipe.visitor.IRecipeVisitor;
-import chlorine.diymultiblock.core.energy.IOKEnergySink;
+import chlorine.diymultiblock.core.energy.IDMBEnergySink;
 import chlorine.diymultiblock.util.Logger;
 
 public class EnergyOutput extends AbstractModularRecipeOutput {
@@ -54,9 +54,9 @@ public class EnergyOutput extends AbstractModularRecipeOutput {
 
             if (getIndex() != -1 && port.getAssignedIndex() != getIndex()) continue;
 
-            if (!(port instanceof IOKEnergySink)) continue;
+            if (!(port instanceof IDMBEnergySink)) continue;
 
-            IOKEnergySink energyPort = (IOKEnergySink) port;
+            IDMBEnergySink energyPort = (IDMBEnergySink) port;
             int accepted = energyPort.receiveEnergy(ForgeDirection.UNKNOWN, Amounts.toInt(remaining), false);
             remaining -= accepted;
 
@@ -66,12 +66,12 @@ public class EnergyOutput extends AbstractModularRecipeOutput {
 
     @Override
     protected boolean isCorrectPort(IModularPort port) {
-        return port instanceof IOKEnergySink;
+        return port instanceof IDMBEnergySink;
     }
 
     @Override
     protected long getPortCapacity(IModularPort port) {
-        IOKEnergySink energyPort = (IOKEnergySink) port;
+        IDMBEnergySink energyPort = (IDMBEnergySink) port;
         return (long) (energyPort.getMaxEnergyStored() - energyPort.getEnergyStored());
     }
 

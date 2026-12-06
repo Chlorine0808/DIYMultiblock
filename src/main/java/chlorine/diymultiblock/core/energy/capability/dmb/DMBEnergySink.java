@@ -1,16 +1,16 @@
-package chlorine.diymultiblock.core.energy.capability.ok;
+package chlorine.diymultiblock.core.energy.capability.dmb;
 
 import net.minecraftforge.common.util.ForgeDirection;
 
-import chlorine.diymultiblock.core.energy.IOKEnergySink;
+import chlorine.diymultiblock.core.energy.IDMBEnergySink;
 import chlorine.diymultiblock.core.energy.capability.EnergySink;
 
-public class OKEnergySink implements EnergySink {
+public class DMBEnergySink implements EnergySink {
 
-    private final IOKEnergySink receiver;
+    private final IDMBEnergySink receiver;
     private final ForgeDirection side;
 
-    public OKEnergySink(IOKEnergySink receiver, ForgeDirection side) {
+    public DMBEnergySink(IDMBEnergySink receiver, ForgeDirection side) {
         this.receiver = receiver;
         this.side = side;
     }

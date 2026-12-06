@@ -6,12 +6,12 @@ import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.fluids.FluidTankInfo;
 import net.minecraftforge.fluids.IFluidHandler;
 
-public class OKFluidSink implements FluidSink {
+public class DMBFluidSink implements FluidSink {
 
     private final IFluidHandler sink;
     private final ForgeDirection side;
 
-    public OKFluidSink(IFluidHandler sink, ForgeDirection side) {
+    public DMBFluidSink(IFluidHandler sink, ForgeDirection side) {
         this.sink = sink;
         this.side = side;
     }

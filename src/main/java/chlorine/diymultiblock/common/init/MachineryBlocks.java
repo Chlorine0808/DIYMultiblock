@@ -13,7 +13,7 @@ import chlorine.diymultiblock.common.block.BlockItemOutputPort;
 import chlorine.diymultiblock.common.block.BlockMachineCasing;
 import chlorine.diymultiblock.common.block.BlockMachineController;
 import chlorine.diymultiblock.common.block.BlockRedstoneOutputPort;
-import chlorine.diymultiblock.core.block.BlockOK;
+import chlorine.diymultiblock.core.block.BlockDMB;
 import chlorine.diymultiblock.core.block.IBlock;
 import chlorine.diymultiblock.util.Logger;
 
@@ -88,7 +88,7 @@ public enum MachineryBlocks {
         this.block = null;
     }
 
-    MachineryBlocks(BlockOK block) {
+    MachineryBlocks(BlockDMB block) {
         this.enabled = true;
         this.block = block;
     }
@@ -105,7 +105,7 @@ public enum MachineryBlocks {
         return block != null ? Item.getItemFromBlock(getBlock()) : null;
     }
 
-    public void setBlock(BlockOK block) {
+    public void setBlock(BlockDMB block) {
         this.block = block;
     }
 

@@ -27,7 +27,7 @@ import chlorine.diymultiblock.core.tileentity.AbstractTE;
 import chlorine.diymultiblock.core.tileentity.IOrientable;
 import chlorine.diymultiblock.integration.waila.IWailaBlockInfoProvider;
 
-public abstract class AbstractBlock<T extends AbstractTE> extends BlockOK
+public abstract class AbstractBlock<T extends AbstractTE> extends BlockDMB
     implements IWailaBlockInfoProvider, IOrientableBlock {
     // TODO: Change block meta to extendedFacing for all the tileentities
 

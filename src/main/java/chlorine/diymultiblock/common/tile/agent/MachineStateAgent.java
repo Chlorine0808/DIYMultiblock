@@ -27,7 +27,7 @@ import chlorine.diymultiblock.common.recipe.ProcessAgent;
 import chlorine.diymultiblock.common.tile.PortManager;
 import chlorine.diymultiblock.common.tile.essentia.AbstractEssentiaPortTE;
 import chlorine.diymultiblock.common.tile.vis.AbstractVisPortTE;
-import chlorine.diymultiblock.core.energy.IOKEnergySource;
+import chlorine.diymultiblock.core.energy.IDMBEnergySource;
 import chlorine.diymultiblock.core.gas.GasTankInfo;
 import chlorine.diymultiblock.core.gas.IGasHandler;
 import thaumcraft.api.aspects.Aspect;
@@ -86,12 +86,12 @@ public class MachineStateAgent implements IMachineState {
      */
     @Override
     public long getStoredEnergy() {
-        return sumPortProperty(IPortType.Type.ENERGY, IOKEnergySource.class, IOKEnergySource::getEnergyStored);
+        return sumPortProperty(IPortType.Type.ENERGY, IDMBEnergySource.class, IDMBEnergySource::getEnergyStored);
     }
 
     @Override
     public long getEnergyCapacity() {
-        return sumPortProperty(IPortType.Type.ENERGY, IOKEnergySource.class, IOKEnergySource::getMaxEnergyStored);
+        return sumPortProperty(IPortType.Type.ENERGY, IDMBEnergySource.class, IDMBEnergySource::getMaxEnergyStored);
     }
 
     @Override

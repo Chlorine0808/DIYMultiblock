@@ -26,10 +26,10 @@ import chlorine.diymultiblock.common.init.DIYMultiblockCreativeTab;
 import chlorine.diymultiblock.core.block.orientable.IOrientableBlock;
 import chlorine.diymultiblock.core.block.property.BlockPropertyProviderComponent;
 import chlorine.diymultiblock.core.block.property.IBlockPropertyProvider;
-import chlorine.diymultiblock.core.item.ItemBlockOK;
+import chlorine.diymultiblock.core.item.ItemBlockDMB;
 import chlorine.diymultiblock.core.tileentity.IOrientable;
+import chlorine.diymultiblock.core.tileentity.TileEntityDMB;
 import chlorine.diymultiblock.core.tileentity.TileEntityNBTStorage;
-import chlorine.diymultiblock.core.tileentity.TileEntityOK;
 import chlorine.diymultiblock.util.BlockPos;
 import chlorine.diymultiblock.util.InventoryHelpers;
 import chlorine.diymultiblock.util.Logger;
@@ -38,9 +38,9 @@ import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 import lombok.experimental.Delegate;
 
-public class BlockOK extends Block implements IBlockPropertyProvider, IBlock {
+public class BlockDMB extends Block implements IBlockPropertyProvider, IBlock {
 
-    protected final Class<? extends TileEntityOK> teClass;
+    protected final Class<? extends TileEntityDMB> teClass;
     protected final String name;
 
     @Delegate(types = IBlockPropertyProvider.class)
@@ -57,19 +57,19 @@ public class BlockOK extends Block implements IBlockPropertyProvider, IBlock {
 
     protected boolean rotatable = false;
 
-    protected BlockOK(String name) {
+    protected BlockDMB(String name) {
         this(name, null, Material.iron);
     }
 
-    public BlockOK(String name, Material material) {
+    public BlockDMB(String name, Material material) {
         this(name, null, material);
     }
 
-    protected BlockOK(String name, Class<? extends TileEntityOK> teClass) {
+    protected BlockDMB(String name, Class<? extends TileEntityDMB> teClass) {
         this(name, teClass, Material.iron);
     }
 
-    protected BlockOK(String name, @Nullable Class<? extends TileEntityOK> teClass, Material mat) {
+    protected BlockDMB(String name, @Nullable Class<? extends TileEntityDMB> teClass, Material mat) {
         super(mat);
         this.teClass = teClass;
         this.name = name;
@@ -127,7 +127,7 @@ public class BlockOK extends Block implements IBlockPropertyProvider, IBlock {
     }
 
     protected Class<? extends ItemBlock> getItemBlockClass() {
-        return ItemBlockOK.class;
+        return ItemBlockDMB.class;
     }
 
     protected void registerTileEntity() {
@@ -154,7 +154,7 @@ public class BlockOK extends Block implements IBlockPropertyProvider, IBlock {
     public TileEntity createTileEntity(World world, int metadata) {
         if (teClass != null) {
             try {
-                TileEntityOK tile = teClass.getDeclaredConstructor()
+                TileEntityDMB tile = teClass.getDeclaredConstructor()
                     .newInstance();
                 tile.onLoad();
                 tile.setRotatable(isRotatable());
@@ -167,7 +167,7 @@ public class BlockOK extends Block implements IBlockPropertyProvider, IBlock {
         return null;
     }
 
-    public BlockOK setTextureName(String texture) {
+    public BlockDMB setTextureName(String texture) {
         this.textureName = texture;
         return this;
     }
@@ -253,8 +253,8 @@ public class BlockOK extends Block implements IBlockPropertyProvider, IBlock {
 
     /**
      * Sets a block to air, but also plays the sound and particles and can spawn drops.
-     * This includes calls to {@link BlockOK#onPreBlockDestroyed(World, int x, int y, int z, EntityPlayer)}
-     * and {@link BlockOK#onPostBlockDestroyed(World, int x, int y, int z)}.
+     * This includes calls to {@link BlockDMB#onPreBlockDestroyed(World, int x, int y, int z, EntityPlayer)}
+     * and {@link BlockDMB#onPostBlockDestroyed(World, int x, int y, int z)}.
      *
      * @param world     The world.
      * @param x,        y, z The position.
@@ -308,7 +308,7 @@ public class BlockOK extends Block implements IBlockPropertyProvider, IBlock {
             }
         }
 
-        if (tile instanceof TileEntityOK teok && saveNBT) {
+        if (tile instanceof TileEntityDMB teok && saveNBT) {
             TileEntityNBTStorage.TAG = teok.getNBTTagCompound();
             TileEntityNBTStorage.TILE = teok;
             writeAdditionalInfo(tile, TileEntityNBTStorage.TAG);
@@ -360,7 +360,7 @@ public class BlockOK extends Block implements IBlockPropertyProvider, IBlock {
     @Override
     public void onBlockPlacedBy(World world, int x, int y, int z, EntityLivingBase entity, ItemStack stack) {
         if (entity != null) {
-            TileEntityOK tile = (TileEntityOK) world.getTileEntity(x, y, z);
+            TileEntityDMB tile = (TileEntityDMB) world.getTileEntity(x, y, z);
             if (tile != null && stack.getTagCompound() != null) {
                 stack.getTagCompound()
                     .setInteger("x", x);
@@ -371,8 +371,8 @@ public class BlockOK extends Block implements IBlockPropertyProvider, IBlock {
                 tile.readFromNBT(stack.getTagCompound());
             }
 
-            if (tile instanceof TileEntityOK.ITickingTile) {
-                ((TileEntityOK.ITickingTile) tile).update();
+            if (tile instanceof TileEntityDMB.ITickingTile) {
+                ((TileEntityDMB.ITickingTile) tile).update();
             }
         }
         super.onBlockPlacedBy(world, x, y, z, entity, stack);
@@ -415,7 +415,7 @@ public class BlockOK extends Block implements IBlockPropertyProvider, IBlock {
         return drops;
     }
 
-    protected ItemStack tileDataToItemStack(TileEntityOK tile, ItemStack itemStack) {
+    protected ItemStack tileDataToItemStack(TileEntityDMB tile, ItemStack itemStack) {
         if (isKeepNBTOnDrop()) {
             if (TileEntityNBTStorage.TAG != null) {
                 itemStack.setTagCompound(TileEntityNBTStorage.TAG);
@@ -442,7 +442,7 @@ public class BlockOK extends Block implements IBlockPropertyProvider, IBlock {
         @Nullable EntityPlayer player) {
         ItemStack itemStack = super.getPickBlock(target, world, x, y, z, player);
         TileEntity tile = world.getTileEntity(x, y, z);
-        if (tile instanceof TileEntityOK teok && isKeepNBTOnDrop()) {
+        if (tile instanceof TileEntityDMB teok && isKeepNBTOnDrop()) {
             itemStack.setTagCompound(teok.getNBTTagCompound());
         }
         return itemStack;

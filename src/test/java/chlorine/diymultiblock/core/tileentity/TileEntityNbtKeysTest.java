@@ -25,7 +25,7 @@ public class TileEntityNbtKeysTest {
 
     private static final String TILE = "chlorine.diymultiblock.common.tile.";
 
-    /** Keys every tile entity writes, from TileEntityOK and AbstractTE. Listed once, omitted per row. */
+    /** Keys every tile entity writes, from TileEntityDMB and AbstractTE. Listed once, omitted per row. */
     private static final List<String> COMMON = Arrays.asList(
         "assignedIndex:int",
         "forward:ForgeDirection",

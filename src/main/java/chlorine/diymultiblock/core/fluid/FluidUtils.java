@@ -7,10 +7,10 @@ import org.intellij.lang.annotations.MagicConstant;
 
 import com.gtnewhorizon.gtnhlib.capability.CapabilityProvider;
 
+import chlorine.diymultiblock.core.fluid.capability.DMBFluidSink;
+import chlorine.diymultiblock.core.fluid.capability.DMBFluidSource;
 import chlorine.diymultiblock.core.fluid.capability.FluidSink;
 import chlorine.diymultiblock.core.fluid.capability.FluidSource;
-import chlorine.diymultiblock.core.fluid.capability.OKFluidSink;
-import chlorine.diymultiblock.core.fluid.capability.OKFluidSource;
 
 public class FluidUtils {
 
@@ -43,7 +43,7 @@ public class FluidUtils {
         }
 
         if (obj instanceof IFluidHandler handler) {
-            FluidSource source = new OKFluidSource(handler, side);
+            FluidSource source = new DMBFluidSource(handler, side);
             if (source != null) {
                 return source;
             }
@@ -75,7 +75,7 @@ public class FluidUtils {
         }
 
         if (obj instanceof IFluidHandler handler) {
-            FluidSink source = new OKFluidSink(handler, side);
+            FluidSink source = new DMBFluidSink(handler, side);
             if (source != null) {
                 return source;
             }

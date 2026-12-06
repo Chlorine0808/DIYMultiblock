@@ -18,7 +18,7 @@ import com.gtnewhorizon.structurelib.alignment.constructable.ConstructableUtilit
 
 import chlorine.diymultiblock.api.structure.core.IStructureEntry;
 import chlorine.diymultiblock.common.tile.TEMachineController;
-import chlorine.diymultiblock.core.item.ItemOK;
+import chlorine.diymultiblock.core.item.ItemDMB;
 import chlorine.diymultiblock.structure.CustomStructureRegistry;
 import chlorine.diymultiblock.structure.StructureManager;
 import chlorine.diymultiblock.util.LangHelpers;
@@ -31,7 +31,7 @@ import cpw.mods.fml.relauncher.SideOnly;
  * Each registered CustomStructure generates a corresponding blueprint in the
  * creative tab.
  */
-public class ItemMachineBlueprint extends ItemOK {
+public class ItemMachineBlueprint extends ItemDMB {
 
     public static final String STRUCTURE_NBT_KEY = "customStructure";
 

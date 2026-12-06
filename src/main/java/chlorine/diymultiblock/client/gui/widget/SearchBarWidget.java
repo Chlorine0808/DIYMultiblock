@@ -1,6 +1,6 @@
 package chlorine.diymultiblock.client.gui.widget;
 
-import static chlorine.diymultiblock.client.gui.OKGuiTextures.VANILLA_SEARCH_BACKGROUND;
+import static chlorine.diymultiblock.client.gui.DMBGuiTextures.VANILLA_SEARCH_BACKGROUND;
 
 import com.cleanroommc.modularui.api.drawable.IDrawable;
 import com.cleanroommc.modularui.api.drawable.IKey;

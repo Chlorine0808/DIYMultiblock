@@ -6,10 +6,10 @@ import net.minecraftforge.common.util.ForgeDirection;
 import chlorine.diymultiblock.api.enums.EnumIO;
 import chlorine.diymultiblock.api.modular.IPortType;
 import chlorine.diymultiblock.common.tile.TEMachineController;
-import chlorine.diymultiblock.core.energy.IOKEnergyIO;
-import chlorine.diymultiblock.core.energy.IOKEnergySink;
-import chlorine.diymultiblock.core.energy.IOKEnergySource;
-import chlorine.diymultiblock.core.energy.IOKEnergyTile;
+import chlorine.diymultiblock.core.energy.IDMBEnergyIO;
+import chlorine.diymultiblock.core.energy.IDMBEnergySink;
+import chlorine.diymultiblock.core.energy.IDMBEnergySource;
+import chlorine.diymultiblock.core.energy.IDMBEnergyTile;
 import chlorine.diymultiblock.core.energy.capability.EnergyIntegrationRegistry;
 import chlorine.diymultiblock.core.energy.capability.IEnergyIntegrationDelegate;
 import cofh.api.energy.IEnergyConnection;
@@ -20,14 +20,14 @@ import cofh.api.energy.IEnergyReceiver;
 /**
  * External Energy Port Proxy.
  * Adapts an external energy tile to be used as a modular port.
- * Supports IOKEnergy, CoFH RF API, and EnderIO (lazy-loaded).
+ * Supports IDMBEnergy, CoFH RF API, and EnderIO (lazy-loaded).
  *
  * Design Pattern: Adapter Pattern
- * - Implements IOKEnergyIO (which combines IOKEnergySink and IOKEnergySource)
+ * - Implements IDMBEnergyIO (which combines IDMBEnergySink and IDMBEnergySource)
  * - Uses AbstractExternalProxy for common proxy functionality
  * - Lazy-loads EnderIO integration only when the mod is present
  */
-public class ExternalEnergyProxy extends AbstractExternalProxy implements IOKEnergyIO {
+public class ExternalEnergyProxy extends AbstractExternalProxy implements IDMBEnergyIO {
 
     public ExternalEnergyProxy(TEMachineController controller, ChunkCoordinates targetPosition, EnumIO ioMode) {
         super(controller, targetPosition, ioMode);
@@ -38,12 +38,12 @@ public class ExternalEnergyProxy extends AbstractExternalProxy implements IOKEne
         return IPortType.Type.ENERGY;
     }
 
-    // ========== IOKEnergyTile Implementation (Base) ==========
+    // ========== IDMBEnergyTile Implementation (Base) ==========
     @Override
     public int getEnergyStored() {
-        // Try IOKEnergy first
-        Integer okStored = delegate(IOKEnergyTile.class, IOKEnergyTile::getEnergyStored, null, true);
-        if (okStored != null) return okStored;
+        // Try IDMBEnergy first
+        Integer dmbStored = delegate(IDMBEnergyTile.class, IDMBEnergyTile::getEnergyStored, null, true);
+        if (dmbStored != null) return dmbStored;
 
         // Try registered energy integration delegates (EnderIO, etc.)
         Object te = getTargetTileEntity();
@@ -67,9 +67,9 @@ public class ExternalEnergyProxy extends AbstractExternalProxy implements IOKEne
 
     @Override
     public int getMaxEnergyStored() {
-        // Try IOKEnergy first
-        Integer okMax = delegate(IOKEnergyTile.class, IOKEnergyTile::getMaxEnergyStored, null, true);
-        if (okMax != null) return okMax;
+        // Try IDMBEnergy first
+        Integer dmbMax = delegate(IDMBEnergyTile.class, IDMBEnergyTile::getMaxEnergyStored, null, true);
+        if (dmbMax != null) return dmbMax;
 
         // Try registered energy integration delegates (EnderIO, etc.)
         Object te = getTargetTileEntity();
@@ -93,33 +93,33 @@ public class ExternalEnergyProxy extends AbstractExternalProxy implements IOKEne
 
     @Override
     public void setEnergyStored(int stored) {
-        delegateVoid(IOKEnergyTile.class, tile -> tile.setEnergyStored(stored), true);
+        delegateVoid(IDMBEnergyTile.class, tile -> tile.setEnergyStored(stored), true);
     }
 
     @Override
     public int getEnergyTransfer() {
-        return delegate(IOKEnergyTile.class, IOKEnergyTile::getEnergyTransfer, 0, true);
+        return delegate(IDMBEnergyTile.class, IDMBEnergyTile::getEnergyTransfer, 0, true);
     }
 
     @Override
     public boolean canConnectEnergy(ForgeDirection side) {
-        Boolean okConnect = delegate(IOKEnergyTile.class, tile -> tile.canConnectEnergy(side), null, true);
-        if (okConnect != null) return okConnect;
+        Boolean dmbConnect = delegate(IDMBEnergyTile.class, tile -> tile.canConnectEnergy(side), null, true);
+        if (dmbConnect != null) return dmbConnect;
 
         return delegate(IEnergyConnection.class, h -> h.canConnectEnergy(side), false, true);
     }
 
-    // ========== IOKEnergySink Implementation (Receive) ==========
+    // ========== IDMBEnergySink Implementation (Receive) ==========
 
     @Override
     public int receiveEnergy(ForgeDirection side, int amount, boolean simulate) {
-        // Try IOKEnergySink first
-        Integer okReceived = delegate(
-            IOKEnergySink.class,
+        // Try IDMBEnergySink first
+        Integer dmbReceived = delegate(
+            IDMBEnergySink.class,
             sink -> sink.receiveEnergy(side, amount, simulate),
             null,
             true);
-        if (okReceived != null) return okReceived;
+        if (dmbReceived != null) return dmbReceived;
 
         // Try registered energy integration delegates (EnderIO, etc.)
         Object te = getTargetTileEntity();
@@ -139,17 +139,17 @@ public class ExternalEnergyProxy extends AbstractExternalProxy implements IOKEne
         return 0;
     }
 
-    // ========== IOKEnergySource Implementation (Extract) ==========
+    // ========== IDMBEnergySource Implementation (Extract) ==========
 
     @Override
     public int extractEnergy(ForgeDirection side, int amount, boolean simulate) {
-        // Try IOKEnergySource first
-        Integer okExtracted = delegate(
-            IOKEnergySource.class,
+        // Try IDMBEnergySource first
+        Integer dmbExtracted = delegate(
+            IDMBEnergySource.class,
             source -> source.extractEnergy(side, amount, simulate),
             null,
             true);
-        if (okExtracted != null) return okExtracted;
+        if (dmbExtracted != null) return dmbExtracted;
 
         // Try registered energy integration delegates (EnderIO, etc.)
         Object te = getTargetTileEntity();

@@ -5,7 +5,7 @@ import com.cleanroommc.modularui.utils.Alignment;
 import com.cleanroommc.modularui.utils.Color;
 import com.cleanroommc.modularui.utils.GlStateManager;
 
-public class OKGuiDraw {
+public class DMBGuiDraw {
 
     private static final TextRenderer textRenderer = new TextRenderer();
 

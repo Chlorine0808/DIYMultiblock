@@ -23,7 +23,7 @@ import chlorine.diymultiblock.core.persist.nbt.NBTProviderComponent;
 import chlorine.diymultiblock.util.BlockPos;
 import lombok.experimental.Delegate;
 
-public abstract class TileEntityOK extends TileEntity implements ITile, INBTProvider, CapabilityProvider, IOrientable {
+public abstract class TileEntityDMB extends TileEntity implements ITile, INBTProvider, CapabilityProvider, IOrientable {
 
     @Delegate
     private final INBTProvider nbtProvider = new NBTProviderComponent(this);
@@ -42,7 +42,7 @@ public abstract class TileEntityOK extends TileEntity implements ITile, INBTProv
     private BlockPos cachedPos;
     private final int randomOffset = (int) (Math.random() * 20);
 
-    public TileEntityOK() {
+    public TileEntityDMB() {
         this.ticking = this instanceof ITickingTile;
     }
 
@@ -120,7 +120,7 @@ public abstract class TileEntityOK extends TileEntity implements ITile, INBTProv
     }
 
     /**
-     * Override this method instead of {@link TileEntityOK#updateEntity()}.
+     * Override this method instead of {@link TileEntityDMB#updateEntity()}.
      * This method is called each tick.
      */
     protected void doUpdate() {}
@@ -185,7 +185,7 @@ public abstract class TileEntityOK extends TileEntity implements ITile, INBTProv
      * Get the NBT tag for this tile entity.
      *
      * @return The NBT tag that is created with the
-     *         {@link TileEntityOK#writeToNBT(net.minecraft.nbt.NBTTagCompound)} method.
+     *         {@link TileEntityDMB#writeToNBT(net.minecraft.nbt.NBTTagCompound)} method.
      */
     public NBTTagCompound getNBTTagCompound() {
         NBTTagCompound tag = new NBTTagCompound();
@@ -277,9 +277,9 @@ public abstract class TileEntityOK extends TileEntity implements ITile, INBTProv
 
     public static class TickingTileComponent implements ITickingTile {
 
-        private final TileEntityOK tile;
+        private final TileEntityDMB tile;
 
-        public TickingTileComponent(TileEntityOK tile) {
+        public TickingTileComponent(TileEntityDMB tile) {
             this.tile = tile;
         }
 

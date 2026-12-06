@@ -33,14 +33,14 @@ import chlorine.diymultiblock.api.enums.RedstoneMode;
 import chlorine.diymultiblock.api.modular.IPortType;
 import chlorine.diymultiblock.api.modular.IVisitablePort;
 import chlorine.diymultiblock.api.recipe.visitor.IRecipeVisitor;
-import chlorine.diymultiblock.client.gui.OKGuiTextures;
+import chlorine.diymultiblock.client.gui.DMBGuiTextures;
 import chlorine.diymultiblock.client.gui.widget.CyclicVariantButtonWidget;
 import chlorine.diymultiblock.client.gui.widget.RedstoneModeWidget;
 import chlorine.diymultiblock.client.gui.widget.TileWidget;
 import chlorine.diymultiblock.client.gui.widget.ToggleWidget;
 import chlorine.diymultiblock.config.MachineryConfig;
 import chlorine.diymultiblock.core.energy.EnergyStorage;
-import chlorine.diymultiblock.core.energy.IOKEnergyIO;
+import chlorine.diymultiblock.core.energy.IDMBEnergyIO;
 import chlorine.diymultiblock.core.persist.nbt.NBTPersist;
 import chlorine.diymultiblock.core.tileentity.AbstractTE;
 import chlorine.diymultiblock.util.LangHelpers;
@@ -61,7 +61,7 @@ import lombok.Setter;
 @Optional.InterfaceList({ @Optional.Interface(iface = "ic2.api.energy.tile.IEnergySink", modid = "IC2"),
     @Optional.Interface(iface = "ic2.api.energy.tile.IEnergySource", modid = "IC2") })
 public abstract class AbstractEnergyIOPortTE extends AbstractTE
-    implements IOKEnergyIO, IEnergySink, IEnergySource, IVisitablePort, IGuiHolder<PosGuiData> {
+    implements IDMBEnergyIO, IEnergySink, IEnergySource, IVisitablePort, IGuiHolder<PosGuiData> {
 
     @NBTPersist
     protected EnergyStorage energyStorage;
@@ -424,7 +424,7 @@ public abstract class AbstractEnergyIOPortTE extends AbstractTE
                     .excludeAreaInRecipeViewer());
 
         panel.child(
-            new ProgressWidget().texture(OKGuiTextures.ENERGY_BAR, 64)
+            new ProgressWidget().texture(DMBGuiTextures.ENERGY_BAR, 64)
                 .size(16, 64)
                 .value(new DoubleSyncValue(() -> (double) this.getEnergyStored() / this.getMaxEnergyStored()))
                 .tooltipAutoUpdate(true)

@@ -36,7 +36,7 @@ import mcp.mobius.waila.api.IWailaDataAccessor;
  * <li>Interaction with ItemStacks for saving/loading</li>
  * </ul>
  */
-public abstract class AbstractTE extends TileEntityOK implements TileEntityOK.ITickingTile, IWailaTileInfoProvider {
+public abstract class AbstractTE extends TileEntityDMB implements TileEntityDMB.ITickingTile, IWailaTileInfoProvider {
 
     @Delegate
     protected final ITickingTile tickingTileComponent = new TickingTileComponent(this);

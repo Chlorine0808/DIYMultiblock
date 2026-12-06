@@ -6,11 +6,11 @@ import net.minecraftforge.fluids.FluidStack;
 /**
  * Custom Fluid implementation that supports colors from EnumFluidMaterial.
  */
-public class FluidOK extends Fluid {
+public class FluidDMB extends Fluid {
 
     private final EnumFluidMaterial material;
 
-    public FluidOK(EnumFluidMaterial material) {
+    public FluidDMB(EnumFluidMaterial material) {
         super(material.getName());
         this.material = material;
     }

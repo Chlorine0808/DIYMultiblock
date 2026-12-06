@@ -11,7 +11,7 @@ import com.cleanroommc.modularui.screen.viewport.ModularGuiContext;
 import com.cleanroommc.modularui.theme.WidgetThemeEntry;
 import com.cleanroommc.modularui.widgets.ButtonWidget;
 
-import chlorine.diymultiblock.client.gui.OKGuiTextures;
+import chlorine.diymultiblock.client.gui.DMBGuiTextures;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -30,8 +30,8 @@ public class CyclicVariantButtonWidget extends ButtonWidget<CyclicVariantButtonW
 
     private boolean hasCustomTexture = false;
 
-    private IDrawable notHoveredTexture = OKGuiTextures.STANDARD_BUTTON;
-    private IDrawable hoveredTexture = OKGuiTextures.STANDARD_BUTTON_HOVERED;
+    private IDrawable notHoveredTexture = DMBGuiTextures.STANDARD_BUTTON;
+    private IDrawable hoveredTexture = DMBGuiTextures.STANDARD_BUTTON_HOVERED;
 
     private final List<IntConsumer> mousePressedUpdaters = new ArrayList<>();
 
