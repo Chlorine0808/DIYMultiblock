@@ -281,6 +281,12 @@ command.diymultiblock.reload_start=[DIY Multiblock!] Reloading structures and re
 command.diymultiblock.reload_disabled=[DIY Multiblock!] The machinery module is disabled.
 command.diymultiblock.reload_failed=[DIY Multiblock!] Reload failed: %s
 command.diymultiblock.reload_done=[DIY Multiblock!] Reload completed.
+command.diymultiblock.reload_part.structures=Structures
+command.diymultiblock.reload_part.tiers=Tier config
+command.diymultiblock.reload_part.patterns=Structure IO patterns
+command.diymultiblock.reload_part.recipes=Recipes
+command.diymultiblock.reload_part_done=  [DIY Multiblock!] %s reloaded
+command.diymultiblock.reload_part_failed=  [DIY Multiblock!] %s failed: %s
 command.diymultiblock.list_empty=[DIY Multiblock!] No custom structures are registered.
 command.diymultiblock.list_header=[DIY Multiblock!] Custom structures (%s):
 

@@ -279,6 +279,12 @@ command.diymultiblock.reload_start=[DIY Multiblock!] 構造とレシピを読み
 command.diymultiblock.reload_disabled=[DIY Multiblock!] 機械モジュールが無効です。
 command.diymultiblock.reload_failed=[DIY Multiblock!] 読み直しに失敗しました: %s
 command.diymultiblock.reload_done=[DIY Multiblock!] 読み直しが終わりました。
+command.diymultiblock.reload_part.structures=構造
+command.diymultiblock.reload_part.tiers=Tier の設定
+command.diymultiblock.reload_part.patterns=構造の入出力パターン
+command.diymultiblock.reload_part.recipes=レシピ
+command.diymultiblock.reload_part_done=  [DIY Multiblock!] %sを読み直しました
+command.diymultiblock.reload_part_failed=  [DIY Multiblock!] %sの読み直しに失敗しました: %s
 command.diymultiblock.list_empty=[DIY Multiblock!] 登録された構造はありません。
 command.diymultiblock.list_header=[DIY Multiblock!] 登録された構造（%s 件）:
 

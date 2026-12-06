@@ -35,6 +35,7 @@ import chlorine.diymultiblock.structure.BlockResolver;
 import chlorine.diymultiblock.structure.CustomStructureRegistry;
 import chlorine.diymultiblock.structure.StructureManager;
 import chlorine.diymultiblock.structure.pattern.StructurePatternLoader;
+import chlorine.diymultiblock.util.LangHelpers;
 import cpw.mods.fml.common.event.FMLInitializationEvent;
 import cpw.mods.fml.common.event.FMLPostInitializationEvent;
 import cpw.mods.fml.common.event.FMLPreInitializationEvent;
@@ -136,53 +137,48 @@ public class MachineryModule {
     }
 
     public void reload(ICommandSender sender) throws Exception {
-        boolean hasErrors = false;
         LegacyIds.resetWarnings();
 
-        try {
-            StructureManager.getInstance()
-                .reload();
-            sender.addChatMessage(new ChatComponentText(EnumChatFormatting.GREEN + "  [Modular] Structures reloaded"));
-        } catch (Exception e) {
-            sender.addChatMessage(
-                new ChatComponentText(EnumChatFormatting.RED + "  [Modular] Structures failed: " + e.getMessage()));
-            hasErrors = true;
-        }
-
-        try {
-            TierConfigLoader.INSTANCE.reload();
-            sender.addChatMessage(new ChatComponentText(EnumChatFormatting.GREEN + "  [Modular] Tier config reloaded"));
-        } catch (Exception e) {
-            sender.addChatMessage(
-                new ChatComponentText(EnumChatFormatting.RED + "  [Modular] Tier config failed: " + e.getMessage()));
-            hasErrors = true;
-        }
-
-        try {
-            StructurePatternLoader.getInstance()
-                .loadAll(configDir);
-            sender.addChatMessage(
-                new ChatComponentText(EnumChatFormatting.GREEN + "  [Modular] Structure IO patterns reloaded"));
-        } catch (Exception e) {
-            sender.addChatMessage(
-                new ChatComponentText(
-                    EnumChatFormatting.RED + "  [Modular] Structure IO patterns failed: " + e.getMessage()));
-            hasErrors = true;
-        }
-
+        reloadStep(
+            sender,
+            LangHelpers.localize("command.diymultiblock.reload_part.structures"),
+            StructureManager.getInstance()::reload);
+        reloadStep(
+            sender,
+            LangHelpers.localize("command.diymultiblock.reload_part.tiers"),
+            TierConfigLoader.INSTANCE::reload);
+        reloadStep(
+            sender,
+            LangHelpers.localize("command.diymultiblock.reload_part.patterns"),
+            () -> StructurePatternLoader.getInstance()
+                .loadAll(configDir));
         // After the patterns, for the reason postInit loads them in that order.
-        try {
+        reloadStep(sender, LangHelpers.localize("command.diymultiblock.reload_part.recipes"), () -> {
             RecipeLoader.getInstance()
                 .reload(configDir);
-            sender.addChatMessage(new ChatComponentText(EnumChatFormatting.GREEN + "  [Modular] Recipes reloaded"));
             PacketHandler.sendToAll(new PacketReloadNEI());
-        } catch (Exception e) {
-            sender.addChatMessage(
-                new ChatComponentText(EnumChatFormatting.RED + "  [Modular] Recipes failed: " + e.getMessage()));
-            hasErrors = true;
-        }
+        });
 
         // Each loader wrote errors.txt beside its JSON; a step that threw has already said so above.
         LoadErrorReport.toChat(sender);
+    }
+
+    private interface ReloadStep {
+
+        void run() throws Exception;
+    }
+
+    private static void reloadStep(ICommandSender sender, String name, ReloadStep step) {
+        try {
+            step.run();
+            sender.addChatMessage(
+                new ChatComponentText(
+                    EnumChatFormatting.GREEN + LangHelpers.localize("command.diymultiblock.reload_part_done", name)));
+        } catch (Exception e) {
+            sender.addChatMessage(
+                new ChatComponentText(
+                    EnumChatFormatting.RED
+                        + LangHelpers.localize("command.diymultiblock.reload_part_failed", name, e.getMessage())));
+        }
     }
 }
