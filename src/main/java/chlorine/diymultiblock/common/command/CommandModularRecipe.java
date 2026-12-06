@@ -17,7 +17,6 @@ import net.minecraftforge.oredict.OreDictionary;
 
 import com.mojang.brigadier.Command;
 import com.mojang.brigadier.arguments.BoolArgumentType;
-import com.mojang.brigadier.arguments.DoubleArgumentType;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.ArgumentBuilder;
@@ -118,14 +117,15 @@ public class CommandModularRecipe extends ModCommand {
             "chance",
             checked,
             intArg("number").then(
-                RequiredArgumentBuilder.<ICommandSender, Double>argument("chance", DoubleArgumentType.doubleArg(0, 1))
+                // Greedy so that "25%" gets through: a bare word cannot hold the percent sign.
+                RequiredArgumentBuilder.<ICommandSender, String>argument("chance", StringArgumentType.greedyString())
                     .executes(
                         ctx -> edit(
                             ctx,
                             checked,
                             draft -> draft.setChance(
                                 IntegerArgumentType.getInteger(ctx, "number"),
-                                DoubleArgumentType.getDouble(ctx, "chance"))))));
+                                ChanceText.parse(StringArgumentType.getString(ctx, "chance")))))));
     }
 
     private LiteralArgumentBuilder<ICommandSender> catalystNode(boolean checked) {
@@ -299,7 +299,7 @@ public class CommandModularRecipe extends ModCommand {
         usage(sender, prefix + "remove <number>", LangHelpers.localize("command.diymultiblock.recipe_help_remove"));
         usage(
             sender,
-            prefix + "chance <number> <0-1>",
+            prefix + "chance <number> <chance>",
             LangHelpers.localize("command.diymultiblock.recipe_help_chance"));
         usage(sender, prefix + "catalyst <number>", LangHelpers.localize("command.diymultiblock.recipe_help_catalyst"));
         usage(sender, prefix + "ore <number> [name]", LangHelpers.localize("command.diymultiblock.recipe_help_ore"));

@@ -28,7 +28,7 @@ All commands live under `/diymultiblock recipe` and need permission level 2.
 | `show` | Prints the draft. Each entry has buttons for the edits below |
 | `amount <number> <amount>` | Sets the amount of entry `<number>` (items: count, fluids: mB) |
 | `remove <number>` | Removes entry `<number>` |
-| `chance <number> <chance>` | Gives output `<number>` a chance from 0 to 1 (`0.25` is 25%). `1` makes it certain again. Outputs only |
+| `chance <number> <chance>` | Gives output `<number>` a chance: `0.25`, `25` and `25%` all mean 25% (a number above 1 is read as a percentage). `1` or `100` makes it certain again. Outputs only |
 | `catalyst <number>` | Makes input `<number>` a catalyst (`"consume": false`): it must be present but is not used up. Run it again to undo. Inputs only |
 | `ore <number> [name]` | Replaces item input `<number>` with an ore dictionary name. Without a name, goes back to the captured item |
 | `nbt <number> <exact\|ignore\|none>` | Sets how item `<number>` matches NBT. `none` is for inputs only |
