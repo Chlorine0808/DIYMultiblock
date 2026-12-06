@@ -16,7 +16,7 @@
 |---|---|
 | `items.json` | `id`，`meta`，`name`，`mod`．クリエイティブタブの種類ごとに 1 件 |
 | `blocks.json` | `id`，`metas`（配列），`name`，`mod` |
-| `fluids.json` | `name`，`displayName`，`mod`（流体にブロックがあるとき），`temperature`，`gaseous` |
+| `fluids.json` | `name`，`displayName`，`mod`（登録した mod），`temperature`，`gaseous` |
 | `oredict.json` | `name`，`entries`（`modid:name:meta` の配列．任意の meta は `*`） |
 | `biomes.json` | `name`，`id`，`temperature`，`rainfall`，`types`（BiomeDictionary のタグ） |
 | `dimensions.json` | `id`，`name`，`provider`（プロバイダを作れないとき `name` は null） |

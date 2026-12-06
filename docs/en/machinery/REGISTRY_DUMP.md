@@ -16,7 +16,7 @@ The mod writes the game's registries to JSON files so the browser editor can com
 |---|---|
 | `items.json` | `id`, `meta`, `name`, `mod`. One entry per creative-tab variant |
 | `blocks.json` | `id`, `metas` (list), `name`, `mod` |
-| `fluids.json` | `name`, `displayName`, `mod` (when the fluid has a block), `temperature`, `gaseous` |
+| `fluids.json` | `name`, `displayName`, `mod` (the mod that registered it), `temperature`, `gaseous` |
 | `oredict.json` | `name`, `entries` (list of `modid:name:meta`, `*` for any meta) |
 | `biomes.json` | `name`, `id`, `temperature`, `rainfall`, `types` (BiomeDictionary tags) |
 | `dimensions.json` | `id`, `name`, `provider` (`name` is null when the provider cannot be built) |

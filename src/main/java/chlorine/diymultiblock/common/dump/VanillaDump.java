@@ -36,15 +36,27 @@ final class VanillaDump {
                 JsonObject row = new JsonObject();
                 row.addProperty("name", name);
                 row.addProperty("displayName", fluid.getLocalizedName(new FluidStack(fluid, 1)));
-                Block block = fluid.getBlock();
-                String blockId = block == null ? null : Block.blockRegistry.getNameForObject(block);
-                if (blockId != null) row.addProperty("mod", DumpFormat.modOf(blockId));
+                String owner = registeringName(fluid);
+                if (owner == null) {
+                    Block block = fluid.getBlock();
+                    owner = block == null ? null : Block.blockRegistry.getNameForObject(block);
+                }
+                if (owner != null) row.addProperty("mod", DumpFormat.modOf(owner));
                 row.addProperty("temperature", fluid.getTemperature());
                 row.addProperty("gaseous", fluid.isGaseous());
                 return row;
             });
         }
         return out;
+    }
+
+    /** "modid:name" under the mod that registered the fluid; null when Forge lost track of it. */
+    private static String registeringName(Fluid fluid) {
+        try {
+            return FluidRegistry.getDefaultFluidName(fluid);
+        } catch (IllegalStateException e) {
+            return null;
+        }
     }
 
     static DumpCollector oredict(DumpCollector out) {
