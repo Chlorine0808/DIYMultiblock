@@ -12,6 +12,7 @@ import com.mojang.brigadier.context.CommandContext;
 import chlorine.diymultiblock.api.structure.core.IStructureEntry;
 import chlorine.diymultiblock.structure.CustomStructureRegistry;
 import chlorine.diymultiblock.structure.StructureManager;
+import chlorine.diymultiblock.util.LangHelpers;
 
 public class CommandModularList extends ModCommand {
 
@@ -34,12 +35,14 @@ public class CommandModularList extends ModCommand {
 
         if (names.isEmpty()) {
             sender.addChatMessage(
-                new ChatComponentText(EnumChatFormatting.YELLOW + "[Modular] No custom structures registered"));
+                new ChatComponentText(
+                    EnumChatFormatting.YELLOW + LangHelpers.localize("command.diymultiblock.list_empty")));
             return Command.SINGLE_SUCCESS;
         }
 
         sender.addChatMessage(
-            new ChatComponentText(EnumChatFormatting.GREEN + "[Modular] Custom Structures (" + names.size() + "):"));
+            new ChatComponentText(
+                EnumChatFormatting.GREEN + LangHelpers.localize("command.diymultiblock.list_header", names.size())));
 
         for (String name : names) {
             IStructureEntry entry = StructureManager.getInstance()

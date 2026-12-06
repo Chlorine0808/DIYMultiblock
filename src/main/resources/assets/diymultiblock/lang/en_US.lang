@@ -270,6 +270,13 @@ command.diymultiblock.scan_failed=Scan failed: %s
 command.diymultiblock.hand_player_only=This command must be run by a player.
 command.diymultiblock.hand_empty=Hold an item to inspect it.
 command.diymultiblock.hand_no_nbt=No NBT.
+command.diymultiblock.root_hint=Use a subcommand: press Tab after %s to see them.
+command.diymultiblock.reload_start=[DIY Multiblock!] Reloading structures and recipes...
+command.diymultiblock.reload_disabled=[DIY Multiblock!] The machinery module is disabled.
+command.diymultiblock.reload_failed=[DIY Multiblock!] Reload failed: %s
+command.diymultiblock.reload_done=[DIY Multiblock!] Reload completed.
+command.diymultiblock.list_empty=[DIY Multiblock!] No custom structures are registered.
+command.diymultiblock.list_header=[DIY Multiblock!] Custom structures (%s):
 
 # --- Machine GUI status and controls ---
 gui.status.idle=Idle

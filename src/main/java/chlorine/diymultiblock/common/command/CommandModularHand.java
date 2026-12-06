@@ -10,6 +10,7 @@ import net.minecraft.util.EnumChatFormatting;
 import com.mojang.brigadier.Command;
 import com.mojang.brigadier.context.CommandContext;
 
+import chlorine.diymultiblock.Reference;
 import chlorine.diymultiblock.util.LangHelpers;
 
 /**
@@ -46,7 +47,9 @@ public class CommandModularHand extends ModCommand {
         String name = Item.itemRegistry.getNameForObject(held.getItem());
         sender.addChatMessage(
             new ChatComponentText(
-                EnumChatFormatting.GREEN + "[Modular] "
+                EnumChatFormatting.GREEN + "["
+                    + Reference.MOD_NAME
+                    + "] "
                     + HeldItemDescription.itemLine(name, held.getItemDamage(), held.stackSize)));
 
         String nbt = HeldItemDescription.nbtLine(held.getTagCompound());

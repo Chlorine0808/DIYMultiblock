@@ -36,7 +36,7 @@ public class ModCommand implements Command<ICommandSender> {
                 + Reference.MOD_NAME
                 + "] "
                 + EnumChatFormatting.RESET
-                + "Use subcommands to continue.");
+                + LangHelpers.localize("command.diymultiblock.root_hint", root(context)));
         return Command.SINGLE_SUCCESS;
     }
 

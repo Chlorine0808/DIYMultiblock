@@ -268,6 +268,13 @@ command.diymultiblock.scan_failed=スキャン失敗: %s
 command.diymultiblock.hand_player_only=このコマンドはプレイヤーが実行してください。
 command.diymultiblock.hand_empty=調べるアイテムを手に持ってください。
 command.diymultiblock.hand_no_nbt=NBT はありません。
+command.diymultiblock.root_hint=下位コマンドを付けてください。%s の後で Tab を押すと一覧が出ます。
+command.diymultiblock.reload_start=[DIY Multiblock!] 構造とレシピを読み直しています...
+command.diymultiblock.reload_disabled=[DIY Multiblock!] 機械モジュールが無効です。
+command.diymultiblock.reload_failed=[DIY Multiblock!] 読み直しに失敗しました: %s
+command.diymultiblock.reload_done=[DIY Multiblock!] 読み直しが終わりました。
+command.diymultiblock.list_empty=[DIY Multiblock!] 登録された構造はありません。
+command.diymultiblock.list_header=[DIY Multiblock!] 登録された構造（%s 件）:
 
 # --- Machine GUI status and controls ---
 gui.status.idle=待機中

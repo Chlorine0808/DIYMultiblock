@@ -9,6 +9,7 @@ import com.mojang.brigadier.context.CommandContext;
 
 import chlorine.diymultiblock.DIYMultiblock;
 import chlorine.diymultiblock.MachineryModule;
+import chlorine.diymultiblock.util.LangHelpers;
 
 public class CommandModularReload extends ModCommand {
 
@@ -27,11 +28,14 @@ public class CommandModularReload extends ModCommand {
     public int run(CommandContext<ICommandSender> context) {
         ICommandSender sender = context.getSource();
         sender.addChatMessage(
-            new ChatComponentText(EnumChatFormatting.YELLOW + "[DIY Multiblock!] Reloading modular..."));
+            new ChatComponentText(
+                EnumChatFormatting.YELLOW + LangHelpers.localize("command.diymultiblock.reload_start")));
 
         MachineryModule machineryModule = DIYMultiblock.machinery;
         if (machineryModule == null) {
-            sender.addChatMessage(new ChatComponentText(EnumChatFormatting.RED + "[Modular] Module is disabled."));
+            sender.addChatMessage(
+                new ChatComponentText(
+                    EnumChatFormatting.RED + LangHelpers.localize("command.diymultiblock.reload_disabled")));
             return Command.SINGLE_SUCCESS;
         }
 
@@ -39,13 +43,16 @@ public class CommandModularReload extends ModCommand {
             machineryModule.reload(sender);
         } catch (Exception e) {
             sender.addChatMessage(
-                new ChatComponentText(EnumChatFormatting.RED + "[Modular] Reload failed: " + e.getMessage()));
+                new ChatComponentText(
+                    EnumChatFormatting.RED
+                        + LangHelpers.localize("command.diymultiblock.reload_failed", e.getMessage())));
             return Command.SINGLE_SUCCESS;
         }
 
         if (LoadErrorReport.total() == 0) {
             sender.addChatMessage(
-                new ChatComponentText(EnumChatFormatting.GREEN + "[DIY Multiblock!] Modular reload completed!"));
+                new ChatComponentText(
+                    EnumChatFormatting.GREEN + LangHelpers.localize("command.diymultiblock.reload_done")));
         }
         return Command.SINGLE_SUCCESS;
     }
