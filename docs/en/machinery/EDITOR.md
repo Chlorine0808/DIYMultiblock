@@ -75,3 +75,14 @@ For an assignment, it shows the variable's value after the assignment.
 - You can copy and paste a layer and flip it across or back to front. With "all layers" ticked, a flip applies to every layer.
 - Dragging the 3D view sideways turns it by 90°. Clicking a block paints that position with the current colour.
 - Rows of inputs and outputs, conditions, decorators, periodic, redstone outputs and add-on structures, and recipes in the list on the left, can be reordered by dragging the ⠿ at their left.
+
+## Search across files
+
+The "Find" tab on the right (Ctrl+Shift+F) searches every field of every file. You can search for an ID, a variable name or part of an expression. Keys such as the variable names in `variables` are searched too.
+With "Whole field" ticked, only fields whose whole content matches are listed. Clicking a result opens that structure or recipe and moves to the field.
+
+## Biome scatter
+
+When a condition is set to "Biome", "Pick by temperature × humidity" appears next to the name and tag fields. It plots the registry's biomes by temperature (across) and humidity (up).
+Drag a box to put its range into `minTemp`, `maxTemp`, `minHumid` and `maxHumid`. The names of the biomes in the range appear under the plot.
+The temperature the game checks drops with height, so for a machine placed high up it is a little lower than the plot shows.
