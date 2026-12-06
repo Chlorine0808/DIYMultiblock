@@ -48,13 +48,16 @@ public class ItemFluidCanister extends ItemDMB implements IFluidContainerItem, I
 
     private static final Map<String, Integer> fluidColorMap = new HashMap<>();
 
+    /** How many empty canisters share a slot; a filled one stands alone. */
+    public static final int EMPTY_STACK_SIZE = 16;
+
     public static void registerFluidColor(String fluidName, int color) {
         fluidColorMap.put(fluidName.toLowerCase(), color);
     }
 
     public ItemFluidCanister() {
         super("fluid_canister");
-        setMaxStackSize(1);
+        setMaxStackSize(EMPTY_STACK_SIZE);
         setHasSubtypes(true);
     }
 
@@ -94,6 +97,41 @@ public class ItemFluidCanister extends ItemDMB implements IFluidContainerItem, I
     }
 
     @Override
+    public int getItemStackLimit(ItemStack stack) {
+        return isEmpty(stack) ? EMPTY_STACK_SIZE : 1;
+    }
+
+    static boolean isEmpty(ItemStack stack) {
+        return stack.stackTagCompound == null || !stack.stackTagCompound.hasKey("Fluid");
+    }
+
+    /** Splits one canister off a stack; the stack keeps the rest. */
+    static ItemStack takeOne(ItemStack stack) {
+        ItemStack one = stack.copy();
+        one.stackSize = 1;
+        stack.stackSize--;
+        return one;
+    }
+
+    /**
+     * Fills or drains one canister of the held stack. With more than one held, the changed canister
+     * goes to the inventory (or is dropped) and the rest stay in hand.
+     *
+     * @return what the hand holds afterwards
+     */
+    private static ItemStack changeOne(ItemStack held, EntityPlayer player,
+        java.util.function.Consumer<ItemStack> change) {
+        if (held.stackSize <= 1) {
+            change.accept(held);
+            return held;
+        }
+        ItemStack one = takeOne(held);
+        change.accept(one);
+        if (!player.inventory.addItemStackToInventory(one)) player.dropPlayerItemWithRandomChoice(one, false);
+        return held;
+    }
+
+    @Override
     public ItemStack onItemRightClick(ItemStack stack, World world, EntityPlayer player) {
         // Bucket-like behavior
         MovingObjectPosition mop = this.getMovingObjectPositionFromPlayer(world, player, true);
@@ -127,9 +165,9 @@ public class ItemFluidCanister extends ItemDMB implements IFluidContainerItem, I
 
             if (isSource) {
                 FluidStack pickedUp = new FluidStack(fluid, 1000);
-                if (fill(stack, pickedUp, false) == 1000) {
-                    fill(stack, pickedUp, true);
+                if (fillOne(stack, pickedUp, false) == 1000) {
                     world.setBlockToAir(x, y, z);
+                    return changeOne(stack, player, one -> fillOne(one, pickedUp, true));
                 }
             }
         } else {
@@ -162,10 +200,13 @@ public class ItemFluidCanister extends ItemDMB implements IFluidContainerItem, I
             FluidStack available = tank.drain(dir, 1000, false);
             if (available == null || available.amount <= 0) return false;
 
-            int filled = fill(stack, available, false);
+            int filled = fillOne(stack, available, false);
             if (filled <= 0) return false;
 
-            fill(stack, tank.drain(dir, filled, true), true);
+            FluidStack taken = tank.drain(dir, filled, true);
+            player.inventory.setInventorySlotContents(
+                player.inventory.currentItem,
+                changeOne(stack, player, one -> fillOne(one, taken, true)));
             world.playSoundAtEntity(player, "game.neutral.swim.splash", 0.5F, 1.0F);
             return true;
         } else {
@@ -277,8 +318,15 @@ public class ItemFluidCanister extends ItemDMB implements IFluidContainerItem, I
         return 1000;
     }
 
+    /** Other mods fill through here; a stack would take the fluid once and carry it in every canister. */
     @Override
     public int fill(ItemStack container, FluidStack resource, boolean doFill) {
+        if (container.stackSize > 1) return 0;
+        return fillOne(container, resource, doFill);
+    }
+
+    /** Fills as if the container held one canister. */
+    private int fillOne(ItemStack container, FluidStack resource, boolean doFill) {
         if (resource == null || resource.getFluid() == null || resource.amount <= 0) return 0;
 
         FluidStack current = getFluid(container);
