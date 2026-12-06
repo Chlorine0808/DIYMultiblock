@@ -629,6 +629,18 @@ const MSG = {
   tsOffsets: ['位置（1 行に 1 か所．"3 0 0"，合わせる点まで書くなら "3 0 0 @ 0 1 0"）', 'Positions (one per line: "3 0 0", or "3 0 0 @ 0 1 0" to give the point to align)'],
   addTierStruct: ['+ 副構造', '+ Sub-structure'], pNoTsName: ['tierStructures の {0} 番目に name が無い（読み飛ばされる）', 'tierStructures entry {0} has no name (it is skipped)'],
   pTsUnknown: ['tierStructures の {0} は構造体に無い', 'tierStructures: {0} is not a structure'],
+  patterns: ['構造 IO', 'Structure IO'], patternIdPh: ['レシピから参照する名前（必須・一意）', 'name recipes refer to (required, unique)'],
+  anchor: ['アンカー', 'Anchor'], anchorHint: ['レシピが名指ししたブロックに重なるセル．既定は Q', 'The cell laid over the block a recipe names. Q by default'],
+  shapeHow: ['形の作り方', 'How the shape is made'], byLayers: ['層を塗る（layers）', 'Paint layers (layers)'], bySphere: ['球を作る（shape）', 'Generate a sphere (shape)'],
+  radius: ['半径', 'Radius'], fillSymbol: ['全セルの記号', 'Symbol for every cell'], offset: ['中心のずれ（x y z）', 'Centre offset (x y z)'],
+  cellsHint: ['記号 → 置くもの．確率（chance）と重み（weights）は別の軸', 'Symbol → what to place. chance and weights are separate axes'],
+  mBlockChance: ['ブロック＋確率', 'Block + chance'], mWeights: ['重み（＋確率）', 'Weights (+ chance)'],
+  weightsPh: ['1 行に 1 つ．ID = 重み（_ は空気）', 'one per line: ID = weight (_ is air)'],
+  pPatNoName: ['name が空', 'name is empty'], pPatDup: ['name「{0}」が重複', 'name "{0}" is used twice'], pPatNoShape: ['layers も shape も無い', 'neither layers nor shape'],
+  pPatBoth: ['layers と shape の両方がある', 'both layers and shape'], pBlockAndWeights: ['記号 {0}: block と weights の両方がある（ロードエラー）', 'Symbol {0}: both block and weights (load error)'],
+  pWildcardWeight: ['記号 {0}: weights に :* は書けない（ロードエラー）', 'Symbol {0}: :* is not allowed in weights (load error)'],
+  pRowCount: ['層ごとの行数がそろっていない（行の順がずれる）', 'Layers differ in row count (rows shift)'], pShapeSymbol: ['shape の記号 {0} にマッピングが無い', 'Shape symbol {0} has no mapping'],
+  pPatternRandom: ['確率・重みを持つので structure 入力には使えない', 'Has chance or weights, so it cannot be a structure input'],
   savedN: ['{0} ファイル保存した．ゲームで /dmb reload', 'Saved {0} files. Run /dmb reload in game'],
 };
 
@@ -666,7 +678,7 @@ function symColor(c) {
 function curFile() { return S.sel ? S.files[S.sel.fi] : null; }
 function curObj() {
   const f = curFile(); if (!f) return null;
-  return f.kind === 'structure' ? f.data[S.sel.i] : f.data.recipes[S.sel.i];
+  return f.kind === 'recipe' ? f.data.recipes[S.sel.i] : f.data[S.sel.i];
 }
 function changed(opt = {}) {
   const f = curFile(); if (f) f.dirty = true;
@@ -911,6 +923,12 @@ function renderTree() {
     tr.append(h('div', { class: 'file' }, f.dirty ? h('span', { class: 'dirty' }, '●') : null, f.path));
     f.data.forEach((st, i) => tr.append(h('div', { class: 'item' + (isSel(fi, i) ? ' sel' : ''), onclick: pick(fi, i) }, st.displayName || st.name || t('noName'))));
   });
+  tr.append(h('h3', null, t('patterns'), h('button', { class: 'mini', onclick: newPattern }, t('newBtn'))));
+  S.files.forEach((f, fi) => {
+    if (f.kind !== 'pattern') return;
+    tr.append(h('div', { class: 'file' }, f.dirty ? h('span', { class: 'dirty' }, '●') : null, f.path));
+    f.data.forEach((p, i) => tr.append(h('div', { class: 'item' + (isSel(fi, i) ? ' sel' : ''), onclick: pick(fi, i) }, p.name || t('noName'))));
+  });
   tr.append(h('h3', null, t('recipes'), h('button', { class: 'mini', onclick: () => newRecipe() }, t('newBtn'))));
   S.files.forEach((f, fi) => {
     if (f.kind !== 'recipe') return;
@@ -934,6 +952,7 @@ function renderEditor() {
     return;
   }
   if (f.kind === 'structure') renderStructure(ed, f.data[S.sel.i]);
+  else if (f.kind === 'pattern') renderPattern(ed, f.data[S.sel.i]);
   else renderRecipe(ed, f, f.data.recipes[S.sel.i]);
 }
 
@@ -1048,6 +1067,63 @@ function renderShape(card, st) {
         n ? table : h('div', { class: 'mute' }, t('noLayers')), isoBox))));
   drawIso(iso, st, S.rot, S.hi ? S.layer : -1);
 }
+function renderPattern(ed, p) {
+  if (!p.mappings) p.mappings = {};
+  ed.append(problemsCard());
+  ed.append(h('section', { class: 'card', 'data-sec': 'basics' }, h('h2', null, t('basics')), h('div', { class: 'grid2' },
+    h('label', null, 'name'), textField(p, 'name', { ph: t('patternIdPh') }),
+    h('label', null, t('anchor')), h('span', { class: 'row' }, textField(p, 'anchor', { w: 40, ph: 'Q' }), h('span', { class: 'mute small' }, t('anchorHint'))),
+    h('label', null, t('shapeHow')), h('select', { onchange: e => {
+      if (e.target.value === 'shape') { delete p.layers; p.shape = { type: 'sphere', radius: 4, symbol: Object.keys(p.mappings)[0] || 'S' }; }
+      else { delete p.shape; p.layers = [['   ', ' Q ', '   ']]; }
+      changed({ editor: true });
+    } }, h('option', { value: 'layers', selected: !p.shape }, t('byLayers')), h('option', { value: 'shape', selected: !!p.shape }, t('bySphere'))))));
+  if (p.shape) {
+    const sh = p.shape;
+    ed.append(h('section', { class: 'card', 'data-sec': 'shape' }, h('h2', null, t('shape'), h('span', { class: 'hint' }, 'shape')), h('div', { class: 'grid2' },
+      h('label', null, 'type'), selectField(sh, 'type', [['sphere']]),
+      h('label', null, t('radius')), textField(sh, 'radius', { num: true, w: 60 }),
+      h('label', null, t('fillSymbol')), textField(sh, 'symbol', { w: 40 }),
+      h('label', null, t('offset')), h('input', { value: (sh.offset || []).join(' '), style: 'width:100px', placeholder: '0 0 0',
+        oninput: e => { const v = (e.target.value.match(/-?d+/g) || []).map(Number); if (v.length === 3) sh.offset = v; else delete sh.offset; changed(); } }))));
+  } else {
+    if (!p.layers) p.layers = [];
+    const shapeCard = h('section', { class: 'card', 'data-sec': 'shape' });
+    ed.append(shapeCard); renderShape(shapeCard, p);
+  }
+  ed.append(cellMappingsCard(p));
+}
+function cellMode(m) { return typeof m === 'string' ? 'single' : m && m.weights ? 'weights' : m && 'block' in m ? 'cell' : 'raw'; }
+function weightsToText(w) { return Object.entries(w || {}).map(([id, n]) => `${id} = ${n}`).join('\n'); }
+function textToWeights(text) {
+  const o = {};
+  for (const line of text.split('\n')) { const m = /^\s*(.+?)\s*=\s*(.+?)\s*$/.exec(line); if (m) o[m[1]] = /^-?\d+(\.\d+)?$/.test(m[2]) ? Number(m[2]) : m[2]; }
+  return o;
+}
+function cellMappingsCard(p) {
+  const card = h('section', { class: 'card', 'data-sec': 'mappings' }, h('h2', null, t('mappings'), h('span', { class: 'hint' }, t('cellsHint'))));
+  for (const [c, m] of Object.entries(p.mappings)) {
+    const mode = cellMode(m), body = h('div');
+    if (mode === 'single') { const holder = { v: m }; const f = idField(holder, 'v', 'block', 300); f.querySelector('input').addEventListener('input', () => { p.mappings[c] = holder.v ?? ''; }); body.append(f); }
+    else if (mode === 'cell') body.append(h('div', { class: 'row' }, idField(m, 'block', 'block', 260), h('span', { class: 'mute small' }, 'chance'), exprField(m, 'chance', { w: 160, ph: '1.0', ctx: 'chance' })));
+    else if (mode === 'weights') body.append(h('div', { class: 'row' }, h('span', { class: 'mute small' }, 'chance'), exprField(m, 'chance', { w: 160, ph: '1.0', ctx: 'chance' })),
+      h('textarea', { rows: Math.max(2, Object.keys(m.weights).length), value: weightsToText(m.weights), placeholder: t('weightsPh'),
+        oninput: e => { m.weights = textToWeights(e.target.value); changed(); } }));
+    else body.append(rawJsonField(() => m, v => { p.mappings[c] = v; }, 3));
+    card.append(h('div', { class: 'map' },
+      h('div', { class: 'sym', style: `background:${symColor(c)}` }, c),
+      h('select', { onchange: e => {
+        const v = e.target.value, first = typeof m === 'string' ? m : (m && (m.block || Object.keys(m.weights || {})[0])) || '';
+        p.mappings[c] = v === 'single' ? first : v === 'cell' ? { block: first, chance: 0.5 } : v === 'weights' ? { weights: first ? { [first]: 1 } : {} } : m;
+        changed({ editor: true });
+      } }, [['single', t('mSingle')], ['cell', t('mBlockChance')], ['weights', t('mWeights')], ['raw', 'JSON']].map(([v, l]) => h('option', { value: v, selected: v === mode }, l))),
+      body,
+      h('button', { class: 'mini del', onclick: () => { delete p.mappings[c]; changed({ editor: true }); } }, '×')));
+  }
+  card.append(h('button', { class: 'mini', onclick: () => { p.mappings[nextSymbol(p)] = ''; changed({ editor: true }); } }, t('addSymbol')));
+  return card;
+}
+function patternIsRandom(p) { return Object.values(p.mappings || {}).some(m => m && typeof m === 'object' && ('chance' in m || 'weights' in m)); }
 function nextSymbol(st) {
   for (const c of 'ABCDEFGHIJKLMNOPRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789') if (!(c in st.mappings) && !(c in RESERVED)) return c;
   return '#';
@@ -1483,7 +1559,26 @@ function renderProblems() {
   const f = curFile(), o = curObj(); const out = [];
   const add = (lv, m) => out.push([lv, m]);
   for (const e of loadErrorsHere()) add('err', (e.key ? e.key + ': ' : '') + e.message);
-  if (f.kind === 'structure') {
+  if (f.kind === 'pattern') {
+    if (!o.name) add('err', t('pPatNoName'));
+    else if (S.files.filter(x => x.kind === 'pattern').flatMap(x => x.data).filter(x => x.name === o.name).length > 1) add('err', t('pPatDup', o.name));
+    if (!o.layers && !o.shape) add('err', t('pPatNoShape'));
+    if (o.layers && o.shape) add('err', t('pPatBoth'));
+    const used = new Set();
+    if (o.layers) {
+      if (new Set(o.layers.map(l => getRows(l).length)).size > 1) add('warn', t('pRowCount'));
+      for (const l of o.layers) for (const r of getRows(l)) for (const c of r) used.add(c);
+    }
+    if (o.shape && o.shape.symbol) { used.add(o.shape.symbol); if (!(o.shape.symbol in o.mappings)) add('err', t('pShapeSymbol', o.shape.symbol)); }
+    const anchor = o.anchor || 'Q';
+    for (const c of used) if (c !== ' ' && c !== '_' && c !== anchor && !(c in o.mappings)) add('err', t('pNoMapping', c));
+    for (const [c, m] of Object.entries(o.mappings)) {
+      if (m && typeof m === 'object' && 'block' in m && 'weights' in m) add('err', t('pBlockAndWeights', c));
+      if (m && m.weights && Object.keys(m.weights).some(k => /:\*$/.test(k))) add('err', t('pWildcardWeight', c));
+      if (o.layers && !used.has(c)) add('info', t('pUnusedSym', c));
+    }
+    if (patternIsRandom(o)) add('info', t('pPatternRandom'));
+  } else if (f.kind === 'structure') {
     if (!o.name) add('err', t('pNoName'));
     const names = allStructures().filter(s => s.name === o.name);
     if (o.name && names.length > 1) add('err', t('pDupName', o.name));
@@ -1650,6 +1745,12 @@ function globalIssues() {
       if ((st.layers || []).length && !(st.layers || []).some(l => getRows(l).some(row => row.includes('Q')))) add('err', t('gNoController', label), fi, i);
       if (!groupsOf(st).some(g => S.files.some(x => x.kind === 'recipe' && x.data.group === g && x.data.recipes.length))) add('info', t('gNoRecipes', label), fi, i);
     });
+    if (f.kind === 'pattern') f.data.forEach((p, i) => {
+      for (const m of Object.values(p.mappings || {})) {
+        const ids = typeof m === 'string' ? [m] : m && typeof m === 'object' ? [m.block, ...Object.keys(m.weights || {})] : [];
+        for (const id of ids) if (id && id !== '_' && id !== ' ' && !idKnown(id)) add('warn', t('gUnknownItem', p.name || f.path, id), fi, i);
+      }
+    });
     if (f.kind !== 'recipe') return;
     const group = f.data.group, sts = structuresForGroup(group);
     if (f.data.recipes.length && !sts.length) add('warn', t('gNoStructure', f.path, group), fi, 0);
@@ -1660,7 +1761,11 @@ function globalIssues() {
       const portsSeen = new Set();
       for (const [o, dir] of ios) {
         const ty = ioType(o);
-        if (o.pattern) usedPatterns.add(o.pattern);
+        if (o.pattern) {
+          usedPatterns.add(o.pattern);
+          const pat = S.files.filter(x => x.kind === 'pattern').flatMap(x => x.data).find(x => x.name === o.pattern);
+          if (pat && dir === 'in' && patternIsRandom(pat)) add('err', `${label}: ${o.pattern} — ${t('pPatternRandom')}`, fi, i);
+        }
         if (ty === 'item' && !idKnown(o.item)) add('warn', t('gUnknownItem', label, o.item), fi, i);
         if (ty === 'symbol') for (const k of ['block', 'replace']) if (o[k] && !idKnown(o[k])) add('warn', t('gUnknownItem', label, o[k]), fi, i);
         if (hasReg) {
@@ -1703,7 +1808,7 @@ function renderGlobal() {
 function loadErrorTarget(e) {
   const fi = S.files.findIndex(f => f.path === e.file);
   if (fi < 0) return null;
-  const f = S.files[fi], list = f.kind === 'structure' ? f.data : f.data.recipes;
+  const f = S.files[fi], list = f.kind === 'recipe' ? f.data.recipes : f.data;
   let i = typeof e.object === 'number' ? e.object : list.findIndex(o => o && (o.name === e.object || o.registryName === e.object));
   if (!(i >= 0 && i < list.length)) i = 0;
   return { fi, i };
@@ -1809,7 +1914,8 @@ function confirmSave(files, zip) {
 
 // ---------------------------------------------------------------- preview / io
 function fileText(f) {
-  const data = f.kind === 'structure' && f.single && f.data.length === 1 ? f.data[0] : f.data;
+  const data = f.kind === 'pattern' ? (f.form === 'wrapped' ? { ...f.wrapper, patterns: f.data } : f.form === 'single' && f.data.length === 1 ? f.data[0] : f.data)
+    : f.kind === 'structure' && f.single && f.data.length === 1 ? f.data[0] : f.data;
   return JSON.stringify(data, null, 2) + '\n';
 }
 function renderPreview() {
@@ -1830,9 +1936,12 @@ function addFile(path, json, handle) {
     json.recipes = json.recipes || [];
     f = { path, kind: 'recipe', data: json, handle, dirty: false, captured };
   } else if (/(^|\/)structure_io\//.test(path)) {
-    for (const p of [].concat(json)) if (p && p.name) S.patterns.add(p.name);
-    S.patterns.add(path.split('/').pop().replace(/\.json$/, ''));
-    return;
+    // A file holds one pattern, an array of them, or an object with a patterns array.
+    const form = Array.isArray(json) ? 'array' : json && Array.isArray(json.patterns) ? 'wrapped' : 'single';
+    const data = form === 'array' ? json : form === 'wrapped' ? json.patterns : [json];
+    const wrapper = form === 'wrapped' ? Object.fromEntries(Object.entries(json).filter(([k]) => k !== 'patterns')) : null;
+    for (const p of data) if (p && p.name) S.patterns.add(p.name);
+    f = { path, kind: 'pattern', data, form, wrapper, handle, dirty: false };
   } else {
     f = { path, kind: 'structure', data: Array.isArray(json) ? json : [json], single: !Array.isArray(json), handle, dirty: false };
   }
@@ -1888,7 +1997,7 @@ async function readFolder() {
   catch { /* no dump yet */ }
   S.files.sort((a, b) => a.path.localeCompare(b.path));
   S.dirNote = () => t('editing', root.name, n) + '　' + regNote(); showDirNote();
-  if (keepSel) { const fi = S.files.findIndex(x => x.path === keepSel.path); S.sel = fi >= 0 ? { fi, i: Math.min(keepSel.i, (S.files[fi].kind === 'structure' ? S.files[fi].data : S.files[fi].data.recipes).length - 1) } : null; }
+  if (keepSel) { const fi = S.files.findIndex(x => x.path === keepSel.path); S.sel = fi >= 0 ? { fi, i: Math.min(keepSel.i, (S.files[fi].kind === 'recipe' ? S.files[fi].data.recipes : S.files[fi].data).length - 1) } : null; }
   else S.sel = null;
   refreshLists(); renderAll();
   toast(bad.length ? t('unreadable', bad.join(', ')) : t('readN', n));
@@ -1943,6 +2052,14 @@ function newStructure() {
     layers: [{ name: 'top', rows: ['CCC', 'CCC', 'CCC'] }, { name: 'middle', rows: ['CCC', 'C C', 'CQC'] }, { name: 'bottom', rows: ['CCC', 'CCC', 'CCC'] }],
     mappings: { C: 'diymultiblock:casing_plain:*' }, requirements: [{ type: 'itemInput', min: 1 }, { type: 'itemOutput', min: 1 }] });
   f.dirty = true; S.sel = { fi: S.files.indexOf(f), i: f.data.length - 1 }; S.layer = 0; renderAll();
+}
+function newPattern() {
+  let f = S.files.find(x => x.kind === 'pattern' && x.path === 'structure_io/new_patterns.json');
+  if (!f) { f = { path: 'structure_io/new_patterns.json', kind: 'pattern', data: [], form: 'wrapped', wrapper: {}, dirty: true, orig: null }; S.files.push(f); }
+  let i = 1; while (S.patterns.has('pattern' + i)) i++;
+  f.data.push({ name: 'pattern' + i, anchor: 'Q', mappings: { S: 'minecraft:stone' }, layers: [['SSS', 'SQS', 'SSS']] });
+  S.patterns.add('pattern' + i);
+  f.dirty = true; S.sel = { fi: S.files.indexOf(f), i: f.data.length - 1 }; S.layer = 0; refreshLists(); renderAll();
 }
 function newRecipe() {
   let f = curFile();
@@ -2128,7 +2245,9 @@ function loadSample() {
       inputs: [{ item: 'minecraft:netherrack', amount: 8 }, { item: 'minecraft:paper', nbtMatch: 'exact', nbt: ["nbt('display.Name') = 'Ticket'"], consume: false }, { energy: 20, perTick: true }],
       outputs: [{ item: 'minecraft:obsidian', amount: 1 }], decorators: [{ bonus: { chance: 0.1, outputs: [{ item: 'minecraft:diamond', amount: 1 }] } }] },
   ] });
-  addFile('structure_io/altar_core.json', { name: 'altar_core' });
+  addFile('structure_io/altar_core.json', { patterns: [
+    { name: 'altar_core', anchor: 'Q', mappings: { S: 'minecraft:stone', G: 'minecraft:gold_block:0' }, layers: [['SSS', 'SQS', 'SSS'], ['G G', '   ', 'G G']] },
+    { name: 'ore_vein', shape: { type: 'sphere', radius: 3, symbol: 'X' }, mappings: { X: { chance: '1 - sqrt(cell_x^2 + cell_y^2 + cell_z^2) / 3', weights: { 'minecraft:iron_ore': 8, 'minecraft:gold_ore': 2 } } } }] });
   S.sel = { fi: 1, i: 0 }; S.layer = 1;
   refreshLists(); renderAll();
 }
