@@ -58,8 +58,8 @@ public class ItemFluidCanister extends ItemDMB implements IFluidContainerItem, I
 
     private static final Map<String, Integer> fluidColorMap = new HashMap<>();
 
-    /** How many empty canisters share a slot; a filled one stands alone. */
-    public static final int EMPTY_STACK_SIZE = 64;
+    /** Filled canisters stack too, as long as they hold the same thing (Minecraft merges equal NBT only). */
+    public static final int STACK_SIZE = 64;
 
     public static void registerFluidColor(String fluidName, int color) {
         fluidColorMap.put(fluidName.toLowerCase(), color);
@@ -67,7 +67,7 @@ public class ItemFluidCanister extends ItemDMB implements IFluidContainerItem, I
 
     public ItemFluidCanister() {
         super("fluid_canister");
-        setMaxStackSize(EMPTY_STACK_SIZE);
+        setMaxStackSize(STACK_SIZE);
         setHasSubtypes(true);
     }
 
@@ -111,11 +111,6 @@ public class ItemFluidCanister extends ItemDMB implements IFluidContainerItem, I
             return new IItemTexture[] { gasLayer, new ItemTexture(s -> itemIcon, s -> RGBColor.WHITE) };
         }
         return new IItemTexture[] { new ItemTexture(s -> itemIcon, s -> RGBColor.WHITE) };
-    }
-
-    @Override
-    public int getItemStackLimit(ItemStack stack) {
-        return isEmpty(stack) ? EMPTY_STACK_SIZE : 1;
     }
 
     static boolean isEmpty(ItemStack stack) {
@@ -201,7 +196,7 @@ public class ItemFluidCanister extends ItemDMB implements IFluidContainerItem, I
             if (!player.canPlayerEdit(tx, ty, tz, mop.sideHit, stack)) return stack;
 
             if (this.tryPlaceContainedFluid(world, tx, ty, tz, containerFluid.getFluid())) {
-                drain(stack, 1000, true);
+                return changeOne(stack, player, one -> drainOne(one, 1000, true));
             }
         }
 
@@ -250,11 +245,13 @@ public class ItemFluidCanister extends ItemDMB implements IFluidContainerItem, I
             int filled = tank.fill(dir, containerFluid, false);
             if (filled <= 0) return false;
 
-            FluidStack drained = drain(stack, filled, false);
+            FluidStack drained = drainOne(stack, filled, false);
             if (drained == null || drained.amount <= 0) return false;
 
             tank.fill(dir, drained, true);
-            drain(stack, drained.amount, true);
+            player.inventory.setInventorySlotContents(
+                player.inventory.currentItem,
+                changeOne(stack, player, one -> drainOne(one, drained.amount, true)));
             world.playSoundAtEntity(player, "game.neutral.swim.splash", 0.5F, 1.0F);
             return true;
         }
@@ -402,8 +399,15 @@ public class ItemFluidCanister extends ItemDMB implements IFluidContainerItem, I
         return toFill;
     }
 
+    /** Like {@link #fill}, a stack is refused: the fluid drained would leave every canister. */
     @Override
     public FluidStack drain(ItemStack container, int maxDrain, boolean doDrain) {
+        if (container.stackSize > 1) return null;
+        return drainOne(container, maxDrain, doDrain);
+    }
+
+    /** Drains as if the container held one canister. */
+    FluidStack drainOne(ItemStack container, int maxDrain, boolean doDrain) {
         FluidStack current = getFluid(container);
         if (current == null || maxDrain <= 0) return null;
 
@@ -456,9 +460,16 @@ public class ItemFluidCanister extends ItemDMB implements IFluidContainerItem, I
         return toFill;
     }
 
+    /** Like {@link #addGas}, a stack is refused. */
     @Override
     @Optional.Method(modid = "Mekanism")
     public GasStack removeGas(ItemStack container, int amount) {
+        if (container.stackSize > 1) return null;
+        return removeGasFromOne(container, amount);
+    }
+
+    @Optional.Method(modid = "Mekanism")
+    GasStack removeGasFromOne(ItemStack container, int amount) {
         GasStack current = getGas(container);
         if (current == null || amount <= 0) return null;
 

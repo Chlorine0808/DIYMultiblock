@@ -32,13 +32,12 @@ class ItemFluidCanisterGasTest {
     }
 
     @Test
-    void fillsUpToOneBucketAndStopsStacking() {
+    void fillsUpToOneBucket() {
         ItemStack stack = new ItemStack(canister);
 
         assertEquals(1000, canister.addGas(stack, new GasStack(hydrogen, 1500)));
 
         assertEquals(1000, canister.getGas(stack).amount);
-        assertEquals(1, canister.getItemStackLimit(stack));
         assertEquals(0, canister.addGas(stack, new GasStack(hydrogen, 1)));
     }
 
@@ -63,7 +62,7 @@ class ItemFluidCanisterGasTest {
     }
 
     @Test
-    void drainingTheLastGasLeavesAnEmptyStackableCanister() {
+    void drainingTheLastGasLeavesAnEmptyCanister() {
         ItemStack stack = new ItemStack(canister);
         canister.addGas(stack, new GasStack(hydrogen, 300));
 
@@ -73,6 +72,16 @@ class ItemFluidCanisterGasTest {
         assertTrue(taken.isGasEqual(new GasStack(hydrogen, 1)));
         assertNull(canister.getGas(stack));
         assertNull(stack.stackTagCompound);
-        assertEquals(ItemFluidCanister.EMPTY_STACK_SIZE, canister.getItemStackLimit(stack));
+    }
+
+    @Test
+    void otherModsCannotDrawGasFromAStack() {
+        ItemStack one = new ItemStack(canister);
+        canister.addGas(one, new GasStack(hydrogen, 500));
+        ItemStack stack = one.copy();
+        stack.stackSize = 2;
+
+        assertNull(canister.removeGas(stack, 100));
+        assertEquals(500, canister.getGas(stack).amount);
     }
 }

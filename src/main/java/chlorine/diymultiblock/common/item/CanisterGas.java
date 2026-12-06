@@ -46,7 +46,9 @@ final class CanisterGas {
             if (!handler.canReceiveGas(side, held.getGas())) return false;
             int accepted = handler.receiveGas(side, held, true);
             if (accepted <= 0) return false;
-            canister.removeGas(stack, accepted);
+            player.inventory.setInventorySlotContents(
+                player.inventory.currentItem,
+                ItemFluidCanister.changeOne(stack, player, one -> canister.removeGasFromOne(one, accepted)));
         }
         world.playSoundAtEntity(player, "random.fizz", 0.4F, 1.4F);
         return true;
