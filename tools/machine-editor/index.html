@@ -5,21 +5,33 @@
 <title>DIY Multiblock! 機械エディタ（試作）</title>
 <style>
 :root {
-  --bg: #f6f3ec; --panel: #fffdf8; --line: #d9d2c3; --ink: #2b2a27; --mute: #7a7466;
+  --bg: #f6f3ec; --panel: #fffdf8; --field: #fff; --line: #d9d2c3; --ink: #2b2a27; --mute: #7a7466;
   --teal: #1f7a74; --ochre: #b7791f; --err: #b3261e; --warn: #a15c00; --ok: #2e7d32;
+  --soft: #efe9dc; --tealsoft: #e3f1ef; --tealline: #9fd3cd; --capbg: #f5e3c3; --capink: #7a4f0c;
+  --capcard: #fdf6e7; --capline: #e2c27f; --codebg: #f6f3ec; --nobg: #fbf7f0; --cell: #cfc8b8; --canvas: #ebe6da;
+  --head: #2b2a27; --headink: #f6f3ec; --headbtn: #44423c; --headline: #5c594f; --headmute: #c9c2b2; --shadow: #0002;
+  color-scheme: light;
+}
+:root[data-theme=dark] {
+  --bg: #1d1f21; --panel: #25282b; --field: #2d3135; --line: #3d4247; --ink: #e4e1da; --mute: #9a968d;
+  --teal: #4fb3aa; --ochre: #e0a54a; --err: #ef6b62; --warn: #e8a13c; --ok: #6fc276;
+  --soft: #30343a; --tealsoft: #1f3b39; --tealline: #2f6f69; --capbg: #4a3a1c; --capink: #f0cf8e;
+  --capcard: #2f2a1f; --capline: #7a6230; --codebg: #1d1f21; --nobg: #2a2626; --cell: #4a4f55; --canvas: #2a2d31;
+  --head: #111315; --headink: #e4e1da; --headbtn: #2d3135; --headline: #444a50; --headmute: #8f8b83; --shadow: #0008;
+  color-scheme: dark;
 }
 * { box-sizing: border-box; }
 body { margin: 0; font: 13px/1.5 "Segoe UI", "Yu Gothic UI", sans-serif; color: var(--ink); background: var(--bg); }
-header { display: flex; gap: 8px; align-items: center; padding: 6px 12px; background: #2b2a27; color: #f6f3ec; }
+header { display: flex; gap: 8px; align-items: center; padding: 6px 12px; background: var(--head); color: var(--headink); }
 header h1 { font-size: 14px; margin: 0 12px 0 0; font-weight: 600; }
 header .sp { flex: 1; }
-header .note { color: #c9c2b2; font-size: 12px; }
-button { font: inherit; padding: 3px 9px; border: 1px solid var(--line); border-radius: 4px; background: #fff; color: var(--ink); cursor: pointer; }
+header .note { color: var(--headmute); font-size: 12px; }
+button { font: inherit; padding: 3px 9px; border: 1px solid var(--line); border-radius: 4px; background: var(--field); color: var(--ink); cursor: pointer; }
 button:hover { border-color: var(--teal); }
 button.pri { background: var(--teal); color: #fff; border-color: var(--teal); }
 button.mini { padding: 0 6px; font-size: 12px; }
 button.del { color: var(--err); }
-header button { background: #44423c; color: #f6f3ec; border-color: #5c594f; }
+header button { background: var(--headbtn); color: var(--headink); border-color: var(--headline); }
 #app { display: grid; grid-template-columns: 250px 1fr 380px; height: calc(100vh - 38px); }
 aside, main, #preview { overflow: auto; }
 aside { border-right: 1px solid var(--line); background: var(--panel); padding: 8px; }
@@ -28,24 +40,24 @@ main { padding: 12px 16px 60px; }
 .tree h3 { font-size: 12px; color: var(--mute); margin: 12px 0 4px; display: flex; justify-content: space-between; align-items: center; }
 .tree .file { margin: 6px 0 2px; font-size: 12px; color: var(--mute); display: flex; gap: 4px; align-items: center; }
 .tree .item { padding: 2px 6px 2px 14px; border-radius: 3px; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.tree .item:hover { background: #efe9dc; }
+.tree .item:hover { background: var(--soft); }
 .tree .item.sel { background: var(--teal); color: #fff; }
-.badge { font-size: 10px; padding: 0 5px; border-radius: 8px; background: #efe9dc; color: var(--mute); }
-.badge.cap { background: #f5e3c3; color: #7a4f0c; }
+.badge { font-size: 10px; padding: 0 5px; border-radius: 8px; background: var(--soft); color: var(--mute); }
+.badge.cap { background: var(--capbg); color: var(--capink); }
 .dirty { color: var(--ochre); }
 section.card { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; margin: 0 0 12px; }
 section.card > h2 { font-size: 13px; margin: 0 0 8px; display: flex; gap: 8px; align-items: center; }
 section.card > h2 .hint { font-weight: normal; color: var(--mute); font-size: 12px; }
 .grid2 { display: grid; grid-template-columns: 130px 1fr; gap: 5px 10px; align-items: center; }
 .grid2 > label { color: var(--mute); text-align: right; }
-input, select, textarea { font: inherit; padding: 2px 5px; border: 1px solid var(--line); border-radius: 3px; background: #fff; color: var(--ink); }
-input:focus, select:focus, textarea:focus { outline: 2px solid #9fd3cd; border-color: var(--teal); }
+input, select, textarea { font: inherit; padding: 2px 5px; border: 1px solid var(--line); border-radius: 3px; background: var(--field); color: var(--ink); }
+input:focus, select:focus, textarea:focus { outline: 2px solid var(--tealline); border-color: var(--teal); }
 textarea { width: 100%; font-family: Consolas, monospace; font-size: 12px; }
 input.expr { font-family: Consolas, monospace; width: 260px; }
 .exprwrap { display: inline-flex; gap: 6px; align-items: center; position: relative; }
 .st { font-size: 11px; white-space: nowrap; }
 .st.ok { color: var(--ok); } .st.warn { color: var(--warn); } .st.err { color: var(--err); }
-.ioc { border: 1px solid var(--line); border-left: 4px solid var(--teal); border-radius: 4px; padding: 6px 8px; margin: 6px 0; background: #fff; display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; }
+.ioc { border: 1px solid var(--line); border-left: 4px solid var(--teal); border-radius: 4px; padding: 6px 8px; margin: 6px 0; background: var(--field); display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; }
 .ioc.out { border-left-color: var(--ochre); }
 .ioc .f { display: inline-flex; gap: 4px; align-items: center; }
 .ioc .f > span:first-child { color: var(--mute); font-size: 12px; }
@@ -58,14 +70,14 @@ input.expr { font-family: Consolas, monospace; width: 260px; }
 /* shape editor */
 .shape { display: grid; grid-template-columns: auto 1fr; gap: 14px; }
 .layers { display: flex; flex-direction: column; gap: 3px; min-width: 120px; }
-.layers .ly { padding: 2px 6px; border: 1px solid var(--line); border-radius: 3px; cursor: pointer; background: #fff; display: flex; justify-content: space-between; }
-.layers .ly.sel { border-color: var(--teal); background: #e3f1ef; }
+.layers .ly { padding: 2px 6px; border: 1px solid var(--line); border-radius: 3px; cursor: pointer; background: var(--field); display: flex; justify-content: space-between; }
+.layers .ly.sel { border-color: var(--teal); background: var(--tealsoft); }
 .palette { display: flex; flex-wrap: wrap; gap: 4px; margin: 6px 0; }
 .palette .sw { min-width: 30px; height: 26px; border: 2px solid transparent; border-radius: 4px; cursor: pointer; font: 600 13px Consolas, monospace; display: flex; align-items: center; justify-content: center; padding: 0 5px; }
 .palette .sw.sel { border-color: var(--ink); }
 table.paint { border-collapse: collapse; user-select: none; }
-table.paint td { width: 26px; height: 26px; border: 1px solid #cfc8b8; text-align: center; font: 600 12px Consolas, monospace; cursor: crosshair; }
-canvas.iso { background: #ebe6da; border-radius: 6px; border: 1px solid var(--line); }
+table.paint td { width: 26px; height: 26px; border: 1px solid var(--cell); text-align: center; font: 600 12px Consolas, monospace; cursor: crosshair; }
+canvas.iso { background: var(--canvas); border-radius: 6px; border: 1px solid var(--line); }
 .map { display: grid; grid-template-columns: 40px 110px 1fr 24px; gap: 6px; align-items: start; padding: 6px 0; border-top: 1px dashed var(--line); }
 .map .sym { font: 600 16px Consolas, monospace; width: 32px; height: 28px; border-radius: 4px; display: flex; align-items: center; justify-content: center; }
 .probs { margin: 0; padding-left: 18px; }
@@ -75,11 +87,11 @@ canvas.iso { background: #ebe6da; border-radius: 6px; border: 1px solid var(--li
 .nei { background: #c6c6c6; border: 2px solid #555; border-radius: 3px; padding: 8px; font: 12px Consolas, monospace; color: #222; }
 .nei .slot { display: inline-block; background: #8b8b8b; color: #fff; padding: 1px 5px; margin: 2px; border-radius: 2px; }
 .nei .arrow { font-size: 18px; margin: 0 8px; }
-.ac { position: absolute; top: 100%; left: 0; z-index: 10; background: #fff; border: 1px solid var(--teal); border-radius: 3px; box-shadow: 0 3px 10px #0002; min-width: 260px; max-height: 220px; overflow: auto; }
+.ac { position: absolute; top: 100%; left: 0; z-index: 10; background: var(--field); border: 1px solid var(--teal); border-radius: 3px; box-shadow: 0 3px 10px var(--shadow); min-width: 260px; max-height: 220px; overflow: auto; }
 .ac div { padding: 2px 8px; font: 12px Consolas, monospace; cursor: pointer; display: flex; justify-content: space-between; gap: 12px; }
-.ac div.on { background: #e3f1ef; }
+.ac div.on { background: var(--tealsoft); }
 .ac div span { color: var(--mute); font-family: "Segoe UI", sans-serif; }
-.help { font-size: 12px; color: var(--mute); background: #efe9dc; border-radius: 4px; padding: 6px 8px; margin: 8px 0; }
+.help { font-size: 12px; color: var(--mute); background: var(--soft); border-radius: 4px; padding: 6px 8px; margin: 8px 0; }
 .tabs { display: flex; border-bottom: 1px solid var(--line); }
 .tabs button { border: 0; border-radius: 0; background: transparent; padding: 7px 14px; border-bottom: 3px solid transparent; }
 .tabs button.on { border-bottom-color: var(--teal); font-weight: 600; }
@@ -91,23 +103,25 @@ canvas.iso { background: #ebe6da; border-radius: 6px; border: 1px solid var(--li
 .ref details { margin: 0 0 6px; }
 .ref summary { font-weight: 600; cursor: pointer; padding: 2px 0; }
 .ref .ent { display: grid; grid-template-columns: auto 1fr; gap: 0 8px; padding: 3px 4px; border-radius: 3px; cursor: pointer; }
-.ref .ent:hover { background: #e3f1ef; }
+.ref .ent:hover { background: var(--tealsoft); }
 .ref .ent code { font: 12px Consolas, monospace; color: var(--teal); white-space: nowrap; }
 .ref .ent .ex { grid-column: 2; font: 11px Consolas, monospace; color: var(--mute); }
 .ref .ent .nt { grid-column: 1 / 3; font-size: 11px; color: var(--warn); }
-.ctxbox { background: #e3f1ef; border: 1px solid #9fd3cd; border-radius: 5px; padding: 6px 8px; margin-bottom: 10px; font-size: 12px; }
+.ctxbox { background: var(--tealsoft); border: 1px solid var(--tealline); border-radius: 5px; padding: 6px 8px; margin-bottom: 10px; font-size: 12px; }
 .ctxbox b { font-size: 13px; }
 .ctxbox ul { margin: 4px 0; padding-left: 16px; }
-.ctxbox .exs code { display: inline-block; background: #fff; border: 1px solid #9fd3cd; border-radius: 3px; padding: 0 5px; margin: 2px 4px 2px 0; cursor: pointer; font: 11px Consolas, monospace; }
-.cook { border: 1px solid var(--line); border-radius: 5px; padding: 6px 8px; margin: 0 0 8px; background: #fff; }
+.ctxbox .exs code { display: inline-block; background: var(--field); border: 1px solid var(--tealline); border-radius: 3px; padding: 0 5px; margin: 2px 4px 2px 0; cursor: pointer; font: 11px Consolas, monospace; }
+.cook { border: 1px solid var(--line); border-radius: 5px; padding: 6px 8px; margin: 0 0 8px; background: var(--field); }
 .cook h4 { margin: 0 0 2px; font-size: 13px; display: flex; justify-content: space-between; gap: 6px; align-items: center; }
 .cook p { margin: 2px 0 4px; font-size: 12px; color: var(--mute); }
-.cook pre { margin: 0; padding: 4px 6px; background: #f6f3ec; border-radius: 3px; font: 11px/1.4 Consolas, monospace; white-space: pre-wrap; }
-.cook.no { border-style: dashed; background: #fbf7f0; }
+.cook pre { margin: 0; padding: 4px 6px; background: var(--codebg); border-radius: 3px; font: 11px/1.4 Consolas, monospace; white-space: pre-wrap; }
+.cook.no { border-style: dashed; background: var(--nobg); }
 .cook.no h4 { color: var(--err); }
-.qbtn { padding: 0 5px; font-size: 11px; color: var(--teal); border-color: #9fd3cd; }
-.toast { position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); background: #2b2a27; color: #fff; padding: 6px 14px; border-radius: 4px; opacity: 0; transition: opacity .2s; pointer-events: none; }
+.qbtn { padding: 0 5px; font-size: 11px; color: var(--teal); border-color: var(--tealline); }
+.toast { position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); background: var(--head); color: var(--headink); padding: 6px 14px; border-radius: 4px; opacity: 0; transition: opacity .2s; pointer-events: none; }
 .toast.on { opacity: 1; }
+table.paint td, .palette .sw, .map .sym { color: #222; }
+.capcard { border-color: var(--capline) !important; background: var(--capcard) !important; }
 </style>
 </head>
 <body>
@@ -121,6 +135,7 @@ canvas.iso { background: #ebe6da; border-radius: 6px; border: 1px solid var(--li
   <span class="sp"></span>
   <span class="note" id="dir-note">フォルダ未選択</span>
   <button id="b-saveall">全部保存</button>
+  <button id="b-theme" title="明るい・暗い表示を切り替える">◐</button>
 </header>
 <div id="app">
   <aside><div class="tree" id="tree"></div></aside>
@@ -436,7 +451,7 @@ function numOrStr(v) { const t = String(v).trim(); if (t === '') return undefine
 function symColor(c) {
   if (c === 'Q') return '#d4a017';
   if (c === '_') return '#cfd8dc';
-  if (c === ' ') return '#ffffff';
+  if (c === ' ') return 'var(--field)';
   const hue = (c.charCodeAt(0) * 47) % 360;
   return `hsl(${hue} 45% 62%)`;
 }
@@ -1141,7 +1156,7 @@ function neiCard(r) {
 
 function renderRecipe(ed, f, r) {
   const group = f.data.group || '';
-  if (f.captured) ed.append(h('section', { class: 'card', style: 'border-color:#e2c27f;background:#fdf6e7' },
+  if (f.captured) ed.append(h('section', { class: 'card capcard' },
     h('h2', null, 'キャプチャで作ったファイル'),
     h('div', { class: 'small' }, 'ゲームの /dmb recipe save はこのファイル全体を書き直す．条件や式を足すなら，手書きのファイルへ移してから直す．'),
     h('div', { class: 'row' }, h('button', { class: 'pri', onclick: () => moveToHandFile(f, r) }, `手書きファイル recipes/${safeName(group)}.json へ移す`))));
@@ -1522,6 +1537,15 @@ function loadSample() {
   S.sel = { fi: 1, i: 0 }; S.layer = 1;
   refreshLists(); renderAll();
 }
+
+// ---------------------------------------------------------------- theme
+// Stored choice wins; otherwise follow the system setting.
+function applyTheme(t) { document.documentElement.dataset.theme = t; }
+applyTheme(localStorage.getItem('dmb-editor-theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
+$('#b-theme').onclick = () => {
+  const t = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+  localStorage.setItem('dmb-editor-theme', t); applyTheme(t); renderAll();
+};
 
 // ---------------------------------------------------------------- wiring
 $('#b-open').onclick = openFolder;
