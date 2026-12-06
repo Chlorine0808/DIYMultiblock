@@ -16,6 +16,7 @@ import chlorine.diymultiblock.api.recipe.io.IRecipeOutput;
 import chlorine.diymultiblock.api.recipe.parser.DecoratorParser;
 import chlorine.diymultiblock.api.recipe.parser.JsonKeyRenames;
 import chlorine.diymultiblock.api.recipe.parser.RecipeParserRegistry;
+import chlorine.diymultiblock.common.dump.LoadErrorEntry;
 import chlorine.diymultiblock.json.ParsingContext;
 import chlorine.diymultiblock.util.Logger;
 
@@ -117,6 +118,7 @@ public class MachineryRecipeLoader {
     private static IModularRecipe parseRecipe(JsonObject json) {
         String registryName = json.has("registryName") ? json.get("registryName")
             .getAsString() : "unknown";
+        String currentKey = null;
         try {
             ModularRecipe.Builder builder = ModularRecipe.builder();
 
@@ -125,13 +127,18 @@ public class MachineryRecipeLoader {
 
             // Use registry to parse all properties
             for (Map.Entry<String, JsonElement> entry : json.entrySet()) {
+                currentKey = entry.getKey();
                 RecipeParserRegistry.parse(builder, entry.getKey(), entry.getValue());
             }
 
+            currentKey = null;
             IModularRecipe recipe = builder.build();
 
             // Validate outputs — catch typos in item/block names before they silently break at runtime
-            for (IRecipeOutput output : recipe.getOutputs()) {
+            for (int i = 0; i < recipe.getOutputs()
+                .size(); i++) {
+                IRecipeOutput output = recipe.getOutputs()
+                    .get(i);
                 if (!output.validate()) {
                     String fileName = resolveFileName(json);
                     String warnMsg = String.format(
@@ -141,13 +148,14 @@ public class MachineryRecipeLoader {
                         output.getClass()
                             .getSimpleName());
                     Logger.warn(warnMsg);
-                    collectQuietly(warnMsg);
+                    collectQuietly(warnMsg, entryFor(json, "outputs[" + i + "]", warnMsg));
                     return null;
                 }
             }
 
             // Apply decorators (decorators usually wrap the recipe instance)
             if (json.has("decorators")) {
+                currentKey = "decorators";
                 recipe = DecoratorParser.parse(recipe, json.get("decorators"));
             }
 
@@ -157,15 +165,40 @@ public class MachineryRecipeLoader {
             String errorMsg = String
                 .format("Failed to parse recipe '%s' in %s: %s", registryName, fileName, e.getMessage());
             Logger.error(errorMsg);
-            collectQuietly(errorMsg);
+            collectQuietly(errorMsg, entryFor(json, currentKey, e.getMessage()));
             return null;
         }
     }
 
     /** Records a message for recipes/errors.txt. The message has already reached the log. */
-    private static void collectQuietly(String message) {
+    private static void collectQuietly(String message, LoadErrorEntry entry) {
         RecipeLoader.getInstance()
-            .recordError(message);
+            .recordError(message, entry);
+    }
+
+    /**
+     * Where a recipe's error is, for the editor: its file under config/diymultiblock, its position in
+     * that file (its registryName when the position is unknown) and the key being read.
+     *
+     * @return null when the recipe does not say which file it came from
+     */
+    static LoadErrorEntry entryFor(JsonObject json, String key, String message) {
+        if (!json.has(MachineryJsonReader.SOURCE_PATH_KEY)) return null;
+        Object object = null;
+        if (json.has(MachineryJsonReader.SOURCE_INDEX_KEY)) {
+            object = json.get(MachineryJsonReader.SOURCE_INDEX_KEY)
+                .getAsInt();
+        } else if (json.has("registryName")) {
+            object = json.get("registryName")
+                .getAsString();
+        }
+        return new LoadErrorEntry(
+            "recipes/" + json.get(MachineryJsonReader.SOURCE_PATH_KEY)
+                .getAsString(),
+            LoadErrorEntry.KIND_RECIPE,
+            object,
+            key,
+            message);
     }
 
     /**

@@ -13,6 +13,7 @@ import com.google.gson.JsonObject;
 import chlorine.diymultiblock.api.modular.IModularPort;
 import chlorine.diymultiblock.api.recipe.core.IModularRecipe;
 import chlorine.diymultiblock.api.recipe.parser.JsonKeyRenames;
+import chlorine.diymultiblock.common.dump.LoadErrorEntry;
 import chlorine.diymultiblock.util.ErrorsFile;
 import chlorine.diymultiblock.util.Logger;
 
@@ -25,6 +26,7 @@ public class RecipeLoader {
     private MachineryJsonReader reader;
 
     private final List<String> errors = new ArrayList<>();
+    private final List<LoadErrorEntry> errorEntries = new ArrayList<>();
 
     private int recipeVersion = 0;
 
@@ -51,6 +53,7 @@ public class RecipeLoader {
 
         recipesByGroup.clear();
         errors.clear();
+        errorEntries.clear();
 
         RecipeMigration.migrateAll(recipesDir);
 
@@ -77,8 +80,14 @@ public class RecipeLoader {
     }
 
     /** Called for each recipe the parser drops; the load writes them to recipes/errors.txt. */
-    void recordError(String message) {
+    void recordError(String message, LoadErrorEntry entry) {
         errors.add(message);
+        if (entry != null) errorEntries.add(entry);
+    }
+
+    /** What the last load dropped, with where each one is; recipes that name no file are left out. */
+    public List<LoadErrorEntry> getErrorEntries() {
+        return Collections.unmodifiableList(errorEntries);
     }
 
     /** What the last load dropped. */

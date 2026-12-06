@@ -49,7 +49,9 @@ public class RecipeJsonMergeUtil {
     private static boolean isNonInheritable(String key) {
         return key.equals("abstract") || key.equals("parent")
             || key.equals("registryName")
-            || key.equals(MachineryJsonReader.SOURCE_FILE_KEY);
+            || key.equals(MachineryJsonReader.SOURCE_FILE_KEY)
+            || key.equals(MachineryJsonReader.SOURCE_PATH_KEY)
+            || key.equals(MachineryJsonReader.SOURCE_INDEX_KEY);
     }
 
     private static boolean isMergeableArray(String key) {
