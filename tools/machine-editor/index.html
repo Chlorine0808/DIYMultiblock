@@ -148,6 +148,10 @@ table.paint td, .palette .sw, .map .sym { color: #222; }
 .scatter { margin-top: 6px; width: 100%; }
 .scatter canvas { border: 1px solid var(--line); background: var(--panel); cursor: crosshair; display: block; }
 .scatter .names { font-size: 11px; color: var(--mute); max-width: 420px; }
+table.mats { border-collapse: collapse; font-size: 12px; }
+table.mats td { padding: 2px 8px; border-bottom: 1px solid var(--line); }
+table.mats td.n { text-align: right; font: 12px Consolas, monospace; }
+table.mats td .sym { display: inline-block; min-width: 14px; text-align: center; border-radius: 2px; font: 600 11px Consolas, monospace; margin-right: 2px; }
 .card.loaderr, .ioc.loaderr { outline: 2px solid var(--err); outline-offset: 1px; }
 .cgroup { border-left: 3px solid var(--ochre); padding-left: 8px; margin: 4px 0 4px 4px; width: 100%; }
 .trial { margin-top: 8px; border-top: 1px dashed var(--tealline); padding-top: 6px; }
@@ -708,6 +712,9 @@ const MSG = {
   biomeTag: ['タグ', 'Tag'], scatterBtn: ['気温×湿度で選ぶ', 'Pick by temperature × humidity'], scatterClear: ['範囲を消す', 'Clear the range'],
   scatterHint: ['ドラッグで囲むと気温と湿度の範囲が入る．横が気温，縦が湿度', 'Drag a box to set the temperature and humidity range. Across is temperature, up is humidity'],
   scatterIn: ['範囲に入るバイオーム {0} 個: {1}', '{0} biomes in the range: {1}'], scatterNoReg: ['登録表が無いので点は出ない（範囲は囲める）', 'No registry, so no points (you can still draw a range)'],
+  mats: ['材料表', 'Materials'], matsHint: ['建てるのに要るブロックの数．Q はコントローラ，空気と「任意」は数えない', 'Blocks needed to build it. Q is the controller; air and "any" are not counted'],
+  matsBlueprints: ['設計図の枚数', 'Blueprints stacked'], matsTierNote: ['部品の Tier は設計図と同じ選び方（1 枚なら最も低い Tier，N 枚なら低いほうから N 番目）', 'Component tiers are picked as the blueprint does (1: the lowest tier, N: the Nth lowest)'],
+  matsFirstCand: ['候補の 1 つ目', 'first candidate'], matsUnknown: ['（割り当てが無い）', '(no mapping)'], matsStacks: ['{0} スタック + {1}', '{0} stacks + {1}'], matsTotal: ['合計 {0} 個', '{0} blocks in all'],
   savedN: ['{0} ファイル保存した．ゲームで /dmb reload', 'Saved {0} files. Run /dmb reload in game'],
 };
 
@@ -750,6 +757,7 @@ function curObj() {
 function changed(opt = {}) {
   const f = curFile(); if (f) f.dirty = true;
   scheduleStep();
+  const mc = $('#editor [data-sec="materials"]'); if (mc && f && f.kind === 'structure' && curObj()) mc.replaceWith(materialsCard(curObj()));
   renderTree(); renderPreview(); renderProblems();
   if (opt.editor) renderEditor();
 }
@@ -1176,6 +1184,7 @@ function renderStructure(ed, st) {
   const shapeCard = h('section', { class: 'card', 'data-sec': 'shape' });
   ed.append(shapeCard); renderShape(shapeCard, st);
   ed.append(mappingsCard(st));
+  ed.append(materialsCard(st));
   ed.append(requirementsCard(st));
   ed.append(portsCard(st));
   ed.append(tierStructuresCard(st));
@@ -1424,6 +1433,50 @@ function describeFirst(m) {
   if (m && m.blocks && m.blocks[0]) return typeof m.blocks[0] === 'string' ? m.blocks[0] : m.blocks[0].id;
   if (m && m.tiers) return Object.keys(m.tiers)[0] || '';
   return '';
+}
+
+// The block a symbol stands for when built with n blueprints, as the blueprint picks it:
+// the nth lowest tier of a component (the highest when n is larger), the first of several candidates.
+function blockForSymbol(m, n) {
+  if (typeof m === 'string') return { id: m };
+  if (m && m.component && m.tiers) {
+    const byTier = Object.entries(m.tiers).sort((a, b) => a[1] - b[1]);
+    if (!byTier.length) return { id: '' };
+    const [id, tier] = byTier[Math.min(n, byTier.length) - 1];
+    return { id, note: `${m.component} Tier ${tier}` };
+  }
+  if (m && m.blocks && m.blocks.length) return { id: describeFirst(m), note: t('matsFirstCand') };
+  return { id: '' };
+}
+// Counts every symbol in the layers and merges symbols that stand for the same block.
+function materialList(st, n) {
+  const count = new Map();
+  for (const l of st.layers || []) for (const row of getRows(l)) for (const c of row) if (c !== ' ' && c !== '_') count.set(c, (count.get(c) || 0) + 1);
+  const out = new Map();
+  for (const [c, k] of count) {
+    const b = c === 'Q' ? { id: 'Q' } : blockForSymbol((st.mappings || {})[c], n);
+    const key = b.id || '?' + c;
+    const e = out.get(key) || { id: b.id, count: 0, syms: [], note: b.note };
+    e.count += k; e.syms.push(c); out.set(key, e);
+  }
+  return [...out.values()].sort((a, b) => b.count - a.count);
+}
+function materialsCard(st) {
+  const card = h('section', { class: 'card', 'data-sec': 'materials' });
+  const maxN = Math.max(1, ...Object.values(st.mappings || {}).map(m => (m && m.tiers ? Object.keys(m.tiers).length : 1)));
+  const n = Math.min(S.matsN || 1, maxN);
+  const list = materialList(st, n), total = list.reduce((a, e) => a + e.count, 0);
+  const stacks = k => (k >= 64 ? t('matsStacks', Math.floor(k / 64), k % 64) : '');
+  card.append(h('h2', null, t('mats'), h('span', { class: 'hint' }, t('matsHint'))),
+    maxN > 1 ? h('div', { class: 'row' }, h('span', { class: 'small mute' }, t('matsBlueprints')),
+      h('input', { type: 'number', min: 1, max: maxN, value: n, style: 'width:50px', onchange: e => { S.matsN = Math.max(1, +e.target.value || 1); card.replaceWith(materialsCard(st)); } }),
+      h('span', { class: 'small mute' }, t('matsTierNote'))) : null,
+    h('table', { class: 'mats' }, list.map(e => h('tr', null,
+      h('td', null, e.syms.map(c => h('span', { class: 'sym', style: `background:${symColor(c)}` }, c))),
+      h('td', null, e.id === 'Q' ? tx(RESERVED.Q) : e.id ? idLabel(e.id) : t('matsUnknown'), e.id && e.id !== 'Q' ? h('span', { class: 'small mute' }, ' ' + e.id) : null, e.note ? h('span', { class: 'small mute' }, `（${e.note}）`) : null),
+      h('td', { class: 'n' }, e.count), h('td', { class: 'small mute' }, stacks(e.count))))),
+    h('div', { class: 'small mute' }, t('matsTotal', total)));
+  return card;
 }
 
 function requirementsCard(st) {
