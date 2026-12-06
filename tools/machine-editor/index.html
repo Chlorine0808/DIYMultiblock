@@ -135,6 +135,7 @@ table.paint td, .palette .sw, .map .sym { color: #222; }
 .diff div { white-space: pre; padding: 0 8px; }
 .diff .add { background: #2e7d3226; } .diff .del { background: #b3261e26; } .diff .gap { color: var(--mute); }
 .card.loaderr, .ioc.loaderr { outline: 2px solid var(--err); outline-offset: 1px; }
+.cgroup { border-left: 3px solid var(--ochre); padding-left: 8px; margin: 4px 0 4px 4px; width: 100%; }
 .capcard { border-color: var(--capline) !important; background: var(--capcard) !important; }
 </style>
 </head>
@@ -542,7 +543,7 @@ const MSG = {
   nbtAssign: ['NBT の代入', 'NBT assignments'], extraKeys: ['フォームに無いキー（そのまま保存）: {0}', 'Keys the form does not show (saved as is): {0}'],
   addItem: ['+ アイテム', '+ Item'], addFluid: ['+ 液体', '+ Fluid'], addEnergy: ['+ エネルギー', '+ Energy'],
   // conditions and decorators
-  conds: ['条件', 'Conditions'], condsHint: ['すべて満たすと動く．または（or）は JSON で', 'Runs when all pass. Use JSON for or'],
+  conds: ['条件', 'Conditions'], condsHint: ['すべて満たすと動く．「どれか」「でない」は入れ子にする', 'Runs when all pass. Nest "any" and "not" for other logic'],
   cExpr: ['式', 'Expression'], cWeather: ['天候', 'Weather'], cDim: ['ディメンション', 'Dimension'], cBiome: ['バイオーム', 'Biome'], cBlock: ['ブロック', 'Block'],
   rain: ['雨', 'rain'], thunder: ['雷雨', 'thunder'], clear: ['晴れ', 'clear'], dimHint: ['0 = OW，-1 = ネザー，1 = End', '0 = Overworld, -1 = Nether, 1 = End'],
   placedAt: ['機械の設置座標', 'at the machine\'s position'], addCond: ['+ 条件', '+ Condition'], whenBroken: ['崩れたとき', 'When it fails'], pauseDefault: ['pause（既定）', 'pause (default)'],
@@ -617,6 +618,8 @@ const MSG = {
   diffMoved: ['capture から移したレシピを含む', 'includes recipes moved from a capture'],
   doSave: ['保存する', 'Save'], doZip: ['zip にする', 'Make the zip'], cancel: ['やめる', 'Cancel'],
   loadErr: ['読み込みエラー {0}{1}: {2}', 'Load error {0}{1}: {2}'], gameRead: ['ゲームが読み込んだ（エラー {0} 件）', 'The game read the files ({0} errors)'],
+  cAnd: ['すべて（and）', 'all (and)'], cOr: ['どれか（or）', 'any (or)'], cNot: ['でない（not）', 'not'], cXor: ['1 つだけ（xor）', 'exactly one (xor)'],
+  cNand: ['すべてではない（nand）', 'not all (nand)'], cNor: ['どれでもない（nor）', 'none (nor)'], addSubCond: ['+ 中に条件', '+ Inner condition'],
   savedN: ['{0} ファイル保存した．ゲームで /dmb reload', 'Saved {0} files. Run /dmb reload in game'],
 };
 
@@ -1232,36 +1235,52 @@ function ioList(r, key, dir, group) {
   return box;
 }
 
+const LOGIC = ['and', 'or', 'not', 'xor', 'nand', 'nor'];
+const LEAF = ['expression', 'weather', 'dimension', 'biome', 'block'];
 function condKind(c) {
-  if (c && typeof c === 'object') {
+  if (c && typeof c === 'object' && !Array.isArray(c)) {
     const ks = Object.keys(c);
-    if (ks.length === 1 && ['expression', 'weather', 'dimension', 'biome', 'block'].includes(ks[0])) return ks[0];
+    if (ks.length === 1 && [...LEAF, ...LOGIC].includes(ks[0])) return ks[0];
   }
   return 'raw';
+}
+function condKindOptions() {
+  return [['expression', t('cExpr')], ['weather', t('cWeather')], ['dimension', t('cDim')], ['biome', t('cBiome')], ['block', t('cBlock')],
+    ['and', t('cAnd')], ['or', t('cOr')], ['not', t('cNot')], ['xor', t('cXor')], ['nand', t('cNand')], ['nor', t('cNor')], ['raw', 'JSON']];
+}
+// One condition row; logic kinds hold a nested list (not holds one condition, written as an object).
+function condRow(c, set, remove) {
+  const kind = condKind(c);
+  const row = h('div', { class: 'ioc' }, h('select', { onchange: e => {
+    const k = e.target.value;
+    const inner = LOGIC.includes(kind) ? [].concat(c[kind]) : [c];
+    set(k === 'raw' ? { and: [c] } : k === 'not' ? { not: inner[0] || { expression: '' } } : LOGIC.includes(k) ? { [k]: inner } : { [k]: k === 'dimension' ? 0 : k === 'weather' ? 'rain' : '' });
+    changed({ editor: true });
+  } }, condKindOptions().map(([v, l]) => h('option', { value: v, selected: v === kind }, l))));
+  if (kind === 'expression') row.append(exprField(c, 'expression', { raw: true, ph: 'day % 28 == 0', w: 340, ctx: 'cond' }));
+  else if (kind === 'weather') row.append(selectField(c, 'weather', [['rain', t('rain')], ['thunder', t('thunder')], ['clear', t('clear')]]));
+  else if (kind === 'dimension') row.append(textField(c, 'dimension', { num: true, w: 60, list: 'dl-dims' }), h('span', { class: 'mute small' }, t('dimHint')));
+  else if (kind === 'biome') row.append(textField(c, 'biome', { w: 180, ph: 'Plains', list: 'dl-biomes' }));
+  else if (kind === 'block') row.append(idField(c, 'block', 'block'), h('span', { class: 'mute small' }, t('placedAt')));
+  else if (kind === 'not') row.append(h('div', { class: 'cgroup' }, condRow(c.not, v => { c.not = v; }, null)));
+  else if (LOGIC.includes(kind)) {
+    if (!Array.isArray(c[kind])) c[kind] = [].concat(c[kind] ?? []);
+    row.append(h('div', { class: 'cgroup' }, condList(c[kind]), h('button', { class: 'mini', onclick: () => { c[kind].push({ expression: '' }); changed({ editor: true }); } }, t('addSubCond'))));
+  } else row.append(h('div', { style: 'width:100%' }, rawJsonField(() => c, set, 3)));
+  if (remove) row.append(h('div', { class: 'tail' }, h('button', { class: 'mini del', onclick: () => { remove(); changed({ editor: true }); } }, '×')));
+  return row;
+}
+function condList(arr, after = () => {}) {
+  return h('div', null, arr.map((c, j) => condRow(c, v => { arr[j] = v; after(); }, () => { arr.splice(j, 1); after(); })));
 }
 function conditionsCard(r, title = t('conds'), hint = t('condsHint')) {
   const arr = r.conditions == null ? [] : Array.isArray(r.conditions) ? r.conditions : [r.conditions];
   const sync = () => { if (arr.length) r.conditions = arr; else delete r.conditions; };
   const card = h('section', { class: 'card', 'data-sec': 'conditions' }, h('h2', null, title, h('span', { class: 'hint' }, hint)));
-  arr.forEach((c, j) => {
-    const kind = condKind(c);
-    const row = h('div', { class: 'ioc' }, h('select', { onchange: e => {
-      const k = e.target.value;
-      arr[j] = k === 'raw' ? { and: [c] } : { [k]: k === 'dimension' ? 0 : k === 'weather' ? 'rain' : '' };
-      sync(); changed({ editor: true });
-    } }, [['expression', t('cExpr')], ['weather', t('cWeather')], ['dimension', t('cDim')], ['biome', t('cBiome')], ['block', t('cBlock')], ['raw', 'JSON']]
-      .map(([v, l]) => h('option', { value: v, selected: v === kind }, l))));
-    if (kind === 'expression') row.append(exprField(c, 'expression', { raw: true, ph: 'day % 28 == 0', w: 340, ctx: 'cond' }));
-    else if (kind === 'weather') row.append(selectField(c, 'weather', [['rain', t('rain')], ['thunder', t('thunder')], ['clear', t('clear')]]));
-    else if (kind === 'dimension') row.append(textField(c, 'dimension', { num: true, w: 60, list: 'dl-dims' }), h('span', { class: 'mute small' }, t('dimHint')));
-    else if (kind === 'biome') row.append(textField(c, 'biome', { w: 180, ph: 'Plains', list: 'dl-biomes' }));
-    else if (kind === 'block') row.append(idField(c, 'block', 'block'), h('span', { class: 'mute small' }, t('placedAt')));
-    else row.append(h('div', { style: 'width:100%' }, rawJsonField(() => c, v => { arr[j] = v; sync(); }, 3)));
-    row.append(h('div', { class: 'tail' }, h('button', { class: 'mini del', onclick: () => { arr.splice(j, 1); sync(); changed({ editor: true }); } }, '×')));
-    card.append(row);
-  });
+  card.append(condList(arr, sync));
   card.append(h('div', { class: 'row' },
     h('button', { class: 'mini', onclick: () => { arr.push({ expression: '' }); sync(); changed({ editor: true }); } }, t('addCond')),
+    h('button', { class: 'mini', onclick: () => { arr.push({ or: [{ expression: '' }, { expression: '' }] }); sync(); changed({ editor: true }); } }, '+ ' + t('cOr')),
     h('span', { class: 'mute small' }, t('whenBroken')), selectField(r, 'conditionPolicy', [['', t('pauseDefault')], ['abort', 'abort']])));
   return card;
 }
