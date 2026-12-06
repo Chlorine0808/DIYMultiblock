@@ -134,6 +134,7 @@ table.paint td, .palette .sw, .map .sym { color: #222; }
 .diff { margin: 4px 0 10px; font: 12px/1.4 Consolas, monospace; background: var(--codebg); border-radius: 4px; padding: 4px 0; overflow-x: auto; }
 .diff div { white-space: pre; padding: 0 8px; }
 .diff .add { background: #2e7d3226; } .diff .del { background: #b3261e26; } .diff .gap { color: var(--mute); }
+.card.loaderr, .ioc.loaderr { outline: 2px solid var(--err); outline-offset: 1px; }
 .capcard { border-color: var(--capline) !important; background: var(--capcard) !important; }
 </style>
 </head>
@@ -615,6 +616,7 @@ const MSG = {
   diffNew: ['新規', 'new'], diffChanged: ['変更', 'changed'], diffSame: ['中身は同じ（書式だけ揃える）', 'same content (only reformatted)'],
   diffMoved: ['capture から移したレシピを含む', 'includes recipes moved from a capture'],
   doSave: ['保存する', 'Save'], doZip: ['zip にする', 'Make the zip'], cancel: ['やめる', 'Cancel'],
+  loadErr: ['読み込みエラー {0}{1}: {2}', 'Load error {0}{1}: {2}'], gameRead: ['ゲームが読み込んだ（エラー {0} 件）', 'The game read the files ({0} errors)'],
   savedN: ['{0} ファイル保存した．ゲームで /dmb reload', 'Saved {0} files. Run /dmb reload in game'],
 };
 
@@ -931,7 +933,7 @@ function renderStructure(ed, st) {
   if (!st.layers) st.layers = [];
   if (!st.mappings) st.mappings = {};
   ed.append(problemsCard());
-  ed.append(h('section', { class: 'card' }, h('h2', null, t('basics')), h('div', { class: 'grid2' },
+  ed.append(h('section', { class: 'card', 'data-sec': 'basics' }, h('h2', null, t('basics')), h('div', { class: 'grid2' },
     h('label', null, 'name'), textField(st, 'name', { ph: t('idPh') }),
     h('label', null, t('displayName')), textField(st, 'displayName'),
     h('label', null, t('recipeGroup')), h('input', { value: groupsOf(st).join(', '), placeholder: t('commaSep'),
@@ -945,7 +947,7 @@ function renderStructure(ed, st) {
     h('label', null, t('batchMinMax')), h('span', { class: 'row' }, exprField(st, 'batchMin', { ph: '1', w: 100, ctx: 'batch' }), exprField(st, 'batchMax', { ph: '1', w: 140, ctx: 'batch' })),
     h('label', null, t('durationEval')), selectField(st, 'durationPolicy', [['', t('onStartDefault')], ['perTick', t('perTickEvery')]]),
   )));
-  const shapeCard = h('section', { class: 'card' });
+  const shapeCard = h('section', { class: 'card', 'data-sec': 'shape' });
   ed.append(shapeCard); renderShape(shapeCard, st);
   ed.append(mappingsCard(st));
   ed.append(requirementsCard(st));
@@ -1047,7 +1049,7 @@ function describeMapping(m) {
 function mappingMode(m) { return typeof m === 'string' ? 'single' : m && m.component ? 'tier' : m && m.blocks ? 'cands' : 'raw'; }
 
 function mappingsCard(st) {
-  const card = h('section', { class: 'card' }, h('h2', null, t('mappings'), h('span', { class: 'hint' }, t('mappingsHint'))));
+  const card = h('section', { class: 'card', 'data-sec': 'mappings' }, h('h2', null, t('mappings'), h('span', { class: 'hint' }, t('mappingsHint'))));
   const used = new Set(); for (const l of st.layers) for (const r of getRows(l)) for (const c of r) used.add(c);
   for (const [c, m] of Object.entries(st.mappings)) {
     const mode = mappingMode(m);
@@ -1098,7 +1100,7 @@ function requirementsCard(st) {
   };
   const arr = toArr();
   const sync = () => { if (arr.length) st.requirements = arr; else delete st.requirements; changed(); };
-  return h('section', { class: 'card' }, h('h2', null, t('ports'), h('span', { class: 'hint' }, 'requirements')),
+  return h('section', { class: 'card', 'data-sec': 'requirements' }, h('h2', null, t('ports'), h('span', { class: 'hint' }, 'requirements')),
     arr.map((r, j) => h('div', { class: 'row' },
       h('select', { onchange: e => { r.type = e.target.value; sync(); } }, PORT_TYPES.map(pt => h('option', { value: pt, selected: pt === r.type }, pt))),
       h('span', { class: 'mute small' }, t('min')), h('input', { type: 'number', min: 0, value: r.min ?? '', style: 'width:56px', oninput: e => { setKey(r, 'min', numOrStr(e.target.value)); sync(); } }),
@@ -1110,7 +1112,7 @@ function requirementsCard(st) {
 function portsCard(st) {
   const syms = Object.keys(st.mappings).filter(c => !(c in RESERVED));
   const lists = [['externalPorts', t('extPorts')], ['inputOnly', t('inOnly')], ['outputOnly', t('outOnly')], ['bothOnly', t('bothOnly')]];
-  return h('section', { class: 'card' }, h('h2', null, t('external'), h('span', { class: 'hint' }, t('externalHint'))),
+  return h('section', { class: 'card', 'data-sec': 'ports' }, h('h2', null, t('external'), h('span', { class: 'hint' }, t('externalHint'))),
     h('table', { class: 'small' }, h('tr', null, h('th'), lists.map(([, l]) => h('th', { style: 'padding:0 8px' }, l))),
       syms.map(c => h('tr', null, h('td', null, h('b', null, c)), lists.map(([k]) => h('td', { style: 'text-align:center' },
         h('input', { type: 'checkbox', checked: (st[k] || []).includes(c), onchange: e => {
@@ -1123,7 +1125,7 @@ function portsCard(st) {
 
 function variablesCard(st) {
   const vars = st.variables || {};
-  const card = h('section', { class: 'card' }, h('h2', null, t('varsAndRs'), h('span', { class: 'hint' }, t('varsHint'))));
+  const card = h('section', { class: 'card', 'data-sec': 'variables' }, h('h2', null, t('varsAndRs'), h('span', { class: 'hint' }, t('varsHint'))));
   card.append(h('div', { class: 'small mute' }, t('varsList')));
   for (const [k, v] of Object.entries(vars)) card.append(h('div', { class: 'row' },
     h('input', { value: k, style: 'width:120px', onchange: e => {
@@ -1240,7 +1242,7 @@ function condKind(c) {
 function conditionsCard(r, title = t('conds'), hint = t('condsHint')) {
   const arr = r.conditions == null ? [] : Array.isArray(r.conditions) ? r.conditions : [r.conditions];
   const sync = () => { if (arr.length) r.conditions = arr; else delete r.conditions; };
-  const card = h('section', { class: 'card' }, h('h2', null, title, h('span', { class: 'hint' }, hint)));
+  const card = h('section', { class: 'card', 'data-sec': 'conditions' }, h('h2', null, title, h('span', { class: 'hint' }, hint)));
   arr.forEach((c, j) => {
     const kind = condKind(c);
     const row = h('div', { class: 'ioc' }, h('select', { onchange: e => {
@@ -1273,7 +1275,7 @@ function decoKind(d) {
 function decoratorsCard(r, group) {
   const arr = r.decorators || [];
   const sync = () => { if (arr.length) r.decorators = arr; else delete r.decorators; changed({ editor: true }); };
-  const card = h('section', { class: 'card' }, h('h2', null, t('decorators'), h('span', { class: 'hint' }, t('decoHint'))));
+  const card = h('section', { class: 'card', 'data-sec': 'decorators' }, h('h2', null, t('decorators'), h('span', { class: 'hint' }, t('decoHint'))));
   arr.forEach((d, j) => {
     const kind = decoKind(d);
     const row = h('div', { class: 'ioc out' }, h('b', null, t({ chance: 'dChance', bonus: 'dBonus', weighted_random: 'dWeighted', raw: 'dRaw' }[kind])));
@@ -1310,7 +1312,7 @@ function decoratorsCard(r, group) {
 function tiersCard(r, group) {
   const tiers = r.tiers || {};
   const comps = componentsForGroup(group);
-  const card = h('section', { class: 'card' }, h('h2', null, t('reqTier'), h('span', { class: 'hint' }, t('reqTierHint'))));
+  const card = h('section', { class: 'card', 'data-sec': 'tiers' }, h('h2', null, t('reqTier'), h('span', { class: 'hint' }, t('reqTierHint'))));
   for (const [k, v] of Object.entries(tiers)) card.append(h('div', { class: 'row' },
     h('b', null, k), comps.includes(k) ? null : h('span', { class: 'st warn' }, t('compMissing')),
     h('input', { type: 'number', min: 0, value: v, style: 'width:60px', oninput: e => { r.tiers[k] = Number(e.target.value) || 0; changed(); } }),
@@ -1357,7 +1359,7 @@ function renderRecipe(ed, f, r) {
   ed.append(neiCard(r));
   const parents = f.data.recipes.filter(x => x.abstract && x !== r && x.registryName).map(x => [x.registryName]);
   if (r.parent && !parents.some(([p]) => p === r.parent)) parents.push([r.parent, t('otherFile', r.parent)]);
-  ed.append(h('section', { class: 'card' }, h('h2', null, t('basics')), h('div', { class: 'grid2' },
+  ed.append(h('section', { class: 'card', 'data-sec': 'basics' }, h('h2', null, t('basics')), h('div', { class: 'grid2' },
     h('label', null, t('group')), h('span', null, h('input', { value: group, oninput: e => { f.data.group = e.target.value; changed(); } }),
       structuresForGroup(group).length ? h('span', { class: 'mute small' }, '　' + t('runsOn', structuresForGroup(group).map(s => s.displayName || s.name).join(', '))) : null),
     h('label', null, t('displayName')), textField(r, 'name'),
@@ -1368,12 +1370,12 @@ function renderRecipe(ed, f, r) {
     h('label', null, ''), boolField(r, 'abstract', t('abstractLabel')),
   )));
   ed.append(h('div', { class: 'cols' },
-    h('section', { class: 'card' }, h('h2', null, t('inputs')), ioList(r, 'inputs', 'in', group)),
-    h('section', { class: 'card' }, h('h2', null, t('outputs')), ioList(r, 'outputs', 'out', group))));
+    h('section', { class: 'card', 'data-sec': 'inputs' }, h('h2', null, t('inputs')), ioList(r, 'inputs', 'in', group)),
+    h('section', { class: 'card', 'data-sec': 'outputs' }, h('h2', null, t('outputs')), ioList(r, 'outputs', 'out', group))));
   ed.append(conditionsCard(r));
   ed.append(decoratorsCard(r, group));
   ed.append(tiersCard(r, group));
-  ed.append(h('section', { class: 'card' }, h('h2', null, t('varAssign'), h('span', { class: 'hint' }, t('varAssignHint'))),
+  ed.append(h('section', { class: 'card', 'data-sec': 'varAssign' }, h('h2', null, t('varAssign'), h('span', { class: 'hint' }, t('varAssignHint'))),
     h('div', { class: 'cols' }, h('div', null, h('div', { class: 'mute small' }, t('onStartLabel')), exprListField(r, 'onStart', 'action', "var('heat') += 10")),
       h('div', null, h('div', { class: 'mute small' }, t('onCompleteLabel')), exprListField(r, 'onComplete', 'action', "var('runs') += 1")))));
   ed.append(h('div', { class: 'row' },
@@ -1401,10 +1403,11 @@ function moveToHandFile(f, r) {
 
 // ---------------------------------------------------------------- problems
 function renderProblems() {
-  renderGlobal();
+  renderGlobal(); markLoadErrors();
   const ul = $('#probs'); if (!ul) return;
   const f = curFile(), o = curObj(); const out = [];
   const add = (lv, m) => out.push([lv, m]);
+  for (const e of loadErrorsHere()) add('err', (e.key ? e.key + ': ' : '') + e.message);
   if (f.kind === 'structure') {
     if (!o.name) add('err', t('pNoName'));
     const names = allStructures().filter(s => s.name === o.name);
@@ -1463,8 +1466,9 @@ function emptyReg() { return { items: new Map(), blocks: new Map(), fluids: new 
 function loadDump(name, json) {
   const r = S.reg || (S.reg = emptyReg());
   const rows = (json && json.entries) || [];
-  if (json && json.generated) r.generated.push(new Date(json.generated));
+  if (json && json.generated && name !== 'load_errors.json') r.generated.push(new Date(json.generated));
   const kind = name.replace(/\.json$/, '');
+  if (kind === 'load_errors') { S.loadErrors = rows; S.loadErrorsAt = json.generated; return; }
   for (const e of rows) {
     if (kind === 'items') { const it = r.items.get(e.id) || { variants: [] }; it.variants.push({ meta: e.meta || 0, name: e.name || '' }); r.items.set(e.id, it); }
     else if (kind === 'blocks') r.blocks.set(e.id, { metas: e.metas || [0], name: e.name || '' });
@@ -1605,7 +1609,7 @@ function globalIssues() {
 }
 function renderGlobal() {
   const card = $('#global-card'); if (!card) return;
-  const issues = globalIssues();
+  const issues = [...loadErrorIssues(), ...globalIssues()];
   if (!issues.length) { card.replaceChildren(h('div', { class: 'small mute' }, t('globalNone'))); return; }
   const rank = { err: 0, warn: 1, info: 2 };
   issues.sort((a, b) => rank[a.lv] - rank[b.lv]);
@@ -1613,6 +1617,61 @@ function renderGlobal() {
     h('summary', null, t('global', issues.length)),
     h('ul', { class: 'probs' }, issues.map(x => h('li', { class: x.lv + (x.fi != null ? ' jump' : ''),
       onclick: x.fi != null ? () => { S.sel = { fi: x.fi, i: x.i }; S.layer = 0; renderAll(); } : null }, x.msg)))));
+}
+
+// ---------------------------------------------------------------- load errors (dump/load_errors.json, written by the game after each load)
+// Entry: { file, kind, object?: structure name | recipe index | registryName, key?: "inputs[0].item", message }
+function loadErrorTarget(e) {
+  const fi = S.files.findIndex(f => f.path === e.file);
+  if (fi < 0) return null;
+  const f = S.files[fi], list = f.kind === 'structure' ? f.data : f.data.recipes;
+  let i = typeof e.object === 'number' ? e.object : list.findIndex(o => o && (o.name === e.object || o.registryName === e.object));
+  if (!(i >= 0 && i < list.length)) i = 0;
+  return { fi, i };
+}
+function loadErrorIssues() {
+  return (S.loadErrors || []).map(e => {
+    const at = loadErrorTarget(e);
+    const where = e.file + (e.object != null ? ' › ' + (typeof e.object === 'number' ? '#' + (e.object + 1) : e.object) : '');
+    return { lv: 'err', msg: t('loadErr', where, e.key ? ' ' + e.key : '', e.message), fi: at ? at.fi : null, i: at ? at.i : 0 };
+  });
+}
+function loadErrorsHere() {
+  if (!S.sel) return [];
+  return (S.loadErrors || []).filter(e => { const at = loadErrorTarget(e); return at && at.fi === S.sel.fi && at.i === S.sel.i; });
+}
+// Which card a key belongs to; inputs[2] and outputs[0] also pick the card's nth row.
+const KEY_SECTION = { layers: 'shape', mappings: 'mappings', requirements: 'requirements', externalPorts: 'ports', inputOnly: 'ports', outputOnly: 'ports', bothOnly: 'ports',
+  variables: 'variables', periodic: 'variables', redstoneOutputs: 'variables', conditions: 'conditions', inputs: 'inputs', outputs: 'outputs',
+  decorators: 'decorators', tiers: 'tiers', onStart: 'varAssign', onComplete: 'varAssign' };
+function markLoadErrors() {
+  document.querySelectorAll('#editor .loaderr').forEach(el => el.classList.remove('loaderr'));
+  for (const e of loadErrorsHere()) {
+    const m = /^([A-Za-z_]+)(?:\[(\d+)\])?/.exec(e.key || '');
+    const sec = document.querySelector(`#editor [data-sec="${m ? KEY_SECTION[m[1]] || 'basics' : 'basics'}"]`);
+    if (!sec) continue;
+    const row = m && m[2] != null ? sec.querySelectorAll(':scope > div > .ioc')[+m[2]] : null;
+    (row || sec).classList.add('loaderr');
+  }
+}
+// After a save the game reloads by itself (when auto-reload is on) and rewrites load_errors.json; pick it up for a while.
+async function watchLoadErrors(since) {
+  if (!S.root) return;
+  clearTimeout(watchLoadErrors.t);
+  const tries = (watchLoadErrors.n = 15);
+  const step = async () => {
+    try {
+      const fh = await (await S.root.getDirectoryHandle('dump')).getFileHandle('load_errors.json');
+      const file = await fh.getFile();
+      if (file.lastModified > since) {
+        loadDump('load_errors.json', JSON.parse(await file.text()));
+        renderTree(); renderProblems(); toast(t('gameRead', S.loadErrors.length));
+        return;
+      }
+    } catch { /* not there yet */ }
+    if (--watchLoadErrors.n > 0) watchLoadErrors.t = setTimeout(step, 1000);
+  };
+  watchLoadErrors.n = tries; step();
 }
 
 // ---------------------------------------------------------------- diff before saving
@@ -1744,7 +1803,7 @@ async function readFolder() {
     }
   };
   await walk(root, '');
-  S.reg = null;
+  S.reg = null; S.loadErrors = [];
   try { const dd = await root.getDirectoryHandle('dump'); for await (const [name, hd] of dd.entries()) if (hd.kind === 'file' && name.endsWith('.json')) { try { loadDump(name, JSON.parse(await (await hd.getFile()).text())); } catch { bad.push('dump/' + name); } } }
   catch { /* no dump yet */ }
   S.files.sort((a, b) => a.path.localeCompare(b.path));
@@ -1894,7 +1953,7 @@ function renderCook() {
 // ---------------------------------------------------------------- folders without the File System Access API (Firefox)
 const CAN_WRITE_FOLDER = !!window.showDirectoryPicker;
 async function readFolderFiles(fileList) {
-  S.files = []; S.patterns = new Set(); S.root = null; S.dir = null; S.reg = null;
+  S.files = []; S.patterns = new Set(); S.root = null; S.dir = null; S.reg = null; S.loadErrors = [];
   let n = 0, top = ''; const bad = [];
   for (const file of fileList) {
     const segs = (file.webkitRelativePath || file.name).split('/');
@@ -2044,7 +2103,8 @@ document.querySelectorAll('.tabs button').forEach(b => (b.onclick = () => showTa
 $('#b-save').onclick = async () => {
   const f = curFile(); if (!f) return;
   if (!(await confirmSave([f], false))) return;
-  try { if (await saveFile(f)) { renderTree(); toast(t('savedOne', f.path)); } }
+  const since = Date.now();
+  try { if (await saveFile(f)) { renderTree(); toast(t('savedOne', f.path)); watchLoadErrors(since); } }
   catch (e) { toast(t('cannotSave', e.message)); }
 };
 $('#b-saveall').onclick = async () => {
@@ -2057,7 +2117,8 @@ $('#b-saveall').onclick = async () => {
     toast(t('zipped', dirty.length));
     return;
   }
-  try { for (const f of dirty) await saveFile(f); renderTree(); toast(t('savedN', dirty.length)); }
+  const since = Date.now();
+  try { for (const f of dirty) await saveFile(f); renderTree(); toast(t('savedN', dirty.length)); watchLoadErrors(since); }
   catch (e) { toast(t('cannotSave', e.message)); }
 };
 document.querySelectorAll('input[name=pvmode]').forEach(r => (r.onchange = renderPreview));
