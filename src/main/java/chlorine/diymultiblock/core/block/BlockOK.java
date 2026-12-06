@@ -74,7 +74,7 @@ public class BlockOK extends Block implements IBlockPropertyProvider, IBlock {
         this.teClass = teClass;
         this.name = name;
         setHardness(0.5F);
-        setBlockName(name);
+        setBlockName(Reference.unlocalizedName(name));
         setHarvestLevel("pickaxe", 0);
         this.setStepSound(getSoundForMaterial(mat));
         setLightOpacity(SOLID);

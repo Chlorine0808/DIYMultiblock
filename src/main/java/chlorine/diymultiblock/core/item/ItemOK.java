@@ -24,7 +24,7 @@ public class ItemOK extends Item implements IItem {
     public ItemOK(String name) {
         this();
         this.name = name;
-        setUnlocalizedName(name);
+        setUnlocalizedName(Reference.unlocalizedName(name));
     }
 
     public ItemOK(OKMObjects OKMObjects) {
@@ -42,7 +42,7 @@ public class ItemOK extends Item implements IItem {
 
     public ItemOK setName(String name) {
         this.name = name;
-        setUnlocalizedName(name);
+        setUnlocalizedName(Reference.unlocalizedName(name));
         return this;
     }
 

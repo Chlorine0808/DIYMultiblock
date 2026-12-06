@@ -96,11 +96,12 @@ public class ItemMachineBlueprint extends ItemOK {
             if (entry != null && entry.getDisplayName() != null
                 && !entry.getDisplayName()
                     .isEmpty()) {
-                return LangHelpers.localize("item.machineBlueprint.display.name.format", entry.getDisplayName());
+                return LangHelpers
+                    .localize("item.diymultiblock.machineBlueprint.display.name.format", entry.getDisplayName());
             }
-            return LangHelpers.localize("item.machineBlueprint.display.name.format", structureName);
+            return LangHelpers.localize("item.diymultiblock.machineBlueprint.display.name.format", structureName);
         }
-        return LangHelpers.localize("item.machineBlueprint.display.name.empty");
+        return LangHelpers.localize("item.diymultiblock.machineBlueprint.display.name.empty");
     }
 
     @Override
