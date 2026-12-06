@@ -286,6 +286,13 @@ command.diymultiblock.dump_start=[DIY Multiblock!] レジストリを書き出�
 command.diymultiblock.dump_file=  %s: %s 件，失敗 %s 件
 command.diymultiblock.dump_file_unwritten=  %s: 書き出せませんでした（ログを参照）
 command.diymultiblock.dump_done=[DIY Multiblock!] 書き出しが終わりました。失敗は合計 %s 件。フォルダ: %s
+command.diymultiblock.dump_icons_client_only=[DIY Multiblock!] アイコンを描画できるのはゲームのクライアントだけである．シングルプレイのワールドで，自分のクライアントから実行すること．
+command.diymultiblock.dump_icons_busy=[DIY Multiblock!] アイコンの書き出しはすでに実行中である．
+command.diymultiblock.dump_icons_no_fbo=[DIY Multiblock!] オフスクリーンのフレームバッファが使えないため，アイコンを描画できない．
+command.diymultiblock.dump_icons_start=[DIY Multiblock!] %s 個のアイコンを描画する．この間もゲームは動く．
+command.diymultiblock.dump_icons_progress=[DIY Multiblock!] アイコン: %s%%（%s / %s）
+command.diymultiblock.dump_icons_done=[DIY Multiblock!] アイコンの書き出しが終わった．成功 %s 個，失敗 %s 個．フォルダ: %s
+command.diymultiblock.dump_icons_error=[DIY Multiblock!] アイコンの書き出しが止まった: %s
 command.diymultiblock.list_empty=[DIY Multiblock!] 登録された構造はありません。
 command.diymultiblock.list_header=[DIY Multiblock!] 登録された構造（%s 件）:
 

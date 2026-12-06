@@ -3,10 +3,14 @@ package chlorine.diymultiblock.common.command;
 import java.util.Map;
 
 import net.minecraft.command.ICommandSender;
+import net.minecraft.entity.player.EntityPlayer;
 
 import com.mojang.brigadier.Command;
+import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 
+import chlorine.diymultiblock.DIYMultiblock;
+import chlorine.diymultiblock.Reference;
 import chlorine.diymultiblock.common.dump.RegistryDump;
 import chlorine.diymultiblock.util.LangHelpers;
 
@@ -22,6 +26,23 @@ public class CommandModularDump extends ModCommand {
     @Override
     public int getRequiredPermissionLevel() {
         return 2;
+    }
+
+    @Override
+    public LiteralArgumentBuilder<ICommandSender> make() {
+        return super.make().then(
+            LiteralArgumentBuilder.<ICommandSender>literal("icons")
+                .requires(sender -> sender.canCommandSenderUseCommand(getRequiredPermissionLevel(), Reference.MOD_ID))
+                .executes(this::icons));
+    }
+
+    /** The client proxy decides whether this sender can render; the common proxy never can. */
+    private int icons(CommandContext<ICommandSender> context) {
+        ICommandSender sender = context.getSource();
+        if (!(sender instanceof EntityPlayer player) || !DIYMultiblock.proxy.startIconDump(player)) {
+            printErrorToChat(sender, LangHelpers.localize("command.diymultiblock.dump_icons_client_only"));
+        }
+        return Command.SINGLE_SUCCESS;
     }
 
     @Override
