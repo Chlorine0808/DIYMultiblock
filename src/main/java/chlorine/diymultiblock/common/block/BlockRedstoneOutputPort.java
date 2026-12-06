@@ -3,6 +3,7 @@ package chlorine.diymultiblock.common.block;
 import net.minecraft.block.Block;
 import net.minecraft.client.renderer.texture.IIconRegister;
 import net.minecraft.tileentity.TileEntity;
+import net.minecraft.util.IIcon;
 import net.minecraft.world.IBlockAccess;
 import net.minecraft.world.World;
 
@@ -90,6 +91,12 @@ public class BlockRedstoneOutputPort extends AbstractPortBlock<TERedstoneOutputP
 
         public ItemBlockRedstoneOutputPort(Block block) {
             super(block);
+        }
+
+        /** The block registers one overlay without a tier number, so the inventory looks it up the same way. */
+        @Override
+        public IIcon getOverlayIcon(int tier) {
+            return IconRegistry.getIcon(TERedstoneOutputPort.OVERLAY);
         }
     }
 }
