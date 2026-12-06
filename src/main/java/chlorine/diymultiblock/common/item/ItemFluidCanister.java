@@ -35,6 +35,7 @@ import com.gtnewhorizon.gtnhlib.itemrendering.ItemWithTextures;
 
 import chlorine.diymultiblock.Reference;
 import chlorine.diymultiblock.client.render.MaskedBlockItemTexture;
+import chlorine.diymultiblock.common.tile.fluid.AbstractFluidPortTE;
 import chlorine.diymultiblock.config.MachineryConfig;
 import chlorine.diymultiblock.core.item.ItemDMB;
 import chlorine.diymultiblock.util.Mods;
@@ -215,8 +216,15 @@ public class ItemFluidCanister extends ItemDMB implements IFluidContainerItem, I
         boolean gasHandler = Mods.Mekanism.isLoaded() && CanisterGas.isGasHandler(tile);
 
         if (hasGas(stack)) return gasHandler && CanisterGas.use(this, stack, player, world, tile, dir);
-        if (tile instanceof IFluidHandler tank && useOnFluidHandler(stack, player, world, tank, dir)) return true;
+        if (tile instanceof IFluidHandler tank && useOnFluidHandler(stack, player, world, tank, handSide(tile, dir))) {
+            return true;
+        }
         return gasHandler && isEmpty(stack) && CanisterGas.use(this, stack, player, world, tile, dir);
+    }
+
+    /** Our ports take a hand-held canister on any face; other handlers get the face that was clicked. */
+    static ForgeDirection handSide(TileEntity tile, ForgeDirection clicked) {
+        return tile instanceof AbstractFluidPortTE ? ForgeDirection.UNKNOWN : clicked;
     }
 
     private boolean useOnFluidHandler(ItemStack stack, EntityPlayer player, World world, IFluidHandler tank,

@@ -7,6 +7,7 @@ import net.minecraft.util.IIcon;
 import net.minecraft.world.World;
 import net.minecraftforge.common.util.ForgeDirection;
 
+import chlorine.diymultiblock.common.tile.gas.AbstractGasPortTE;
 import mekanism.api.gas.GasStack;
 import mekanism.api.gas.IGasHandler;
 
@@ -15,14 +16,20 @@ final class CanisterGas {
 
     private CanisterGas() {}
 
+    /** Our ports take a hand-held canister on any face; other handlers get the face that was clicked. */
+    static ForgeDirection handSide(TileEntity tile, ForgeDirection clicked) {
+        return tile instanceof AbstractGasPortTE ? ForgeDirection.UNKNOWN : clicked;
+    }
+
     static boolean isGasHandler(TileEntity tile) {
         return tile instanceof IGasHandler;
     }
 
     /** Fills an empty canister from the handler, or empties a gas canister into it. */
     static boolean use(ItemFluidCanister canister, ItemStack stack, EntityPlayer player, World world, TileEntity tile,
-        ForgeDirection side) {
+        ForgeDirection clicked) {
         IGasHandler handler = (IGasHandler) tile;
+        ForgeDirection side = handSide(tile, clicked);
         GasStack held = canister.getGas(stack);
 
         if (held == null) {
