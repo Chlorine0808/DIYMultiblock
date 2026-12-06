@@ -6,7 +6,7 @@ import java.util.Properties;
 /** Decides whether the in-game selftest runs: the system property must be "true" in a deobfuscated dev run. */
 public final class SelfTestTrigger {
 
-    public static final String PROPERTY = "okmodular.selftest";
+    public static final String PROPERTY = "diymultiblock.selftest";
     private static final String DEOBF_KEY = "fml.deobfuscatedEnvironment";
 
     private SelfTestTrigger() {}

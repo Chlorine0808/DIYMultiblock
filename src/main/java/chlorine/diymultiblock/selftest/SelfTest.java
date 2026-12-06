@@ -53,17 +53,17 @@ public final class SelfTest {
 
     public static void onServerStarted(MinecraftServer server) {
         if (!requested()) return;
-        File reportDir = new File(System.getProperty("okmodular.selftest.report", "selftest-report"));
+        File reportDir = new File(System.getProperty("diymultiblock.selftest.report", "selftest-report"));
         try {
             List<String> notes = new ArrayList<>();
             List<Scenario> scenarios = select(
-                loadScenarios(System.getProperty("okmodular.selftest.scenarios"), notes),
-                System.getProperty("okmodular.selftest.only"),
+                loadScenarios(System.getProperty("diymultiblock.selftest.scenarios"), notes),
+                System.getProperty("diymultiblock.selftest.only"),
                 notes);
             addSectionNotes(scenarios, notes);
-            Annotations annotations = loadAnnotations(System.getProperty("okmodular.selftest.annotations"), notes);
+            Annotations annotations = loadAnnotations(System.getProperty("diymultiblock.selftest.annotations"), notes);
             ForgeChunkManager.setForcedChunkLoadingCallback(DIYMultiblock.instance, new ReleaseTickets());
-            String repo = System.getProperty("okmodular.selftest.repo");
+            String repo = System.getProperty("diymultiblock.selftest.repo");
             SelfTestTicker ticker = new SelfTestTicker(
                 server,
                 new RunSchedule(scenarios, new LiveDriver(), RunSchedule.DEFAULT_DEADLINE),
@@ -99,7 +99,7 @@ public final class SelfTest {
     static List<Scenario> loadScenarios(String dirPath, List<String> notes) {
         List<Scenario> out = new ArrayList<>();
         if (dirPath == null) {
-            notes.add("okmodular.selftest.scenarios is not set; nothing to run");
+            notes.add("diymultiblock.selftest.scenarios is not set; nothing to run");
             return out;
         }
         File[] files = new File(dirPath).listFiles((d, name) -> name.endsWith(".json"));

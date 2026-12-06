@@ -85,12 +85,12 @@ if (project.hasProperty('selftest') && project.property('selftest').toString() !
     tasks.named('runServer') {
         dependsOn 'prepareSelftest'
         workingDir = selftestRunDir
-        systemProperty 'okmodular.selftest', 'true'
-        systemProperty 'okmodular.selftest.repo', repoDir
-        systemProperty 'okmodular.selftest.scenarios', new File(repoDir, 'selftest/scenarios').absolutePath
-        systemProperty 'okmodular.selftest.report', new File(repoDir, 'run/selftest/report').absolutePath
-        systemProperty 'okmodular.selftest.annotations', new File(repoDir, 'selftest/annotations.json').absolutePath
-        if (only != null) systemProperty 'okmodular.selftest.only', only.toString()
+        systemProperty 'diymultiblock.selftest', 'true'
+        systemProperty 'diymultiblock.selftest.repo', repoDir
+        systemProperty 'diymultiblock.selftest.scenarios', new File(repoDir, 'selftest/scenarios').absolutePath
+        systemProperty 'diymultiblock.selftest.report', new File(repoDir, 'run/selftest/report').absolutePath
+        systemProperty 'diymultiblock.selftest.annotations', new File(repoDir, 'selftest/annotations.json').absolutePath
+        if (only != null) systemProperty 'diymultiblock.selftest.only', only.toString()
         args '--port', selftestPort
     }
 }
