@@ -7,6 +7,8 @@ import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.network.NetworkManager;
+import net.minecraft.network.play.server.S35PacketUpdateTileEntity;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.world.World;
 import net.minecraftforge.common.util.ForgeDirection;
@@ -119,6 +121,16 @@ public abstract class AbstractTE extends TileEntityDMB implements TileEntityDMB.
      */
     public static PortColor readPortColor(NBTTagCompound tag) {
         return tag == null ? PortColor.NONE : PortColor.fromName(tag.getString("portColor"));
+    }
+
+    /** Redraws a repainted port: the block and metadata stay, so the block-change packet redraws nothing. */
+    @Override
+    public void onDataPacket(NetworkManager net, S35PacketUpdateTileEntity packet) {
+        PortColor before = getPortColor();
+        super.onDataPacket(net, packet);
+        if (getPortColor() != before) {
+            worldObj.markBlockRangeForRenderUpdate(xCoord, yCoord, zCoord, xCoord, yCoord, zCoord);
+        }
     }
 
     /** Cached redstone result */
