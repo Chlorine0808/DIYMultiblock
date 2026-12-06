@@ -1,0 +1,349 @@
+package chlorine.diymultiblock.api.recipe.core;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+import chlorine.diymultiblock.api.condition.ConditionContext;
+import chlorine.diymultiblock.api.condition.ICondition;
+import chlorine.diymultiblock.api.modular.IModularPort;
+import chlorine.diymultiblock.api.modular.IPortType;
+import chlorine.diymultiblock.api.recipe.expression.IExpression;
+import chlorine.diymultiblock.api.recipe.expression.VariableAssignment;
+import chlorine.diymultiblock.api.recipe.io.IModularRecipeInput;
+import chlorine.diymultiblock.api.recipe.io.IModularRecipeOutput;
+import chlorine.diymultiblock.api.recipe.io.IRecipeInput;
+import chlorine.diymultiblock.api.recipe.io.IRecipeOutput;
+import chlorine.diymultiblock.api.recipe.visitor.IRecipeVisitor;
+import chlorine.diymultiblock.api.structure.core.ConditionPolicy;
+
+public class ModularRecipe implements IModularRecipe {
+
+    private final String registryName;
+    private final String recipeGroup;
+    private final String name;
+    private final int duration;
+    private final IExpression durationExpr;
+    private final int priority;
+    private final List<IRecipeInput> inputs;
+    private final List<IRecipeOutput> outputs;
+    private final List<ICondition> conditions;
+    private final ConditionPolicy conditionPolicy;
+    private final Map<String, Integer> requiredComponentTiers;
+    private final List<VariableAssignment> startActions;
+    private final List<VariableAssignment> completeActions;
+
+    private ModularRecipe(Builder builder) {
+        this.registryName = builder.registryName;
+        this.recipeGroup = builder.recipeGroup;
+        this.duration = builder.duration;
+        this.durationExpr = builder.durationExpr;
+        this.priority = builder.priority;
+        this.name = builder.name;
+        this.inputs = Collections.unmodifiableList(new ArrayList<>(builder.inputs));
+        this.outputs = Collections.unmodifiableList(new ArrayList<>(builder.outputs));
+        this.conditions = Collections.unmodifiableList(new ArrayList<>(builder.conditions));
+        this.conditionPolicy = builder.conditionPolicy;
+        this.requiredComponentTiers = Collections.unmodifiableMap(new HashMap<>(builder.requiredComponentTiers));
+        this.startActions = Collections.unmodifiableList(new ArrayList<>(builder.startActions));
+        this.completeActions = Collections.unmodifiableList(new ArrayList<>(builder.completeActions));
+    }
+
+    @Override
+    public List<VariableAssignment> getStartActions() {
+        return startActions;
+    }
+
+    @Override
+    public List<VariableAssignment> getCompleteActions() {
+        return completeActions;
+    }
+
+    public String getRegistryName() {
+        return registryName;
+    }
+
+    public String getRecipeGroup() {
+        return recipeGroup;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public int getDuration() {
+        return duration;
+    }
+
+    @Override
+    public int getDuration(ConditionContext context) {
+        if (durationExpr != null && context != null) {
+            // A duration of zero would complete the recipe on its first tick
+            return (int) Math.max(1, durationExpr.evaluateDouble(context));
+        }
+        return duration;
+    }
+
+    @Override
+    public IExpression getDurationExpression() {
+        return durationExpr;
+    }
+
+    public int getPriority() {
+        return priority;
+    }
+
+    public List<IRecipeInput> getInputs() {
+        return inputs;
+    }
+
+    public List<IRecipeOutput> getOutputs() {
+        return outputs;
+    }
+
+    public List<ICondition> getConditions() {
+        return conditions;
+    }
+
+    @Override
+    public ConditionPolicy getConditionPolicy() {
+        return conditionPolicy;
+    }
+
+    public boolean isConditionMet(ConditionContext context) {
+        for (ICondition condition : conditions) {
+            if (!condition.isMet(context)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /**
+     * Whether every input can be drawn from the given ports.
+     * <p>
+     * This used to be {@code processInputs(ports, simulate)}, and the {@code !simulate} half
+     * consumed. Nothing ever passed false: consumption moved to {@link
+     * chlorine.diymultiblock.api.recipe.visitor.RecipeExecutionVisitor} when the engine grew a
+     * visitor, and the old half stayed behind looking like the execution path. Six decorator
+     * types were written into that lie and none of them ran. Checking is all this does now,
+     * and the name says so.
+     */
+    private boolean inputsAvailable(List<IModularPort> inputPorts) {
+        for (IRecipeInput input : inputs) {
+            if (input instanceof IModularRecipeInput modularInput) {
+                List<IModularPort> filtered = filterByType(inputPorts, modularInput.getPortType());
+                if (!modularInput.process(filtered, true)) {
+                    return false;
+                }
+            }
+        }
+        return true;
+    }
+
+    public boolean matchesInput(List<IModularPort> inputPorts) {
+        if (!inputsAvailable(inputPorts)) {
+            return false;
+        }
+
+        if (!requiredComponentTiers.isEmpty()) {
+            ITieredMachine machine = null;
+            for (IModularPort port : inputPorts) {
+                if (port instanceof ITieredMachine) {
+                    machine = (ITieredMachine) port;
+                    break;
+                }
+            }
+
+            if (machine == null) {
+                return false;
+            }
+
+            for (Map.Entry<String, Integer> entry : requiredComponentTiers.entrySet()) {
+                int actual = machine.getComponentTier(entry.getKey());
+                if (actual < entry.getValue()) {
+                    return false;
+                }
+            }
+        }
+
+        return true;
+    }
+
+    /**
+     * Whether every output has somewhere to go.
+     * <p>
+     * The other half of the old {@code processOutputs(ports, simulate)}. Completion hands over
+     * {@code ProcessAgent.cachedOutputs} rather than asking the recipe, so the applying half
+     * had no caller; what a decorator adds on top now goes through
+     * {@link IModularRecipe#produceExtraOutputs}.
+     */
+    public boolean canOutput(List<IModularPort> outputPorts) {
+        for (IRecipeOutput output : outputs) {
+            if (output instanceof IModularRecipeOutput modularOutput) {
+                List<IModularPort> filtered = filterByType(outputPorts, modularOutput.getPortType());
+                if (!modularOutput.checkCapacity(filtered)) {
+                    return false;
+                }
+            }
+        }
+        return true;
+    }
+
+    @Override
+    public IPortType.Type checkOutputCapacity(List<IModularPort> outputPorts) {
+        for (IRecipeOutput output : outputs) {
+            if (output instanceof IModularRecipeOutput modularOutput) {
+                if (!modularOutput.checkCapacity(outputPorts)) {
+                    return modularOutput.getPortType();
+                }
+            }
+        }
+        return null;
+    }
+
+    @Override
+    public int getMaxTierRequired() {
+        if (requiredComponentTiers.isEmpty()) return 0;
+        int max = 0;
+        for (int tier : requiredComponentTiers.values()) {
+            if (tier > max) max = tier;
+        }
+        return max;
+    }
+
+    @Override
+    public Map<String, Integer> getRequiredComponentTiers() {
+        return requiredComponentTiers;
+    }
+
+    @Override
+    public void onTick(ConditionContext context) {
+        // Default implementation does nothing, decorators might override this
+    }
+
+    @Override
+    public void accept(IRecipeVisitor visitor) {
+        visitor.visit(this);
+    }
+
+    private List<IModularPort> filterByType(List<IModularPort> ports, IPortType.Type type) {
+        List<IModularPort> filtered = new ArrayList<>();
+        for (IModularPort port : ports) {
+            if (port.getPortType() == type) {
+                filtered.add(port);
+            }
+        }
+        return filtered;
+    }
+
+    public static Builder builder() {
+        return new Builder();
+    }
+
+    public static class Builder {
+
+        private String registryName;
+        private String recipeGroup;
+        private String name;
+        private int duration = 100;
+        private IExpression durationExpr;
+        private int priority = 0;
+        private List<IRecipeInput> inputs = new ArrayList<>();
+        private List<IRecipeOutput> outputs = new ArrayList<>();
+        private Map<String, Integer> requiredComponentTiers = new HashMap<>();
+
+        public Builder registryName(String registryName) {
+            this.registryName = registryName;
+            return this;
+        }
+
+        public Builder recipeGroup(String recipeGroup) {
+            this.recipeGroup = recipeGroup;
+            return this;
+        }
+
+        public Builder name(String name) {
+            this.name = name;
+            return this;
+        }
+
+        public Builder duration(int duration) {
+            this.duration = duration;
+            return this;
+        }
+
+        /**
+         * Sets a duration that is evaluated per machine.
+         * <p>
+         * Pair this with {@link #duration(int)} to leave a static stand-in for
+         * callers that have no context to evaluate against.
+         */
+        public Builder durationExpr(IExpression durationExpr) {
+            this.durationExpr = durationExpr;
+            return this;
+        }
+
+        public Builder priority(int priority) {
+            this.priority = priority;
+            return this;
+        }
+
+        public Builder addInput(IRecipeInput input) {
+            this.inputs.add(input);
+            return this;
+        }
+
+        public Builder addOutput(IRecipeOutput output) {
+            this.outputs.add(output);
+            return this;
+        }
+
+        public Builder addRequiredComponentTier(String component, int tier) {
+            this.requiredComponentTiers.put(component, tier);
+            return this;
+        }
+
+        public Builder setRequiredComponentTiers(Map<String, Integer> tiers) {
+            this.requiredComponentTiers = new HashMap<>(tiers);
+            return this;
+        }
+
+        private List<ICondition> conditions = new ArrayList<>();
+        private ConditionPolicy conditionPolicy = ConditionPolicy.PAUSE;
+        private final List<VariableAssignment> startActions = new ArrayList<>();
+        private final List<VariableAssignment> completeActions = new ArrayList<>();
+
+        public Builder addStartActions(List<VariableAssignment> actions) {
+            this.startActions.addAll(actions);
+            return this;
+        }
+
+        public Builder addCompleteActions(List<VariableAssignment> actions) {
+            this.completeActions.addAll(actions);
+            return this;
+        }
+
+        public Builder addCondition(ICondition condition) {
+            this.conditions.add(condition);
+            return this;
+        }
+
+        public Builder conditionPolicy(ConditionPolicy policy) {
+            this.conditionPolicy = policy != null ? policy : ConditionPolicy.PAUSE;
+            return this;
+        }
+
+        public ModularRecipe build() {
+            if (registryName == null || registryName.isEmpty()) {
+                throw new IllegalStateException("Recipe registryName is required");
+            }
+            if (recipeGroup == null || recipeGroup.isEmpty()) {
+                throw new IllegalStateException("Recipe recipeGroup is required");
+            }
+            return new ModularRecipe(this);
+        }
+    }
+}

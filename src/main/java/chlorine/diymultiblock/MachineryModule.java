@@ -1,0 +1,186 @@
+package chlorine.diymultiblock;
+
+import java.io.File;
+import java.util.ArrayList;
+import java.util.List;
+
+import net.minecraft.command.ICommandSender;
+import net.minecraft.util.ChatComponentText;
+import net.minecraft.util.EnumChatFormatting;
+
+import com.gtnewhorizon.structurelib.alignment.constructable.IMultiblockInfoContainer;
+
+import chlorine.diymultiblock.api.condition.Conditions;
+import chlorine.diymultiblock.common.command.LoadErrorReport;
+import chlorine.diymultiblock.common.config.DefaultConfigWriter;
+import chlorine.diymultiblock.common.fluid.EnumFluidMaterial;
+import chlorine.diymultiblock.common.fluid.ModFluidGases;
+import chlorine.diymultiblock.common.init.MachineryBlocks;
+import chlorine.diymultiblock.common.init.MachineryItems;
+import chlorine.diymultiblock.common.init.MachineryOreDict;
+import chlorine.diymultiblock.common.init.MachineryRecipes;
+import chlorine.diymultiblock.common.integration.MachineryIntegration;
+import chlorine.diymultiblock.common.integration.structurelib.MachineControllerInfoContainer;
+import chlorine.diymultiblock.common.item.ItemFluidCanister;
+import chlorine.diymultiblock.common.network.PacketHandler;
+import chlorine.diymultiblock.common.network.PacketReloadNEI;
+import chlorine.diymultiblock.common.recipe.RecipeLoader;
+import chlorine.diymultiblock.common.recipe.capture.RecipeDraftManager;
+import chlorine.diymultiblock.common.tier.TierConfigLoader;
+import chlorine.diymultiblock.common.tile.StructureTintCache;
+import chlorine.diymultiblock.common.tile.TEMachineController;
+import chlorine.diymultiblock.core.event.MemoryEventHandler;
+import chlorine.diymultiblock.structure.BlockResolver;
+import chlorine.diymultiblock.structure.CustomStructureRegistry;
+import chlorine.diymultiblock.structure.StructureManager;
+import chlorine.diymultiblock.structure.pattern.StructurePatternLoader;
+import cpw.mods.fml.common.event.FMLInitializationEvent;
+import cpw.mods.fml.common.event.FMLPostInitializationEvent;
+import cpw.mods.fml.common.event.FMLPreInitializationEvent;
+
+/** Loads and reloads the machinery: blocks, structures, tiers, patterns and recipes. */
+public class MachineryModule {
+
+    private static File configDir;
+    private static List<String> cachedGroupNames = new ArrayList<>();
+
+    /**
+     * This mod's config root, already resolved (e.g. {@code config/okmodular}) --
+     * <b>not</b> Minecraft's {@code config/}. Append leaf names directly; do not prepend
+     * {@link Reference#CONFIG_DIR} again.
+     */
+    public static File getConfigDir() {
+        return configDir;
+    }
+
+    /**
+     * Get cached recipe group names, scanned during preInit.
+     * Available before RecipeLoader.loadAll() completes.
+     */
+    public static List<String> getCachedGroupNames() {
+        return cachedGroupNames;
+    }
+
+    public void preInit(FMLPreInitializationEvent event) {
+        // Resolve this mod's config root exactly once. Everything downstream appends leaf names to it.
+        configDir = new File(event.getModConfigurationDirectory(), Reference.CONFIG_DIR);
+
+        // Condition parsers, before anything reads JSON. Without this the registry is empty
+        // and every condition in every recipe and structure is dropped with "Unknown or
+        // non-inferable condition type" - which is exactly what was happening. Nothing
+        // called this, so weather, biome, time and expression conditions had never once
+        // taken effect.
+        //
+        // It has to be an explicit call. RecipeParserRegistry gets away with a static
+        // initialiser because parsing references that class, but nothing references
+        // Conditions, so its class would never load and its static block would never run.
+        Conditions.registerDefaults();
+
+        // Structure engine wiring.
+        // The config root is this mod's ID, matching RecipeLoader and TierConfigLoader.
+        StructureManager.setReloadCallback(CustomStructureRegistry::registerAll);
+        // Writes the example machines into a fresh config before anything reads it.
+        StructureManager.setDefaultStructureGenerator(DefaultConfigWriter::writeMissing);
+        StructureManager.getInstance()
+            .initialize(configDir);
+
+        ModFluidGases.preInit();
+        MachineryIntegration.preInit();
+        MachineryBlocks.preInit();
+        BlockResolver.registerHintBlock(MachineryBlocks.CASING_PLAIN.getBlock());
+        CustomStructureRegistry.registerControllerBlock(MachineryBlocks.MACHINE_CONTROLLER.getBlock());
+        // Fallback for the 'F' symbol when a structure declares no mapping for it.
+        CustomStructureRegistry.registerDefaultStructureBlock(MachineryBlocks.CASING_PLAIN.getBlock());
+        MachineryItems.preInit();
+        MachineryOreDict.init();
+
+        for (EnumFluidMaterial mat : EnumFluidMaterial.values()) {
+            ItemFluidCanister.registerFluidColor(mat.getName(), mat.getColor());
+        }
+        MemoryEventHandler.registerOnWorldUnload(world -> StructureTintCache.clearDimension(world));
+        MemoryEventHandler.registerOnClientDisconnect(StructureTintCache::clearAll);
+        // Subscribe the handler itself, otherwise the callbacks above can never fire.
+        MemoryEventHandler.INSTANCE.register();
+        RecipeDraftManager.getInstance()
+            .register();
+
+        // Pre-scan recipe group names so NEI can register handlers
+        // before RecipeLoader.loadAll() runs in postInit
+        cachedGroupNames = RecipeLoader.scanGroupNames(configDir);
+    }
+
+    public void init(FMLInitializationEvent event) {
+        // Blocks, items and ore names all exist by now; they are registered in preInit.
+        MachineryRecipes.init();
+    }
+
+    public void postInit(FMLPostInitializationEvent event) {
+        TierConfigLoader.INSTANCE.load(configDir);
+        // Before the recipes: a `structure` input names a pattern, and resolving that name
+        // against an empty registry would report every recipe as pointing at nothing.
+        StructurePatternLoader.getInstance()
+            .loadAll(configDir);
+        RecipeLoader.getInstance()
+            .loadAll(configDir);
+    }
+
+    /**
+     * Register machinery structures with StructureLib, then register the
+     * {@link IMultiblockInfoContainer} for the controller so StructureLib can
+     * render machine previews in NEI.
+     */
+    public static void postInitStructures() {
+        CustomStructureRegistry.registerAll();
+        IMultiblockInfoContainer.registerTileClass(TEMachineController.class, new MachineControllerInfoContainer());
+    }
+
+    public void reload(ICommandSender sender) throws Exception {
+        boolean hasErrors = false;
+
+        try {
+            StructureManager.getInstance()
+                .reload();
+            sender.addChatMessage(new ChatComponentText(EnumChatFormatting.GREEN + "  [Modular] Structures reloaded"));
+        } catch (Exception e) {
+            sender.addChatMessage(
+                new ChatComponentText(EnumChatFormatting.RED + "  [Modular] Structures failed: " + e.getMessage()));
+            hasErrors = true;
+        }
+
+        try {
+            TierConfigLoader.INSTANCE.reload();
+            sender.addChatMessage(new ChatComponentText(EnumChatFormatting.GREEN + "  [Modular] Tier config reloaded"));
+        } catch (Exception e) {
+            sender.addChatMessage(
+                new ChatComponentText(EnumChatFormatting.RED + "  [Modular] Tier config failed: " + e.getMessage()));
+            hasErrors = true;
+        }
+
+        try {
+            StructurePatternLoader.getInstance()
+                .loadAll(configDir);
+            sender.addChatMessage(
+                new ChatComponentText(EnumChatFormatting.GREEN + "  [Modular] Structure IO patterns reloaded"));
+        } catch (Exception e) {
+            sender.addChatMessage(
+                new ChatComponentText(
+                    EnumChatFormatting.RED + "  [Modular] Structure IO patterns failed: " + e.getMessage()));
+            hasErrors = true;
+        }
+
+        // After the patterns, for the reason postInit loads them in that order.
+        try {
+            RecipeLoader.getInstance()
+                .reload(configDir);
+            sender.addChatMessage(new ChatComponentText(EnumChatFormatting.GREEN + "  [Modular] Recipes reloaded"));
+            PacketHandler.sendToAll(new PacketReloadNEI());
+        } catch (Exception e) {
+            sender.addChatMessage(
+                new ChatComponentText(EnumChatFormatting.RED + "  [Modular] Recipes failed: " + e.getMessage()));
+            hasErrors = true;
+        }
+
+        // Each loader wrote errors.txt beside its JSON; a step that threw has already said so above.
+        LoadErrorReport.toChat(sender);
+    }
+}
