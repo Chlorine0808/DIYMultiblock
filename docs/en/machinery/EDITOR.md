@@ -86,3 +86,30 @@ With "Whole field" ticked, only fields whose whole content matches are listed. C
 When a condition is set to "Biome", "Pick by temperature × humidity" appears next to the name and tag fields. It plots the registry's biomes by temperature (across) and humidity (up).
 Drag a box to put its range into `minTemp`, `maxTemp`, `minHumid` and `maxHumid`. The names of the biomes in the range appear under the plot.
 The temperature the game checks drops with height, so for a machine placed high up it is a little lower than the plot shows.
+
+## How NEI shows it
+
+A recipe's editor shows a card with roughly what NEI will show. The wording of decorators and conditions is the same as the game's NEI ([Decorators §8](../recipes/DECORATORS.md#8-how-decorators-look-in-nei)).
+Chances and durations written as expressions are shown as written, as in NEI. A decorator the editor has no wording for shows only its type.
+
+## Materials
+
+The "Materials" card of a structure counts the blocks needed to build it, by kind. Symbols that stand for the same block are merged. Above 64 the number of stacks is shown too.
+For a structure with component tiers (`component` and `tiers`), you can pick "Blueprints stacked". Blocks are chosen as the game's blueprint chooses them: 1 gives the lowest tier, N the Nth lowest. A mapping with several candidates is counted by its first one.
+
+## Templates for new files
+
+"New" next to structures in the list on the left offers an empty 3×3×3 or a sample machine. The samples are the 5 bundled machines (the basic one input and one output, ore-dictionary ingredients, a parent recipe and a catalyst, changing a block in place, and structure IO). A template copies the structure and its first recipes.
+The copy is renamed to `My<Name>`, and each `registryName` to `my_<original name>`, so it does not clash with the bundled machine. References in `parent` and to structure IO are renamed with it.
+
+## Keyboard shortcuts
+
+⌨ or `?` shows the list.
+
+| Key | Action |
+|---|---|
+| Ctrl+S | Save every change (after the diff) |
+| Ctrl+Z / Ctrl+Y | Undo and redo (outside text fields) |
+| Ctrl+Shift+F | Search across files |
+| Alt+↑ / Alt+↓ | Layer above or below |
+| 1–9 | Pick a palette colour (outside text fields) |
