@@ -55,9 +55,11 @@ public class ItemPortPainter extends ItemDMB {
     @Override
     public boolean onItemUseFirst(ItemStack stack, EntityPlayer player, World world, int x, int y, int z, int side,
         float hitX, float hitY, float hitZ) {
+        // The client must answer false: PlayerControllerMP sends the click to the server only after
+        // onItemUseFirst returns false, and the server is where the block is painted.
+        if (world.isRemote) return false;
         Block block = world.getBlock(x, y, z);
         int colour = player.isSneaking() ? STRIP : colorOf(stack).ordinal();
-        if (world.isRemote) return true;
         block.recolourBlock(world, x, y, z, ForgeDirection.getOrientation(side), colour);
         return true;
     }
