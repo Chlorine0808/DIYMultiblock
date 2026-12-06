@@ -11,8 +11,8 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.world.World;
 
-import chlorine.diymultiblock.OKMObjects;
 import chlorine.diymultiblock.Reference;
+import chlorine.diymultiblock.RegistryNames;
 import chlorine.diymultiblock.client.util.IconRegistry;
 import chlorine.diymultiblock.common.item.AbstractPortItemBlock;
 import chlorine.diymultiblock.common.tier.TierManager;
@@ -36,7 +36,7 @@ public class BlockGasOutputPort extends AbstractPortBlock<TEGasOutputPort> {
 
     protected BlockGasOutputPort() {
         // Pass single TE class - we override createTileEntity
-        super(OKMObjects.GAS_OUTPUT.name, TEGasOutputPort.class);
+        super(RegistryNames.GAS_OUTPUT.name, TEGasOutputPort.class);
         setHardness(5.0F);
         setResistance(10.0F);
         setTextureName("modularmachineryOverlay/base_modularports");

@@ -13,8 +13,8 @@ import net.minecraft.util.IIcon;
 import net.minecraft.util.StatCollector;
 import net.minecraft.world.World;
 
-import chlorine.diymultiblock.OKMObjects;
 import chlorine.diymultiblock.Reference;
+import chlorine.diymultiblock.RegistryNames;
 import chlorine.diymultiblock.client.util.IconRegistry;
 import chlorine.diymultiblock.common.item.AbstractPortItemBlock;
 import chlorine.diymultiblock.common.tile.fluid.output.TEFluidOutputPortME;
@@ -29,7 +29,7 @@ import mcp.mobius.waila.api.IWailaDataAccessor;
 public class BlockFluidOutputPortME extends AbstractPortBlock<TEFluidOutputPortME> {
 
     protected BlockFluidOutputPortME() {
-        super(OKMObjects.FLUID_OUTPUT_ME.name, TEFluidOutputPortME.class);
+        super(RegistryNames.FLUID_OUTPUT_ME.name, TEFluidOutputPortME.class);
         setHardness(5.0F);
         setResistance(10.0F);
         setTextureName("modularmachineryOverlay/base_modularports");

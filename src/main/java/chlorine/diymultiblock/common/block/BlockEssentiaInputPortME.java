@@ -9,8 +9,8 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.IIcon;
 
-import chlorine.diymultiblock.OKMObjects;
 import chlorine.diymultiblock.Reference;
+import chlorine.diymultiblock.RegistryNames;
 import chlorine.diymultiblock.client.util.IconRegistry;
 import chlorine.diymultiblock.common.item.AbstractPortItemBlock;
 import chlorine.diymultiblock.common.tile.essentia.input.TEEssentiaInputPortME;
@@ -22,7 +22,7 @@ import chlorine.diymultiblock.common.tile.essentia.input.TEEssentiaInputPortME;
 public class BlockEssentiaInputPortME extends AbstractPortBlock<TEEssentiaInputPortME> {
 
     protected BlockEssentiaInputPortME() {
-        super(OKMObjects.ESSENTIA_INPUT_ME.name, TEEssentiaInputPortME.class);
+        super(RegistryNames.ESSENTIA_INPUT_ME.name, TEEssentiaInputPortME.class);
         setHardness(5.0F);
         setResistance(10.0F);
         setTextureName("modularmachineryOverlay/base_modularports");

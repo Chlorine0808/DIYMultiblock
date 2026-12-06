@@ -34,7 +34,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 
-import chlorine.diymultiblock.OKMObjects;
+import chlorine.diymultiblock.RegistryNames;
 import chlorine.diymultiblock.api.condition.Conditions;
 import chlorine.diymultiblock.api.recipe.core.IModularRecipe;
 import chlorine.diymultiblock.api.recipe.decorator.RecipeDecorator;
@@ -604,7 +604,7 @@ class BundledDefaultsTest {
     @Test
     void diymultiblockIdsExist() {
         Set<String> blocks = new HashSet<>();
-        for (OKMObjects object : OKMObjects.values()) blocks.add(object.name);
+        for (RegistryNames object : RegistryNames.values()) blocks.add(object.name);
         for (String design : new String[] { "plain", "reinforced", "vented", "circuitry" }) {
             blocks.add("casing_" + design);
         }

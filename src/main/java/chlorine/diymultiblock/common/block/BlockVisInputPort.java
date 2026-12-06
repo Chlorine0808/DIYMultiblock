@@ -10,7 +10,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.world.World;
 
-import chlorine.diymultiblock.OKMObjects;
+import chlorine.diymultiblock.RegistryNames;
 import chlorine.diymultiblock.common.item.AbstractPortItemBlock;
 import chlorine.diymultiblock.common.tier.TierManager;
 import chlorine.diymultiblock.common.tile.vis.input.TEVisInputPort;
@@ -28,7 +28,7 @@ public class BlockVisInputPort extends AbstractPortBlock<TEVisInputPort> {
     private static final int TIER_COUNT = 16;
 
     protected BlockVisInputPort() {
-        super(OKMObjects.VIS_INPUT.name, TEVisInputPort.class);
+        super(RegistryNames.VIS_INPUT.name, TEVisInputPort.class);
         setHardness(5.0F);
         setResistance(10.0F);
         setTextureName("modularmachineryOverlay/base_modularports");

@@ -13,8 +13,8 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.world.World;
 
-import chlorine.diymultiblock.OKMObjects;
 import chlorine.diymultiblock.Reference;
+import chlorine.diymultiblock.RegistryNames;
 import chlorine.diymultiblock.client.util.IconRegistry;
 import chlorine.diymultiblock.common.item.AbstractPortItemBlock;
 import chlorine.diymultiblock.common.tier.TierManager;
@@ -40,7 +40,7 @@ public class BlockManaInputPort extends AbstractPortBlock<TEManaInputPort> imple
 
     protected BlockManaInputPort() {
         // Pass single TE class - we override createTileEntity
-        super(OKMObjects.MANA_INPUT.name, TEManaInputPort.class);
+        super(RegistryNames.MANA_INPUT.name, TEManaInputPort.class);
         setHardness(5.0F);
         setResistance(10.0F);
         setTextureName("modularmachineryOverlay/base_modularports");

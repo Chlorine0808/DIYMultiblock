@@ -3,7 +3,7 @@ package chlorine.diymultiblock;
 /**
  * Registry-name definitions for DIY Multiblock!'s blocks, under the diymultiblock: domain.
  */
-public enum OKMObjects {
+public enum RegistryNames {
 
     // spotless: off
 
@@ -33,7 +33,7 @@ public enum OKMObjects {
 
     public final String name;
 
-    OKMObjects(String name) {
+    RegistryNames(String name) {
         this.name = name;
     }
 

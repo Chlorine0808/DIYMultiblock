@@ -72,7 +72,7 @@ public class TileEntityIdTest {
     @DisplayName("TE を持つブロックの登録名は重ならない")
     public void test登録名が重ならない() {
         Set<String> seen = new HashSet<>();
-        for (OKMObjects block : OKMObjects.values()) {
+        for (RegistryNames block : RegistryNames.values()) {
             assertTrue(seen.add(Reference.tileEntityId(block.name)), "重なった TE の ID: " + block.name);
         }
     }

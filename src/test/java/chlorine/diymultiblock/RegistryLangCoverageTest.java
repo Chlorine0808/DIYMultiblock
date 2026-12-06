@@ -45,7 +45,7 @@ public class RegistryLangCoverageTest {
         for (String language : LANGUAGES) {
             Map<String, String> entries = load(language);
             List<String> missing = new ArrayList<>();
-            for (OKMObjects block : OKMObjects.values()) {
+            for (RegistryNames block : RegistryNames.values()) {
                 String key = blockKey(block.name);
                 if (!entries.containsKey(key)) missing.add(key);
             }

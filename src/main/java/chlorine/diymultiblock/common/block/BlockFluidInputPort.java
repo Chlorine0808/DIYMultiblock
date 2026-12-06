@@ -12,8 +12,8 @@ import net.minecraft.tileentity.TileEntity;
 import net.minecraft.world.World;
 import net.minecraftforge.fluids.IFluidHandler;
 
-import chlorine.diymultiblock.OKMObjects;
 import chlorine.diymultiblock.Reference;
+import chlorine.diymultiblock.RegistryNames;
 import chlorine.diymultiblock.client.util.IconRegistry;
 import chlorine.diymultiblock.common.item.AbstractPortItemBlock;
 import chlorine.diymultiblock.common.tier.TierManager;
@@ -36,7 +36,7 @@ public class BlockFluidInputPort extends AbstractPortBlock<TEFluidInputPort> {
 
     protected BlockFluidInputPort() {
         // Pass single TE class - we override createTileEntity
-        super(OKMObjects.FLUID_INPUT.name, TEFluidInputPort.class);
+        super(RegistryNames.FLUID_INPUT.name, TEFluidInputPort.class);
         setHardness(5.0F);
         setResistance(10.0F);
         setTextureName("modularmachineryOverlay/base_modularports");

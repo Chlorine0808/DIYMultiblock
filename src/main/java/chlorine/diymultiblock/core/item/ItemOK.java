@@ -7,8 +7,8 @@ import net.minecraft.creativetab.CreativeTabs;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 
-import chlorine.diymultiblock.OKMObjects;
 import chlorine.diymultiblock.Reference;
+import chlorine.diymultiblock.RegistryNames;
 import chlorine.diymultiblock.common.init.DIYMultiblockCreativeTab;
 import cpw.mods.fml.common.registry.GameRegistry;
 
@@ -27,8 +27,8 @@ public class ItemOK extends Item implements IItem {
         setUnlocalizedName(Reference.unlocalizedName(name));
     }
 
-    public ItemOK(OKMObjects OKMObjects) {
-        this(OKMObjects.name);
+    public ItemOK(RegistryNames registryName) {
+        this(registryName.name);
     }
 
     public void init() {
@@ -46,8 +46,8 @@ public class ItemOK extends Item implements IItem {
         return this;
     }
 
-    public ItemOK setName(OKMObjects OKMObjects) {
-        this.setName(OKMObjects.name);
+    public ItemOK setName(RegistryNames registryName) {
+        this.setName(registryName.name);
         return this;
     }
 

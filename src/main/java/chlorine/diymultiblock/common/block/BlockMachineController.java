@@ -21,7 +21,7 @@ import com.gtnewhorizon.structurelib.alignment.enumerable.ExtendedFacing;
 import com.gtnewhorizon.structurelib.alignment.enumerable.Flip;
 import com.gtnewhorizon.structurelib.alignment.enumerable.Rotation;
 
-import chlorine.diymultiblock.OKMObjects;
+import chlorine.diymultiblock.RegistryNames;
 import chlorine.diymultiblock.api.modular.IModularBlockTint;
 import chlorine.diymultiblock.common.tile.StructureTintCache;
 import chlorine.diymultiblock.common.tile.TEMachineController;
@@ -41,7 +41,7 @@ import mcp.mobius.waila.api.IWailaDataAccessor;
 public class BlockMachineController extends AbstractBlock<TEMachineController> implements IModularBlockTint {
 
     protected BlockMachineController() {
-        super(OKMObjects.MACHINE_CONTROLLER.name, TEMachineController.class);
+        super(RegistryNames.MACHINE_CONTROLLER.name, TEMachineController.class);
         setHardness(5.0F);
         setResistance(10.0F);
         // Enable translucent overlay rendering

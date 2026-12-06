@@ -9,8 +9,8 @@ import net.minecraft.world.IBlockAccess;
 import net.minecraft.world.World;
 import net.minecraftforge.common.util.ForgeDirection;
 
-import chlorine.diymultiblock.OKMObjects;
 import chlorine.diymultiblock.Reference;
+import chlorine.diymultiblock.RegistryNames;
 import chlorine.diymultiblock.common.tile.vis.TileVisBridge;
 import chlorine.diymultiblock.core.block.BlockOK;
 import cpw.mods.fml.common.registry.GameRegistry;
@@ -23,7 +23,7 @@ import cpw.mods.fml.common.registry.GameRegistry;
 public class BlockVisBridge extends BlockOK {
 
     public BlockVisBridge() {
-        super(OKMObjects.VIS_BRIDGE.name, Material.iron);
+        super(RegistryNames.VIS_BRIDGE.name, Material.iron);
         setHardness(5.0F);
         setResistance(10.0F);
         setStepSound(soundTypeMetal);
