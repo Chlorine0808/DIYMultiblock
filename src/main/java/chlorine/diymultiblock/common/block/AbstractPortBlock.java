@@ -114,9 +114,13 @@ public abstract class AbstractPortBlock<T extends AbstractTE> extends AbstractTi
         return portRendererId;
     }
 
+    /**
+     * Solid, so torches, levers and ProjectRed wires attach to ports. Only placement reads this; face
+     * culling goes by isOpaqueCube, which stays false for the overlay pass.
+     */
     @Override
     public boolean isSideSolid(IBlockAccess world, int x, int y, int z, ForgeDirection side) {
-        return false;
+        return true;
     }
 
     /**

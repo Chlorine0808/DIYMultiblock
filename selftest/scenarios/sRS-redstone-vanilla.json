@@ -35,6 +35,24 @@
     ]
   },
   {
+    "id": "sRS-ports-solid-top",
+    "section": "RS",
+    "title": "A torch stands on top of a redstone output, an item input and an item output port, as on any solid block",
+    "source": "run/ingame_check_release.md F1 (ProjectRed's red alloy wire could not be placed on a port: AbstractPortBlock#isSideSolid answered false). A standing torch drops at once when the block below is not solid on top; selftest/config/diymultiblock/structures/selftest_solid_ports.json (ports at [-1|0|1, 1, 0])",
+    "machine": { "structure": "selftest_solid_ports" },
+    "ticks": 20,
+    "steps": [
+      { "at": 2, "action": "fill", "from": [-1, 2, 0], "to": [1, 2, 0], "block": "minecraft:torch:5" }
+    ],
+    "snapshots": { "torches": { "at": 10, "from": [-1, 2, 0], "to": [1, 2, 0] } },
+    "expect": [
+      { "kind": "formed", "value": true },
+      { "kind": "blockAt", "snapshot": "torches", "pos": [-1, 2, 0], "block": "minecraft:torch:5" },
+      { "kind": "blockAt", "snapshot": "torches", "pos": [0, 2, 0], "block": "minecraft:torch:5" },
+      { "kind": "blockAt", "snapshot": "torches", "pos": [1, 2, 0], "block": "minecraft:torch:5" }
+    ]
+  },
+  {
     "id": "sRS-strong-through-block",
     "section": "RS",
     "title": "A strong port signal powers the solid block it touches, so dust on that block reads the full strength",
