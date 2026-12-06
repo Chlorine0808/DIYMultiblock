@@ -21,6 +21,7 @@ The mod writes the game's registries to JSON files so the browser editor can com
 | `biomes.json` | `name`, `id`, `temperature`, `rainfall`, `types` (BiomeDictionary tags) |
 | `dimensions.json` | `id`, `name`, `provider` (`name` is null when the provider cannot be built) |
 | `enchantments.json` | `id`, `name` (lang key), `displayName`, `mod` (see [Which mod](#which-mod)), `maxLevel` |
+| `entities.json` | `name` (EntityList name), `displayName` (when the lang has one), `mod`, `id` (global id, when it has one), `class`, `living`, `monster`, `egg` (has a spawn egg) |
 | `gases.json` | `name`, `displayName`. Only with Mekanism |
 | `aspects.json` | `tag`, `name`, `components` (list of tags). Only with Thaumcraft |
 | `load_errors.json` | `file`, `kind`, `object`, `key`, `message`. See [Load errors](#load-errors) |
@@ -36,8 +37,9 @@ failure is counted in the chat reply.
 
 ### Which mod
 
-Items, blocks and fluids carry the registering mod in their registry name. Enchantments do not, so the dump looks at the
-jar their class loaded from. Classes under `net.minecraft.` are `minecraft`. When one jar holds several mods, the mod
+Items, blocks and fluids carry the registering mod in their registry name. Entities registered with
+`registerModEntity` take the mod FML recorded. Enchantments and the other entities record nothing, so the dump looks
+at the jar their class loaded from. Classes under `net.minecraft.` are `minecraft`. When one jar holds several mods, the mod
 whose main class shares the longest package wins. When nothing matches, `mod` is left out. A mod that reuses another
 mod's class (or a vanilla one) is reported as that class's owner.
 

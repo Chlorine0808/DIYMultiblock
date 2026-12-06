@@ -21,6 +21,7 @@
 | `biomes.json` | `name`，`id`，`temperature`，`rainfall`，`types`（BiomeDictionary のタグ） |
 | `dimensions.json` | `id`，`name`，`provider`（プロバイダを作れないとき `name` は null） |
 | `enchantments.json` | `id`，`name`（lang キー），`displayName`，`mod`（[mod の割り出し](#mod-の割り出し)を見る），`maxLevel` |
+| `entities.json` | `name`（EntityList の名前），`displayName`（lang にあるとき），`mod`，`id`（グローバル ID があるとき），`class`，`living`，`monster`，`egg`（スポーンエッグがあるか） |
 | `gases.json` | `name`，`displayName`．Mekanism があるときだけ |
 | `aspects.json` | `tag`，`name`，`components`（タグの配列）．Thaumcraft があるときだけ |
 | `load_errors.json` | `file`，`kind`，`object`，`key`，`message`．[読み込みエラー](#読み込みエラー)を見る |
@@ -36,7 +37,8 @@
 
 ### mod の割り出し
 
-アイテム，ブロック，流体は登録名に登録した mod を含む．エンチャントは含まないので，クラスを読み込んだ jar から割り出す．
+アイテム，ブロック，流体は登録名に登録した mod を含む．`registerModEntity` で登録したエンティティは FML が記録した mod を使う．
+エンチャントと残りのエンティティには記録が無いので，クラスを読み込んだ jar から割り出す．
 `net.minecraft.` の下のクラスは `minecraft` とする．1 つの jar に mod が複数あるときは，メインクラスのパッケージが最も長く一致する mod を選ぶ．
 どれにも当たらなければ `mod` を書かない．別の mod のクラス（またはバニラのクラス）を流用した項目は，そのクラスの持ち主として出る．
 
