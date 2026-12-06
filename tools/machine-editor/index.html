@@ -193,6 +193,7 @@ table.paint td, .palette .sw, .map .sym { color: #222; }
 <datalist id="dl-ores"></datalist>
 <datalist id="dl-biomes"></datalist>
 <datalist id="dl-dims"></datalist>
+<datalist id="dl-structs"></datalist>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -620,6 +621,14 @@ const MSG = {
   loadErr: ['読み込みエラー {0}{1}: {2}', 'Load error {0}{1}: {2}'], gameRead: ['ゲームが読み込んだ（エラー {0} 件）', 'The game read the files ({0} errors)'],
   cAnd: ['すべて（and）', 'all (and)'], cOr: ['どれか（or）', 'any (or)'], cNot: ['でない（not）', 'not'], cXor: ['1 つだけ（xor）', 'exactly one (xor)'],
   cNand: ['すべてではない（nand）', 'not all (nand)'], cNor: ['どれでもない（nor）', 'none (nor)'], addSubCond: ['+ 中に条件', '+ Inner condition'],
+  nbtListPath: ['リスト', 'List'], nbtListOps: ['操作（1 行に 1 要素．key=値 をカンマで並べる）', 'Operations (one element per line, key=value separated by commas)'],
+  nbtListHint: ['">=5" などは条件，"+1" は足す，0 は消す，それ以外は設定', '">=5" and the like are conditions, "+1" adds, 0 deletes, anything else sets'],
+  addNbtList: ['+ nbtList', '+ nbtList'],
+  tierStructs: ['増設で Tier を上げる', 'Tier from add-on structures'], tierStructsHint: ['tierStructures．副構造を周りに建てると部品の Tier や個数が上がる', 'tierStructures: building a sub-structure nearby raises a component\'s tier or count'],
+  tsName: ['副構造', 'Sub-structure'], tsComponent: ['部品', 'Component'], tsMode: ['数え方', 'Mode'], tsModeTier: ['Tier を上げる', 'raise the tier'], tsModeCount: ['個数を数える', 'count them'],
+  tsOffsets: ['位置（1 行に 1 か所．"3 0 0"，合わせる点まで書くなら "3 0 0 @ 0 1 0"）', 'Positions (one per line: "3 0 0", or "3 0 0 @ 0 1 0" to give the point to align)'],
+  addTierStruct: ['+ 副構造', '+ Sub-structure'], pNoTsName: ['tierStructures の {0} 番目に name が無い（読み飛ばされる）', 'tierStructures entry {0} has no name (it is skipped)'],
+  pTsUnknown: ['tierStructures の {0} は構造体に無い', 'tierStructures: {0} is not a structure'],
   savedN: ['{0} ファイル保存した．ゲームで /dmb reload', 'Saved {0} files. Run /dmb reload in game'],
 };
 
@@ -955,6 +964,7 @@ function renderStructure(ed, st) {
   ed.append(mappingsCard(st));
   ed.append(requirementsCard(st));
   ed.append(portsCard(st));
+  ed.append(tierStructuresCard(st));
   ed.append(variablesCard(st));
   ed.append(conditionsCard(st, t('machineConds'), t('machineCondsHint')));
 }
@@ -1126,6 +1136,28 @@ function portsCard(st) {
       ? h('div', { class: 'st warn' }, t('pinnedNotExternal')) : null);
 }
 
+function offsetsToText(offs) { return (offs || []).map(o => Array.isArray(o) ? o.join(' ') : `${(o.target || []).join(' ')} @ ${(o.anchor || []).join(' ')}`).join('\n'); }
+function textToOffsets(text) {
+  return text.split('\n').map(l => l.trim()).filter(Boolean).map(l => {
+    const [a, b] = l.split('@').map(p => (p.match(/-?\d+/g) || []).map(Number));
+    return b ? { target: a, anchor: b } : a;
+  });
+}
+function tierStructuresCard(st) {
+  const arr = st.tierStructures || [];
+  const sync = () => { if (arr.length) st.tierStructures = arr; else delete st.tierStructures; changed({ editor: true }); };
+  return h('section', { class: 'card', 'data-sec': 'tierStructures' }, h('h2', null, t('tierStructs'), h('span', { class: 'hint' }, t('tierStructsHint'))),
+    arr.map((ts, j) => h('div', { class: 'ioc' },
+      h('span', { class: 'f' }, h('span', null, t('tsName')), textField(ts, 'name', { w: 160, list: 'dl-structs' })),
+      h('span', { class: 'f' }, h('span', null, 'Tier'), textField(ts, 'tier', { num: true, w: 50, ph: '1' })),
+      h('span', { class: 'f' }, h('span', null, t('tsComponent')), textField(ts, 'component', { w: 110, ph: 'structure' })),
+      h('span', { class: 'f' }, h('span', null, t('tsMode')), selectField(ts, 'mode', [['', t('tsModeTier')], ['count', t('tsModeCount')]])),
+      h('div', { class: 'tail' }, h('button', { class: 'mini del', onclick: () => { arr.splice(j, 1); sync(); } }, '×')),
+      h('div', { style: 'width:100%' }, h('div', { class: 'mute small' }, t('tsOffsets')),
+        h('textarea', { rows: Math.max(2, (ts.offsets || []).length), value: offsetsToText(ts.offsets), placeholder: '3 0 0\n-3 0 0 @ 0 1 0',
+          oninput: e => { const v = textToOffsets(e.target.value); if (v.length) ts.offsets = v; else delete ts.offsets; changed(); } })))),
+    h('button', { class: 'mini', onclick: () => { arr.push({ name: '', tier: 2, component: 'structure', offsets: [[3, 0, 0]] }); sync(); } }, t('addTierStruct')));
+}
 function variablesCard(st) {
   const vars = st.variables || {};
   const card = h('section', { class: 'card', 'data-sec': 'variables' }, h('h2', null, t('varsAndRs'), h('span', { class: 'hint' }, t('varsHint'))));
@@ -1176,7 +1208,29 @@ const IO_FIELDS = {
   structure: [['pattern', 'fPattern', 'pattern'], ['symbol', 'fAnchor', 'symbol'], ['amount', 'fAnchors', 'expr']],
 };
 const KNOWN_IO_KEYS = new Set(['type', 'item', 'ore', 'fluid', 'gas', 'energy', 'mana', 'essentia', 'vis', 'symbol', 'pattern', 'replace', 'block',
-  'amount', 'perTick', 'consume', 'optional', 'nbtMatch', 'nbt', 'weight', 'chance']);
+  'amount', 'perTick', 'consume', 'optional', 'nbtMatch', 'nbt', 'nbtList', 'weight', 'chance']);
+// nbtList ops as lines of key=value; numbers stay numbers so 0 still means delete.
+function opsToText(ops) { return (ops || []).map(op => Object.entries(op).map(([k, v]) => `${k}=${typeof v === 'string' ? v : JSON.stringify(v)}`).join(', ')).join('\n'); }
+function textToOps(text) {
+  return text.split('\n').map(line => line.trim()).filter(Boolean).map(line => {
+    const op = {};
+    for (const part of line.split(',')) {
+      const m = /^\s*([^=]+?)\s*=\s*(.*?)\s*$/.exec(part); if (!m) continue;
+      op[m[1]] = /^-?\d+(\.\d+)?$/.test(m[2]) ? Number(m[2]) : m[2];
+    }
+    return op;
+  });
+}
+function nbtListField(o, onStructural) {
+  const nl = o.nbtList;
+  return h('div', { style: 'width:100%' }, h('div', { class: 'row' }, h('span', { class: 'mute small' }, 'nbtList · ' + t('nbtListPath')),
+    textField(nl, 'path', { w: 120, ph: 'Items' }),
+    h('button', { class: 'mini del', onclick: () => { delete o.nbtList; onStructural(); } }, '×')),
+    h('div', { class: 'mute small' }, t('nbtListOps')),
+    h('textarea', { rows: Math.max(2, (nl.ops || []).length), value: opsToText(nl.ops), placeholder: 'id=16, lvl=>=5\nid=34, lvl=+1',
+      oninput: e => { nl.ops = textToOps(e.target.value); changed(); } }),
+    h('div', { class: 'mute small' }, t('nbtListHint')));
+}
 
 function ioCard(o, list, j, dir, group, onStructural) {
   const ty = ioType(o);
@@ -1215,6 +1269,8 @@ function ioCard(o, list, j, dir, group, onStructural) {
   card.append(h('div', { class: 'tail' },
     h('button', { class: 'mini', title: t('dup'), onclick: () => { list.splice(j + 1, 0, JSON.parse(JSON.stringify(o))); onStructural(); } }, '⧉'),
     h('button', { class: 'mini del', onclick: () => { list.splice(j, 1); onStructural(); } }, '×')));
+  if (ty === 'item' && o.nbtList) card.append(nbtListField(o, onStructural));
+  else if (ty === 'item' && o.nbtMatch) card.append(h('button', { class: 'mini', onclick: () => { o.nbtList = { path: 'ench', ops: [] }; onStructural(); } }, t('addNbtList')));
   if ((ty === 'item' && (o.nbtMatch || o.nbt)) || (ty === 'symbol' && dir === 'out' && o.nbt)) {
     card.append(h('div', { style: 'width:100%' }, h('span', { class: 'mute small' }, t('nbtAssign')), exprListField(o, 'nbt', 'action', "nbt('display.Name') = 'Ticket'", 'nbt')));
   }
@@ -1449,6 +1505,10 @@ function renderProblems() {
       if (m && m.tiers && !m.component) add('warn', t('pNoComponent', c));
     }
     for (const g of groupsOf(o)) if (!S.files.some(x => x.kind === 'recipe' && x.data.group === g)) add('info', t('pNoRecipes', g));
+    (o.tierStructures || []).forEach((ts, k) => {
+      if (!ts.name) add('warn', t('pNoTsName', k + 1));
+      else if (!allStructures().some(x => x.name === ts.name)) add('warn', t('pTsUnknown', ts.name));
+    });
   } else {
     const group = f.data.group;
     if (!structuresForGroup(group).length) add('warn', t('pNoStructure', group));
@@ -1662,7 +1722,7 @@ function loadErrorsHere() {
 // Which card a key belongs to; inputs[2] and outputs[0] also pick the card's nth row.
 const KEY_SECTION = { layers: 'shape', mappings: 'mappings', requirements: 'requirements', externalPorts: 'ports', inputOnly: 'ports', outputOnly: 'ports', bothOnly: 'ports',
   variables: 'variables', periodic: 'variables', redstoneOutputs: 'variables', conditions: 'conditions', inputs: 'inputs', outputs: 'outputs',
-  decorators: 'decorators', tiers: 'tiers', onStart: 'varAssign', onComplete: 'varAssign' };
+  decorators: 'decorators', tiers: 'tiers', tierStructures: 'tierStructures', onStart: 'varAssign', onComplete: 'varAssign' };
 function markLoadErrors() {
   document.querySelectorAll('#editor .loaderr').forEach(el => el.classList.remove('loaderr'));
   for (const e of loadErrorsHere()) {
@@ -1793,6 +1853,7 @@ function refreshLists() {
   fill('dl-ores', r ? [...r.ores.keys()].map(k => [k, String(r.ores.get(k).length)]) : []);
   fill('dl-biomes', r ? [...r.biomes].map(b => [b]) : []); fill('dl-dims', r ? [...r.dims].map(([id, nm]) => [String(id), nm]) : []);
   fill('dl-patterns', [...S.patterns].sort().map(v => [v]));
+  fill('dl-structs', allStructures().filter(st => st.name).map(st => [st.name, st.displayName]));
 }
 
 async function openFolder() {
