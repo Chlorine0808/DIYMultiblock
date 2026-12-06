@@ -8,7 +8,7 @@ import org.junit.jupiter.api.Test;
 
 import chlorine.diymultiblock.api.modular.PortColor;
 
-/** The port painter keeps one dye colour and steps through the sixteen (run/ingame_check_release.md D2). */
+/** The port painter keeps one colour, or washing, and paints with it (run/ingame_check_release.md D2). */
 class ItemPortPainterTest {
 
     private final ItemPortPainter painter = new ItemPortPainter();
@@ -16,32 +16,6 @@ class ItemPortPainterTest {
     @Test
     void aNewPainterHoldsWhite() {
         assertEquals(PortColor.WHITE, ItemPortPainter.colorOf(new ItemStack(painter)));
-    }
-
-    @Test
-    void stepsForwardAndBackAndWrapsAround() {
-        ItemStack stack = new ItemStack(painter);
-
-        ItemPortPainter.step(stack, 1);
-        assertEquals(PortColor.ORANGE, ItemPortPainter.colorOf(stack));
-
-        ItemPortPainter.step(stack, -2);
-        assertEquals(PortColor.BLACK, ItemPortPainter.colorOf(stack));
-
-        ItemPortPainter.step(stack, 1);
-        assertEquals(PortColor.WHITE, ItemPortPainter.colorOf(stack));
-    }
-
-    @Test
-    void neverHoldsUnpainted() {
-        ItemStack stack = new ItemStack(painter);
-        for (int i = 0; i < 40; i++) {
-            ItemPortPainter.step(stack, 1);
-            assertEquals(
-                true,
-                ItemPortPainter.colorOf(stack)
-                    .isColored());
-        }
     }
 
     /** run/ingame_check_release_2026-12-06.md K-P2: the colour grid picks any dye or washing. */
@@ -64,15 +38,5 @@ class ItemPortPainterTest {
         ItemPortPainter.select(stack, PortColor.BLUE);
 
         assertEquals(PortColor.NONE.toColorIndex(), ItemPortPainter.paintIndex(stack, true));
-    }
-
-    @Test
-    void steppingFromWashingLandsOnADye() {
-        ItemStack stack = new ItemStack(painter);
-        ItemPortPainter.select(stack, PortColor.NONE);
-
-        ItemPortPainter.step(stack, 1);
-
-        assertEquals(PortColor.WHITE, ItemPortPainter.colorOf(stack));
     }
 }

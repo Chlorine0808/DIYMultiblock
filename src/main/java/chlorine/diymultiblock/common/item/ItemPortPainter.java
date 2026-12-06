@@ -7,7 +7,6 @@ import net.minecraft.client.renderer.texture.IIconRegister;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
-import net.minecraft.util.ChatComponentTranslation;
 import net.minecraft.util.IIcon;
 import net.minecraft.world.World;
 import net.minecraftforge.common.util.ForgeDirection;
@@ -35,7 +34,7 @@ import cpw.mods.fml.relauncher.SideOnly;
 
 /**
  * Paints ports without spending dye: right-click a block to paint it, sneak to wash it. Right-click the air to pick a
- * colour (or washing) from a grid; sneak to step to the next colour instead.
+ * colour (or washing) from a grid.
  */
 public class ItemPortPainter extends ItemDMB implements IGuiHolder<PlayerInventoryGuiData> {
 
@@ -60,16 +59,6 @@ public class ItemPortPainter extends ItemDMB implements IGuiHolder<PlayerInvento
     static void select(ItemStack stack, PortColor color) {
         if (stack.stackTagCompound == null) stack.setTagCompound(new NBTTagCompound());
         stack.stackTagCompound.setString(COLOR, color.name());
-    }
-
-    /**
-     * Moves the held colour by {@code by} places among the sixteen dyes, wrapping around; washing sits before white.
-     */
-    static void step(ItemStack stack, int by) {
-        PortColor held = colorOf(stack);
-        // PortColor declares the dyes in wool order, so the position is the colour index.
-        int from = held.isColored() ? held.ordinal() : by > 0 ? -1 : DYES;
-        select(stack, PortColor.fromColorIndex(Math.floorMod(from + by, DYES)));
     }
 
     /** The colour index a click hands to Block#recolourBlock; NONE's index strips the colour. */
@@ -107,17 +96,10 @@ public class ItemPortPainter extends ItemDMB implements IGuiHolder<PlayerInvento
 
     @Override
     public ItemStack onItemRightClick(ItemStack stack, World world, EntityPlayer player) {
-        if (world.isRemote) return stack;
-        if (!player.isSneaking()) {
+        if (!world.isRemote) {
             GuiFactories.playerInventory()
                 .openFromMainHand(player);
-            return stack;
         }
-        step(stack, 1);
-        player.addChatComponentMessage(
-            new ChatComponentTranslation(
-                "chat.diymultiblock.port_painter_color",
-                LangHelpers.localize(colorOf(stack).getUnlocalizedName())));
         return stack;
     }
 

@@ -246,7 +246,6 @@ tooltip.diymultiblock.wand.size=Size: %dx%dx%d
 chat.diymultiblock.wrench_linked=Wrench linked to Controller at (%d, %d, %d)
 chat.diymultiblock.wrench_type_selected=Selected port type: %s
 chat.diymultiblock.wrench_unlinked=Unlinked.
-chat.diymultiblock.port_painter_color=Painter colour: %s
 gui.diymultiblock.port_painter_wash=Wash off
 overlay.diymultiblock.wrench_port=[ %s : %s ]
 overlay.diymultiblock.wrench_port_fixed=[ %s : %s - fixed ]
@@ -383,7 +382,7 @@ tooltip.diymultiblock.side_io=§7This side: §b%s
 
 # --- Wrench tooltip --
 tooltip.diymultiblock.wrench_unlinked=§eNot linked §8- sneak + right-click a controller
-tooltip.diymultiblock.port_painter_usage=§8Right-click a port to paint, sneak to wash; right-click the air to choose a colour, sneak for the next one
+tooltip.diymultiblock.port_painter_usage=§8Right-click a port to paint, sneak to wash; right-click the air to choose a colour
 tooltip.diymultiblock.wrench_linked=§7Linked controller: §a%d, %d, %d §8(dim %d)
 
 # --- Machine status (ErrorReason) ---
