@@ -23,7 +23,6 @@ import chlorine.diymultiblock.common.tile.mana.output.TEManaOutputPort;
 import chlorine.diymultiblock.config.MachineryConfig;
 import chlorine.diymultiblock.integration.waila.WailaUtils;
 import chlorine.diymultiblock.util.LangHelpers;
-import cpw.mods.fml.common.registry.GameRegistry;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 import mcp.mobius.waila.api.IWailaConfigHandler;
@@ -34,15 +33,13 @@ import vazkii.botania.api.wand.IWandHUD;
 /**
  * Mana Output Port block with unified 16-tier system.
  * Uses a single TE class (TEManaOutputPort) with tier field instead of per-tier TE classes.
- *
- * Legacy TE classes (TEManaOutputPortT1) are automatically remapped to TEManaOutputPort.
  */
 public class BlockManaOutputPort extends AbstractPortBlock<TEManaOutputPort> implements IWandHUD {
 
     private static final int TIER_COUNT = 16;
 
     protected BlockManaOutputPort() {
-        // Pass single TE class - we override createTileEntity and registerTileEntity
+        // Pass single TE class - we override createTileEntity
         super(OKMObjects.MANA_OUTPUT.name, TEManaOutputPort.class);
         setHardness(5.0F);
         setResistance(10.0F);
@@ -51,16 +48,6 @@ public class BlockManaOutputPort extends AbstractPortBlock<TEManaOutputPort> imp
 
     public static BlockManaOutputPort create() {
         return new BlockManaOutputPort();
-    }
-
-    @Override
-    protected void registerTileEntity() {
-        // Register with remapping for legacy TE classes
-        GameRegistry.registerTileEntityWithAlternatives(
-            TEManaOutputPort.class,
-            TEManaOutputPort.class.getSimpleName() + "TileEntity",
-            // Legacy TE class names - automatically remap to new class
-            "TEManaOutputPortT1TileEntity");
     }
 
     @Override

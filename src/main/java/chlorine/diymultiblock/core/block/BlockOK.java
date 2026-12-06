@@ -132,7 +132,7 @@ public class BlockOK extends Block implements IBlockPropertyProvider, IBlock {
 
     protected void registerTileEntity() {
         if (teClass != null) {
-            GameRegistry.registerTileEntity(teClass, name + "TileEntity");
+            GameRegistry.registerTileEntity(teClass, Reference.tileEntityId(name));
         }
     }
 

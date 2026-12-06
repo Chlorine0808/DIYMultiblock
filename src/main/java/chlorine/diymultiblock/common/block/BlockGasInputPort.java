@@ -21,7 +21,6 @@ import chlorine.diymultiblock.config.MachineryConfig;
 import chlorine.diymultiblock.core.gas.IGasHandler;
 import chlorine.diymultiblock.integration.waila.WailaUtils;
 import chlorine.diymultiblock.util.LangHelpers;
-import cpw.mods.fml.common.registry.GameRegistry;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 import mcp.mobius.waila.api.IWailaConfigHandler;
@@ -30,15 +29,13 @@ import mcp.mobius.waila.api.IWailaDataAccessor;
 /**
  * Gas Input Port block with unified 16-tier system.
  * Uses a single TE class (TEGasInputPort) with tier field instead of per-tier TE classes.
- *
- * Legacy TE classes (TEGasInputPortT1-T6) are automatically remapped to TEGasInputPort.
  */
 public class BlockGasInputPort extends AbstractPortBlock<TEGasInputPort> {
 
     private static final int TIER_COUNT = 16;
 
     protected BlockGasInputPort() {
-        // Pass single TE class - we override createTileEntity and registerTileEntity
+        // Pass single TE class - we override createTileEntity
         super(OKMObjects.GAS_INPUT.name, TEGasInputPort.class);
         setHardness(5.0F);
         setResistance(10.0F);
@@ -85,21 +82,6 @@ public class BlockGasInputPort extends AbstractPortBlock<TEGasInputPort> {
     @Override
     protected Class<? extends AbstractPortItemBlock> getItemBlockClass() {
         return ItemBlockGasInputPort.class;
-    }
-
-    @Override
-    protected void registerTileEntity() {
-        // Register with remapping for legacy TE classes
-        GameRegistry.registerTileEntityWithAlternatives(
-            TEGasInputPort.class,
-            TEGasInputPort.class.getSimpleName() + "TileEntity",
-            // Legacy TE class names - automatically remap to new class
-            "TEGasInputPortT1TileEntity",
-            "TEGasInputPortT2TileEntity",
-            "TEGasInputPortT3TileEntity",
-            "TEGasInputPortT4TileEntity",
-            "TEGasInputPortT5TileEntity",
-            "TEGasInputPortT6TileEntity");
     }
 
     @Override

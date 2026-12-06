@@ -22,6 +22,11 @@ public class Reference {
 
     public static final String PREFIX_MOD = MOD_ID + ":";
 
+    /** The id a block's TileEntity is saved under. TE ids share one namespace across mods, hence the modid. */
+    public static String tileEntityId(String registryName) {
+        return PREFIX_MOD + registryName;
+    }
+
     /** The name a block or item is translated under: tile.diymultiblock.item_input.name, and so on. */
     public static String unlocalizedName(String registryName) {
         return MOD_ID + "." + registryName;

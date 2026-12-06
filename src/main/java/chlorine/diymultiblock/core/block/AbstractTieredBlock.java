@@ -7,6 +7,7 @@ import org.apache.logging.log4j.Level;
 
 import com.gtnewhorizon.gtnhlib.client.model.color.IBlockColor;
 
+import chlorine.diymultiblock.Reference;
 import chlorine.diymultiblock.core.tileentity.AbstractTE;
 import chlorine.diymultiblock.util.Logger;
 import cpw.mods.fml.common.registry.GameRegistry;
@@ -24,10 +25,8 @@ public abstract class AbstractTieredBlock<T extends AbstractTE> extends Abstract
 
     @Override
     protected void registerTileEntity() {
-        for (Class<? extends TileEntity> teClass : teClasses) {
-            // Naming convention: ClassSimpleName + "TileEntity"
-            // Example: "TEQuantumOreExtractorT1TileEntity"
-            GameRegistry.registerTileEntity(teClass, teClass.getSimpleName() + "TileEntity");
+        for (int i = 0; i < teClasses.length; i++) {
+            GameRegistry.registerTileEntity(teClasses[i], Reference.tileEntityId(i == 0 ? name : name + "_" + i));
         }
     }
 

@@ -21,7 +21,6 @@ import chlorine.diymultiblock.config.MachineryConfig;
 import chlorine.diymultiblock.core.gas.IGasHandler;
 import chlorine.diymultiblock.integration.waila.WailaUtils;
 import chlorine.diymultiblock.util.LangHelpers;
-import cpw.mods.fml.common.registry.GameRegistry;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 import mcp.mobius.waila.api.IWailaConfigHandler;
@@ -30,15 +29,13 @@ import mcp.mobius.waila.api.IWailaDataAccessor;
 /**
  * Gas Output Port block with unified 16-tier system.
  * Uses a single TE class (TEGasOutputPort) with tier field instead of per-tier TE classes.
- *
- * Legacy TE classes (TEGasOutputPortT1-T6) are automatically remapped to TEGasOutputPort.
  */
 public class BlockGasOutputPort extends AbstractPortBlock<TEGasOutputPort> {
 
     private static final int TIER_COUNT = 16;
 
     protected BlockGasOutputPort() {
-        // Pass single TE class - we override createTileEntity and registerTileEntity
+        // Pass single TE class - we override createTileEntity
         super(OKMObjects.GAS_OUTPUT.name, TEGasOutputPort.class);
         setHardness(5.0F);
         setResistance(10.0F);
@@ -85,21 +82,6 @@ public class BlockGasOutputPort extends AbstractPortBlock<TEGasOutputPort> {
     @Override
     protected Class<? extends AbstractPortItemBlock> getItemBlockClass() {
         return ItemBlockGasOutputPort.class;
-    }
-
-    @Override
-    protected void registerTileEntity() {
-        // Register with remapping for legacy TE classes
-        GameRegistry.registerTileEntityWithAlternatives(
-            TEGasOutputPort.class,
-            TEGasOutputPort.class.getSimpleName() + "TileEntity",
-            // Legacy TE class names - automatically remap to new class
-            "TEGasOutputPortT1TileEntity",
-            "TEGasOutputPortT2TileEntity",
-            "TEGasOutputPortT3TileEntity",
-            "TEGasOutputPortT4TileEntity",
-            "TEGasOutputPortT5TileEntity",
-            "TEGasOutputPortT6TileEntity");
     }
 
     @Override

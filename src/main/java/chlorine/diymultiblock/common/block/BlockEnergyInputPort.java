@@ -22,7 +22,6 @@ import chlorine.diymultiblock.common.tile.energy.input.TEEnergyInputPort;
 import chlorine.diymultiblock.config.MachineryConfig;
 import chlorine.diymultiblock.integration.waila.WailaUtils;
 import chlorine.diymultiblock.util.LangHelpers;
-import cpw.mods.fml.common.registry.GameRegistry;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 import mcp.mobius.waila.api.IWailaConfigHandler;
@@ -31,8 +30,6 @@ import mcp.mobius.waila.api.IWailaDataAccessor;
 /**
  * Energy Input Port block with unified 16-tier system.
  * Uses a single TE class (TEEnergyInputPort) with tier field instead of per-tier TE classes.
- *
- * Legacy TE classes (TEEnergyInputPortT1-T6) are automatically remapped to TEEnergyInputPort.
  */
 // TODO: Add wireless energy input
 public class BlockEnergyInputPort extends AbstractPortBlock<TEEnergyInputPort> {
@@ -40,7 +37,7 @@ public class BlockEnergyInputPort extends AbstractPortBlock<TEEnergyInputPort> {
     private static final int TIER_COUNT = 16;
 
     protected BlockEnergyInputPort() {
-        // Pass single TE class - we override createTileEntity and registerTileEntity
+        // Pass single TE class - we override createTileEntity
         super(OKMObjects.ENERGY_INPUT.name, TEEnergyInputPort.class);
         setHardness(5.0F);
         setResistance(10.0F);
@@ -49,21 +46,6 @@ public class BlockEnergyInputPort extends AbstractPortBlock<TEEnergyInputPort> {
 
     public static BlockEnergyInputPort create() {
         return new BlockEnergyInputPort();
-    }
-
-    @Override
-    protected void registerTileEntity() {
-        // Register with remapping for legacy TE classes
-        GameRegistry.registerTileEntityWithAlternatives(
-            TEEnergyInputPort.class,
-            TEEnergyInputPort.class.getSimpleName() + "TileEntity",
-            // Legacy TE class names - automatically remap to new class
-            "TEEnergyInputPortT1TileEntity",
-            "TEEnergyInputPortT2TileEntity",
-            "TEEnergyInputPortT3TileEntity",
-            "TEEnergyInputPortT4TileEntity",
-            "TEEnergyInputPortT5TileEntity",
-            "TEEnergyInputPortT6TileEntity");
     }
 
     @Override

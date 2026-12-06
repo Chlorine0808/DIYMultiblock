@@ -21,7 +21,6 @@ import chlorine.diymultiblock.common.tile.energy.output.TEEnergyOutputPort;
 import chlorine.diymultiblock.config.MachineryConfig;
 import chlorine.diymultiblock.integration.waila.WailaUtils;
 import chlorine.diymultiblock.util.LangHelpers;
-import cpw.mods.fml.common.registry.GameRegistry;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 import mcp.mobius.waila.api.IWailaConfigHandler;
@@ -30,8 +29,6 @@ import mcp.mobius.waila.api.IWailaDataAccessor;
 /**
  * Energy Output Port block with unified 16-tier system.
  * Uses a single TE class (TEEnergyOutputPort) with tier field instead of per-tier TE classes.
- *
- * Legacy TE classes (TEEnergyOutputPortT1-T6) are automatically remapped to TEEnergyOutputPort.
  */
 // TODO: Add wireless energy output
 public class BlockEnergyOutputPort extends AbstractPortBlock<TEEnergyOutputPort> {
@@ -39,7 +36,7 @@ public class BlockEnergyOutputPort extends AbstractPortBlock<TEEnergyOutputPort>
     private static final int TIER_COUNT = 16;
 
     protected BlockEnergyOutputPort() {
-        // Pass single TE class - we override createTileEntity and registerTileEntity
+        // Pass single TE class - we override createTileEntity
         super(OKMObjects.ENERGY_OUTPUT.name, TEEnergyOutputPort.class);
         setHardness(5.0F);
         setResistance(10.0F);
@@ -48,21 +45,6 @@ public class BlockEnergyOutputPort extends AbstractPortBlock<TEEnergyOutputPort>
 
     public static BlockEnergyOutputPort create() {
         return new BlockEnergyOutputPort();
-    }
-
-    @Override
-    protected void registerTileEntity() {
-        // Register with remapping for legacy TE classes
-        GameRegistry.registerTileEntityWithAlternatives(
-            TEEnergyOutputPort.class,
-            TEEnergyOutputPort.class.getSimpleName() + "TileEntity",
-            // Legacy TE class names - automatically remap to new class
-            "TEEnergyOutputPortT1TileEntity",
-            "TEEnergyOutputPortT2TileEntity",
-            "TEEnergyOutputPortT3TileEntity",
-            "TEEnergyOutputPortT4TileEntity",
-            "TEEnergyOutputPortT5TileEntity",
-            "TEEnergyOutputPortT6TileEntity");
     }
 
     @Override

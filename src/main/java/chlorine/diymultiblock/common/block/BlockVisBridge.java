@@ -10,6 +10,7 @@ import net.minecraft.world.World;
 import net.minecraftforge.common.util.ForgeDirection;
 
 import chlorine.diymultiblock.OKMObjects;
+import chlorine.diymultiblock.Reference;
 import chlorine.diymultiblock.common.tile.vis.TileVisBridge;
 import chlorine.diymultiblock.core.block.BlockOK;
 import cpw.mods.fml.common.registry.GameRegistry;
@@ -38,7 +39,7 @@ public class BlockVisBridge extends BlockOK {
 
     @Override
     protected void registerTileEntity() {
-        GameRegistry.registerTileEntity(TileVisBridge.class, name + "_TE");
+        GameRegistry.registerTileEntity(TileVisBridge.class, Reference.tileEntityId(name));
     }
 
     @Override
