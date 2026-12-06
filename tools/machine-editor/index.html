@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<title>OKModular 機械エディタ（試作）</title>
+<title>DIY Multiblock! 機械エディタ（試作）</title>
 <style>
 :root {
   --bg: #f6f3ec; --panel: #fffdf8; --line: #d9d2c3; --ink: #2b2a27; --mute: #7a7466;
@@ -112,8 +112,8 @@ canvas.iso { background: #ebe6da; border-radius: 6px; border: 1px solid var(--li
 </head>
 <body>
 <header>
-  <h1>OKModular 機械エディタ <span class="note">試作</span></h1>
-  <button id="b-open" title="config/okmodular を選ぶ（Chrome / Edge）">フォルダを開く</button>
+  <h1>DIY Multiblock! 機械エディタ <span class="note">試作</span></h1>
+  <button id="b-open" title="config/diymultiblock を選ぶ（Chrome / Edge）">フォルダを開く</button>
   <button id="b-reload" title="開いたフォルダを読み直す（ゲームで capture → save した後に）">再読込</button>
   <button id="b-files">JSON を読む</button>
   <button id="b-items" title="1 行 1 ID のテキスト，または ID の配列の JSON">アイテム一覧を読む</button>
@@ -373,12 +373,12 @@ const COOKBOOK = [
     apply: r => pushTo(r, 'onStart', "var('heat') += 10") },
   { cat: '速さと性能', kind: 'structure', t: 'Tier が高いほど速い', d: '速度倍率は稼働中に毎 tick 計算する．', json: '"speedMultiplier": "1 + tier * 0.25"', apply: s => { s.speedMultiplier = '1 + tier * 0.25'; } },
   { cat: '速さと性能', kind: 'structure', t: '電気が多いほどまとめて作る', d: '1 万ごとに 1 バッチ，最大 8．', json: '"batchMax": "clamp(floor(energy / 10000), 1, 8)"', apply: s => { s.batchMax = 'clamp(floor(energy / 10000), 1, 8)'; } },
-  { cat: '速さと性能', kind: 'structure', t: '部品の材料で Tier を決める', d: 'マッピングを「Tier 部品」にし，ブロックごとに Tier を書く．', json: '"G": { "component": "glass", "tiers": { "minecraft:glass": 1, "okmodular:glass:1": 2 } }', apply: null },
+  { cat: '速さと性能', kind: 'structure', t: '部品の材料で Tier を決める', d: 'マッピングを「Tier 部品」にし，ブロックごとに Tier を書く．', json: '"G": { "component": "glass", "tiers": { "minecraft:glass": 1, "minecraft:stained_glass:1": 2 } }', apply: null },
   { cat: '機械の変数', kind: 'structure', t: '熱を持つ機械（だんだん冷める）', d: 'heat を宣言し，1 秒ごとに 1 下げる．加熱はレシピの onStart で．', json: '"variables": { "heat": 0 },\n"periodic": [ { "interval": 20, "actions": [ "var(\'heat\') = max(0, var(\'heat\') - 1)" ] } ]',
     apply: s => { (s.variables = s.variables || {}).heat = s.variables.heat ?? 0; (s.periodic = s.periodic || []).push({ interval: 20, actions: ["var('heat') = max(0, var('heat') - 1)"] }); } },
   { cat: '機械の変数', kind: 'structure', t: '熱すぎたら止まる', d: '機械の稼働条件はレシピに関係なく機械ごと止める．', json: '"conditions": [ { "expression": "var(\'heat\') < 100" } ]',
     apply: s => pushTo(s, 'conditions', { expression: "var('heat') < 100" }) },
-  { cat: '赤石', kind: 'structure', t: '動いている間だけ赤石を出す', d: '赤石出力ポート（modular_redstone_output）を構造に入れておく．', json: '"redstoneOutputs": [ { "signal": "is_running * 15" } ]',
+  { cat: '赤石', kind: 'structure', t: '動いている間だけ赤石を出す', d: '赤石出力ポート（redstone_output）を構造に入れておく．', json: '"redstoneOutputs": [ { "signal": "is_running * 15" } ]',
     apply: s => (s.redstoneOutputs = s.redstoneOutputs || []).push({ signal: 'is_running * 15' }) },
   { cat: '赤石', kind: 'structure', t: '熱いときだけ赤いポートから出す', d: '上から順に，当てはまる最初の 1 つを使う．', json: '{ "signal": "var(\'heat\') > 80 ? 15 : 0", "color": "red" }',
     apply: s => (s.redstoneOutputs = s.redstoneOutputs || []).unshift({ signal: "var('heat') > 80 ? 15 : 0", color: 'red' }) },
@@ -405,9 +405,9 @@ const COMPLETIONS = [...[...VARS].map(w => ({ w, d: VAR_DESC[w] || '' })), ...[.
 const BUILTIN_ITEMS = ['minecraft:cobblestone', 'minecraft:stone', 'minecraft:gravel', 'minecraft:sand', 'minecraft:glass', 'minecraft:iron_ore',
   'minecraft:gold_ore', 'minecraft:coal', 'minecraft:iron_ingot', 'minecraft:gold_ingot', 'minecraft:diamond', 'minecraft:redstone',
   'minecraft:flint', 'minecraft:furnace', 'minecraft:obsidian', 'minecraft:netherrack', 'minecraft:paper', 'minecraft:lava', 'minecraft:water',
-  ...[0, 1, 2, 3, 4, 5].map(m => 'okmodular:casing_plain:' + m), 'okmodular:casing_plain:*', 'okmodular:casing_reinforced:0', 'okmodular:casing_vented:0',
-  'okmodular:casing_circuitry:0', 'okmodular:modular_item_input:*', 'okmodular:modular_item_output:*', 'okmodular:modular_energy_input:*',
-  'okmodular:modular_fluid_input:*', 'okmodular:modular_fluid_output:*', 'okmodular:modular_redstone_output:*', 'okmodular:dust:26', 'okmodular:plate', 'okmodular:gear', 'okmodular:ingot'];
+  ...[0, 1, 2, 3, 4, 5].map(m => 'diymultiblock:casing_plain:' + m), 'diymultiblock:casing_plain:*', 'diymultiblock:casing_reinforced:0', 'diymultiblock:casing_vented:0',
+  'diymultiblock:casing_circuitry:0', 'diymultiblock:item_input:*', 'diymultiblock:item_output:*', 'diymultiblock:energy_input:*',
+  'diymultiblock:fluid_input:*', 'diymultiblock:fluid_output:*', 'diymultiblock:redstone_output:*', 'diymultiblock:dust:26', 'diymultiblock:plate', 'diymultiblock:gear', 'diymultiblock:ingot'];
 
 // ---------------------------------------------------------------- state
 // file: { path, kind: 'structure'|'recipe', data, single?, handle?, dirty, captured }
@@ -691,14 +691,14 @@ function renderTree() {
   t.append(h('h3', null, 'レシピ', h('button', { class: 'mini', onclick: () => newRecipe() }, '+ 新規')));
   S.files.forEach((f, fi) => {
     if (f.kind !== 'recipe') return;
-    t.append(h('div', { class: 'file' }, f.dirty ? h('span', { class: 'dirty' }, '●') : null, f.path, f.captured ? h('span', { class: 'badge cap', title: 'ゲームの /okmodular recipe save が作ったファイル' }, 'capture') : null));
+    t.append(h('div', { class: 'file' }, f.dirty ? h('span', { class: 'dirty' }, '●') : null, f.path, f.captured ? h('span', { class: 'badge cap', title: 'ゲームの /dmb recipe save が作ったファイル' }, 'capture') : null));
     f.data.recipes.forEach((r, i) => t.append(h('div', { class: 'item' + (isSel(fi, i) ? ' sel' : ''), onclick: pick(fi, i) },
       r.abstract ? h('span', { class: 'badge' }, '継承元') : null, ' ', r.name || r.registryName || `#${i + 1}`)));
   });
   t.append(h('div', { class: 'help' },
     h('b', null, 'ゲームから取り込む（C）'), h('br'),
     '1. 機械のポートに材料と成果物を入れる', h('br'),
-    '2. /okmodular recipe capture → save', h('br'),
+    '2. /dmb recipe capture → save', h('br'),
     '3. ここで「再読込」→ captured/ に出る', h('br'),
     '4. 条件や式を足すなら「手書きファイルへ移す」'));
 }
@@ -709,7 +709,7 @@ function renderEditor() {
   const f = curFile();
   if (!f) {
     ed.append(h('section', { class: 'card' }, h('h2', null, 'はじめに'),
-      h('p', null, '左の一覧から構造体かレシピを選ぶ．「フォルダを開く」で config/okmodular を選ぶと，そのまま読み書きできる（Chrome / Edge）．'),
+      h('p', null, '左の一覧から構造体かレシピを選ぶ．「フォルダを開く」で config/diymultiblock を選ぶと，そのまま読み書きできる（Chrome / Edge）．'),
       h('p', null, 'フォルダを開けないブラウザでは「JSON を読む」で読み込み，右の「コピー」か「ダウンロード」で持ち出す．'),
       h('p', null, h('button', { class: 'pri', onclick: loadSample }, 'サンプルで試す'))));
     return;
@@ -857,7 +857,7 @@ function mappingsCard(st) {
       const tiers = m.tiers || (m.tiers = {});
       body.append(h('div', { class: 'row' }, h('span', { class: 'mute small' }, '部品名'), textField(m, 'component', { w: 120 })),
         h('textarea', { rows: Math.max(2, Object.keys(tiers).length), value: Object.entries(tiers).map(([id, t]) => `${id} = ${t}`).join('\n'),
-          placeholder: 'okmodular:glass:1 = 1',
+          placeholder: 'minecraft:stained_glass:1 = 1',
           oninput: e => {
             const o = {};
             for (const line of e.target.value.split('\n')) { const mm = /^\s*(\S+)\s*=\s*(\d+)\s*$/.exec(line); if (mm) o[mm[1]] = +mm[2]; }
@@ -1143,7 +1143,7 @@ function renderRecipe(ed, f, r) {
   const group = f.data.group || '';
   if (f.captured) ed.append(h('section', { class: 'card', style: 'border-color:#e2c27f;background:#fdf6e7' },
     h('h2', null, 'キャプチャで作ったファイル'),
-    h('div', { class: 'small' }, 'ゲームの /okmodular recipe save はこのファイル全体を書き直す．条件や式を足すなら，手書きのファイルへ移してから直す．'),
+    h('div', { class: 'small' }, 'ゲームの /dmb recipe save はこのファイル全体を書き直す．条件や式を足すなら，手書きのファイルへ移してから直す．'),
     h('div', { class: 'row' }, h('button', { class: 'pri', onclick: () => moveToHandFile(f, r) }, `手書きファイル recipes/${safeName(group)}.json へ移す`))));
   ed.append(problemsCard());
   ed.append(neiCard(r));
@@ -1285,7 +1285,7 @@ function refreshLists() {
 
 async function openFolder() {
   if (!CAN_WRITE_FOLDER) { $('#f-dir').click(); return; }
-  try { S.dir = await showDirectoryPicker({ mode: 'readwrite', id: 'okmodular-config' }); }
+  try { S.dir = await showDirectoryPicker({ mode: 'readwrite', id: 'diymultiblock-config' }); }
   catch { return; }
   await readFolder();
 }
@@ -1293,7 +1293,7 @@ async function readFolder() {
   if (!CAN_WRITE_FOLDER) { $('#f-dir').click(); return; }
   if (!S.dir) { toast('先にフォルダを開く'); return; }
   let root = S.dir;
-  try { root = await S.dir.getDirectoryHandle('okmodular'); } catch { /* the user picked okmodular itself */ }
+  try { root = await S.dir.getDirectoryHandle('diymultiblock'); } catch { /* the user picked diymultiblock itself */ }
   S.root = root; S.readOnlyName = null;
   const keepSel = S.sel && curFile() ? { path: curFile().path, i: S.sel.i } : null;
   S.files = []; S.patterns = new Set();
@@ -1332,7 +1332,7 @@ function newStructure() {
   let i = 1; while (allStructures().some(s => s.name === 'NewMachine' + i)) i++;
   f.data.push({ name: 'NewMachine' + i, displayName: 'New Machine ' + i, recipeGroup: ['NewMachine' + i],
     layers: [{ name: 'top', rows: ['CCC', 'CCC', 'CCC'] }, { name: 'middle', rows: ['CCC', 'C C', 'CQC'] }, { name: 'bottom', rows: ['CCC', 'CCC', 'CCC'] }],
-    mappings: { C: 'okmodular:casing_plain:*' }, requirements: [{ type: 'itemInput', min: 1 }, { type: 'itemOutput', min: 1 }] });
+    mappings: { C: 'diymultiblock:casing_plain:*' }, requirements: [{ type: 'itemInput', min: 1 }, { type: 'itemOutput', min: 1 }] });
   f.dirty = true; S.sel = { fi: S.files.indexOf(f), i: f.data.length - 1 }; S.layer = 0; renderAll();
 }
 function newRecipe() {
@@ -1439,7 +1439,7 @@ async function readFolderFiles(fileList) {
   S.sel = null; refreshLists(); renderAll();
   toast(bad.length ? `読めないファイル: ${bad.join(', ')}` : `${n} ファイル読んだ`);
 }
-// A store-only zip, so the changed files can be unpacked over config/okmodular in one go.
+// A store-only zip, so the changed files can be unpacked over config/diymultiblock in one go.
 function crc32(buf) {
   let crc = 0xFFFFFFFF;
   for (let n = 0; n < buf.length; n++) { let c = (crc ^ buf[n]) & 0xFF; for (let k = 0; k < 8; k++) c = c & 1 ? (c >>> 1) ^ 0xEDB88320 : c >>> 1; crc = (crc >>> 8) ^ c; }
@@ -1474,8 +1474,8 @@ function loadSample() {
     name: 'PressurizedCrusher', displayName: 'Pressurized Crusher', recipeGroup: ['PressurizedCrusher'], tintColor: '#8E5B3C',
     layers: [{ name: 'top', rows: ['CCC', 'CCC', 'CCC'] }, { name: 'middle', rows: ['PPP', 'P P', 'PQP'] }, { name: 'bottom', rows: ['CCC', 'CCC', 'CCC'] }],
     mappings: {
-      C: { component: 'casing', tiers: { 'okmodular:casing_plain:0': 1, 'okmodular:casing_plain:1': 2, 'okmodular:casing_plain:2': 3 } },
-      P: { blocks: ['okmodular:casing_plain:*', 'okmodular:modular_item_input:*', 'okmodular:modular_item_output:*', 'okmodular:modular_energy_input:*'] },
+      C: { component: 'casing', tiers: { 'diymultiblock:casing_plain:0': 1, 'diymultiblock:casing_plain:1': 2, 'diymultiblock:casing_plain:2': 3 } },
+      P: { blocks: ['diymultiblock:casing_plain:*', 'diymultiblock:item_input:*', 'diymultiblock:item_output:*', 'diymultiblock:energy_input:*'] },
     },
     requirements: [{ type: 'itemInput', min: 1 }, { type: 'itemOutput', min: 1 }, { type: 'energyInput', min: 1 }],
     speedMultiplier: 'tier',
@@ -1484,10 +1484,10 @@ function loadSample() {
     name: 'HeatedSmelter', displayName: 'Heated Smelter', recipeGroup: ['HeatedSmelter'], tintColor: '#C0532B',
     layers: [{ name: 'top', rows: ['BBB', 'BRB', 'BBB'] }, { name: 'middle', rows: ['BGB', 'G_G', 'BQB'] }, { name: 'bottom', rows: ['BPB', 'PPP', 'BPB'] }],
     mappings: {
-      B: 'okmodular:casing_reinforced:0',
-      G: { component: 'glass', tiers: { 'minecraft:glass': 1, 'okmodular:glass:1': 2 } },
-      P: { blocks: ['okmodular:casing_reinforced:0', 'okmodular:modular_item_input:*', 'okmodular:modular_item_output:*', 'okmodular:modular_energy_input:*', 'okmodular:modular_redstone_output:*'] },
-      R: 'okmodular:modular_redstone_output:*',
+      B: 'diymultiblock:casing_reinforced:0',
+      G: { component: 'glass', tiers: { 'minecraft:glass': 1, 'minecraft:stained_glass:1': 2 } },
+      P: { blocks: ['diymultiblock:casing_reinforced:0', 'diymultiblock:item_input:*', 'diymultiblock:item_output:*', 'diymultiblock:energy_input:*', 'diymultiblock:redstone_output:*'] },
+      R: 'diymultiblock:redstone_output:*',
     },
     requirements: [{ type: 'itemInput', min: 1 }, { type: 'itemOutput', min: 1 }, { type: 'energyInput', min: 1 }],
     speedMultiplier: "1 + var('heat') / 100",
@@ -1500,8 +1500,8 @@ function loadSample() {
     { registryName: 'crusher_cobblestone', name: 'Cobblestone to Gravel', duration: 40,
       inputs: [{ item: 'minecraft:cobblestone', amount: 1 }, { energy: 16, perTick: true }], outputs: [{ item: 'minecraft:gravel', amount: 1 }] },
     { registryName: 'crusher_iron_ore', name: 'Iron Ore to Dust', duration: 80,
-      inputs: [{ item: 'minecraft:iron_ore', amount: 1 }, { energy: 32, perTick: true }], outputs: [{ item: 'okmodular:dust:26', amount: 2 }],
-      decorators: [{ bonus: { chance: 0.25, outputs: [{ item: 'okmodular:dust:26', amount: 1 }] } }], tiers: { casing: 2 } },
+      inputs: [{ item: 'minecraft:iron_ore', amount: 1 }, { energy: 32, perTick: true }], outputs: [{ item: 'diymultiblock:dust:26', amount: 2 }],
+      decorators: [{ bonus: { chance: 0.25, outputs: [{ item: 'diymultiblock:dust:26', amount: 1 }] } }], tiers: { casing: 2 } },
   ] });
   addFile('recipes/heated_smelter.json', { group: 'HeatedSmelter', recipes: [
     { registryName: 'smelter_base', abstract: true, duration: "200 - tier * 20", inputs: [{ energy: 64, perTick: true }] },
@@ -1550,26 +1550,26 @@ $('#f-dir').onchange = async e => { await readFolderFiles([...e.target.files]); 
 document.querySelectorAll('.tabs button').forEach(b => (b.onclick = () => showTab(b.dataset.tab)));
 $('#b-save').onclick = async () => {
   const f = curFile(); if (!f) return;
-  try { if (await saveFile(f)) { renderTree(); toast(`${f.path} を保存した．ゲームで /okmodular reload`); } }
+  try { if (await saveFile(f)) { renderTree(); toast(`${f.path} を保存した．ゲームで /dmb reload`); } }
   catch (e) { toast('保存できない: ' + e.message); }
 };
 $('#b-saveall').onclick = async () => {
   const dirty = S.files.filter(f => f.dirty);
   if (!dirty.length) { toast('変えたファイルが無い'); return; }
   if (!S.root) {
-    download(makeZip(dirty.map(f => ({ name: f.path, text: fileText(f) }))), 'okmodular_changes.zip');
+    download(makeZip(dirty.map(f => ({ name: f.path, text: fileText(f) }))), 'diymultiblock_changes.zip');
     dirty.forEach(f => (f.dirty = false)); renderTree();
-    toast(`${dirty.length} ファイルを zip にした．config/okmodular に展開して /okmodular reload`);
+    toast(`${dirty.length} ファイルを zip にした．config/diymultiblock に展開して /dmb reload`);
     return;
   }
-  try { for (const f of dirty) await saveFile(f); renderTree(); toast(`${dirty.length} ファイル保存した．ゲームで /okmodular reload`); }
+  try { for (const f of dirty) await saveFile(f); renderTree(); toast(`${dirty.length} ファイル保存した．ゲームで /dmb reload`); }
   catch (e) { toast('保存できない: ' + e.message); }
 };
 document.querySelectorAll('input[name=pvmode]').forEach(r => (r.onchange = renderPreview));
 window.addEventListener('beforeunload', e => { if (S.files.some(f => f.dirty) && (S.root || S.readOnlyName)) { e.preventDefault(); e.returnValue = ''; } });
 if (!CAN_WRITE_FOLDER) {
   $('#b-saveall').textContent = '変更を zip で';
-  $('#b-open').title = 'config/okmodular を選ぶ（このブラウザでは読むだけ．保存は zip）';
+  $('#b-open').title = 'config/diymultiblock を選ぶ（このブラウザでは読むだけ．保存は zip）';
 }
 
 refreshLists();
