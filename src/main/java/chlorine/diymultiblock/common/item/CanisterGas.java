@@ -1,13 +1,27 @@
 package chlorine.diymultiblock.common.item;
 
+import java.awt.image.BufferedImage;
+import java.io.IOException;
+import java.io.InputStream;
+import java.util.HashMap;
+import java.util.Map;
+
+import javax.imageio.ImageIO;
+
+import net.minecraft.client.Minecraft;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.IIcon;
+import net.minecraft.util.ResourceLocation;
 import net.minecraft.world.World;
 import net.minecraftforge.common.util.ForgeDirection;
 
+import chlorine.diymultiblock.client.render.GasColor;
 import chlorine.diymultiblock.common.tile.gas.AbstractGasPortTE;
+import cpw.mods.fml.relauncher.Side;
+import cpw.mods.fml.relauncher.SideOnly;
+import mekanism.api.gas.Gas;
 import mekanism.api.gas.GasStack;
 import mekanism.api.gas.IGasHandler;
 
@@ -54,12 +68,44 @@ final class CanisterGas {
         return true;
     }
 
-    /** The held gas's icon, or null when it holds none or the gas has no icon. */
-    static IIcon icon(ItemFluidCanister canister, ItemStack stack) {
-        GasStack gas = canister.getGas(stack);
-        return gas == null || gas.getGas() == null ? null
-            : gas.getGas()
-                .getIcon();
+    /** Gas name to the colour its canister is drawn in; worked out once per gas. */
+    private static final Map<String, Integer> COLORS = new HashMap<>();
+
+    /** The held gas's colour, or white when it holds none. */
+    @SideOnly(Side.CLIENT)
+    static int color(ItemFluidCanister canister, ItemStack stack) {
+        GasStack held = canister.getGas(stack);
+        if (held == null || held.getGas() == null) return 0xFFFFFF;
+        Gas gas = held.getGas();
+        return COLORS.computeIfAbsent(
+            gas.getName(),
+            name -> GasColor.pick(
+                gas.hasFluid() ? gas.getFluid()
+                    .getColor() : 0xFFFFFF,
+                iconColor(gas.getIcon()),
+                name));
+    }
+
+    /** The average colour of a block-atlas icon's PNG; the atlas drops its pixels once stitched. */
+    @SideOnly(Side.CLIENT)
+    private static int iconColor(IIcon icon) {
+        if (icon == null || icon.getIconName() == null) return GasColor.NONE;
+        ResourceLocation name = new ResourceLocation(icon.getIconName());
+        ResourceLocation file = new ResourceLocation(
+            name.getResourceDomain(),
+            "textures/blocks/" + name.getResourcePath() + ".png");
+        try (InputStream in = Minecraft.getMinecraft()
+            .getResourceManager()
+            .getResource(file)
+            .getInputStream()) {
+            BufferedImage image = ImageIO.read(in);
+            if (image == null) return GasColor.NONE;
+            // An animated icon stacks its frames downwards; the first square is enough.
+            int size = Math.min(image.getWidth(), image.getHeight());
+            return GasColor.average(image.getRGB(0, 0, size, size, null, 0, size));
+        } catch (IOException | RuntimeException e) {
+            return GasColor.NONE;
+        }
     }
 
     /** The held gas's name, or null when it holds none. */

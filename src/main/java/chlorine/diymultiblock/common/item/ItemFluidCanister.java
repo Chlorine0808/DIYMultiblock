@@ -104,11 +104,10 @@ public class ItemFluidCanister extends ItemDMB implements IFluidContainerItem, I
             return new IItemTexture[] { fluidLayer, new ItemTexture(s -> itemIcon, s -> RGBColor.WHITE) };
         }
         if (hasGas(stack) && Mods.Mekanism.isLoaded()) {
-            IIcon gasIcon = CanisterGas.icon(this, stack);
-            IItemTexture gasLayer = gasIcon != null
-                ? new MaskedBlockItemTexture(iconFluid, gasIcon, RGBColor.fromRGB(0xFFFFFF))
-                : new ItemTexture(s -> iconFluid, s -> RGBColor.WHITE);
-            return new IItemTexture[] { gasLayer, new ItemTexture(s -> itemIcon, s -> RGBColor.WHITE) };
+            // Drawing the gas icon left gases looking alike in game; a plain colour per gas tells them apart.
+            RGBColor tint = RGBColor.fromRGB(CanisterGas.color(this, stack));
+            return new IItemTexture[] { new ItemTexture(s -> iconFluid, s -> tint),
+                new ItemTexture(s -> itemIcon, s -> RGBColor.WHITE) };
         }
         return new IItemTexture[] { new ItemTexture(s -> itemIcon, s -> RGBColor.WHITE) };
     }
