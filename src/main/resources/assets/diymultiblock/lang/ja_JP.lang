@@ -279,6 +279,10 @@ command.diymultiblock.reload_start=[DIY Multiblock!] 構造とレシピを読み
 command.diymultiblock.reload_disabled=[DIY Multiblock!] 機械モジュールが無効です。
 command.diymultiblock.reload_failed=[DIY Multiblock!] 読み直しに失敗しました: %s
 command.diymultiblock.reload_done=[DIY Multiblock!] 読み直しが終わりました。
+command.diymultiblock.dump_start=[DIY Multiblock!] レジストリを書き出しています...
+command.diymultiblock.dump_file=  %s: %s 件，失敗 %s 件
+command.diymultiblock.dump_file_unwritten=  %s: 書き出せませんでした（ログを参照）
+command.diymultiblock.dump_done=[DIY Multiblock!] 書き出しが終わりました。失敗は合計 %s 件。フォルダ: %s
 command.diymultiblock.list_empty=[DIY Multiblock!] 登録された構造はありません。
 command.diymultiblock.list_header=[DIY Multiblock!] 登録された構造（%s 件）:
 

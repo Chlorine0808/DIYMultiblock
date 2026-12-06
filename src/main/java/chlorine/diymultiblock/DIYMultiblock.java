@@ -9,11 +9,13 @@ import com.gtnewhorizon.gtnhlib.config.ConfigException;
 
 import chlorine.diymultiblock.client.nei.NEIConfig;
 import chlorine.diymultiblock.common.command.ModCommands;
+import chlorine.diymultiblock.common.dump.RegistryDump;
 import chlorine.diymultiblock.common.recipe.capture.RecipeDraftManager;
 import chlorine.diymultiblock.config.MachineryConfig;
 import chlorine.diymultiblock.config.WorldGenConfig;
 import chlorine.diymultiblock.integration.waila.BlockProvider;
 import chlorine.diymultiblock.selftest.SelfTest;
+import chlorine.diymultiblock.util.Logger;
 import chlorine.diymultiblock.util.MinecraftHelpers;
 import chlorine.diymultiblock.util.Mods;
 import cpw.mods.fml.common.Mod;
@@ -22,6 +24,7 @@ import cpw.mods.fml.common.Mod.Instance;
 import cpw.mods.fml.common.SidedProxy;
 import cpw.mods.fml.common.event.FMLConstructionEvent;
 import cpw.mods.fml.common.event.FMLInitializationEvent;
+import cpw.mods.fml.common.event.FMLLoadCompleteEvent;
 import cpw.mods.fml.common.event.FMLPostInitializationEvent;
 import cpw.mods.fml.common.event.FMLPreInitializationEvent;
 import cpw.mods.fml.common.event.FMLServerStartedEvent;
@@ -100,6 +103,16 @@ public class DIYMultiblock {
         MachineryModule.postInitStructures();
         if (MinecraftHelpers.isClientSide() && Mods.NotEnoughItems.isLoaded()) {
             NEIConfig.registerStructurePreviews();
+        }
+    }
+
+    @EventHandler
+    public void loadComplete(FMLLoadCompleteEvent event) {
+        // Every mod has registered by now; the editor reads these files for ID completion.
+        try {
+            RegistryDump.run();
+        } catch (Throwable t) {
+            Logger.log(org.apache.logging.log4j.Level.WARN, "Registry dump failed", t);
         }
     }
 

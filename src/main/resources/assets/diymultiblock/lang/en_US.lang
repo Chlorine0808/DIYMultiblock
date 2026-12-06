@@ -281,6 +281,10 @@ command.diymultiblock.reload_start=[DIY Multiblock!] Reloading structures and re
 command.diymultiblock.reload_disabled=[DIY Multiblock!] The machinery module is disabled.
 command.diymultiblock.reload_failed=[DIY Multiblock!] Reload failed: %s
 command.diymultiblock.reload_done=[DIY Multiblock!] Reload completed.
+command.diymultiblock.dump_start=[DIY Multiblock!] Writing the registry dump...
+command.diymultiblock.dump_file=  %s: %s entries, %s failures
+command.diymultiblock.dump_file_unwritten=  %s: not written (see the log)
+command.diymultiblock.dump_done=[DIY Multiblock!] Dump finished: %s failures in total. Folder: %s
 command.diymultiblock.list_empty=[DIY Multiblock!] No custom structures are registered.
 command.diymultiblock.list_header=[DIY Multiblock!] Custom structures (%s):
 
