@@ -35,8 +35,8 @@ import chlorine.diymultiblock.util.LangHelpers;
 
 /**
  * Captures the ports of the machine in view into a draft, edits it and saves it as a recipe.
- * Builds: /&lt;modid&gt; recipe
- * &lt;capture|show|amount|remove|chance|catalyst|ore|nbt|add|duration|energy|save|discard&gt;
+ * Builds: /&lt;root&gt; recipe
+ * &lt;capture|show|amount|remove|chance|catalyst|ore|nbt|add|duration|energy|save|discard|at&gt;
  */
 public class CommandModularRecipe extends ModCommand {
 
@@ -281,10 +281,52 @@ public class CommandModularRecipe extends ModCommand {
         return RequiredArgumentBuilder.<ICommandSender, Integer>argument(name, IntegerArgumentType.integer());
     }
 
+    /** One line per subcommand, written with the root the player typed. */
     @Override
     public int run(CommandContext<ICommandSender> context) {
-        printErrorToChat(context.getSource(), LangHelpers.localize("command.diymultiblock.recipe_usage"));
+        ICommandSender sender = context.getSource();
+        String prefix = root(context) + " " + NAME + " ";
+        printLineToChat(sender, EnumChatFormatting.YELLOW + LangHelpers.localize("command.diymultiblock.recipe_usage"));
+        usage(
+            sender,
+            prefix + "capture [duration] [energy] [group]",
+            LangHelpers.localize("command.diymultiblock.recipe_help_capture"));
+        usage(sender, prefix + "show", LangHelpers.localize("command.diymultiblock.recipe_help_show"));
+        usage(
+            sender,
+            prefix + "amount <number> <amount>",
+            LangHelpers.localize("command.diymultiblock.recipe_help_amount"));
+        usage(sender, prefix + "remove <number>", LangHelpers.localize("command.diymultiblock.recipe_help_remove"));
+        usage(
+            sender,
+            prefix + "chance <number> <0-1>",
+            LangHelpers.localize("command.diymultiblock.recipe_help_chance"));
+        usage(sender, prefix + "catalyst <number>", LangHelpers.localize("command.diymultiblock.recipe_help_catalyst"));
+        usage(sender, prefix + "ore <number> [name]", LangHelpers.localize("command.diymultiblock.recipe_help_ore"));
+        usage(
+            sender,
+            prefix + "nbt <number> <ignore|exact|none>",
+            LangHelpers.localize("command.diymultiblock.recipe_help_nbt"));
+        usage(
+            sender,
+            prefix + "add <in|out> mana <amount> [perTick]",
+            LangHelpers.localize("command.diymultiblock.recipe_help_add_mana"));
+        usage(
+            sender,
+            prefix + "add <in|out> <gas|essentia|vis> <name> <amount> [perTick]",
+            LangHelpers.localize("command.diymultiblock.recipe_help_add_named"));
+        usage(sender, prefix + "duration <ticks>", LangHelpers.localize("command.diymultiblock.recipe_help_duration"));
+        usage(
+            sender,
+            prefix + "energy <amount> [perTick]",
+            LangHelpers.localize("command.diymultiblock.recipe_help_energy"));
+        usage(sender, prefix + "save", LangHelpers.localize("command.diymultiblock.recipe_help_save"));
+        usage(sender, prefix + "discard", LangHelpers.localize("command.diymultiblock.recipe_help_discard"));
         return Command.SINGLE_SUCCESS;
+    }
+
+    private void usage(ICommandSender sender, String syntax, String description) {
+        printLineToChat(sender, EnumChatFormatting.AQUA + syntax + EnumChatFormatting.GRAY + " - " + description);
     }
 
     private int capture(CommandContext<ICommandSender> context) {

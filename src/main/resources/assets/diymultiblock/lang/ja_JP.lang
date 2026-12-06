@@ -379,7 +379,21 @@ waila.me.no_channel=ME チャンネルがありません
 waila.me.offline=ME ネットワークに接続していません
 
 # --- /diymultiblock recipe ---
-command.diymultiblock.recipe_usage=使い方: /diymultiblock recipe <capture|show|amount|remove|chance|catalyst|ore|nbt|add|duration|energy|save|discard>
+command.diymultiblock.recipe_usage=使い方（番号は入力が先、出力が後）:
+command.diymultiblock.recipe_help_capture=見ている機械のポートを下書きに取り込む（duration は tick で既定 100、energy は RF/t）
+command.diymultiblock.recipe_help_show=下書きを表示する
+command.diymultiblock.recipe_help_amount=項目の量を変える
+command.diymultiblock.recipe_help_remove=項目を消す
+command.diymultiblock.recipe_help_chance=出力に確率を付ける
+command.diymultiblock.recipe_help_catalyst=入力を消費しない触媒にする、または戻す
+command.diymultiblock.recipe_help_ore=アイテム入力を鉱石辞書名にする。名前を省くとアイテムに戻す
+command.diymultiblock.recipe_help_nbt=アイテムの NBT の照合のしかた
+command.diymultiblock.recipe_help_add_mana=マナを手で足す
+command.diymultiblock.recipe_help_add_named=ガス・エッセンシア・vis を手で足す
+command.diymultiblock.recipe_help_duration=所要時間を変える
+command.diymultiblock.recipe_help_energy=エネルギーを変える（perTick の既定は true、0 で消す）
+command.diymultiblock.recipe_help_save=下書きを保存してレシピを読み直す
+command.diymultiblock.recipe_help_discard=下書きを捨てる
 command.diymultiblock.recipe_player_only=このコマンドはプレイヤーが実行してください。
 command.diymultiblock.recipe_header=レシピ下書き: グループ %s，%s tick，エネルギー %s
 command.diymultiblock.recipe_energy_none=なし

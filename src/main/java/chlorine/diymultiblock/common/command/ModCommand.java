@@ -46,6 +46,14 @@ public class ModCommand implements Command<ICommandSender> {
             .executes(this);
     }
 
+    /** The root the player typed, with its slash: /diymultiblock or /dmb. */
+    protected static String root(CommandContext<ICommandSender> context) {
+        return "/" + context.getNodes()
+            .get(0)
+            .getNode()
+            .getName();
+    }
+
     protected void printLineToChat(ICommandSender sender, String line) {
         sender.addChatMessage(new ChatComponentText(line));
     }

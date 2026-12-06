@@ -376,7 +376,21 @@ waila.me.no_channel=No ME channel
 waila.me.offline=ME network offline
 
 # --- /diymultiblock recipe ---
-command.diymultiblock.recipe_usage=Usage: /diymultiblock recipe <capture|show|amount|remove|chance|catalyst|ore|nbt|add|duration|energy|save|discard>
+command.diymultiblock.recipe_usage=Usage (entries are numbered inputs first, then outputs):
+command.diymultiblock.recipe_help_capture=capture the machine you look at into a draft (duration in ticks, 100 by default; energy in RF/t)
+command.diymultiblock.recipe_help_show=show the draft
+command.diymultiblock.recipe_help_amount=set an entry's amount
+command.diymultiblock.recipe_help_remove=remove an entry
+command.diymultiblock.recipe_help_chance=give an output a chance
+command.diymultiblock.recipe_help_catalyst=keep an input instead of consuming it, or undo
+command.diymultiblock.recipe_help_ore=use an ore name for an item input; without a name, go back to the item
+command.diymultiblock.recipe_help_nbt=how an item's NBT is matched
+command.diymultiblock.recipe_help_add_mana=add mana by hand
+command.diymultiblock.recipe_help_add_named=add a gas, essentia or vis by hand
+command.diymultiblock.recipe_help_duration=set the duration
+command.diymultiblock.recipe_help_energy=set the energy (perTick defaults to true; 0 removes it)
+command.diymultiblock.recipe_help_save=save the draft and reload recipes
+command.diymultiblock.recipe_help_discard=throw the draft away
 command.diymultiblock.recipe_player_only=This command must be run by a player.
 command.diymultiblock.recipe_header=Recipe draft: group %s, %s ticks, energy %s
 command.diymultiblock.recipe_energy_none=none
