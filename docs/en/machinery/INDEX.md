@@ -86,6 +86,11 @@ Painting a machine's ports so that only ports of the same colour are treated as 
 
 **Audience**: Players, Modpackers
 
+#### [Registry dump](./REGISTRY_DUMP.md)
+What `/dmb dump` writes to `config/diymultiblock/dump/` for the editor's ID completion.
+
+**Audience**: editor users, Modpackers
+
 ## 4. Renamed from OK Modular
 
 #### [Renamed from OK Modular](./RENAME.md)

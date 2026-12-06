@@ -86,6 +86,11 @@ Modular Machinery モジュールの技術ドキュメントの一覧です。
 
 対象者: Player、Modpacker
 
+#### [レジストリの書き出し](./REGISTRY_DUMP.md)
+`/dmb dump` が `config/diymultiblock/dump/` に書く，エディタの ID 補完用ファイル
+
+対象者: エディタを使う人，Modpacker
+
 ## 4. OK Modular からの改名
 
 #### [OK Modular からの改名](./RENAME.md)
