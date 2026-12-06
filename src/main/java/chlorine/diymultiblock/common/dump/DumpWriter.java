@@ -10,7 +10,7 @@ import com.google.gson.GsonBuilder;
 import com.google.gson.JsonObject;
 
 /** Writes one dump file as pretty UTF-8 JSON, creating the folder as needed. */
-final class DumpWriter {
+public final class DumpWriter {
 
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting()
         .disableHtmlEscaping()
@@ -18,7 +18,7 @@ final class DumpWriter {
 
     private DumpWriter() {}
 
-    static void write(File dir, String fileName, JsonObject json) throws IOException {
+    public static void write(File dir, String fileName, JsonObject json) throws IOException {
         if (!dir.isDirectory() && !dir.mkdirs()) {
             throw new IOException("cannot create " + dir);
         }

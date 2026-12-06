@@ -1,7 +1,9 @@
 package chlorine.diymultiblock.common.dump;
 
+import java.util.AbstractMap;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 import net.minecraft.block.Block;
 import net.minecraft.creativetab.CreativeTabs;
@@ -11,7 +13,7 @@ import net.minecraft.item.ItemStack;
 import com.google.gson.JsonObject;
 
 /** Reads items.json and blocks.json rows from the live registries. */
-final class ItemBlockDump {
+public final class ItemBlockDump {
 
     private ItemBlockDump() {}
 
@@ -23,6 +25,20 @@ final class ItemBlockDump {
             out.attemptAll(id, () -> itemRows(id, item, out));
         }
         return out;
+    }
+
+    /** Every stack items.json lists, paired with its registry name, in registry order. */
+    public static List<Map.Entry<String, ItemStack>> allStacks() {
+        List<Map.Entry<String, ItemStack>> all = new ArrayList<>();
+        for (Object key : Item.itemRegistry.getKeys()) {
+            final String id = String.valueOf(key);
+            final Item item = (Item) Item.itemRegistry.getObject(id);
+            if (item == null) continue;
+            for (ItemStack stack : subtypes(item)) {
+                all.add(new AbstractMap.SimpleEntry<>(id, stack));
+            }
+        }
+        return all;
     }
 
     private static List<JsonObject> itemRows(String id, Item item, DumpCollector out) {
