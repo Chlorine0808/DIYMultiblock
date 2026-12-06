@@ -28,7 +28,8 @@ public final class Step {
             "recipeAmountOf",
             "recipeEdit",
             "recipeSave",
-            "clearInputs"));
+            "clearInputs",
+            "redstoneMode"));
 
     public final int at;
     public final String action;

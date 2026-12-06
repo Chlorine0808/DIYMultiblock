@@ -93,6 +93,10 @@ final class WorldActions {
             case "recipeSave":
                 recipeSave();
                 break;
+            case "redstoneMode":
+                machine(rig, step).controller()
+                    .setRedstoneMode(ScenarioParser.redstoneMode(a));
+                break;
             case "unloadReload":
                 site.owner.unloadReload(site, obs);
                 if (rig != null) rig.reattach();

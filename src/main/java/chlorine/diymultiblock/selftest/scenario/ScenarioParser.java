@@ -2,6 +2,7 @@ package chlorine.diymultiblock.selftest.scenario;
 
 import java.io.Reader;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashSet;
@@ -14,6 +15,8 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+
+import chlorine.diymultiblock.api.enums.RedstoneMode;
 
 /**
  * Reads scenario files (a JSON array, or an object with a "scenarios" array). A bad scenario becomes
@@ -230,7 +233,19 @@ public final class ScenarioParser {
         }
         // Read now so a typo fails the file check rather than the in-game run.
         if (action.equals("insert")) inputs(args);
+        if (action.equals("redstoneMode")) redstoneMode(args);
         return new Step(intOr(s, "at", 0), action, args);
+    }
+
+    /** The controller's redstone mode a redstoneMode step sets. */
+    public static RedstoneMode redstoneMode(JsonObject args) {
+        String value = str(args, "value");
+        for (RedstoneMode mode : RedstoneMode.values()) {
+            if (mode.name()
+                .equals(value)) return mode;
+        }
+        throw new ScenarioParseException(
+            "redstoneMode needs one of " + Arrays.toString(RedstoneMode.values()) + ", not '" + value + "'");
     }
 
     private static JsonArray array(JsonObject o, String key) {

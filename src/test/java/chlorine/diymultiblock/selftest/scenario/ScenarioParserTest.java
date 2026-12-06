@@ -111,6 +111,19 @@ class ScenarioParserTest {
     }
 
     @Test
+    void redstoneModeStepNamesAKnownMode() {
+        Scenario ok = parse(
+            "[" + scen("a", ",\"steps\":[{\"at\":1,\"action\":\"redstoneMode\",\"value\":\"ALWAYS_OFF\"}]") + "]")
+                .get(0);
+        assertNull(ok.parseError);
+        Scenario bad = parse(
+            "[" + scen("a", ",\"steps\":[{\"at\":1,\"action\":\"redstoneMode\",\"value\":\"SOMETIMES\"}]") + "]")
+                .get(0);
+        assertNotNull(bad.parseError);
+        assertTrue(bad.parseError.contains("SOMETIMES"), bad.parseError);
+    }
+
+    @Test
     void unknownActionMakesScenarioInvalid() {
         Scenario s = parse("[" + scen("a", ",\"steps\":[{\"at\":1,\"action\":\"explode\"}]") + "]").get(0);
         assertTrue(s.parseError.contains("unknown action 'explode'"), s.parseError);
