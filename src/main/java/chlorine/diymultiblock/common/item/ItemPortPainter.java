@@ -12,6 +12,18 @@ import net.minecraft.util.IIcon;
 import net.minecraft.world.World;
 import net.minecraftforge.common.util.ForgeDirection;
 
+import com.cleanroommc.modularui.api.IGuiHolder;
+import com.cleanroommc.modularui.api.drawable.IKey;
+import com.cleanroommc.modularui.drawable.Rectangle;
+import com.cleanroommc.modularui.factory.GuiFactories;
+import com.cleanroommc.modularui.factory.PlayerInventoryGuiData;
+import com.cleanroommc.modularui.screen.ModularPanel;
+import com.cleanroommc.modularui.screen.ModularScreen;
+import com.cleanroommc.modularui.screen.UISettings;
+import com.cleanroommc.modularui.value.sync.IntSyncValue;
+import com.cleanroommc.modularui.value.sync.PanelSyncManager;
+import com.cleanroommc.modularui.widgets.ButtonWidget;
+
 import chlorine.diymultiblock.Reference;
 import chlorine.diymultiblock.api.modular.PortColor;
 import chlorine.diymultiblock.core.item.ItemDMB;
@@ -20,15 +32,14 @@ import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 
 /**
- * Paints ports without spending dye: right-click a block to paint it, sneak to wash it, right-click
- * the air to pick the next colour (sneak for the previous one).
+ * Paints ports without spending dye: right-click a block to paint it, sneak to wash it. Right-click the air to pick a
+ * colour (or washing) from a grid; sneak to step to the next colour instead.
  */
-public class ItemPortPainter extends ItemDMB {
+public class ItemPortPainter extends ItemDMB implements IGuiHolder<PlayerInventoryGuiData> {
 
     private static final String COLOR = "color";
-    /** What Block#recolourBlock takes to strip the colour. */
-    private static final int STRIP = 16;
     private static final int DYES = 16;
+    private static final int GRID_COLUMNS = 4;
 
     private IIcon tip;
 
@@ -38,18 +49,30 @@ public class ItemPortPainter extends ItemDMB {
         setHasSubtypes(false);
     }
 
+    /** The held colour; {@link PortColor#NONE} means the painter washes. A new painter holds white. */
     static PortColor colorOf(ItemStack stack) {
-        if (stack.stackTagCompound == null) return PortColor.WHITE;
-        PortColor color = PortColor.fromName(stack.stackTagCompound.getString(COLOR));
-        return color.isColored() ? color : PortColor.WHITE;
+        if (stack.stackTagCompound == null || !stack.stackTagCompound.hasKey(COLOR)) return PortColor.WHITE;
+        return PortColor.fromName(stack.stackTagCompound.getString(COLOR));
     }
 
-    /** Moves the held colour by {@code by} places among the sixteen dyes, wrapping around. */
-    static void step(ItemStack stack, int by) {
-        // PortColor declares the dyes in wool order, so the position is the colour index.
-        PortColor next = PortColor.fromColorIndex(Math.floorMod(colorOf(stack).ordinal() + by, DYES));
+    static void select(ItemStack stack, PortColor color) {
         if (stack.stackTagCompound == null) stack.setTagCompound(new NBTTagCompound());
-        stack.stackTagCompound.setString(COLOR, next.name());
+        stack.stackTagCompound.setString(COLOR, color.name());
+    }
+
+    /**
+     * Moves the held colour by {@code by} places among the sixteen dyes, wrapping around; washing sits before white.
+     */
+    static void step(ItemStack stack, int by) {
+        PortColor held = colorOf(stack);
+        // PortColor declares the dyes in wool order, so the position is the colour index.
+        int from = held.isColored() ? held.ordinal() : by > 0 ? -1 : DYES;
+        select(stack, PortColor.fromColorIndex(Math.floorMod(from + by, DYES)));
+    }
+
+    /** The colour index a click hands to Block#recolourBlock; NONE's index strips the colour. */
+    static int paintIndex(ItemStack stack, boolean sneaking) {
+        return sneaking ? PortColor.NONE.toColorIndex() : colorOf(stack).toColorIndex();
     }
 
     @Override
@@ -59,21 +82,66 @@ public class ItemPortPainter extends ItemDMB {
         // onItemUseFirst returns false, and the server is where the block is painted.
         if (world.isRemote) return false;
         Block block = world.getBlock(x, y, z);
-        int colour = player.isSneaking() ? STRIP : colorOf(stack).ordinal();
-        block.recolourBlock(world, x, y, z, ForgeDirection.getOrientation(side), colour);
+        block
+            .recolourBlock(world, x, y, z, ForgeDirection.getOrientation(side), paintIndex(stack, player.isSneaking()));
         return true;
     }
 
     @Override
     public ItemStack onItemRightClick(ItemStack stack, World world, EntityPlayer player) {
-        if (!world.isRemote) {
-            step(stack, player.isSneaking() ? -1 : 1);
-            player.addChatComponentMessage(
-                new ChatComponentTranslation(
-                    "chat.diymultiblock.port_painter_color",
-                    LangHelpers.localize(colorOf(stack).getUnlocalizedName())));
+        if (world.isRemote) return stack;
+        if (!player.isSneaking()) {
+            GuiFactories.playerInventory()
+                .openFromMainHand(player);
+            return stack;
         }
+        step(stack, 1);
+        player.addChatComponentMessage(
+            new ChatComponentTranslation(
+                "chat.diymultiblock.port_painter_color",
+                LangHelpers.localize(colorOf(stack).getUnlocalizedName())));
         return stack;
+    }
+
+    @Override
+    public ModularScreen createScreen(PlayerInventoryGuiData data, ModularPanel mainPanel) {
+        return new ModularScreen(Reference.MOD_ID, mainPanel);
+    }
+
+    /** Sixteen dyes in a 4 x 4 grid and washing below; a click picks and closes. */
+    @Override
+    public ModularPanel buildUI(PlayerInventoryGuiData data, PanelSyncManager syncManager, UISettings settings) {
+        IntSyncValue picked = new IntSyncValue(
+            () -> colorOf(data.getUsedItemStack()).ordinal(),
+            index -> select(data.getUsedItemStack(), PortColor.values()[index]));
+        picked.allowC2S();
+        syncManager.syncValue("picked", picked);
+
+        int cell = 20;
+        ModularPanel panel = new ModularPanel("port_painter").size(GRID_COLUMNS * cell + 14, 5 * cell + 24);
+        panel.child(
+            IKey.lang("item.diymultiblock.port_painter.name")
+                .asWidget()
+                .pos(7, 6));
+        for (PortColor color : PortColor.values()) {
+            int i = color.ordinal();
+            int x = 7 + (color.isColored() ? i % GRID_COLUMNS : 0) * cell;
+            int y = 18 + (color.isColored() ? i / GRID_COLUMNS : DYES / GRID_COLUMNS) * cell;
+            int argb = 0xFF000000 | color.getRgb();
+            ButtonWidget<?> button = new ButtonWidget<>().size(color.isColored() ? 18 : GRID_COLUMNS * cell - 2, 18)
+                .pos(x, y)
+                .overlay(
+                    color.isColored() ? new Rectangle().color(argb, argb, argb, argb)
+                        : IKey.lang("gui.diymultiblock.port_painter_wash"))
+                .tooltipStatic(t -> t.addLine(IKey.lang(color.getUnlocalizedName())))
+                .onMousePressed(mouse -> {
+                    picked.setValue(i);
+                    panel.closeIfOpen();
+                    return true;
+                });
+            panel.child(button);
+        }
+        return panel;
     }
 
     @Override

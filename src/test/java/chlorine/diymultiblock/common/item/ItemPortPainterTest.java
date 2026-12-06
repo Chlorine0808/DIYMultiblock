@@ -43,4 +43,36 @@ class ItemPortPainterTest {
                     .isColored());
         }
     }
+
+    /** run/ingame_check_release_2026-12-06.md K-P2: the colour grid picks any dye or washing. */
+    @Test
+    void picksAnyColourOrWashing() {
+        ItemStack stack = new ItemStack(painter);
+
+        ItemPortPainter.select(stack, PortColor.RED);
+        assertEquals(PortColor.RED, ItemPortPainter.colorOf(stack));
+        assertEquals(PortColor.RED.toColorIndex(), ItemPortPainter.paintIndex(stack, false));
+
+        ItemPortPainter.select(stack, PortColor.NONE);
+        assertEquals(PortColor.NONE, ItemPortPainter.colorOf(stack));
+        assertEquals(PortColor.NONE.toColorIndex(), ItemPortPainter.paintIndex(stack, false));
+    }
+
+    @Test
+    void sneakingAlwaysWashes() {
+        ItemStack stack = new ItemStack(painter);
+        ItemPortPainter.select(stack, PortColor.BLUE);
+
+        assertEquals(PortColor.NONE.toColorIndex(), ItemPortPainter.paintIndex(stack, true));
+    }
+
+    @Test
+    void steppingFromWashingLandsOnADye() {
+        ItemStack stack = new ItemStack(painter);
+        ItemPortPainter.select(stack, PortColor.NONE);
+
+        ItemPortPainter.step(stack, 1);
+
+        assertEquals(PortColor.WHITE, ItemPortPainter.colorOf(stack));
+    }
 }
