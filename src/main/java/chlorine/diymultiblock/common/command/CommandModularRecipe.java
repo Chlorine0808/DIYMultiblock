@@ -20,6 +20,7 @@ import com.mojang.brigadier.arguments.BoolArgumentType;
 import com.mojang.brigadier.arguments.DoubleArgumentType;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
+import com.mojang.brigadier.builder.ArgumentBuilder;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
@@ -69,14 +70,14 @@ public class CommandModularRecipe extends ModCommand {
             .then(nbtNode(false))
             .then(addNode())
             // What the chat buttons suggest: the revision makes a button from an older list refuse to run.
+            // It comes after the edit's name: ServerUtilities cannot check a literal that follows an argument.
             .then(
-                literal("at").then(
-                    intArg(REVISION).then(amountNode(true))
-                        .then(removeNode(true))
-                        .then(chanceNode(true))
-                        .then(catalystNode(true))
-                        .then(oreNode(true))
-                        .then(nbtNode(true))))
+                literal("at").then(amountNode(true))
+                    .then(removeNode(true))
+                    .then(chanceNode(true))
+                    .then(catalystNode(true))
+                    .then(oreNode(true))
+                    .then(nbtNode(true)))
             .then(
                 literal("duration").then(
                     RequiredArgumentBuilder.<ICommandSender, Integer>argument("ticks", IntegerArgumentType.integer(1))
@@ -90,7 +91,9 @@ public class CommandModularRecipe extends ModCommand {
     }
 
     private LiteralArgumentBuilder<ICommandSender> amountNode(boolean checked) {
-        return literal("amount").then(
+        return edit(
+            "amount",
+            checked,
             intArg("number").then(
                 RequiredArgumentBuilder.<ICommandSender, Integer>argument("amount", IntegerArgumentType.integer(1))
                     .executes(
@@ -103,13 +106,17 @@ public class CommandModularRecipe extends ModCommand {
     }
 
     private LiteralArgumentBuilder<ICommandSender> removeNode(boolean checked) {
-        return literal("remove").then(
+        return edit(
+            "remove",
+            checked,
             intArg("number").executes(
                 ctx -> edit(ctx, checked, draft -> draft.remove(IntegerArgumentType.getInteger(ctx, "number")))));
     }
 
     private LiteralArgumentBuilder<ICommandSender> chanceNode(boolean checked) {
-        return literal("chance").then(
+        return edit(
+            "chance",
+            checked,
             intArg("number").then(
                 RequiredArgumentBuilder.<ICommandSender, Double>argument("chance", DoubleArgumentType.doubleArg(0, 1))
                     .executes(
@@ -122,7 +129,9 @@ public class CommandModularRecipe extends ModCommand {
     }
 
     private LiteralArgumentBuilder<ICommandSender> catalystNode(boolean checked) {
-        return literal("catalyst").then(
+        return edit(
+            "catalyst",
+            checked,
             intArg("number").executes(
                 ctx -> edit(
                     ctx,
@@ -132,7 +141,9 @@ public class CommandModularRecipe extends ModCommand {
 
     /** ore &lt;number&gt; [name]; without a name the entry goes back to the captured item. */
     private LiteralArgumentBuilder<ICommandSender> oreNode(boolean checked) {
-        return literal("ore").then(
+        return edit(
+            "ore",
+            checked,
             intArg("number").executes(
                 ctx -> edit(ctx, checked, draft -> draft.setOre(IntegerArgumentType.getInteger(ctx, "number"), null)))
                 .then(
@@ -149,7 +160,9 @@ public class CommandModularRecipe extends ModCommand {
     }
 
     private LiteralArgumentBuilder<ICommandSender> nbtNode(boolean checked) {
-        return literal("nbt").then(
+        return edit(
+            "nbt",
+            checked,
             intArg("number").then(
                 RequiredArgumentBuilder.<ICommandSender, String>argument("mode", StringArgumentType.word())
                     .executes(
@@ -159,6 +172,12 @@ public class CommandModularRecipe extends ModCommand {
                             draft -> draft.setNbtMode(
                                 IntegerArgumentType.getInteger(ctx, "number"),
                                 StringArgumentType.getString(ctx, "mode"))))));
+    }
+
+    /** An edit's literal, with the list's revision in front of its arguments when checked. */
+    private static LiteralArgumentBuilder<ICommandSender> edit(String name, boolean checked,
+        ArgumentBuilder<ICommandSender, ?> arguments) {
+        return literal(name).then(checked ? intArg(REVISION).then(arguments) : arguments);
     }
 
     /**

@@ -1,0 +1,23 @@
+[
+  {
+    "name": "selftest_capture_cmd",
+    "displayName": "Selftest Capture Commands",
+    "recipeGroup": ["selftest_capture_cmd"],
+    "layers": [
+      { "name": "top",    "rows": ["CCC", "CCC", "CCC"] },
+      { "name": "middle", "rows": ["CIC", "OQF", "CCC"] },
+      { "name": "bottom", "rows": ["CCC", "CCC", "CCC"] }
+    ],
+    "mappings": {
+      "C": "diymultiblock:casing_plain:0",
+      "I": { "blocks": ["diymultiblock:item_input:0"] },
+      "O": { "blocks": ["diymultiblock:item_output:0"] },
+      "F": { "blocks": ["diymultiblock:fluid_input:0"] }
+    },
+    "requirements": [
+      { "type": "itemInput", "min": 1 },
+      { "type": "itemOutput", "min": 1 },
+      { "type": "fluidInput", "min": 1 }
+    ]
+  }
+]

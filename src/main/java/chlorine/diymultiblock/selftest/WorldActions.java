@@ -98,6 +98,9 @@ final class WorldActions {
             case "recipeSave":
                 recipeSave();
                 break;
+            case "command":
+                command(site.world, str(a, "line"));
+                break;
             case "redstoneMode":
                 machine(rig, step).controller()
                     .setRedstoneMode(ScenarioParser.redstoneMode(a));
@@ -238,6 +241,12 @@ final class WorldActions {
         }
         RecipeDraftManager.getInstance()
             .clear(CAPTURE_OWNER);
+    }
+
+    /** Types a command as the draft owner; {revision} stands for the draft's current revision. */
+    private static void command(WorldServer world, String line) {
+        if (line.contains("{revision}")) line = line.replace("{revision}", Integer.toString(captured().getRevision()));
+        CommandRunner.run(world, CAPTURE_OWNER, line);
     }
 
     private static RecipeDraft captured() {

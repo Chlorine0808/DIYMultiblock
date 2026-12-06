@@ -1,0 +1,27 @@
+[
+  {
+    "id": "sRC-cmd-chat-buttons",
+    "section": "RC",
+    "title": "The commands behind the capture chat buttons run through the server's command manager, ServerUtilities' permission checks included",
+    "source": "run/ingame_check_release.md H4 (/dmb recipe at <revision> catalyst <number> threw a NullPointerException in serverutils.ranks.Rank.getPermission: ServerUtilities names no permission node for a literal after an argument); src/main/java/chlorine/diymultiblock/common/command/RecipeDraftChat.java; selftest/config/diymultiblock/structures/selftest_capture_cmd.json (entry 1 is the pickaxe input, entry 2 the brick output)",
+    "machine": { "structure": "selftest_capture_cmd" },
+    "ticks": 40,
+    "steps": [
+      { "at": 5, "action": "insert", "inputs": [ { "item": "minecraft:iron_pickaxe", "amount": 1 } ] },
+      { "at": 5, "action": "putOutput", "item": "minecraft:brick", "amount": 1 },
+      { "at": 10, "action": "recipeCapture", "duration": 20 },
+      { "at": 11, "action": "command", "line": "/dmb recipe at catalyst {revision} 1" },
+      { "at": 11, "action": "command", "line": "/dmb recipe at amount {revision} 2 3" },
+      { "at": 11, "action": "command", "line": "/diymultiblock recipe at chance {revision} 2 0.5" },
+      { "at": 11, "action": "command", "line": "/dmb recipe at nbt {revision} 1 ignore" },
+      { "at": 12, "action": "clearOutputs" },
+      { "at": 12, "action": "clearInputs" },
+      { "at": 12, "action": "command", "line": "/dmb recipe save" }
+    ],
+    "expect": [
+      { "kind": "fileContains", "path": "recipes/captured/selftest_capture_cmd.json", "text": "\"consume\": false" },
+      { "kind": "fileContains", "path": "recipes/captured/selftest_capture_cmd.json", "text": "\"amount\": 3" },
+      { "kind": "fileContains", "path": "recipes/captured/selftest_capture_cmd.json", "text": "\"type\": \"bonus\"" }
+    ]
+  }
+]

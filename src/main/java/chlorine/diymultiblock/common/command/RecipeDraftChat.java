@@ -63,28 +63,38 @@ final class RecipeDraftChat {
                 + EnumChatFormatting.WHITE
                 + describe(entry)
                 + marks(draft, number));
-        String at = COMMAND + "at " + draft.getRevision() + " ";
+        String revision = " " + draft.getRevision() + " ";
+        String at = COMMAND + "at ";
         line.appendSibling(
-            click("command.diymultiblock.recipe_click_amount", EnumChatFormatting.AQUA, at + "amount " + number + " "));
+            click(
+                "command.diymultiblock.recipe_click_amount",
+                EnumChatFormatting.AQUA,
+                at + "amount" + revision + number + " "));
         if (output) {
             line.appendSibling(
                 click(
                     "command.diymultiblock.recipe_click_chance",
                     EnumChatFormatting.LIGHT_PURPLE,
-                    at + "chance " + number + " "));
+                    at + "chance" + revision + number + " "));
         } else {
             line.appendSibling(
                 click(
                     "command.diymultiblock.recipe_click_catalyst",
                     EnumChatFormatting.GOLD,
-                    at + "catalyst " + number));
+                    at + "catalyst" + revision + number));
         }
         if (draft.isItem(number) && draft.getOre(number) == null) {
             line.appendSibling(
-                click("command.diymultiblock.recipe_click_nbt", EnumChatFormatting.GREEN, at + "nbt " + number + " "));
+                click(
+                    "command.diymultiblock.recipe_click_nbt",
+                    EnumChatFormatting.GREEN,
+                    at + "nbt" + revision + number + " "));
         }
         line.appendSibling(
-            click("command.diymultiblock.recipe_click_remove", EnumChatFormatting.RED, at + "remove " + number));
+            click(
+                "command.diymultiblock.recipe_click_remove",
+                EnumChatFormatting.RED,
+                at + "remove" + revision + number));
         return line;
     }
 
@@ -122,7 +132,7 @@ final class RecipeDraftChat {
     /** Ore names to switch an item input to, or the way back to the item. Null when there is neither. */
     private static IChatComponent oreLine(RecipeDraft draft, int number) {
         if (draft.isOutput(number) || !draft.isItem(number)) return null;
-        String at = COMMAND + "at " + draft.getRevision() + " ore " + number;
+        String at = COMMAND + "at ore " + draft.getRevision() + " " + number;
         IChatComponent line = new ChatComponentText(
             EnumChatFormatting.GRAY + "      " + LangHelpers.localize("command.diymultiblock.recipe_ore_names"));
         if (draft.getOre(number) != null) {
