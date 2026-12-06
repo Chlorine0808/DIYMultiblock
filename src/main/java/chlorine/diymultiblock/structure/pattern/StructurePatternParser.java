@@ -63,7 +63,8 @@ public final class StructurePatternParser {
                     fileName,
                     name,
                     "has both 'shape' and 'anchor'. A generated shape is anchored at its centre and every "
-                        + "cell of it holds the same character, so there is nothing for 'anchor' to pick out");
+                        + "cell of it holds the same character, so there is nothing for 'anchor' to pick out")
+                            .withKey("anchor");
             }
             String declared = json.get("anchor")
                 .getAsString();
@@ -72,7 +73,7 @@ public final class StructurePatternParser {
                     StructureException.ErrorType.INVALID_FORMAT,
                     fileName,
                     name,
-                    "'anchor' must be a single character, got: \"" + declared + "\"");
+                    "'anchor' must be a single character, got: \"" + declared + "\"").withKey("anchor");
             }
             anchor = declared.charAt(0);
             anchorDeclared = true;
@@ -86,7 +87,7 @@ public final class StructurePatternParser {
                 StructureException.ErrorType.VALIDATION_ERROR,
                 fileName,
                 name,
-                "anchor '" + anchor + "' does not appear in 'layers'");
+                "anchor '" + anchor + "' does not appear in 'layers'").withKey("anchor");
         }
 
         return new StructurePattern(
@@ -135,19 +136,21 @@ public final class StructurePatternParser {
                 StructureException.ErrorType.INVALID_FORMAT,
                 fileName,
                 name,
-                "'shape.offset' must be three whole numbers [x, y, z], got: " + value);
+                "'shape.offset' must be three whole numbers [x, y, z], got: " + value).withKey("shape.offset");
         }
         return offset;
     }
 
     private static String readName(JsonObject json, String fileName) {
         if (!json.has("name")) {
-            throw StructureException.missingField(fileName, null, "name");
+            throw StructureException.missingField(fileName, null, "name")
+                .withKey("name");
         }
         String name = json.get("name")
             .getAsString();
         if (name.isEmpty()) {
-            throw StructureException.missingField(fileName, null, "name");
+            throw StructureException.missingField(fileName, null, "name")
+                .withKey("name");
         }
         return name;
     }
@@ -166,17 +169,19 @@ public final class StructurePatternParser {
                 fileName,
                 name,
                 "has both 'layers' and 'shape', which say what the cells are twice; "
-                    + "draw them or generate them, not both");
+                    + "draw them or generate them, not both").withKey("layers");
         }
         if (json.has("shape")) {
             return generate(json.get("shape"), fileName, name);
         }
         if (!json.has("layers")) {
-            throw StructureException.missingField(fileName, name, "layers' or 'shape");
+            throw StructureException.missingField(fileName, name, "layers' or 'shape")
+                .withKey("layers");
         }
         JsonArray layers = json.getAsJsonArray("layers");
         if (layers.size() == 0) {
-            throw StructureException.emptyStructure(fileName, name);
+            throw StructureException.emptyStructure(fileName, name)
+                .withKey("layers");
         }
 
         String[][] shape = new String[layers.size()][];
@@ -185,7 +190,8 @@ public final class StructurePatternParser {
             JsonArray rows = layer.isJsonObject() ? layer.getAsJsonObject()
                 .getAsJsonArray("rows") : layer.getAsJsonArray();
             if (rows == null) {
-                throw StructureException.invalidFormat(fileName, "layer " + i + " of '" + name + "' has no rows");
+                throw StructureException.invalidFormat(fileName, "layer " + i + " of '" + name + "' has no rows")
+                    .withKey("layers[" + i + "]");
             }
             List<String> collected = new ArrayList<>();
             for (JsonElement row : rows) {
@@ -208,7 +214,8 @@ public final class StructurePatternParser {
                 StructureException.ErrorType.INVALID_FORMAT,
                 fileName,
                 name,
-                "'shape' must be an object, as in { \"type\": \"sphere\", \"radius\": 8, \"symbol\": \"X\" }");
+                "'shape' must be an object, as in { \"type\": \"sphere\", \"radius\": 8, \"symbol\": \"X\" }")
+                    .withKey("shape");
         }
         JsonObject shape = value.getAsJsonObject();
 
@@ -223,9 +230,14 @@ public final class StructurePatternParser {
                 name,
                 "'shape' has type " + (type == null ? "nothing" : "\"" + type + "\"")
                     + "; the known types are: "
-                    + String.join(", ", ShapePrimitives.types()));
+                    + String.join(", ", ShapePrimitives.types())).withKey("shape.type");
         }
-        return generator.draw(shape, fileName, name);
+        try {
+            return generator.draw(shape, fileName, name);
+        } catch (StructureException e) {
+            if (e.getLocationKey() == null) e.withKey("shape");
+            throw e;
+        }
     }
 
     private static Map<Character, CellMapping> readMappings(JsonObject json, String fileName, String name) {
@@ -243,7 +255,7 @@ public final class StructurePatternParser {
                         StructureException.ErrorType.INVALID_FORMAT,
                         fileName,
                         name,
-                        "mapping keys must be single characters, got: \"" + entry.getKey() + "\"");
+                        "mapping keys must be single characters, got: \"" + entry.getKey() + "\"").withKey("mappings");
                 }
                 mappings.put(
                     entry.getKey()
@@ -270,7 +282,8 @@ public final class StructurePatternParser {
                 fileName,
                 name,
                 "mapping '" + key
-                    + "' must be a block ID string or an object; the list form a structure accepts is not supported here");
+                    + "' must be a block ID string or an object; the list form a structure accepts is not supported here")
+                        .withKey("mappings." + key);
         }
 
         JsonObject mapping = value.getAsJsonObject();
@@ -286,7 +299,7 @@ public final class StructurePatternParser {
                 name,
                 "mapping '" + key
                     + "' has both 'block' and 'weights', which say what goes in the same cell twice; "
-                    + "'block' is the one-entry form of 'weights', so write whichever fits");
+                    + "'block' is the one-entry form of 'weights', so write whichever fits").withKey("mappings." + key);
         }
 
         if (mapping.has("block")) {
@@ -304,7 +317,8 @@ public final class StructurePatternParser {
             StructureException.ErrorType.INVALID_FORMAT,
             fileName,
             name,
-            "mapping '" + key + "' says how often to place something but not what to place; add 'block' or 'weights'");
+            "mapping '" + key + "' says how often to place something but not what to place; add 'block' or 'weights'")
+                .withKey("mappings." + key);
     }
 
     /**
@@ -327,7 +341,8 @@ public final class StructurePatternParser {
                 StructureException.ErrorType.INVALID_FORMAT,
                 fileName,
                 name,
-                "mapping '" + key + "' has an empty 'weights'; there is nothing for it to draw");
+                "mapping '" + key + "' has an empty 'weights'; there is nothing for it to draw")
+                    .withKey("mappings." + key);
         }
 
         List<String> choices = new ArrayList<>();
@@ -350,7 +365,8 @@ public final class StructurePatternParser {
                         StructureException.ErrorType.INVALID_FORMAT,
                         fileName,
                         name,
-                        "mapping '" + key + "' gives \"" + blockId + "\" a negative weight (" + value + ")");
+                        "mapping '" + key + "' gives \"" + blockId + "\" a negative weight (" + value + ")")
+                            .withKey("mappings." + key);
                 }
                 constantTotal += value;
             } else {
@@ -365,7 +381,8 @@ public final class StructurePatternParser {
                     "mapping '" + key
                         + "' draws from \""
                         + blockId
-                        + "\", and a wildcard matches blocks rather than naming one to place");
+                        + "\", and a wildcard matches blocks rather than naming one to place")
+                            .withKey("mappings." + key);
             }
 
             choices.add(resolveChoice(blockId));
@@ -377,7 +394,8 @@ public final class StructurePatternParser {
                 StructureException.ErrorType.INVALID_FORMAT,
                 fileName,
                 name,
-                "mapping '" + key + "' has 'weights' that add up to zero; there is nothing for it to draw");
+                "mapping '" + key + "' has 'weights' that add up to zero; there is nothing for it to draw")
+                    .withKey("mappings." + key);
         }
 
         return new CellMapping(choices.toArray(new String[0]), weights.toArray(new IExpression[0]), chance);
@@ -409,7 +427,7 @@ public final class StructurePatternParser {
                             StructureException.ErrorType.VALIDATION_ERROR,
                             fileName,
                             name,
-                            "symbol '" + symbol + "' has no entry in 'mappings'");
+                            "symbol '" + symbol + "' has no entry in 'mappings'").withKey("mappings");
                     }
                 }
             }
