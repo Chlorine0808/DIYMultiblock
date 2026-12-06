@@ -2,7 +2,6 @@ itemGroup.diymultiblock=DIY Multiblock!
 gui.energy_mode.rf=RF
 gui.energy_mode.eu=EU
 gui.sort_inventory=Sort Inventory
-tile.machine_casing.name=Machine Casing
 chat.diymultiblock.port_io_set=External %s port IO set to: %s
 chat.diymultiblock.port_error=External port error at (%d, %d, %d)! Please check your configuration.
 gui.machinery.energy_used=Energy Used: %s
