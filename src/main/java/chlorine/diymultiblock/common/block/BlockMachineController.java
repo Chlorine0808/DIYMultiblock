@@ -1,6 +1,7 @@
 package chlorine.diymultiblock.common.block;
 
 import java.util.List;
+import java.util.Map;
 
 import net.minecraft.block.Block;
 import net.minecraft.client.renderer.texture.IIconRegister;
@@ -27,8 +28,10 @@ import chlorine.diymultiblock.common.tile.StructureTintCache;
 import chlorine.diymultiblock.common.tile.TEMachineController;
 import chlorine.diymultiblock.config.MachineryConfig;
 import chlorine.diymultiblock.core.block.AbstractBlock;
+import chlorine.diymultiblock.integration.waila.VariableLines;
 import chlorine.diymultiblock.util.BlockPos;
 import chlorine.diymultiblock.util.InventoryHelpers;
+import chlorine.diymultiblock.util.LangHelpers;
 import mcp.mobius.waila.api.IWailaConfigHandler;
 import mcp.mobius.waila.api.IWailaDataAccessor;
 
@@ -222,6 +225,11 @@ public class BlockMachineController extends AbstractBlock<TEMachineController> i
     @Override
     public void getWailaInfo(List<String> tooltip, ItemStack itemStack, IWailaDataAccessor accessor,
         IWailaConfigHandler config) {
+        Map<String, Double> variables = VariableLines.read(accessor.getNBTData());
+        if (!variables.isEmpty()) {
+            tooltip.add(LangHelpers.localize("waila.diymultiblock.variables"));
+            tooltip.addAll(VariableLines.lines(variables));
+        }
         // TODO: Display machine name and type
         // TODO: Show current state (Idle, Working, Error)
         // TODO: Show crafting progress percentage

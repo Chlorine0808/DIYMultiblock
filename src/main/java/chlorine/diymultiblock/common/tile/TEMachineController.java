@@ -65,6 +65,7 @@ import chlorine.diymultiblock.common.tile.agent.RecipeRunner;
 import chlorine.diymultiblock.core.persist.nbt.NBTPersist;
 import chlorine.diymultiblock.core.tileentity.AbstractTE;
 import chlorine.diymultiblock.core.tileentity.StructureOffsets;
+import chlorine.diymultiblock.integration.waila.IWailaNBTProvider;
 import chlorine.diymultiblock.structure.StructureManager;
 import chlorine.diymultiblock.util.Logger;
 
@@ -74,8 +75,8 @@ import chlorine.diymultiblock.util.Logger;
  * and validates the surrounding blocks against that structure definition.
  * TODO: Improve holo indicator
  */
-public class TEMachineController extends AbstractTE implements IAlignment, IGuiHolder<PosGuiData>, IRecipeContext,
-    IVisitablePort, ITieredMachine, IMachineController, MachineStateAgent.Host {
+public class TEMachineController extends AbstractTE implements IWailaNBTProvider, IAlignment, IGuiHolder<PosGuiData>,
+    IRecipeContext, IVisitablePort, ITieredMachine, IMachineController, MachineStateAgent.Host {
 
     /** Whether the structure around the controller currently matches its blueprint. */
     @NBTPersist
@@ -1090,6 +1091,12 @@ public class TEMachineController extends AbstractTE implements IAlignment, IGuiH
         } else if (wasFormed) {
             variables.clear();
         }
+    }
+
+    /** WAILA reads the variables from the server, where they live. */
+    @Override
+    public void getData(NBTTagCompound tag) {
+        variables.writeToNBT(tag);
     }
 
     @Override

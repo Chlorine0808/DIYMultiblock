@@ -386,6 +386,7 @@ gui.status.redstone_off=レッドストーン信号で停止中
 # --- ME ポートの状態（WAILA） ---
 waila.me.online=ME ネットワークに接続中
 waila.me.no_channel=ME チャンネルがありません
+waila.diymultiblock.variables=変数:
 waila.me.offline=ME ネットワークに接続していません
 
 # --- /diymultiblock recipe ---

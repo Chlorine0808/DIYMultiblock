@@ -383,6 +383,7 @@ gui.status.redstone_off=Paused by redstone
 # --- ME port status (shown in WAILA) ---
 waila.me.online=ME network online
 waila.me.no_channel=No ME channel
+waila.diymultiblock.variables=Variables:
 waila.me.offline=ME network offline
 
 # --- /diymultiblock recipe ---
