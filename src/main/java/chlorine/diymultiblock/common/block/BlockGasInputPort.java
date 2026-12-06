@@ -39,7 +39,7 @@ public class BlockGasInputPort extends AbstractPortBlock<TEGasInputPort> {
 
     protected BlockGasInputPort() {
         // Pass single TE class - we override createTileEntity and registerTileEntity
-        super(OKMObjects.blockModularGasInput.name, TEGasInputPort.class);
+        super(OKMObjects.GAS_INPUT.name, TEGasInputPort.class);
         setHardness(5.0F);
         setResistance(10.0F);
         setTextureName("modularmachineryOverlay/base_modularports");

@@ -39,7 +39,7 @@ public class BlockItemOutputPort extends AbstractPortBlock<TEItemOutputPort> {
 
     protected BlockItemOutputPort() {
         // Pass single TE class - we override createTileEntity and registerTileEntity
-        super(OKMObjects.blockModularItemOutput.name, TEItemOutputPort.class);
+        super(OKMObjects.ITEM_OUTPUT.name, TEItemOutputPort.class);
         setHardness(5.0F);
         setResistance(10.0F);
         setTextureName("modularmachineryOverlay/base_modularports");

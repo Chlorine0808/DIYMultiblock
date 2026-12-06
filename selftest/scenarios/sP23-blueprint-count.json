@@ -58,15 +58,15 @@
             "amount": 64
           },
           {
-            "item": "diymultiblock:modular_item_input:0",
+            "item": "diymultiblock:item_input:0",
             "amount": 1
           },
           {
-            "item": "diymultiblock:modular_item_output:0",
+            "item": "diymultiblock:item_output:0",
             "amount": 1
           },
           {
-            "item": "diymultiblock:modular_energy_input:0",
+            "item": "diymultiblock:energy_input:0",
             "amount": 1
           }
         ]
@@ -116,15 +116,15 @@
             "amount": 64
           },
           {
-            "item": "diymultiblock:modular_item_input:0",
+            "item": "diymultiblock:item_input:0",
             "amount": 1
           },
           {
-            "item": "diymultiblock:modular_item_output:0",
+            "item": "diymultiblock:item_output:0",
             "amount": 1
           },
           {
-            "item": "diymultiblock:modular_energy_input:0",
+            "item": "diymultiblock:energy_input:0",
             "amount": 1
           }
         ]

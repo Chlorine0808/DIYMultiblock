@@ -19,17 +19,17 @@
       "C": "diymultiblock:casing_plain:0",
       "I": {
         "blocks": [
-          "diymultiblock:modular_item_input:0"
+          "diymultiblock:item_input:0"
         ]
       },
       "O": {
         "blocks": [
-          "diymultiblock:modular_item_output:0"
+          "diymultiblock:item_output:0"
         ]
       },
       "E": {
         "blocks": [
-          "diymultiblock:modular_energy_input:0"
+          "diymultiblock:energy_input:0"
         ]
       }
     },

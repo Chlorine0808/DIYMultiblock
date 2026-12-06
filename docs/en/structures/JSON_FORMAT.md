@@ -362,7 +362,7 @@ A recipe that wants its own rate can set it in `onStart` for `periodic` to read.
 | `color` | any | Applies only to ports painted this colour (`red`, `light_blue`, ...) |
 | `strong` | `false` | `true` gives the strong signal too, which powers through the block the port touches |
 
-Each redstone output port (`diymultiblock:modular_redstone_output`) takes **the first entry that
+Each redstone output port (`diymultiblock:redstone_output`) takes **the first entry that
 applies to it**; a port no entry applies to gives 0. An entry with neither `index` nor `color`
 applies to every port, so put it last as the fallback.
 

@@ -39,7 +39,7 @@ public class BlockFluidInputPort extends AbstractPortBlock<TEFluidInputPort> {
 
     protected BlockFluidInputPort() {
         // Pass single TE class - we override createTileEntity and registerTileEntity
-        super(OKMObjects.blockModularFluidInput.name, TEFluidInputPort.class);
+        super(OKMObjects.FLUID_INPUT.name, TEFluidInputPort.class);
         setHardness(5.0F);
         setResistance(10.0F);
         setTextureName("modularmachineryOverlay/base_modularports");

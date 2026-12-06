@@ -41,7 +41,7 @@ import mcp.mobius.waila.api.IWailaDataAccessor;
 public class BlockMachineController extends AbstractBlock<TEMachineController> implements IModularBlockTint {
 
     protected BlockMachineController() {
-        super(OKMObjects.MODULAR_MACHINE_CONTROLLER.name, TEMachineController.class);
+        super(OKMObjects.MACHINE_CONTROLLER.name, TEMachineController.class);
         setHardness(5.0F);
         setResistance(10.0F);
         // Enable translucent overlay rendering

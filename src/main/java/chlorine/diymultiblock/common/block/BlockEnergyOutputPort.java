@@ -40,7 +40,7 @@ public class BlockEnergyOutputPort extends AbstractPortBlock<TEEnergyOutputPort>
 
     protected BlockEnergyOutputPort() {
         // Pass single TE class - we override createTileEntity and registerTileEntity
-        super(OKMObjects.blockModularEnergyOutput.name, TEEnergyOutputPort.class);
+        super(OKMObjects.ENERGY_OUTPUT.name, TEEnergyOutputPort.class);
         setHardness(5.0F);
         setResistance(10.0F);
         setTextureName("modularmachineryOverlay/base_modularports");

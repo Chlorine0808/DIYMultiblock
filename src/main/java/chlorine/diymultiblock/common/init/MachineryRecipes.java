@@ -44,17 +44,17 @@ public final class MachineryRecipes {
 
     // spotless:off
     public static final List<Shape> SHAPES = Collections.unmodifiableList(Arrays.asList(
-        new Shape("diymultiblock:modular_machine_controller", 0, 1, new String[] { "IRI", "RTR", "IRI" },
+        new Shape("diymultiblock:machine_controller", 0, 1, new String[] { "IRI", "RTR", "IRI" },
             'I', "ingotIron", 'R', "minecraft:redstone", 'T', "minecraft:crafting_table"),
         new Shape("diymultiblock:casing_plain", 0, 4, new String[] { "ISI", "S S", "ISI" },
             'I', "ingotIron", 'S', "minecraft:stone"),
-        new Shape("diymultiblock:modular_item_input", 0, 1, new String[] { " H ", " C ", " T " },
+        new Shape("diymultiblock:item_input", 0, 1, new String[] { " H ", " C ", " T " },
             'H', "minecraft:hopper", 'C', CASING, 'T', "minecraft:chest"),
-        new Shape("diymultiblock:modular_item_output", 0, 1, new String[] { " T ", " C ", " H " },
+        new Shape("diymultiblock:item_output", 0, 1, new String[] { " T ", " C ", " H " },
             'H', "minecraft:hopper", 'C', CASING, 'T', "minecraft:chest"),
-        new Shape("diymultiblock:modular_energy_input", 0, 1, new String[] { " R ", "ICI", " R " },
+        new Shape("diymultiblock:energy_input", 0, 1, new String[] { " R ", "ICI", " R " },
             'R', "minecraft:redstone_block", 'I', "ingotIron", 'C', CASING),
-        new Shape("diymultiblock:modular_redstone_output", 0, 1, new String[] { " Q ", "RCR", " Q " },
+        new Shape("diymultiblock:redstone_output", 0, 1, new String[] { " Q ", "RCR", " Q " },
             'Q', "minecraft:comparator", 'R', "minecraft:redstone", 'C', CASING),
         new Shape("diymultiblock:wrench", 0, 1, new String[] { "I I", " I ", " I " },
             'I', "ingotIron")));

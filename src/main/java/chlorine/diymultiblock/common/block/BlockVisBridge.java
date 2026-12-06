@@ -22,7 +22,7 @@ import cpw.mods.fml.common.registry.GameRegistry;
 public class BlockVisBridge extends BlockOK {
 
     public BlockVisBridge() {
-        super(OKMObjects.blockVisBridge.name, Material.iron);
+        super(OKMObjects.VIS_BRIDGE.name, Material.iron);
         setHardness(5.0F);
         setResistance(10.0F);
         setStepSound(soundTypeMetal);

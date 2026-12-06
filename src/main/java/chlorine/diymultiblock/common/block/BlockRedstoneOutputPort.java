@@ -20,7 +20,7 @@ import chlorine.diymultiblock.common.tile.redstone.TERedstoneOutputPort;
 public class BlockRedstoneOutputPort extends AbstractPortBlock<TERedstoneOutputPort> {
 
     protected BlockRedstoneOutputPort() {
-        super(OKMObjects.blockModularRedstoneOutput.name, TERedstoneOutputPort.class);
+        super(OKMObjects.REDSTONE_OUTPUT.name, TERedstoneOutputPort.class);
         setHardness(5.0F);
         setResistance(10.0F);
     }

@@ -29,7 +29,7 @@ import mcp.mobius.waila.api.IWailaDataAccessor;
 public class BlockItemOutputPortME extends AbstractPortBlock<TEItemOutputPortME> {
 
     protected BlockItemOutputPortME() {
-        super(OKMObjects.blockModularItemOutputME.name, TEItemOutputPortME.class);
+        super(OKMObjects.ITEM_OUTPUT_ME.name, TEItemOutputPortME.class);
         setHardness(5.0F);
         setResistance(10.0F);
         setTextureName("modularmachineryOverlay/base_modularports");

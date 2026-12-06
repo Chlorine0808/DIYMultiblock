@@ -28,7 +28,7 @@ public class BlockEssentiaInputPort extends AbstractPortBlock<TEEssentiaInputPor
     private static final int TIER_COUNT = 16;
 
     protected BlockEssentiaInputPort() {
-        super(OKMObjects.blockModularEssentiaInput.name, TEEssentiaInputPort.class);
+        super(OKMObjects.ESSENTIA_INPUT.name, TEEssentiaInputPort.class);
         setHardness(5.0F);
         setResistance(10.0F);
         setTextureName("modularmachineryOverlay/base_modularports");

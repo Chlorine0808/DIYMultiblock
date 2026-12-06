@@ -74,9 +74,9 @@
       "P": {
         "blocks": [
           "diymultiblock:casing_plain:*",
-          "diymultiblock:modular_item_input:*",
-          "diymultiblock:modular_item_output:*",
-          "diymultiblock:modular_energy_input:*"
+          "diymultiblock:item_input:*",
+          "diymultiblock:item_output:*",
+          "diymultiblock:energy_input:*"
         ]
       },
       "D": {

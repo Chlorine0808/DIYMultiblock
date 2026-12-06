@@ -28,7 +28,7 @@ public class BlockVisInputPort extends AbstractPortBlock<TEVisInputPort> {
     private static final int TIER_COUNT = 16;
 
     protected BlockVisInputPort() {
-        super(OKMObjects.blockModularVisInput.name, TEVisInputPort.class);
+        super(OKMObjects.VIS_INPUT.name, TEVisInputPort.class);
         setHardness(5.0F);
         setResistance(10.0F);
         setTextureName("modularmachineryOverlay/base_modularports");

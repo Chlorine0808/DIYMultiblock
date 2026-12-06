@@ -43,7 +43,7 @@ public class BlockManaInputPort extends AbstractPortBlock<TEManaInputPort> imple
 
     protected BlockManaInputPort() {
         // Pass single TE class - we override createTileEntity and registerTileEntity
-        super(OKMObjects.blockModularManaInput.name, TEManaInputPort.class);
+        super(OKMObjects.MANA_INPUT.name, TEManaInputPort.class);
         setHardness(5.0F);
         setResistance(10.0F);
         setTextureName("modularmachineryOverlay/base_modularports");

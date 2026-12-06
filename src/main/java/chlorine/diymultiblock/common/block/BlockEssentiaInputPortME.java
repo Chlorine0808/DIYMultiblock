@@ -22,7 +22,7 @@ import chlorine.diymultiblock.common.tile.essentia.input.TEEssentiaInputPortME;
 public class BlockEssentiaInputPortME extends AbstractPortBlock<TEEssentiaInputPortME> {
 
     protected BlockEssentiaInputPortME() {
-        super(OKMObjects.blockModularEssentiaInputME.name, TEEssentiaInputPortME.class);
+        super(OKMObjects.ESSENTIA_INPUT_ME.name, TEEssentiaInputPortME.class);
         setHardness(5.0F);
         setResistance(10.0F);
         setTextureName("modularmachineryOverlay/base_modularports");

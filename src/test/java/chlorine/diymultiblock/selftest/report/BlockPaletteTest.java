@@ -17,12 +17,11 @@ class BlockPaletteTest {
         "minecraft:grass", "minecraft:iron_ore", "minecraft:gold_block", "minecraft:glass", "minecraft:leaves",
         "minecraft:torch", "minecraft:wool:0", "minecraft:wool:14", "diymultiblock:casing_plain",
         "diymultiblock:casing_reinforced", "diymultiblock:casing_vented", "diymultiblock:casing_circuitry",
-        "diymultiblock:modular_item_input", "diymultiblock:modular_item_output", "diymultiblock:modular_fluid_input",
-        "diymultiblock:modular_fluid_output", "diymultiblock:modular_energy_input",
-        "diymultiblock:modular_machine_controller", "minecraft:sand", "minecraft:gravel", "minecraft:lapis_block",
-        "minecraft:obsidian", "minecraft:iron_block", "minecraft:quartz_block", "minecraft:emerald_block",
-        "minecraft:diamond_block", "minecraft:gold_ore", "minecraft:coal_ore", "minecraft:glowstone",
-        "minecraft:netherrack", "minecraft:planks" };
+        "diymultiblock:item_input", "diymultiblock:item_output", "diymultiblock:fluid_input",
+        "diymultiblock:fluid_output", "diymultiblock:energy_input", "diymultiblock:machine_controller",
+        "minecraft:sand", "minecraft:gravel", "minecraft:lapis_block", "minecraft:obsidian", "minecraft:iron_block",
+        "minecraft:quartz_block", "minecraft:emerald_block", "minecraft:diamond_block", "minecraft:gold_ore",
+        "minecraft:coal_ore", "minecraft:glowstone", "minecraft:netherrack", "minecraft:planks" };
 
     @Test
     @DisplayName("同じブロックは同じ色")

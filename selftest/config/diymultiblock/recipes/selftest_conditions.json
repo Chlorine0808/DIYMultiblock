@@ -20,7 +20,7 @@
       "conditions": [
         {
           "block": {
-            "name": "diymultiblock:modular_machine_controller",
+            "name": "diymultiblock:machine_controller",
             "data": -1
           }
         }
