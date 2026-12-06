@@ -31,10 +31,10 @@ import org.junit.jupiter.params.provider.MethodSource;
  * キーが無くても例外は出ず、**機械の GUI に生のキー文字列がそのまま出る**。
  *
  * 実際に出ていた。2026-07-30 の実機（**親 mod 無しの 48 mod 構成**）で確認したところ、
- * 18 定数のうち OKModular 側の lang にあるのは `idle` と `output_full` の 2 個だけで、
+ * 18 定数のうち DIYMultiblock 側の lang にあるのは `idle` と `output_full` の 2 個だけで、
  * 残りは**親 mod (OmoshiroiKamo) の lang にしか無かった**。
  *
- * ところが OKModular の依存は `required-after:okcore;required-after:gtnhlib` で、
+ * ところが DIYMultiblock の依存は `required-after:okcore;required-after:gtnhlib` で、
  * **親 mod を要求していない**。つまり単体で入れると `gui.status.no_energy` のような
  * 文字列が画面に出る。**分離の落とし物。**
  *

@@ -86,7 +86,7 @@ public class LangKeyCoverageTest {
      * 訳を持たないと決めたキーと、その理由。
      * <p>
      * **他 mod が提供するキーはここに書く。** 空のままにしてあるのは、
-     * 現状 OKModular が引くキーは全て自前で持っているべきものだから。
+     * 現状 DIYMultiblock が引くキーは全て自前で持っているべきものだから。
      */
     private static final Map<String, String> PROVIDED_ELSEWHERE = Collections.unmodifiableMap(new LinkedHashMap<>());
 

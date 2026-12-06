@@ -9,7 +9,7 @@ import net.minecraft.item.ItemStack;
 
 import chlorine.diymultiblock.OKMObjects;
 import chlorine.diymultiblock.Reference;
-import chlorine.diymultiblock.common.init.OKModularCreativeTab;
+import chlorine.diymultiblock.common.init.DIYMultiblockCreativeTab;
 import cpw.mods.fml.common.registry.GameRegistry;
 
 public class ItemOK extends Item implements IItem {
@@ -18,7 +18,7 @@ public class ItemOK extends Item implements IItem {
 
     public ItemOK() {
         setHasSubtypes(true);
-        setCreativeTab(OKModularCreativeTab.TAB);
+        setCreativeTab(DIYMultiblockCreativeTab.TAB);
     }
 
     public ItemOK(String name) {

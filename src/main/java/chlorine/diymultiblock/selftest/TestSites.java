@@ -12,7 +12,7 @@ import net.minecraft.world.gen.ChunkProviderServer;
 import net.minecraftforge.common.DimensionManager;
 import net.minecraftforge.common.ForgeChunkManager;
 
-import chlorine.diymultiblock.OKModular;
+import chlorine.diymultiblock.DIYMultiblock;
 import chlorine.diymultiblock.selftest.judge.Observation;
 import chlorine.diymultiblock.selftest.scenario.Scenario;
 
@@ -93,7 +93,7 @@ final class TestSites {
     /** Without a forced chunk a world with no players stops updating TileEntities after 1200 ticks. */
     private static void force(Site site) {
         ForgeChunkManager.Ticket t = ForgeChunkManager
-            .requestTicket(OKModular.instance, site.world, ForgeChunkManager.Type.NORMAL);
+            .requestTicket(DIYMultiblock.instance, site.world, ForgeChunkManager.Type.NORMAL);
         if (t == null) throw new IllegalStateException("no forced-chunk ticket for the selftest");
         // Held on the site at once, so a throw below still lets the caller release it.
         site.ticket = t;

@@ -50,7 +50,7 @@ public class WailaDispatchTest {
 
     private static final Path WAILA = JavaSource.MAIN.resolve("integration/waila");
     private static final Path PROVIDER = WAILA.resolve("BlockProvider.java");
-    private static final Path MOD = JavaSource.MAIN.resolve("OKModular.java");
+    private static final Path MOD = JavaSource.MAIN.resolve("DIYMultiblock.java");
 
     /** 配る対象。ここに無いインタフェースを足しても、それは誰にも届かない。 */
     private static final List<String> DISPATCHED = Arrays
@@ -82,7 +82,8 @@ public class WailaDispatchTest {
 
         assertTrue(
             mod.contains("BlockProvider.init()"),
-            "OKModular が BlockProvider.init() を呼んでいない。provider を書いても WAILA に名乗り出なければ" + "一度も呼ばれない。分割のときに落ちたのはまさにこの一段");
+            "DIYMultiblock が BlockProvider.init() を呼んでいない。provider を書いても WAILA に名乗り出なければ"
+                + "一度も呼ばれない。分割のときに落ちたのはまさにこの一段");
 
         String provider = JavaSource.stripComments(JavaSource.read(PROVIDER));
         assertTrue(provider.contains("registerBodyProvider"), "BlockProvider が body を登録していない。getWailaInfo が届かない");

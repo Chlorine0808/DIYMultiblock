@@ -23,7 +23,7 @@ import net.minecraftforge.common.ForgeChunkManager;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
-import chlorine.diymultiblock.OKModular;
+import chlorine.diymultiblock.DIYMultiblock;
 import chlorine.diymultiblock.selftest.judge.ExpectationJudge;
 import chlorine.diymultiblock.selftest.report.Annotations;
 import chlorine.diymultiblock.selftest.scenario.Scenario;
@@ -33,7 +33,7 @@ import cpw.mods.fml.common.FMLCommonHandler;
 /** Entry point of the in-game selftest; both hooks return at once unless SelfTestTrigger says so. */
 public final class SelfTest {
 
-    static final Logger LOG = LogManager.getLogger("OKModular-selftest");
+    static final Logger LOG = LogManager.getLogger("DIYMultiblock-selftest");
 
     /** §2 reloads chunks within one server run; nothing restarts the server between a save and a load. */
     static final String NO_RESTART_NOTE = "§2: サーバー再起動を跨ぐ確認は未実施（チャンクの再読込だけ）";
@@ -62,7 +62,7 @@ public final class SelfTest {
                 notes);
             addSectionNotes(scenarios, notes);
             Annotations annotations = loadAnnotations(System.getProperty("okmodular.selftest.annotations"), notes);
-            ForgeChunkManager.setForcedChunkLoadingCallback(OKModular.instance, new ReleaseTickets());
+            ForgeChunkManager.setForcedChunkLoadingCallback(DIYMultiblock.instance, new ReleaseTickets());
             String repo = System.getProperty("okmodular.selftest.repo");
             SelfTestTicker ticker = new SelfTestTicker(
                 server,

@@ -6,7 +6,7 @@
 		"description": "Modular multiblock machinery with JSON-defined structures and recipes. Split out of Omoshiroi Kamo.",
 		"version": "${modVersion}",
 		"mcversion": "${minecraftVersion}",
-		"url": "https://github.com/Shigure-Ruiseki/OKModular",
+		"url": "https://github.com/Shigure-Ruiseki/DIYMultiblock",
 		"updateUrl": "",
 		"authorList": ["Shiruge Ruiseki"],
 		"credits": "",

@@ -35,7 +35,7 @@ import chlorine.diymultiblock.MachineryCommon;
  * 送信は呼び出し側ではなくチャンネルのパイプライン内側で失敗する。
  * **送る側と登録する側をつなぐものがコンパイル時に何も無い。**
  *
- * 実際に落ちていた。分離でレガシー TE 基盤（送信側）を OKModular に持ち込んだとき、
+ * 実際に落ちていた。分離でレガシー TE 基盤（送信側）を DIYMultiblock に持ち込んだとき、
  * 親 mod の `CoreCommon` が持っていた登録が付いてこなかった。結果:
  *
  * - `PacketToggleSide` — **レンチの面 IO 切り替えがサーバに届いていなかった**

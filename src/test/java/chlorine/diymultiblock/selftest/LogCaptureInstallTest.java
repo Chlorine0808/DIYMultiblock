@@ -14,7 +14,7 @@ import org.junit.jupiter.api.Test;
 // log4j keeps one LoggerContext per class loader. In game, FMLLog.log(channel, ...) logs from
 // FMLRelaunchLog, which the system class loader holds, while the mod (and LogCapture) live in
 // LaunchClassLoader. Installing only into LogCapture's own context missed every FMLLog channel
-// line, including OKModular's own Logger.warn (s3.6-iron-no-level: "none of 49 lines" while
+// line, including DIYMultiblock's own Logger.warn (s3.6-iron-no-level: "none of 49 lines" while
 // fml-server-latest.log had the warning). A context made for a detached loader stands in for
 // the system loader's here.
 class LogCaptureInstallTest {

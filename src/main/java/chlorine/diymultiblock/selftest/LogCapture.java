@@ -48,7 +48,7 @@ public final class LogCapture {
 
     /**
      * Every live LoggerContext, not just this class's: log4j keeps one per class loader, and FMLLog's channels
-     * (OKModular's own Logger among them) log from the system loader's context, not LaunchClassLoader's.
+     * (DIYMultiblock's own Logger among them) log from the system loader's context, not LaunchClassLoader's.
      */
     private static Set<LoggerContext> contexts() {
         Set<LoggerContext> out = Collections.newSetFromMap(new IdentityHashMap<LoggerContext, Boolean>());
@@ -93,7 +93,7 @@ public final class LogCapture {
     private static final class CopyAppender extends AbstractAppender {
 
         CopyAppender() {
-            super("OKModularSelfTestCapture", null, null, true);
+            super("DIYMultiblockSelfTestCapture", null, null, true);
         }
 
         @Override

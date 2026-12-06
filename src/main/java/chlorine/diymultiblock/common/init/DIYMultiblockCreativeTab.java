@@ -8,11 +8,11 @@ import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 
 /** The creative tab every block and item of this mod is listed in. */
-public class OKModularCreativeTab extends CreativeTabs {
+public class DIYMultiblockCreativeTab extends CreativeTabs {
 
-    public static final OKModularCreativeTab TAB = new OKModularCreativeTab();
+    public static final DIYMultiblockCreativeTab TAB = new DIYMultiblockCreativeTab();
 
-    private OKModularCreativeTab() {
+    private DIYMultiblockCreativeTab() {
         super(Reference.MOD_ID);
     }
 

@@ -1,4 +1,4 @@
-itemGroup.okmodular=OKModular
+itemGroup.okmodular=DIYMultiblock
 gui.energy_mode.rf=RF
 gui.energy_mode.eu=EU
 gui.sort_inventory=インベントリをソート
@@ -224,12 +224,12 @@ material.perfect=パーフェクト
 # --- Wrench / Structure Wand ---
 item.wrench.name=レンチ
 item.structure_wand.name=ストラクチャーワンド
-chat.okmodular.wand.pos1_set=[OKModular] 位置1を設定: (%d, %d, %d)
-chat.okmodular.wand.pos2_set=[OKModular] 位置2を設定: (%d, %d, %d)
-chat.okmodular.wand.scan_ready=[OKModular] スキャン準備完了! (%d ブロック)
-chat.okmodular.wand.cleared=[OKModular] 全ての位置設定をリセット
-chat.okmodular.wand.set_pos1_first=[OKModular] まず位置1を設定してください! (ブロックを右クリック)
-chat.okmodular.wand.area_too_large=[OKModular] 範囲が広すぎます! 最大 %s ブロック, 現在 %s
+chat.okmodular.wand.pos1_set=[DIYMultiblock] 位置1を設定: (%d, %d, %d)
+chat.okmodular.wand.pos2_set=[DIYMultiblock] 位置2を設定: (%d, %d, %d)
+chat.okmodular.wand.scan_ready=[DIYMultiblock] スキャン準備完了! (%d ブロック)
+chat.okmodular.wand.cleared=[DIYMultiblock] 全ての位置設定をリセット
+chat.okmodular.wand.set_pos1_first=[DIYMultiblock] まず位置1を設定してください! (ブロックを右クリック)
+chat.okmodular.wand.area_too_large=[DIYMultiblock] 範囲が広すぎます! 最大 %s ブロック, 現在 %s
 chat.okmodular.wand.use_save_command=保存コマンド: /okmodular wand save <名前>
 chat.okmodular.wand.shift_right=Shift+右クリックで位置2を設定
 tooltip.okmodular.wand.right_click=右クリック: 位置1を設定

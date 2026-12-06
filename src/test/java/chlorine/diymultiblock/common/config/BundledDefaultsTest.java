@@ -60,7 +60,7 @@ import chlorine.diymultiblock.testsupport.JavaSource;
  * pattern name nothing defines, and two recipes whose generated registry names collide (the
  * loader keys recipes by that name across all files, so the later one replaces the earlier).
  *
- * The examples must load with OKModular alone, so only minecraft: and okmodular: IDs are
+ * The examples must load with DIYMultiblock alone, so only minecraft: and okmodular: IDs are
  * allowed, and recipe files are read in the platform charset, so they must be ASCII.
  */
 class BundledDefaultsTest {

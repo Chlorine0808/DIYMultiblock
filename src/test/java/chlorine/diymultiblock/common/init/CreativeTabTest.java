@@ -21,17 +21,17 @@ class CreativeTabTest {
 
     @Test
     void theTabIsNamedAfterTheMod() {
-        assertNotNull(OKModularCreativeTab.TAB);
-        assertEquals("okmodular", OKModularCreativeTab.TAB.getTabLabel());
+        assertNotNull(DIYMultiblockCreativeTab.TAB);
+        assertEquals("okmodular", DIYMultiblockCreativeTab.TAB.getTabLabel());
     }
 
     @Test
     void aBlockIsPutInTheTab() {
-        assertSame(OKModularCreativeTab.TAB, new BlockOK("test_block", Material.iron).getCreativeTabToDisplayOn());
+        assertSame(DIYMultiblockCreativeTab.TAB, new BlockOK("test_block", Material.iron).getCreativeTabToDisplayOn());
     }
 
     @Test
     void anItemIsPutInTheTab() {
-        assertSame(OKModularCreativeTab.TAB, new ItemOK("test_item").getCreativeTab());
+        assertSame(DIYMultiblockCreativeTab.TAB, new ItemOK("test_item").getCreativeTab());
     }
 }

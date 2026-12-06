@@ -1,4 +1,4 @@
-itemGroup.okmodular=OKModular
+itemGroup.okmodular=DIYMultiblock
 gui.energy_mode.rf=RF
 gui.energy_mode.eu=EU
 gui.sort_inventory=Sort Inventory
@@ -226,12 +226,12 @@ material.perfect=Perfect
 # --- Wrench / Structure Wand ---
 item.wrench.name=Wrench
 item.structure_wand.name=Structure Wand
-chat.okmodular.wand.pos1_set=[OKModular] Position 1 set: (%d, %d, %d)
-chat.okmodular.wand.pos2_set=[OKModular] Position 2 set: (%d, %d, %d)
-chat.okmodular.wand.scan_ready=[OKModular] Scan ready! (%d blocks)
-chat.okmodular.wand.cleared=[OKModular] All positions cleared.
-chat.okmodular.wand.set_pos1_first=[OKModular] Set Position 1 first! (Right-click a block)
-chat.okmodular.wand.area_too_large=[OKModular] Area too large! Max %s blocks, got %s
+chat.okmodular.wand.pos1_set=[DIYMultiblock] Position 1 set: (%d, %d, %d)
+chat.okmodular.wand.pos2_set=[DIYMultiblock] Position 2 set: (%d, %d, %d)
+chat.okmodular.wand.scan_ready=[DIYMultiblock] Scan ready! (%d blocks)
+chat.okmodular.wand.cleared=[DIYMultiblock] All positions cleared.
+chat.okmodular.wand.set_pos1_first=[DIYMultiblock] Set Position 1 first! (Right-click a block)
+chat.okmodular.wand.area_too_large=[DIYMultiblock] Area too large! Max %s blocks, got %s
 chat.okmodular.wand.use_save_command=Use: /okmodular wand save <name>
 chat.okmodular.wand.shift_right=Shift+Right-click to set Position 2
 tooltip.okmodular.wand.right_click=Right-click: Set Position 1

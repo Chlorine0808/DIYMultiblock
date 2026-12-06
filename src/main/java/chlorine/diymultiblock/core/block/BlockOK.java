@@ -22,7 +22,7 @@ import org.apache.logging.log4j.Level;
 import org.jetbrains.annotations.Nullable;
 
 import chlorine.diymultiblock.Reference;
-import chlorine.diymultiblock.common.init.OKModularCreativeTab;
+import chlorine.diymultiblock.common.init.DIYMultiblockCreativeTab;
 import chlorine.diymultiblock.core.block.orientable.IOrientableBlock;
 import chlorine.diymultiblock.core.block.property.BlockPropertyProviderComponent;
 import chlorine.diymultiblock.core.block.property.IBlockPropertyProvider;
@@ -78,7 +78,7 @@ public class BlockOK extends Block implements IBlockPropertyProvider, IBlock {
         setHarvestLevel("pickaxe", 0);
         this.setStepSound(getSoundForMaterial(mat));
         setLightOpacity(SOLID);
-        setCreativeTab(OKModularCreativeTab.TAB);
+        setCreativeTab(DIYMultiblockCreativeTab.TAB);
     }
 
     /**

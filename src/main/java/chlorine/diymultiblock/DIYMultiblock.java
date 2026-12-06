@@ -45,7 +45,7 @@ import cpw.mods.fml.common.event.FMLServerStoppedEvent;
     version = Reference.VERSION,
     dependencies = Reference.DEPENDENCIES,
     guiFactory = Reference.GUI_FACTORY)
-public class OKModular {
+public class DIYMultiblock {
 
     static {
         try {
@@ -60,7 +60,7 @@ public class OKModular {
     public static MachineryCommon proxy;
 
     @Instance(Reference.MOD_ID)
-    public static OKModular instance;
+    public static DIYMultiblock instance;
 
     /** The machinery module, set at construction. */
     public static MachineryModule machinery;

@@ -81,7 +81,7 @@ public class NEIConfig implements IConfigureNEI {
     public void loadConfig() {
         Logger.info("Loading NEIConfig: {}", getName());
         // Structure preview handlers are registered later (after CustomStructureRegistry.registerAll())
-        // via registerStructurePreviews() called from OKModular.postInit()
+        // via registerStructurePreviews() called from DIYMultiblock.postInit()
 
         // Register Modular Machine Recipes (JSON)
         registerModularMachineryRecipes();
@@ -89,7 +89,7 @@ public class NEIConfig implements IConfigureNEI {
 
     /**
      * Register ModularMachineNEIHandler instances for each known structure.
-     * Must be called AFTER CustomStructureRegistry.registerAll() (see OKModular.postInit).
+     * Must be called AFTER CustomStructureRegistry.registerAll() (see DIYMultiblock.postInit).
      *
      * TODO: Fix catalyst blueprints appear briefly in left tab then disappear.
      * TODO: Enable 'P' button in structure preview (Name is currently null)

@@ -7,8 +7,8 @@ import net.minecraft.util.EnumChatFormatting;
 import com.mojang.brigadier.Command;
 import com.mojang.brigadier.context.CommandContext;
 
+import chlorine.diymultiblock.DIYMultiblock;
 import chlorine.diymultiblock.MachineryModule;
-import chlorine.diymultiblock.OKModular;
 
 public class CommandModularReload extends ModCommand {
 
@@ -26,9 +26,10 @@ public class CommandModularReload extends ModCommand {
     @Override
     public int run(CommandContext<ICommandSender> context) {
         ICommandSender sender = context.getSource();
-        sender.addChatMessage(new ChatComponentText(EnumChatFormatting.YELLOW + "[OKModular] Reloading modular..."));
+        sender
+            .addChatMessage(new ChatComponentText(EnumChatFormatting.YELLOW + "[DIYMultiblock] Reloading modular..."));
 
-        MachineryModule machineryModule = OKModular.machinery;
+        MachineryModule machineryModule = DIYMultiblock.machinery;
         if (machineryModule == null) {
             sender.addChatMessage(new ChatComponentText(EnumChatFormatting.RED + "[Modular] Module is disabled."));
             return Command.SINGLE_SUCCESS;
@@ -44,7 +45,7 @@ public class CommandModularReload extends ModCommand {
 
         if (LoadErrorReport.total() == 0) {
             sender.addChatMessage(
-                new ChatComponentText(EnumChatFormatting.GREEN + "[OKModular] Modular reload completed!"));
+                new ChatComponentText(EnumChatFormatting.GREEN + "[DIYMultiblock] Modular reload completed!"));
         }
         return Command.SINGLE_SUCCESS;
     }

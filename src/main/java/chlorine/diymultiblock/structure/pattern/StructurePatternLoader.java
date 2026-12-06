@@ -88,7 +88,7 @@ public final class StructurePatternLoader {
             Logger.error("[Structure IO] " + error.getFormattedMessage());
             lines.add(error.getFormattedMessage() + (error.getFileName() != null ? " in " + error.getFileName() : ""));
         }
-        ErrorsFile.write(dir, "OKModular Structure IO Pattern Errors", lines);
+        ErrorsFile.write(dir, "DIYMultiblock Structure IO Pattern Errors", lines);
     }
 
     /**
