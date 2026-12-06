@@ -106,6 +106,26 @@ class LegacyIdsRewriteTest {
             new String(Files.readAllBytes(dir.resolve("old.json.pre-rename")), StandardCharsets.UTF_8));
     }
 
+    /** run/ingame_check_release.html K-A2: the next start and /dmb reload must find nothing left to do. */
+    @Test
+    void aSecondLoadChangesNothingAndSaysNothing() throws IOException {
+        File file = write("old.json", "{\"C\": \"okmodular:wrench\"}".getBytes(StandardCharsets.UTF_8));
+        LegacyIds.rewriteFile(file);
+        byte[] rewritten = Files.readAllBytes(file.toPath());
+        byte[] backup = Files.readAllBytes(dir.resolve("old.json.pre-rename"));
+        messages.clear();
+        LegacyIds.resetWarnings();
+
+        assertFalse(LegacyIds.rewriteFile(file));
+
+        assertArrayEquals(rewritten, Files.readAllBytes(file.toPath()));
+        assertArrayEquals(backup, Files.readAllBytes(dir.resolve("old.json.pre-rename")));
+        try (java.util.stream.Stream<Path> files = Files.list(dir)) {
+            assertEquals(2, files.count(), "no second backup");
+        }
+        assertEquals(List.of(), messages);
+    }
+
     private File write(String name, byte[] bytes) throws IOException {
         Path path = dir.resolve(name);
         Files.write(path, bytes);
