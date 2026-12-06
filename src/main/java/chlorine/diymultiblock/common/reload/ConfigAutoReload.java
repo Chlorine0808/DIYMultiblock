@@ -3,6 +3,7 @@ package chlorine.diymultiblock.common.reload;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.regex.Pattern;
 
 import net.minecraft.command.ICommandSender;
 import net.minecraft.entity.player.EntityPlayerMP;
@@ -31,6 +32,8 @@ public final class ConfigAutoReload {
 
     // Long enough for the editor's "save all" to finish writing every file before one reload.
     private static final long QUIET_MILLIS = 500;
+
+    private static final Pattern FORMATTING_CODE = Pattern.compile("(?i)§[0-9a-fk-or]");
 
     private final ChangeBatch pending = new ChangeBatch(QUIET_MILLIS);
     private ConfigWatcher watcher;
@@ -87,7 +90,7 @@ public final class ConfigAutoReload {
             message = EnumChatFormatting.RED
                 + LangHelpers.localize("command.diymultiblock.autoreload_failed", files, e.getMessage());
         }
-        Logger.info(EnumChatFormatting.getTextWithoutFormattingCodes(message));
+        Logger.info(plain(message));
         announce(server, message);
     }
 
@@ -107,6 +110,12 @@ public final class ConfigAutoReload {
     /** Everyone when configured so, and always everyone in single player; otherwise only operators. */
     static boolean receivesAnnouncement(boolean toAll, boolean isOperator, boolean singlePlayer) {
         return toAll || isOperator || singlePlayer;
+    }
+
+    /** Strips formatting codes; EnumChatFormatting.getTextWithoutFormattingCodes is client-only. */
+    static String plain(String text) {
+        return FORMATTING_CODE.matcher(text)
+            .replaceAll("");
     }
 
     private static long now() {
@@ -134,7 +143,7 @@ public final class ConfigAutoReload {
 
         @Override
         public void addChatMessage(IChatComponent message) {
-            Logger.info(EnumChatFormatting.getTextWithoutFormattingCodes(message.getUnformattedText()));
+            Logger.info(plain(message.getUnformattedText()));
         }
 
         @Override
