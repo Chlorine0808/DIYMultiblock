@@ -196,7 +196,7 @@ An item input can **match** on NBT, and an item input or output can **rewrite** 
 
 | Value | Meaning |
 |---|---|
-| `ignore` (**default**) | NBT is not looked at. An enchanted book is just a book |
+| `ignore` (**default**) | NBT is not looked at (unless `nbt` or `nbtList` is written; see below). An enchanted book is just a book |
 | `exact` | Only an **exact** NBT match is accepted |
 | `none` | Only items carrying **no** NBT are accepted |
 
@@ -217,8 +217,9 @@ is known when it is built. If `nbt` holds anything else (`+=`, a value such as `
 condition), or `nbtList` is present, the input matches by the expressions instead.
 
 > [!WARNING]
-> **The default is `ignore`.** Leave it out and NBT is not consulted at all, so an input
-> meant to accept only enchanted items **also accepts plain ones**, `nbt` or no `nbt`.
+> **`nbt` and `nbtList` match even without `nbtMatch`.** When either is written, the input
+> matches by those expressions whatever `nbtMatch` says (except the `exact` case above), and an
+> item with no NBT at all is refused. `ignore`, the default, applies only when neither is written.
 
 ### `nbtList` — reaching into a list-typed NBT
 
