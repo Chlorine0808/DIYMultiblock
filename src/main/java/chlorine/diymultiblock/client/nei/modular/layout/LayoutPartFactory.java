@@ -2,6 +2,7 @@ package chlorine.diymultiblock.client.nei.modular.layout;
 
 import java.awt.Rectangle;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
 
@@ -26,6 +27,7 @@ import chlorine.diymultiblock.api.recipe.io.StructureOutput;
 import chlorine.diymultiblock.api.recipe.io.VisInput;
 import chlorine.diymultiblock.api.recipe.io.VisOutput;
 import chlorine.diymultiblock.client.nei.base.PositionedFluidTank;
+import chlorine.diymultiblock.client.nei.base.PositionedStackAdv;
 import chlorine.diymultiblock.client.nei.modular.renderer.INEIPositionedRenderer;
 import chlorine.diymultiblock.client.nei.modular.renderer.NEIRendererFactory;
 import chlorine.diymultiblock.client.nei.modular.renderer.PositionedEnergy;
@@ -38,13 +40,17 @@ public class LayoutPartFactory {
         // --- Items ---
         register(ItemInput.class, in -> {
             ItemInput itemIn = (ItemInput) in;
-            return itemIn.getItems()
-                .isEmpty() ? null : new LayoutPartItem(itemIn.getItems());
+            if (itemIn.getItems()
+                .isEmpty()) return null;
+            List<String> notes = IoNotes.of(itemIn.getInterval(), itemIn.isConsume());
+            return new LayoutPartItem(new PositionedStackAdv(itemIn.getItems(), 0, 0, notes));
         });
         register(ItemOutput.class, out -> {
             ItemOutput itemOut = (ItemOutput) out;
-            return itemOut.getItems()
-                .isEmpty() ? null : new LayoutPartItem(itemOut.getItems());
+            if (itemOut.getItems()
+                .isEmpty()) return null;
+            List<String> notes = IoNotes.of(itemOut.getInterval(), true);
+            return new LayoutPartItem(new PositionedStackAdv(itemOut.getItems(), 0, 0, notes));
         });
 
         // --- Blocks in structure cells ---
@@ -58,11 +64,15 @@ public class LayoutPartFactory {
         // --- Fluids ---
         register(FluidInput.class, in -> {
             FluidInput fluidIn = (FluidInput) in;
-            return new LayoutPartFluid(new PositionedFluidTank(fluidIn.getFluid(), new Rectangle(0, 0, 16, 16)));
+            return new LayoutPartFluid(
+                new PositionedFluidTank(fluidIn.getFluid(), new Rectangle(0, 0, 16, 16))
+                    .addToTooltip(IoNotes.of(fluidIn.getInterval(), fluidIn.isConsume())));
         });
         register(FluidOutput.class, out -> {
             FluidOutput fluidOut = (FluidOutput) out;
-            return new LayoutPartFluid(new PositionedFluidTank(fluidOut.getFluid(), new Rectangle(0, 0, 16, 16)));
+            return new LayoutPartFluid(
+                new PositionedFluidTank(fluidOut.getFluid(), new Rectangle(0, 0, 16, 16))
+                    .addToTooltip(IoNotes.of(fluidOut.getInterval(), true)));
         });
 
         // --- Energy ---
