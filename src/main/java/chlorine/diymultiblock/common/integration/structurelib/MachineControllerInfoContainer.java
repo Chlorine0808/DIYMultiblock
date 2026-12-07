@@ -179,8 +179,10 @@ public class MachineControllerInfoContainer implements IMultiblockInfoContainer<
             // Where Q stands in the registered shape, the same offset the formation check uses.
             IStructureEntry entry = StructureManager.getInstance()
                 .getCustomStructure(structureName);
-            return CustomStructureRegistry
-                .displayOffset(structureName, entry != null ? entry.getControllerOffset() : null, new int[] { 0, 0, 1 });
+            return CustomStructureRegistry.displayOffset(
+                structureName,
+                entry != null ? entry.getControllerOffset() : null,
+                new int[] { 0, 0, 1 });
         }
         // Use controller's default offset
         int[][] offsets = ctx.getOffSet();

@@ -13,7 +13,9 @@ class RequirementsJsonTest {
 
     private static List<IStructureRequirement> read(String requirements) {
         String json = "{\"name\":\"M\",\"layers\":[{\"rows\":[\"QC\"]}],"
-            + "\"mappings\":{\"C\":{\"blocks\":[\"minecraft:stone:0\"]}},\"requirements\":" + requirements + "}";
+            + "\"mappings\":{\"C\":{\"blocks\":[\"minecraft:stone:0\"]}},\"requirements\":"
+            + requirements
+            + "}";
         return StructureJsonReader.readEntry(
             new JsonParser().parse(json)
                 .getAsJsonObject())

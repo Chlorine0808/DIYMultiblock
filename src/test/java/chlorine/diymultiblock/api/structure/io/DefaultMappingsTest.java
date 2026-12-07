@@ -37,7 +37,9 @@ class DefaultMappingsTest {
             "[{\"name\":\"default\",\"mappings\":{\"C\":\"minecraft:stone\"}},"
                 + "{\"name\":\"M\",\"layers\":[{\"rows\":[\"QC\"]}],\"mappings\":{\"C\":\"minecraft:dirt\"}}]");
 
-        assertEquals("minecraft:dirt", ((BlockMapping) entry.getMappings()
-            .get('C')).getBlockId());
+        assertEquals(
+            "minecraft:dirt",
+            ((BlockMapping) entry.getMappings()
+                .get('C')).getBlockId());
     }
 }

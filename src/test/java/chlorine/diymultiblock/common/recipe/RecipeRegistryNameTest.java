@@ -52,7 +52,11 @@ class RecipeRegistryNameTest {
     void missingNameComesFromGroupAndPosition() {
         assertEquals(
             List.of("crusher_1", "named", "crusher_3", "press_1"),
-            names("{'group':'crusher'}", "{'group':'crusher','name':'named'}", "{'group':'crusher'}", "{'group':'press'}"));
+            names(
+                "{'group':'crusher'}",
+                "{'group':'crusher','name':'named'}",
+                "{'group':'crusher'}",
+                "{'group':'press'}"));
     }
 
     @Test

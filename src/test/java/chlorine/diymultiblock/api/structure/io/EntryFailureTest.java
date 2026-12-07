@@ -16,11 +16,10 @@ class EntryFailureTest {
     @Test
     void anEntryWithoutANameIsLeftOutAlone() {
         StructureJsonReader.FileData data = StructureJsonReader.readFile(
-            new JsonParser().parse("[{\"layers\":[{\"rows\":[\"Q\"]}]},{\"name\":\"M\",\"layers\":[{\"rows\":[\"Q\"]}]}]"));
+            new JsonParser()
+                .parse("[{\"layers\":[{\"rows\":[\"Q\"]}]},{\"name\":\"M\",\"layers\":[{\"rows\":[\"Q\"]}]}]"));
 
-        assertEquals(
-            1,
-            data.structures.size());
+        assertEquals(1, data.structures.size());
         assertTrue(data.structures.containsKey("M"));
         assertEquals(1, data.failures.size());
     }

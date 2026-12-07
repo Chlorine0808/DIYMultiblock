@@ -552,10 +552,7 @@ public class StructureJsonReader extends AbstractJsonReader<StructureJsonReader.
         if (req != null) {
             builder.addRequirement(req);
         } else {
-            Logger.warn(
-                "Unknown requirement type '{}' in {} is ignored",
-                type,
-                ParsingContext.getCurrentFileName());
+            Logger.warn("Unknown requirement type '{}' in {} is ignored", type, ParsingContext.getCurrentFileName());
         }
     }
 

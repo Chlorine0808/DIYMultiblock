@@ -23,6 +23,8 @@ class ControllerOffsetChoiceTest {
         assertArrayEquals(
             new int[] { 1, 2, 3 },
             CustomStructureRegistry.chooseOffset(null, new int[] { 1, 2, 3 }, new int[] { 0, 0, 1 }));
-        assertArrayEquals(new int[] { 0, 0, 1 }, CustomStructureRegistry.chooseOffset(null, null, new int[] { 0, 0, 1 }));
+        assertArrayEquals(
+            new int[] { 0, 0, 1 },
+            CustomStructureRegistry.chooseOffset(null, null, new int[] { 0, 0, 1 }));
     }
 }

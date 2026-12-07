@@ -38,8 +38,8 @@ class BlockIoFromJsonTest {
 
     @Test
     void outputReadsIndexAndPerTick() {
-        BlockOutput output = BlockOutput.fromJson(
-            json("{ \"symbol\": \"O\", \"block\": \"minecraft:stone\", \"index\": 2, \"perTick\": true }"));
+        BlockOutput output = BlockOutput
+            .fromJson(json("{ \"symbol\": \"O\", \"block\": \"minecraft:stone\", \"index\": 2, \"perTick\": true }"));
 
         assertEquals(2, output.getIndex());
         assertEquals(1, output.getInterval());

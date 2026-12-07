@@ -24,7 +24,8 @@ class DuplicatePatternNameTest {
     File dir;
 
     private static String pattern(String name) {
-        return "{ \"name\": \"" + name + "\", \"mappings\": { \"O\": \"minecraft:obsidian\" }, \"layers\": [ [\"O\"] ] }";
+        return "{ \"name\": \"" + name
+            + "\", \"mappings\": { \"O\": \"minecraft:obsidian\" }, \"layers\": [ [\"O\"] ] }";
     }
 
     private void write(String file, String text) throws IOException {

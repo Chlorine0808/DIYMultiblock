@@ -127,7 +127,10 @@ public final class StructurePatternLoader {
                         StructureException.ErrorType.VALIDATION_ERROR,
                         fileName,
                         e.getKey(),
-                        "Pattern name '" + e.getKey() + "' is used more than once (" + e.getValue() + "); none is loaded"));
+                        "Pattern name '" + e.getKey()
+                            + "' is used more than once ("
+                            + e.getValue()
+                            + "); none is loaded"));
             }
         }
         int loaded = patterns.size();

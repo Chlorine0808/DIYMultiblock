@@ -38,10 +38,7 @@ class MultiShapeDefinitionTest {
         String[][] zero = StructureSlices.expand(
             Arrays.asList(
                 new StructureLayer("q", Arrays.asList("_"), null),
-                new StructureLayer(
-                    "body",
-                    Arrays.asList("_"),
-                    new LayerRepeat(0, 2))),
+                new StructureLayer("body", Arrays.asList("_"), new LayerRepeat(0, 2))),
             0);
         IStructureDefinition<Object> def = StructureDefinition.builder()
             .addShape("m#0", transpose(zero))
