@@ -692,7 +692,8 @@ const MSG = {
   dirIn: ['入力', 'input'], dirOut: ['出力', 'output'],
   reopen: ['前回のフォルダ {0} を開く', 'Reopen {0}'], reopenTip: ['ブラウザが読み書きの許可を聞き直す', 'The browser asks again for permission to read and write'],
   diffTitle: ['保存するファイル（{0}）', 'Files to save ({0})'], diffZipTitle: ['zip に入れるファイル（{0}）', 'Files to put in the zip ({0})'],
-  diffNew: ['新規', 'new'], diffChanged: ['変更', 'changed'], diffSame: ['中身は同じ（書式だけ揃える）', 'same content (only reformatted)'],
+  diffNew: ['新規', 'new'], diffChanged: ['変更', 'changed'], diffSame: ['中身は同じ（書式だけ揃える）', 'same content (only reformatted)'], diffNoChange: ['変更なし（元に戻した）', 'no change (edited back)'],
+  diffFormat: ['書式も揃える', 'also reformatted'], diffFormatTip: ['ディスクの書式（字下げ・改行）がエディタと違うので，保存すると書式も揃う．差分には中身の違いだけ出す', 'The file on disk is laid out differently (indents, line breaks), so saving also changes its layout. The diff shows only the changes in content'],
   diffMoved: ['capture から移したレシピを含む', 'includes recipes moved from a capture'],
   doSave: ['保存する', 'Save'], doZip: ['zip にする', 'Make the zip'], cancel: ['やめる', 'Cancel'],
   loadErr: ['読み込みエラー {0}{1}: {2}', 'Load error {0}{1}: {2}'], gameRead: ['ゲームが読み込んだ（エラー {0} 件）', 'The game read the files ({0} errors)'],
@@ -2751,7 +2752,8 @@ function confirmSave(files, zip, gone = []) {
       return h('details', { open: files.length <= 3 },
         h('summary', null, h('b', null, f.path), ' ', h('span', { class: 'badge' }, isNew ? t('diffNew') : t('diffChanged')),
           ' ', h('span', { class: 'st ok' }, '+' + add), ' ', h('span', { class: 'st err' }, '−' + del),
-          !add && !del ? h('span', { class: 'mute small' }, ' ' + t('diffSame')) : null,
+          !isNew && !add && !del ? h('span', { class: 'badge cap', style: 'margin-left:6px' }, t(f.raw !== text ? 'diffSame' : 'diffNoChange')) : null,
+          !isNew && (add || del) && f.raw != null && f.raw !== f.orig ? h('span', { class: 'badge', style: 'margin-left:6px', title: t('diffFormatTip') }, t('diffFormat')) : null,
           moved ? h('span', { class: 'badge cap', style: 'margin-left:6px' }, t('diffMoved')) : null),
         h('div', { class: 'diff' }, (isNew ? ops.slice(0, 60) : diffHunks(ops)).map(o => o === null ? h('div', { class: 'gap' }, '…')
           : h('div', { class: o.op === '+' ? 'add' : o.op === '-' ? 'del' : '' }, o.op + ' ' + o.text))));
@@ -2781,7 +2783,8 @@ function renderPreview() {
 }
 function renderAll() { scheduleStep(); renderTree(); renderEditor(); renderPreview(); renderProblems(); if (S.tab === 'cook') renderCook(); if (S.tab === 'dict') renderDict(); }
 
-function addFile(path, json, handle) {
+// raw is the text on disk; the diff compares with orig, the same data as the editor writes it.
+function addFile(path, json, handle, raw) {
   const captured = /(^|\/)captured\//.test(path);
   let f;
   if (/(^|\/)recipes\//.test(path) || (json && !Array.isArray(json) && Array.isArray(json.recipes))) {
@@ -2799,7 +2802,7 @@ function addFile(path, json, handle) {
   } else {
     f = { path, kind: 'structure', data: Array.isArray(json) ? json : [json], single: !Array.isArray(json), handle, dirty: false };
   }
-  f.orig = fileText(f);
+  f.orig = fileText(f); f.raw = raw ?? f.orig;
   const old = S.files.findIndex(x => x.path === path);
   if (old >= 0) S.files[old] = f; else S.files.push(f);
 }
@@ -2848,7 +2851,7 @@ async function readFolder(dir = S.dir) {
       const p = prefix + name;
       if (hd.kind === 'directory') { if (prefix || ['structures', 'recipes', 'structure_io'].includes(name)) await walk(hd, p + '/'); continue; }
       if (!name.endsWith('.json') || !prefix) continue;
-      try { addFile(p, JSON.parse(await (await hd.getFile()).text()), hd); n++; }
+      try { const text = await (await hd.getFile()).text(); addFile(p, JSON.parse(text), hd, text); n++; }
       catch (e) { bad.push(p); }
     }
   };
@@ -2909,7 +2912,7 @@ async function saveFile(f) {
   }
   const text = fileText(f);
   const w = await f.handle.createWritable(); await w.write(text); await w.close();
-  f.dirty = false; f.orig = text; f.movedIn = false; return true;
+  f.dirty = false; f.orig = f.raw = text; f.movedIn = false; return true;
 }
 
 // Starting points copied from assets/diymultiblock/defaults (the A-1 sample machines).
@@ -3098,7 +3101,7 @@ async function readFolderFiles(fileList) {
     const at = segs.findIndex(x => ['structures', 'recipes', 'structure_io'].includes(x));
     if (at < 0 || !file.name.endsWith('.json')) continue;
     top = segs.slice(0, at).join('/');
-    try { addFile(segs.slice(at).join('/'), JSON.parse(await file.text())); n++; } catch { bad.push(segs.slice(at).join('/')); }
+    try { const text = await file.text(); addFile(segs.slice(at).join('/'), JSON.parse(text), undefined, text); n++; } catch { bad.push(segs.slice(at).join('/')); }
   }
   S.files.sort((a, b) => a.path.localeCompare(b.path));
   S.readOnlyName = top || t('folderAnon');
