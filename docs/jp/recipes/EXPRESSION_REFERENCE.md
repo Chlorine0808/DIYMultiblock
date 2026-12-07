@@ -211,6 +211,7 @@ fluid_f_out("lava")   item_f_in("minecraft:coal")
 - `sign(x)`: 符号（-1 / 0 / 1）
 - `exp(x)`, `log(x)` / `ln(x)`（自然対数）, `log10(x)`
 - `log(x, base)`: 任意の底の対数（`log(8, 2)` = 3）。`x <= 0`、`base <= 0`、`base == 1` のときは **0** を返します
+- 定義域の外では、`sqrt(x)`（`x < 0`）、`asin(x)`・`acos(x)`（`|x| > 1`）も **0** を返します。`log(x)`・`ln(x)`・`log10(x)` も `x <= 0` で **0** です
 - `fact(n)`: 階乗
 - `fact(n, k)`: k 重階乗。`n(n-k)(n-2k)…` を、項が正である限り掛ける（`fact(10, 2)` = 10·8·6·4·2 = 3840）
 - `tetrate(a, n)`: `a` を `n` 段積んだ冪（`a ^^ n` と同じ）
@@ -242,6 +243,7 @@ fluid_f_out("lava")   item_f_in("minecraft:coal")
 ### 周囲を調べる関数
 
 - `can_see_sky(filter...)`: 上空が見えるかを判定する。ガラスなどを透過させるには ID を指定する
+    - 2 つの語は ID でなく指定として読まれる。`"strict"` は書いた ID だけを透過させる（既定では、ガラスのように光を通すブロックは視界を遮らない）。`"transparent"` はその既定を明示するだけで、何も変えない。どちらも `can_see_void` でも使える
 - `can_see_void(filter...)`: 真下が奈落かを判定する
 - `count_blocks(distance, filter...)`: コントローラの周囲の立方体にある特定のブロックを数える（コントローラ自身は数えない）。フィルタを省くと、空気以外のブロックをすべて数える
     - 例: `count_blocks(1, "minecraft:iron_block")`

@@ -213,6 +213,7 @@ Performance multipliers provided by the structure definition.
 - `sign(x)`: Sign of the value (-1 / 0 / 1)
 - `exp(x)`, `log(x)` / `ln(x)` (natural log), `log10(x)`
 - `log(x, base)`: Logarithm to any base (`log(8, 2)` = 3). Answers **0** when `x <= 0`, `base <= 0` or `base == 1`
+- Outside their domain, `sqrt(x)` (`x < 0`), `asin(x)` and `acos(x)` (`|x| > 1`) also answer **0**, and so do `log(x)`, `ln(x)` and `log10(x)` when `x <= 0`
 - `fact(n)`: Factorial
 - `fact(n, k)`: Multifactorial. `n(n-k)(n-2k)…` for as long as the terms stay positive (`fact(10, 2)` = 10·8·6·4·2 = 3840)
 - `tetrate(a, n)`: A tower of `n` copies of `a` (the same as `a ^^ n`)
@@ -246,6 +247,7 @@ Performance multipliers provided by the structure definition.
 ### Functions That Inspect the Surroundings
 
 - `can_see_sky(filter...)`: Check sky visibility. Specify IDs to treat blocks like glass as transparent
+    - Two words are read as options, not IDs: `"strict"` lets only the listed IDs through (by default any block that lets light through, such as glass, does not block the view), and `"transparent"` asks for that default and does nothing else. Both work for `can_see_void` too
 - `can_see_void(filter...)`: Check if there is void directly below
 - `count_blocks(distance, filter...)`: Count specific blocks in the cube around the controller (the controller itself is not counted). With no filter it counts every non-air block
     - Example: `count_blocks(1, "minecraft:iron_block")`
