@@ -1,0 +1,37 @@
+[
+  {
+    "name": "selftest_tier_side",
+    "displayName": "Selftest Tier Side",
+    "recipeGroup": ["SelftestTierSide"],
+    "layers": [
+      { "name": "top",    "rows": ["CCC", "CCC", "CCC"] },
+      { "name": "middle", "rows": ["CIC", "C C", "OQE"] },
+      { "name": "bottom", "rows": ["CCC", "CCC", "CCC"] }
+    ],
+    "mappings": {
+      "C": { "block": "diymultiblock:casing_plain:*" },
+      "I": { "blocks": ["diymultiblock:item_input:0"] },
+      "O": { "blocks": ["diymultiblock:item_output:0"] },
+      "E": { "blocks": ["diymultiblock:energy_input:0"] }
+    },
+    "requirements": [
+      { "type": "itemInput", "min": 1 },
+      { "type": "itemOutput", "min": 1 },
+      { "type": "energyInput", "min": 1 }
+    ],
+    "tierStructures": [
+      {
+        "name": "selftest_tier_side_booster",
+        "tier": 2,
+        "component": "booster",
+        "offsets": [[2, 0, 0], [-2, 0, 0]]
+      }
+    ]
+  },
+  {
+    "name": "selftest_tier_side_booster",
+    "displayName": "Selftest Tier Side Booster",
+    "layers": [ { "name": "only", "rows": ["G"] } ],
+    "mappings": { "G": "minecraft:glowstone" }
+  }
+]
