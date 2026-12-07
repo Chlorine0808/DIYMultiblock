@@ -112,13 +112,17 @@ Mappings link the characters in `layers` to block IDs.
 ### String Format
 `"F": "diymultiblock:casing_plain:*"` (the wildcard `*` may be used for metadata)
 
-### Object Format (partly planned)
+### Object Format
 ```json
 "S": {
   "block": "diymultiblock:casing_plain:0",
-  "max": 1
+  "index": 1
 }
 ```
+
+`block` (or `id`) names the block. `index` numbers the ports built from this symbol, so that a recipe's or a
+`redstoneOutputs` entry's `index` can pick them out; it is also accepted on the `blocks` and tiered forms below, but not on a
+string or an array. There is no `max` limit: it is not read.
 
 ### Multiple Choices
 ```json

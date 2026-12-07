@@ -107,13 +107,17 @@
 ### 文字列形式
 `"F": "diymultiblock:casing_plain:*"`（メタデータにはワイルドカード `*` を使えます）
 
-### オブジェクト形式 (一部実装予定)
+### オブジェクト形式
 ```json
 "S": {
   "block": "diymultiblock:casing_plain:0",
-  "max": 1
+  "index": 1
 }
 ```
+
+`block`（または `id`）がブロックを指定します。`index` はこの記号で組まれたポートに付ける番号で、レシピや `redstoneOutputs` の
+`index` でポートを選べます。下の `blocks` 形式と Tier 形式にも書けますが、文字列と配列の形式には書けません。
+`max` による個数制限はありません（読み込まれません）。
 
 ### 複数候補の指定
 ```json
