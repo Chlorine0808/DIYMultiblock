@@ -39,7 +39,7 @@
 | `decorators` | 配列 | 挙動の拡張 → [DECORATORS.md](./DECORATORS.md) |
 | `tiers` | オブジェクト | 要求されるコンポーネントの Tier（例: `{"glass": 1, "casing": 3}`） |
 | `priority` | 数値 | 優先度 |
-| `name` | 文字列 | 表示名 |
+| `name` | 文字列 | 表示名。`registryName` を書かなければ、これから `registryName` を作ります（小文字にし、空白を `_` にし、`a-z`・`0-9`・`_` 以外の文字を消す）。**`registryName` が空になるレシピは読み込まれません**。日本語だけの名前は空になるので、`registryName` も書いてください |
 | `registryName` | 文字列 | 継承で参照される名前 → §10 |
 | `parent` | 文字列 | 継承元の `registryName` → §10 |
 | `abstract` | 真偽値 | 継承専用のレシピにする → §10 |
