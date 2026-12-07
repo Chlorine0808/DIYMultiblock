@@ -363,7 +363,7 @@ machine's own shape resolve normally, so an IO region can sit beside or below th
 
 | Key | Meaning |
 | :--- | :--- |
-| `pattern` | The pattern's `name` |
+| `pattern` | The pattern's `name`. A name that matches no pattern still loads, with a warning in `logs/latest.log` |
 | `symbol` | The structure symbol whose blocks anchor the pattern |
 | `amount` | How many anchors must match / are written to. Default 1. Expressions allowed |
 | `consume` | Input only. Clears the whole matched arrangement on start |
