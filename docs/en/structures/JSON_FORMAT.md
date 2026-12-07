@@ -292,7 +292,7 @@ Sub-structures built around the machine raise a component's tier, or count towar
 
 | Key | Default | Meaning |
 |---|---|---|
-| `name` | **required** | The sub-structure's name. Entries without one are skipped silently |
+| `name` | **required** | The sub-structure's name. Entries without one are skipped silently. A structure named here loads without a controller `Q` |
 | `tier` | `1` | Tier granted when it stands (the unit counted when `mode` is `"count"`) |
 | `component` | `"structure"` | Which component's tier this raises |
 | `mode` | `"tier"` | `"tier"` raises a tier, `"count"` counts instances |
