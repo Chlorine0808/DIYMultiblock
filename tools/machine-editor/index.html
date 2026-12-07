@@ -735,7 +735,7 @@ const MSG = {
   shapeHint2: ['左クリックで塗る・Shift＋ドラッグで四角に塗る・右クリックで色を拾う．Q はちょうど 1 個', 'Left click paints, Shift+drag fills a rectangle, right click picks. Exactly one Q'],
   isoHint: ['ドラッグで回す・クリックでそのブロックを塗る', 'Drag to turn, click a block to paint it'],
   dragToMove: ['ドラッグで並べ替え', 'Drag to reorder'],
-  tabFind: ['全体検索', 'Find'], tabFindTip: ['全ファイルの全欄から探す（Ctrl+F）', 'Search every field of every file (Ctrl+F)'],
+  tabFind: ['全体検索', 'Find'], tabFindTip: ['全ファイルの全欄から探す（Ctrl+Shift+F）', 'Search every field of every file (Ctrl+Shift+F)'],
   findPh: ['ID・変数名・文字（2 文字から）', 'ID, variable name, text (2 characters or more)'], findExact: ['欄全体が一致', 'Whole field'],
   findCount: ['{0} 件', '{0} hits'], findNone: ['見つからない', 'Nothing found'], findHint: ['押すとその欄へ飛ぶ', 'Click to jump to the field'],
   biomeTag: ['タグ', 'Tag'], scatterBtn: ['気温×湿度で選ぶ', 'Pick by temperature × humidity'], scatterClear: ['範囲を消す', 'Clear the range'],
@@ -747,9 +747,9 @@ const MSG = {
   newMenuTitle: ['新しい構造体', 'New structure'], newEmpty: ['空の 3×3×3', 'Empty 3×3×3'], newEmptyDesc: ['外枠だけの機械．外枠の記号 C にはケーシングとポートのどちらも置ける', 'Just the casing. Symbol C takes the casing or any port'],
   newFromSample: ['お手本から（レシピ付き）', 'From a sample machine (with recipes)'], newCancel: ['やめる', 'Cancel'],
   saveAllTip: ['変更を全部保存（Ctrl+S）', 'Save every change (Ctrl+S)'], keysTip: ['キーボードの操作（?）', 'Keyboard shortcuts (?)'], keysTitle: ['キーボードの操作', 'Keyboard shortcuts'],
-  keyList: [[['Ctrl+S', '変更を全部保存（差分を見てから）'], ['Ctrl+Z / Ctrl+Y', '元に戻す・やり直す（入力欄の外）'], ['Ctrl+F', '全体検索'], ['Delete / Backspace', '選んでいる構造体・構造 IO・レシピを消す（入力欄の外）'],
+  keyList: [[['Ctrl+S', '変更を全部保存（差分を見てから）'], ['Ctrl+Z / Ctrl+Y', '元に戻す・やり直す（入力欄の外）'], ['Ctrl+Shift+F', '全体検索（Ctrl+F はブラウザの検索）'], ['Delete / Backspace', '選んでいる構造体・構造 IO・レシピを消す（入力欄の外）'],
     ['Alt+↑ / Alt+↓', '上の層・下の層へ'], ['1〜9', 'パレットの色を選ぶ（入力欄の外）'], ['?', 'この一覧']],
-    [['Ctrl+S', 'Save every change (after the diff)'], ['Ctrl+Z / Ctrl+Y', 'Undo and redo (outside text fields)'], ['Ctrl+F', 'Search across files'], ['Delete / Backspace', 'Delete the selected structure, structure IO or recipe (outside text fields)'],
+    [['Ctrl+S', 'Save every change (after the diff)'], ['Ctrl+Z / Ctrl+Y', 'Undo and redo (outside text fields)'], ['Ctrl+Shift+F', 'Search across files (Ctrl+F stays with the browser)'], ['Delete / Backspace', 'Delete the selected structure, structure IO or recipe (outside text fields)'],
     ['Alt+↑ / Alt+↓', 'Layer above or below'], ['1–9', 'Pick a palette colour (outside text fields)'], ['?', 'This list']]],
   deletedObj: ['「{0}」を消した（Ctrl+Z で戻せる）', 'Deleted "{0}" (Ctrl+Z brings it back)'],
   delFileTip: ['このファイルを消す（保存したときにディスクから消える．Ctrl+Z で戻せる）', 'Delete this file (removed from disk when you save; Ctrl+Z brings it back)'],
@@ -3239,7 +3239,7 @@ window.addEventListener('keydown', e => {
   if (e.isComposing || e.keyCode === 229) return;
   const k = e.key.toLowerCase(), mod = e.ctrlKey || e.metaKey, inField = !!e.target.closest('input, textarea, select');
   if (mod && !e.shiftKey && k === 's') { e.preventDefault(); $('#b-saveall').click(); return; }
-  if (mod && k === 'f') { e.preventDefault(); showTab('find'); $('#tab-find .search').focus(); $('#tab-find .search').select(); return; }
+  if (mod && e.shiftKey && k === 'f') { e.preventDefault(); showTab('find'); $('#tab-find .search').focus(); $('#tab-find .search').select(); return; }
   if (e.key === 'Escape') { const m = document.querySelector('.modal[data-esc]'); if (m) m.remove(); return; }
   if (inField || mod) return;
   const st = curObj(), layered = st && Array.isArray(st.layers) && st.layers.length && $('#editor table.paint');
