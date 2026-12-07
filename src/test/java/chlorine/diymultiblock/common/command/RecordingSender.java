@@ -10,7 +10,7 @@ import net.minecraft.util.IChatComponent;
 import net.minecraft.world.World;
 
 /** An operator console that keeps what it is told, without formatting codes. */
-final class RecordingSender implements ICommandSender {
+class RecordingSender implements ICommandSender {
 
     final List<String> lines = new ArrayList<>();
 

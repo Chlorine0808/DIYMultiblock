@@ -45,7 +45,7 @@ public class CommandModularNbt extends ModCommand {
             .then(
                 LiteralArgumentBuilder.<ICommandSender>literal("look")
                     // A tile entity can hold another player's inventory, so this is for operators.
-                    .requires(sender -> sender.canCommandSenderUseCommand(2, Reference.MOD_ID))
+                    .requires(permission(2))
                     .executes(this::look));
     }
 

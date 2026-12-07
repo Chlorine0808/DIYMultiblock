@@ -1,5 +1,7 @@
 package chlorine.diymultiblock.common.command;
 
+import java.util.function.Predicate;
+
 import net.minecraft.command.ICommandSender;
 import net.minecraft.util.ChatComponentText;
 import net.minecraft.util.EnumChatFormatting;
@@ -42,8 +44,17 @@ public class ModCommand implements Command<ICommandSender> {
 
     public LiteralArgumentBuilder<ICommandSender> make() {
         return LiteralArgumentBuilder.<ICommandSender>literal(getCommandName())
-            .requires(sender -> sender.canCommandSenderUseCommand(getRequiredPermissionLevel(), Reference.MOD_ID))
+            .requires(permission(getRequiredPermissionLevel()))
             .executes(this);
+    }
+
+    /**
+     * Level 0 never asks the sender: in 1.7.10 a non-operator player refuses every level, so asking would
+     * hide even the root from them.
+     */
+    protected static Predicate<ICommandSender> permission(int level) {
+        if (level <= 0) return sender -> true;
+        return sender -> sender.canCommandSenderUseCommand(level, Reference.MOD_ID);
     }
 
     /** The root the player typed, with its slash: /diymultiblock or /dmb. */

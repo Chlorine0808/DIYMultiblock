@@ -11,7 +11,6 @@ import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 
 import chlorine.diymultiblock.DIYMultiblock;
-import chlorine.diymultiblock.Reference;
 import chlorine.diymultiblock.common.dump.RegistryDump;
 import chlorine.diymultiblock.util.LangHelpers;
 
@@ -33,7 +32,7 @@ public class CommandModularDump extends ModCommand {
     public LiteralArgumentBuilder<ICommandSender> make() {
         return super.make().then(
             LiteralArgumentBuilder.<ICommandSender>literal("icons")
-                .requires(sender -> sender.canCommandSenderUseCommand(getRequiredPermissionLevel(), Reference.MOD_ID))
+                .requires(permission(getRequiredPermissionLevel()))
                 .executes(this::icons));
     }
 
