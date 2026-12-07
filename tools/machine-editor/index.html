@@ -204,7 +204,7 @@ section.card details.adv { margin: 8px 0 0; }
 .palette .sw { flex-direction: column; height: auto; min-height: 26px; line-height: 1.1; padding: 2px 5px; }
 .palette .sw .nm { font: 400 9px "Segoe UI", sans-serif; max-width: 84px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .palette.drop { outline: 2px dashed var(--teal); }
-input.drop { outline: 2px dashed var(--teal); }
+input.drop, textarea.drop { outline: 2px dashed var(--teal); }
 table.paint td.anchor { box-shadow: inset 0 0 0 2px #d4a017, inset 0 0 0 3px #0006; }
 .palette .sw.anchor { outline: 2px dashed #d4a017; outline-offset: 1px; }
 table.paint td.rect { outline: 2px solid var(--teal); outline-offset: -2px; }
@@ -1618,8 +1618,8 @@ function cellMappingsCard(p) {
     if (mode === 'single') { const holder = { v: m }; const f = idField(holder, 'v', 'block', 300); f.querySelector('input').addEventListener('input', () => { p.mappings[c] = holder.v ?? ''; }); body.append(f); }
     else if (mode === 'cell') body.append(h('div', { class: 'row' }, idField(m, 'block', 'block', 260), h('span', { class: 'mute small' }, 'chance'), exprField(m, 'chance', { w: 160, ph: '1.0', ctx: 'chance' })));
     else if (mode === 'weights') body.append(h('div', { class: 'row' }, h('span', { class: 'mute small' }, 'chance'), exprField(m, 'chance', { w: 160, ph: '1.0', ctx: 'chance' })),
-      h('textarea', { rows: Math.max(2, Object.keys(m.weights).length), value: weightsToText(m.weights), placeholder: t('weightsPh'),
-        oninput: e => { m.weights = textToWeights(e.target.value); changed(); } }));
+      acceptIdLines(h('textarea', { rows: Math.max(2, Object.keys(m.weights).length), value: weightsToText(m.weights), placeholder: t('weightsPh'), onfocus: () => followKind('blocks'),
+        oninput: e => { m.weights = textToWeights(e.target.value); changed(); } }), id => `${id} = 1`));
     else body.append(rawJsonField(() => m, v => { p.mappings[c] = v; }, 3));
     card.append(h('div', { class: 'map' },
       symSwatch(c, p),
@@ -1708,19 +1708,19 @@ function mappingsCard(st) {
     else if (mode === 'cands') {
       const list = Array.isArray(m) ? m : m.blocks;
       const ids = list.map(b => (typeof b === 'string' ? b : (b && b.id) || t('noId')));
-      body.append(h('textarea', { rows: Math.max(2, ids.length), value: ids.join('\n'), placeholder: t('onePerLine'), onfocus: () => followKind('blocks'),
-        oninput: e => { const v = e.target.value.split('\n').map(s => s.trim()).filter(Boolean); if (Array.isArray(m)) st.mappings[c] = v; else m.blocks = v; changed(); } }),
+      body.append(acceptIdLines(h('textarea', { rows: Math.max(2, ids.length), value: ids.join('\n'), placeholder: t('onePerLine'), onfocus: () => followKind('blocks'),
+        oninput: e => { const v = e.target.value.split('\n').map(s => s.trim()).filter(Boolean); if (Array.isArray(m)) st.mappings[c] = v; else m.blocks = v; changed(); } })),
         ...(list.some(b => typeof b === 'object' && !(b && b.id)) ? [h('div', { class: 'st err' }, t('candNoId'))] : []));
     } else if (mode === 'tier') {
       const tiers = m.tiers || (m.tiers = {});
       body.append(h('div', { class: 'row' }, h('span', { class: 'mute small' }, t('componentName')), textField(m, 'component', { w: 120 })),
-        h('textarea', { rows: Math.max(2, Object.keys(tiers).length), value: Object.entries(tiers).map(([id, n]) => `${id} = ${n}`).join('\n'),
+        acceptIdLines(h('textarea', { rows: Math.max(2, Object.keys(tiers).length), value: Object.entries(tiers).map(([id, n]) => `${id} = ${n}`).join('\n'),
           placeholder: 'minecraft:stained_glass:1 = 1', onfocus: () => followKind('blocks'),
           oninput: e => {
             const o = {};
             for (const line of e.target.value.split('\n')) { const mm = /^\s*(\S+)\s*=\s*(\d+)\s*$/.exec(line); if (mm) o[mm[1]] = +mm[2]; }
             m.tiers = o; changed();
-          } }));
+          } }), nextTierLine));
     } else body.append(rawJsonField(() => m, v => { st.mappings[c] = v; }, 3));
     if (mode !== 'raw') body.append(mappingIndexField(st, c, m));
     card.append(h('div', { class: 'map' },
@@ -2753,6 +2753,7 @@ function renderItems() {
 function putId(id) {
   const inp = S.lastId;
   if (!inp || !inp.isConnected) { navigator.clipboard.writeText(id); toast(t('copied')); return; }
+  if (inp.idLine) { addIdLine(inp, id); return; }
   inp.value = id; inp.dispatchEvent(new Event('input')); inp.focus();
 }
 // Lets a field take an ID dropped from the item panel, replacing what it held.
@@ -2762,6 +2763,27 @@ function acceptIdDrop(inp) {
   inp.addEventListener('drop', e => { e.preventDefault(); inp.classList.remove('drop'); const id = e.dataTransfer.getData('text/plain').trim(); if (id) { inp.value = id; inp.dispatchEvent(new Event('input')); } });
   inp.addEventListener('focus', () => { S.lastId = inp; S.lastNbt = null; });
 }
+// Lets a list of one ID per line take IDs from the item panel: a click or a drop adds a line after the caret's line
+// instead of splicing the ID into the text. line(id, text) makes the line, such as "id = 2" in a tier list.
+function acceptIdLines(ta, line = id => id) {
+  ta.idLine = line;
+  ta.addEventListener('dragover', e => { e.preventDefault(); ta.classList.add('drop'); });
+  ta.addEventListener('dragleave', () => ta.classList.remove('drop'));
+  ta.addEventListener('drop', e => { e.preventDefault(); ta.classList.remove('drop'); const id = e.dataTransfer.getData('text/plain').trim(); if (id) addIdLine(ta, id); });
+  ta.addEventListener('focus', () => { S.lastId = ta; S.lastNbt = null; });
+  return ta;
+}
+// A blank caret line takes the new line itself.
+function addIdLine(ta, id) {
+  const v = ta.value, nl = v.indexOf('\n', ta.selectionEnd ?? v.length), end = nl < 0 ? v.length : nl;
+  const start = v.lastIndexOf('\n', end - 1) + 1, line = ta.idLine(id, v);
+  const before = v.slice(start, end).trim() ? v.slice(0, end) + '\n' : v.slice(0, start);
+  ta.value = before + line + v.slice(end);
+  ta.setSelectionRange(before.length + line.length, before.length + line.length);
+  ta.dispatchEvent(new Event('input')); ta.focus();
+}
+// The line for an ID added to a tier list: one tier above the highest already there.
+function nextTierLine(id, text) { return `${id} = ${Math.max(0, ...[...text.matchAll(/=\s*(\d+)/g)].map(m => +m[1])) + 1}`; }
 
 // ---------------------------------------------------------------- checks across all files
 const PORT_OF = { item: 'item', ore: 'item', fluid: 'fluid', gas: 'gas', energy: 'energy', mana: 'mana', essentia: 'essentia', vis: 'vis' };
