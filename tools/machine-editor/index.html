@@ -2130,7 +2130,7 @@ function renderProblems() {
     for (const g of groupsOf(o)) if (!S.files.some(x => x.kind === 'recipe' && x.data.group === g)) add('info', t('pNoRecipes', g));
     (o.tierStructures || []).forEach((ts, k) => {
       if (!ts.name) add('warn', t('pNoTsName', k + 1));
-      else if (!allStructures().some(x => x.name === ts.name)) add('warn', t('pTsUnknown', ts.name));
+      else if (!allStructures().some(x => x.name === ts.name)) add('err', t('pTsUnknown', ts.name));
     });
   } else {
     const group = f.data.group;
