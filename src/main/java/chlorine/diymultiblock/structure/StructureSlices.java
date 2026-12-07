@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.IntPredicate;
 
+import chlorine.diymultiblock.api.structure.core.IStructureEntry;
 import chlorine.diymultiblock.api.structure.core.IStructureLayer;
 import chlorine.diymultiblock.api.structure.core.LayerRepeat;
 import chlorine.diymultiblock.api.structure.core.StructureSymbols;
@@ -51,6 +52,33 @@ public final class StructureSlices {
         return i < 0 ? null
             : layers.get(i)
                 .getRepeat();
+    }
+
+    /** One line naming the repeatable layer and its range, or null when there is none. */
+    public static String describe(List<? extends IStructureLayer> layers) {
+        int i = repeatIndex(layers);
+        if (i < 0) return null;
+        IStructureLayer layer = layers.get(i);
+        String name = layer.getName() != null && !layer.getName()
+            .isEmpty() ? layer.getName() : "layer " + i;
+        return "Repeats: " + name
+            + " x"
+            + layer.getRepeat()
+                .getMin()
+            + "-"
+            + layer.getRepeat()
+                .getMax();
+    }
+
+    /** {@code lines} plus the {@link #describe} line of the loaded structure, when it repeats. */
+    public static String[] withRepeatLine(String[] lines, String structure) {
+        IStructureEntry entry = StructureManager.getInstance()
+            .getCustomStructure(structure);
+        String line = entry != null ? describe(entry.getLayers()) : null;
+        if (line == null) return lines;
+        String[] out = java.util.Arrays.copyOf(lines, lines.length + 1);
+        out[lines.length] = line;
+        return out;
     }
 
     /** Counts to check, largest first. */

@@ -15,6 +15,7 @@ import chlorine.diymultiblock.common.item.ItemMachineBlueprint;
 import chlorine.diymultiblock.common.tile.TEMachineController;
 import chlorine.diymultiblock.structure.CustomStructureRegistry;
 import chlorine.diymultiblock.structure.StructureManager;
+import chlorine.diymultiblock.structure.StructureSlices;
 import chlorine.diymultiblock.util.Logger;
 
 /**
@@ -129,7 +130,7 @@ public class MachineControllerInfoContainer implements IMultiblockInfoContainer<
         }
 
         if (structureName != null && !structureName.isEmpty()) {
-            return new String[] { "Structure: " + structureName };
+            return StructureSlices.withRepeatLine(new String[] { "Structure: " + structureName }, structureName);
         }
         return null; // Don't show anything if no structure is active
     }

@@ -100,6 +100,21 @@ public class StructureSlicesTest {
     }
 
     @Test
+    @DisplayName("説明の 1 行は層の名前と回数の範囲")
+    public void test説明() {
+        assertEquals("Repeats: body x1-3", StructureSlices.describe(TOWER));
+    }
+
+    @Test
+    @DisplayName("名前の無い層は番号で書き，繰り返しが無ければ説明は無い")
+    public void test説明名前なし() {
+        List<IStructureLayer> unnamed = Arrays
+            .asList(layer(null, null, "QP"), layer(null, new LayerRepeat(2, 6), "PP"));
+        assertEquals("Repeats: layer 1 x2-6", StructureSlices.describe(unnamed));
+        assertNull(StructureSlices.describe(Arrays.asList(layer("a", null, "QP"))));
+    }
+
+    @Test
     @DisplayName("回数ごとの piece 名は構造名と回数から作る")
     public void testPiece名() {
         assertEquals("tower#3", StructureSlices.pieceName("tower", 3));
