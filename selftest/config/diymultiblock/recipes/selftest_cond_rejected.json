@@ -1,0 +1,13 @@
+{
+  "group": "SelftestCondRejected",
+  "recipes": [
+    {
+      "registryName": "selftest_cond_rejected",
+      "name": "Selftest Condition: an unreadable condition (must not load)",
+      "duration": 20,
+      "conditions": [ { "expression": "1 +" } ],
+      "inputs": [ { "item": "minecraft:cobblestone", "amount": 1 } ],
+      "outputs": [ { "item": "minecraft:stone", "amount": 1 } ]
+    }
+  ]
+}

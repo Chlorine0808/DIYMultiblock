@@ -31,6 +31,7 @@ import chlorine.diymultiblock.api.modular.PortColor;
 import chlorine.diymultiblock.client.util.IconRegistry;
 import chlorine.diymultiblock.common.item.AbstractPortItemBlock;
 import chlorine.diymultiblock.common.item.ItemWrench;
+import chlorine.diymultiblock.common.tier.TierManager;
 import chlorine.diymultiblock.common.tile.StructureTintCache;
 import chlorine.diymultiblock.common.tile.energy.AbstractEnergyIOPortTE;
 import chlorine.diymultiblock.common.tile.fluid.AbstractFluidPortTE;
@@ -344,9 +345,11 @@ public abstract class AbstractPortBlock<T extends AbstractTE> extends AbstractTi
         }
     }
 
+    /** Lists the tiers the config enables; the base textures stop at tier 5. */
     @Override
     public void getSubBlocks(Item itemIn, CreativeTabs tab, List<ItemStack> list) {
-        for (int i = 0; i < tierCount; i++) {
+        int shown = Math.min(TierManager.getEnabledTierCount(), tierCount);
+        for (int i = 0; i < shown; i++) {
             list.add(new ItemStack(itemIn, 1, i));
         }
     }

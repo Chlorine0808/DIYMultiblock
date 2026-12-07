@@ -1,0 +1,19 @@
+[
+  {
+    "name": "selftest_cond_rejected",
+    "displayName": "Selftest Condition Rejected",
+    "recipeGroup": ["SelftestCondRejected"],
+    "conditions": [ { "nonsense": 1 } ],
+    "layers": [
+      { "name": "top",    "rows": ["CCC", "CCC", "CCC"] },
+      { "name": "middle", "rows": ["CIC", "OQE", "CCC"] },
+      { "name": "bottom", "rows": ["CCC", "CCC", "CCC"] }
+    ],
+    "mappings": {
+      "C": "diymultiblock:casing_plain:0",
+      "I": { "blocks": ["diymultiblock:item_input:0"] },
+      "O": { "blocks": ["diymultiblock:item_output:0"] },
+      "E": { "blocks": ["diymultiblock:energy_input:0"] }
+    }
+  }
+]

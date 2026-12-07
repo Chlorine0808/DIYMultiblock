@@ -73,7 +73,7 @@ You can choose what happens when the conditions stop holding while a recipe is r
 
 ## 3. Tips
 
-Errors are logged on `/diymultiblock reload`.
+A condition that cannot be read is counted in the chat on `/diymultiblock reload` and listed, with the structure's name, in `structures/errors.txt` and the editor's error list. Only that condition is dropped: the structure still registers and runs on the conditions that could be read.
 
 **A condition the loader cannot read is dropped, not kept as always-false.** A misspelled condition therefore loosens the gate: the machine runs with fewer conditions than you wrote. Check the log for "Dropping a machine condition". An unknown `conditionPolicy` value falls back to `pause` with a warning.
 

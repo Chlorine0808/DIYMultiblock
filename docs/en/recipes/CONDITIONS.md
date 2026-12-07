@@ -129,7 +129,7 @@ Use `nbt(...)` inside an `expression`.
 
 ## 5. Tips
 
-Errors appear in `logs/latest.log`.
+A recipe with a condition that cannot be read is not loaded. `/diymultiblock reload` counts it in the chat, and `recipes/errors.txt` and the editor's error list name it. The detailed reason is in `logs/latest.log`.
 
 The same checks run every tick while the machine is working.
 The functions that inspect the surroundings (`count_blocks`, `can_see_sky`, `can_see_void`) reuse their

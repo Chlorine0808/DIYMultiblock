@@ -1,0 +1,18 @@
+[
+  {
+    "id": "sLE-condition-errors",
+    "section": "LE",
+    "title": "An unreadable condition reaches errors.txt and load_errors.json, and the structure still forms",
+    "source": "run/future_roadmap.md §0 (condition parse failures were not collected); docs/jp/recipes/CONDITIONS.md §5; docs/jp/machinery/MACHINE_CONDITIONS.md §3; selftest/config/diymultiblock/recipes/selftest_cond_rejected.json; selftest/config/diymultiblock/structures/selftest_cond_rejected.json",
+    "machine": { "structure": "selftest_cond_rejected" },
+    "ticks": 10,
+    "expect": [
+      { "kind": "formed", "value": true },
+      { "kind": "fileContains", "path": "recipes/errors.txt", "text": "selftest_cond_rejected" },
+      { "kind": "fileContains", "path": "recipes/errors.txt", "text": "Could not read the condition" },
+      { "kind": "fileContains", "path": "structures/errors.txt", "text": "Dropping a machine condition" },
+      { "kind": "fileContains", "path": "dump/load_errors.json", "text": "selftest_cond_rejected.json" },
+      { "kind": "fileContains", "path": "dump/load_errors.json", "text": "\"key\": \"conditions\"" }
+    ]
+  }
+]
