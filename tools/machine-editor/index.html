@@ -1969,13 +1969,16 @@ function addNbtOp(nl, kind, id) {
   if (!(nl.ops || []).length && !k.paths.includes(nl.path)) nl.path = k.path;
   (nl.ops = nl.ops || []).push(k.op(id));
 }
+function potionName(id) {
+  const d = S.reg && S.reg.potions.get(id); if (d) return d.name || d.key;
+  const p = POTIONS.find(([n]) => n === id); return p && tx(p[1]);
+}
 // "id=16 → Sharpness" for each element whose id names an enchantment or a potion, by the list it is in.
 function nbtOpNames(nl) {
   const potion = NBT_KIND.potions.paths.includes(nl.path);
   return (nl.ops || []).map(op => {
     const id = Number(op.id ?? op.Id); if (!Number.isInteger(id)) return null;
-    const p = POTIONS.find(([n]) => n === id), e = S.reg && S.reg.enchants.get(id);
-    const name = potion ? p && tx(p[1]) : e && (e.name || e.key);
+    const name = potion ? potionName(id) : (e => e && (e.name || e.key))(S.reg && S.reg.enchants.get(id));
     return name ? `${'id' in op ? 'id' : 'Id'}=${id} → ${name}` : null;
   }).filter(Boolean);
 }
@@ -2441,7 +2444,7 @@ function renderProblems() {
 //          enchants: Map id -> { key, name, mod, maxLevel }, generated: [Date] }
 const CAND_KIND = { fluid: 'fluids', gas: 'gases', aspect: 'aspects' };
 function emptyReg() { return { items: new Map(), blocks: new Map(), fluids: new Map(), gases: new Map(), aspects: new Map(), ores: new Map(), biomes: new Set(), climate: new Map(), dims: new Map(),
-  entities: new Map(), drops: new Map(), enchants: new Map(), generated: [] }; }
+  entities: new Map(), drops: new Map(), enchants: new Map(), potions: new Map(), generated: [] }; }
 function loadDump(name, json) {
   const r = S.reg || (S.reg = emptyReg());
   const rows = (json && json.entries) || [];
@@ -2460,6 +2463,7 @@ function loadDump(name, json) {
     else if (kind === 'dimensions') r.dims.set(e.id, e.name || '');
     else if (kind === 'entities') r.entities.set(e.name, { name: e.displayName || '', mod: e.mod || '', monster: !!e.monster });
     else if (kind === 'drops') r.drops.set(e.name, { drops: e.drops || [], rare: e.rare || [] });
+    else if (kind === 'potions') r.potions.set(e.id, { key: e.name || '', name: e.displayName || '', mod: e.mod || '' });
     else if (kind === 'enchantments') r.enchants.set(e.id, { key: e.name || '', name: e.displayName || '', mod: e.mod || '', maxLevel: e.maxLevel || 1 });
   }
 }
@@ -2740,8 +2744,8 @@ function setIconImage(blob) {
   r.iconUrl = URL.createObjectURL(blob);
 }
 // The atlas cell for an ID: exact, then without :0 or :*, then the item's first variant.
-// Fluids, gases and aspects have bare names, so their icons are keyed "#kind:name" (IconAtlas.kindId in the mod).
-const FLAT_ICON = { fluids: 'fluid', gases: 'gas', aspects: 'aspect' };
+// Fluids, gases, aspects and potion effects have bare names or numbers, so their icons are keyed "#kind:name" (IconAtlas.kindId in the mod).
+const FLAT_ICON = { fluids: 'fluid', gases: 'gas', aspects: 'aspect', potions: 'potion' };
 function iconCell(id, kind) {
   const r = S.reg; if (!r || !r.icons || !id) return null;
   if (FLAT_ICON[kind]) return r.icons.get(`#${FLAT_ICON[kind]}:${id}`) || null;
@@ -3233,7 +3237,9 @@ function refreshLists() {
   S.cands.fluids = r ? sorted(r.fluids) : []; S.cands.gases = r ? sorted(r.gases) : []; S.cands.aspects = r ? sorted(r.aspects) : [];
   S.cands.ores = r ? sorted([...r.ores].map(([k, v]) => [k, t('oreCount', v.length)])) : [];
   S.cands.entities = r ? sorted([...r.entities].map(([k, v]) => [k, [v.name, v.mod].filter(Boolean).join(' · ')])) : [];
-  S.cands.potions = POTIONS.map(([id, n]) => [String(id), tx(n)]);
+  // The dump has every mod's effects too (Thaumcraft's warp and so on); without it, the vanilla ones.
+  S.cands.potions = r && r.potions.size ? [...r.potions].sort((a, b) => a[0] - b[0]).map(([id, v]) => [String(id), [v.name || v.key, v.mod].filter(Boolean).join(' · ')])
+    : POTIONS.map(([id, n]) => [String(id), tx(n)]);
   S.cands.enchants = r ? [...r.enchants].sort((a, b) => a[0] - b[0]).map(([id, v]) => [String(id), `${v.name || v.key} (${t('enchMax', v.maxLevel)})${v.mod ? ' · ' + v.mod : ''}`]) : [];
   S.cands.biomes = r ? [...r.biomes].sort().map(b => { const k = r.climate.get(b); return [b, k ? t('climateOf', k.temp, k.rain) : '']; }) : [];
   S.cands.dims = r ? [...r.dims].sort((a, b) => a[0] - b[0]).map(([id, nm]) => [String(id), nm]) : [];
