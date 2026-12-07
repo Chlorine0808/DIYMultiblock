@@ -16,7 +16,7 @@
 - [構造体 JSON フォーマット](./JSON_FORMAT.md)
 - [レシピ JSON フォーマット](../recipes/JSON_FORMAT.md)
 - [式パーサー 変数・関数リファレンス](../recipes/EXPRESSION_REFERENCE.md)
-- [Modular Machinery ドキュメント](../machinery/INDEX.md)
+- [DIY Multiblock! ドキュメント](../machinery/INDEX.md)
 
 ---
 

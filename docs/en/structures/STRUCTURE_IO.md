@@ -17,7 +17,7 @@ directory name is a config value (`structureIoDirectory` in `modular.cfg`).
 - [Structure JSON Format](./JSON_FORMAT.md)
 - [Recipe JSON Format](../recipes/JSON_FORMAT.md)
 - [Expression Reference](../recipes/EXPRESSION_REFERENCE.md)
-- [Modular Machinery Documentation](../machinery/INDEX.md)
+- [DIY Multiblock! Documentation](../machinery/INDEX.md)
 
 ---
 

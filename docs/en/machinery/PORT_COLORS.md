@@ -5,7 +5,7 @@ One machine can then hold several lines that take material independently.
 
 ## Related Documentation
 
-- [Modular Machinery Documentation](./INDEX.md)
+- [DIY Multiblock! Documentation](./INDEX.md)
 - [Recipe JSON Format](../recipes/JSON_FORMAT.md)
 
 ---

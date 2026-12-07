@@ -5,7 +5,7 @@ This document covers how to write them and what happens when they stop holding m
 
 ## Related Documentation
 
-- [Modular Machinery Documentation](./INDEX.md)
+- [DIY Multiblock! Documentation](./INDEX.md)
 - [Structure JSON Format](../structures/JSON_FORMAT.md)
 - [Expression Reference](../recipes/EXPRESSION_REFERENCE.md)
 

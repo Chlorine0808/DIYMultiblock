@@ -5,7 +5,7 @@
 
 ## 関連ドキュメント
 
-- [Modular Machinery ドキュメント](./INDEX.md)
+- [DIY Multiblock! ドキュメント](./INDEX.md)
 - [レシピの JSON フォーマット](../recipes/JSON_FORMAT.md)
 
 ---

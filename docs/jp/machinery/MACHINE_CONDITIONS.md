@@ -5,7 +5,7 @@
 
 ## 関連ドキュメント
 
-- [Modular Machinery ドキュメント](./INDEX.md)
+- [DIY Multiblock! ドキュメント](./INDEX.md)
 - [構造体の JSON フォーマット](../structures/JSON_FORMAT.md)
 - [式のリファレンス](../recipes/EXPRESSION_REFERENCE.md)
 

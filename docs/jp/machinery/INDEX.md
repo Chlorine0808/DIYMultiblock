@@ -1,6 +1,6 @@
-# Modular Machinery ドキュメント
+# DIY Multiblock! ドキュメント
 
-Modular Machinery モジュールの技術ドキュメントの一覧です。
+DIY Multiblock! の技術ドキュメントの一覧です。
 構造体・レシピ・機械の 3 つに分けて、各ドキュメントの内容と対象者を示します。
 
 ---

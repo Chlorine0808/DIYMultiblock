@@ -1,6 +1,6 @@
-# Modular Machinery Documentation
+# DIY Multiblock! Documentation
 
-Technical documentation for the Modular Machinery module.
+Technical documentation for DIY Multiblock!.
 It is split into structures, recipes and machines, with what each document covers and who it is for.
 
 ---
