@@ -77,6 +77,15 @@ public final class SeedMixer {
      */
     public static final long RANDOM_BLOCK_PICK = 12L;
 
+    /** The stream a structure output with {@code "pick": "random"} chooses its anchors from. */
+    public static final long STRUCTURE_PICK = 13L;
+
+    /** The stream choosing which candidate of an {@code alternatives} pattern an anchor gets. */
+    public static final long PATTERN_ALTERNATIVE = 14L;
+
+    /** The stream ordering a capped mapping's cells, so the cap does not favour the top layer. */
+    public static final long PATTERN_CELL_CAP = 15L;
+
     /** Odd 64-bit constant, so distinct streams land far apart. */
     private static final long STREAM_GAMMA = 0x9E3779B97F4A7C15L;
 
