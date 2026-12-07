@@ -2170,7 +2170,7 @@ function renderRecipe(ed, f, r) {
   if (r.parent && !parents.some(([p]) => p === r.parent)) parents.push([r.parent, t('otherFile', r.parent)]);
   ed.append(h('section', { class: 'card', 'data-sec': 'basics' }, h('h2', null, t('basics')), h('div', { class: 'grid2' },
     h('label', null, t('group')), h('span', { class: 'groupcell' }, groupSelect(f),
-      structuresForGroup(group).length ? h('span', { class: 'mute small' }, '　' + t('runsOnBtn'), ...structuresForGroup(group).map(s => h('button', { class: 'mini gomachine', title: t('goMachineTip'), onclick: () => openObject(s) }, '→ ' + (s.displayName || s.name)))) : null),
+      structuresForGroup(group).length ? h('div', { class: 'mute small', style: 'margin-top:4px' }, t('runsOnBtn') + ' ', ...structuresForGroup(group).map(s => h('button', { class: 'mini gomachine', title: t('goMachineTip'), onclick: () => openObject(s) }, '→ ' + (s.displayName || s.name)))) : null),
     h('label', null, t('displayName')), textField(r, 'name'),
     h('label', null, t('durationLabel')), exprField(r, 'duration', { ph: t('durationPh'), ctx: 'duration' }),
   ), advGroup('rcBasics', t('advanced'), [['registryName', 'registryName'], ['priority', t('priority')], ['parent', t('parent')], ['abstract', t('abstractLabel')]].filter(([k]) => has(r, k)).map(([, l]) => l),
