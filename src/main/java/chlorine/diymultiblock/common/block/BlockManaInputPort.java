@@ -6,9 +6,7 @@ import net.minecraft.block.Block;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.ScaledResolution;
 import net.minecraft.client.renderer.texture.IIconRegister;
-import net.minecraft.creativetab.CreativeTabs;
 import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.world.World;
@@ -17,14 +15,11 @@ import chlorine.diymultiblock.Reference;
 import chlorine.diymultiblock.RegistryNames;
 import chlorine.diymultiblock.client.util.IconRegistry;
 import chlorine.diymultiblock.common.item.AbstractPortItemBlock;
-import chlorine.diymultiblock.common.tier.TierManager;
 import chlorine.diymultiblock.common.tile.mana.AbstractManaPortTE;
 import chlorine.diymultiblock.common.tile.mana.input.TEManaInputPort;
 import chlorine.diymultiblock.config.MachineryConfig;
 import chlorine.diymultiblock.integration.waila.WailaUtils;
 import chlorine.diymultiblock.util.LangHelpers;
-import cpw.mods.fml.relauncher.Side;
-import cpw.mods.fml.relauncher.SideOnly;
 import mcp.mobius.waila.api.IWailaConfigHandler;
 import mcp.mobius.waila.api.IWailaDataAccessor;
 import vazkii.botania.api.mana.IManaBlock;
@@ -54,16 +49,6 @@ public class BlockManaInputPort extends AbstractPortBlock<TEManaInputPort> imple
     public TileEntity createTileEntity(World world, int meta) {
         // Create unified TE with tier set from metadata
         return new TEManaInputPort(meta);
-    }
-
-    @Override
-    @SideOnly(Side.CLIENT)
-    public void getSubBlocks(Item itemIn, CreativeTabs tab, List<ItemStack> list) {
-        // Show all 16 tiers in creative tab (limited by TierManager)
-        int enabledTiers = TierManager.getEnabledTierCount();
-        for (int i = 0; i < enabledTiers && i < TIER_COUNT; i++) {
-            list.add(new ItemStack(itemIn, 1, i));
-        }
     }
 
     @Override

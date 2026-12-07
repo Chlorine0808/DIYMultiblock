@@ -3,29 +3,22 @@ package chlorine.diymultiblock.common.block;
 import java.util.List;
 
 import net.minecraft.block.Block;
-import net.minecraft.creativetab.CreativeTabs;
 import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.world.World;
 
 import chlorine.diymultiblock.RegistryNames;
 import chlorine.diymultiblock.common.item.AbstractPortItemBlock;
-import chlorine.diymultiblock.common.tier.TierManager;
 import chlorine.diymultiblock.common.tile.vis.output.TEVisOutputPort;
 import chlorine.diymultiblock.config.MachineryConfig;
 import chlorine.diymultiblock.util.LangHelpers;
-import cpw.mods.fml.relauncher.Side;
-import cpw.mods.fml.relauncher.SideOnly;
 
 /**
  * Vis Output Port block with unified 16-tier system.
  * Uses a single TE class (TEVisOutputPort) with tier field instead of per-tier TE classes.
  */
 public class BlockVisOutputPort extends AbstractPortBlock<TEVisOutputPort> {
-
-    private static final int TIER_COUNT = 16;
 
     protected BlockVisOutputPort() {
         super(RegistryNames.VIS_OUTPUT.name, TEVisOutputPort.class);
@@ -42,16 +35,6 @@ public class BlockVisOutputPort extends AbstractPortBlock<TEVisOutputPort> {
     public TileEntity createTileEntity(World world, int meta) {
         // Create unified TE with tier set from metadata
         return new TEVisOutputPort(meta);
-    }
-
-    @Override
-    @SideOnly(Side.CLIENT)
-    public void getSubBlocks(Item itemIn, CreativeTabs tab, List<ItemStack> list) {
-        // Show all 16 tiers in creative tab (limited by TierManager)
-        int enabledTiers = TierManager.getEnabledTierCount();
-        for (int i = 0; i < enabledTiers && i < TIER_COUNT; i++) {
-            list.add(new ItemStack(itemIn, 1, i));
-        }
     }
 
     @Override
