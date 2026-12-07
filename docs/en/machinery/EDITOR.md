@@ -41,7 +41,7 @@ The top of the editing pane lists problems found across all files. Click one to 
 - Structures without a controller Q
 - Structures whose recipe groups have no recipes
 - Recipe groups with no structure to run them
-- Structures without a port for an input or output kind their recipes use
+- Structures without a port for an input or output kind their recipes use. Outside blocks mapped to a symbol in `externalPorts` (tanks, mana pools and the like) count as ports. The game finds out what an outside block handles from its tile entity at run time, so the editor guesses: well-known blocks (chests, ThermalExpansion tanks and cells, EnderIO tanks and capacitor banks, the Botania mana pool, the Mekanism gas tank, Thaumcraft jars and others) count for the kinds they handle, another mod's block counts for anything but vis, and other vanilla blocks do not count. A symbol in `inputOnly` or `outputOnly` counts only in that direction
 - Structure IO patterns no recipe uses
 
 Checks for the selected structure or recipe alone are listed below it under "Checks".

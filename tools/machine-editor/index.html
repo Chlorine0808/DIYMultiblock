@@ -2701,10 +2701,33 @@ function mappingIds(m) {
   if (typeof (m.block ?? m.id) === 'string') return [m.block ?? m.id];
   return [...(Array.isArray(m.blocks) ? m.blocks : []).map(one), ...Object.keys(m.tiers || {})].filter(Boolean);
 }
+// What an outside block in a symbol of externalPorts can serve. The game asks the block's tile entity at run time,
+// so this is the editor's guess: known blocks by ID; another mod's block might serve anything but vis
+// (vis has no outside port); other vanilla blocks serve nothing.
+const EXTERNAL_KINDS = {
+  'minecraft:chest': ['item'], 'minecraft:trapped_chest': ['item'], 'minecraft:hopper': ['item'], 'minecraft:dispenser': ['item'], 'minecraft:dropper': ['item'],
+  'minecraft:furnace': ['item'], 'minecraft:lit_furnace': ['item'],
+  'ThermalExpansion:Tank': ['fluid'], 'ThermalExpansion:Cell': ['energy'], 'ThermalExpansion:Strongbox': ['item'], 'ThermalExpansion:Cache': ['item'],
+  'EnderIO:blockTank': ['fluid'], 'EnderIO:blockReservoir': ['fluid'], 'EnderIO:blockCapBank': ['energy'], 'TConstruct:LavaTank': ['fluid'],
+  'Botania:pool': ['mana'], 'Mekanism:GasTank': ['gas'], 'Mekanism:EnergyCube': ['energy'],
+  'Thaumcraft:blockJar': ['essentia'], 'Thaumcraft:blockEssentiaReservoir': ['essentia'], 'Thaumcraft:blockTube': ['essentia'],
+};
+const EXTERNAL_ANY = ['item', 'fluid', 'gas', 'energy', 'mana', 'essentia'];
+function externalKinds(id) {
+  const base = idBase(id);
+  if (base.startsWith('diymultiblock:')) return [];
+  return EXTERNAL_KINDS[base] || (base.startsWith('minecraft:') ? [] : EXTERNAL_ANY);
+}
 function structureHasPort(st, kind, dir) {
-  const ids = Object.values({ ...defaultMappings(), ...(st.mappings || {}) }).flatMap(mappingIds).map(idBase);
+  const maps = { ...defaultMappings(), ...(st.mappings || {}) };
+  const ids = Object.values(maps).flatMap(mappingIds).map(idBase);
   const want = `diymultiblock:${kind}_${dir === 'in' ? 'input' : 'output'}`;
   if (ids.some(x => x === want || x === want + '_me')) return true;
+  // inputOnly / outputOnly fix the direction of an outside port; otherwise the wrench sets it, so either works.
+  // The game reads only the first character of each entry.
+  const syms = k => (st[k] || []).map(s => String(s)[0]);
+  const lock = c => (syms('inputOnly').includes(c) ? 'in' : syms('outputOnly').includes(c) ? 'out' : null);
+  for (const c of syms('externalPorts')) if ((lock(c) || dir) === dir && mappingIds(maps[c]).some(id => externalKinds(id).includes(kind))) return true;
   const reqs = Array.isArray(st.requirements) ? st.requirements.map(r => r.type) : Object.keys(st.requirements || {});
   return reqs.includes(kind + (dir === 'in' ? 'Input' : 'Output'));
 }
