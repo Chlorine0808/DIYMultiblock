@@ -6,7 +6,8 @@ It needs no server; open it in a browser. It is still a prototype.
 ## Opening it
 
 - In Chrome or Edge, press "Open folder" and pick `config/diymultiblock` (or the `config` folder above it). The editor reads and writes it directly.
-- In Firefox, "Open folder" only reads. "Changes as zip" packs the changed files into one zip to unpack over `config/diymultiblock`.
+- In Firefox, "Open folder" only reads. "Changes as zip" packs the changed files into one zip to unpack over `config/diymultiblock`. Firefox cannot remember the folder, so "Open last folder" is not shown. The header shows a "Chrome or Edge recommended" badge.
+- Rereading a folder or a sample while there are unsaved changes asks first.
 - After saving, the game reloads by itself a moment later (auto-reload, on by default; see [Reloading](../structures/JSON_FORMAT.md#automatic-reload)). If you turned it off, run `/dmb reload`.
 - The files and fields that failed to load are written to `dump/load_errors.json` after every reload (see [Registry dump](./REGISTRY_DUMP.md#load-errors)).
 
@@ -21,8 +22,9 @@ It needs no server; open it in a browser. It is still a prototype.
 Every time the game starts it writes its registries to `config/diymultiblock/dump/` (see [Registry dump](./REGISTRY_DUMP.md)).
 When a folder is opened, the editor also reads `dump/` and uses it to:
 
-- suggest IDs in item and block fields, matching both the ID and the display name, and show the display name of the ID typed;
-- suggest names in fluid, gas, aspect, ore dictionary, biome and dimension fields;
+- suggest IDs in item and block fields, matching both the ID and the display name, and show the display name of the ID typed (↑↓ picks a suggestion, Enter puts it in; the list ignores keys while an IME is composing);
+- show the same suggestions in fluid, gas, aspect and ore dictionary fields, and the browser's completion in biome and dimension fields;
+- treat untranslated display names (such as `tile.null.name`) as missing and show a name made from the ID;
 - show what an ore dictionary name holds next to the field;
 - warn about IDs that are not in the registry.
 
@@ -46,19 +48,22 @@ Checks for the selected structure or recipe alone are listed below it under "Che
 ## Remembering the folder and saving
 
 - The browser remembers the folder you opened. Next time a "Reopen" button appears. When you press it, the browser asks again for permission to read and write.
-- Before saving, the editor shows a diff for each file. New files, files that only get reformatted and files with recipes moved from a capture are marked. "Changes as zip" shows the same diff.
+- Before saving, the editor shows a diff for each file. New files, files that only get reformatted and files with recipes moved from a capture are marked. The diff counts only changes in content. A file with the same content is marked "no change" or "same content (only reformatted)". A file laid out differently on disk (indents, line breaks) is marked "also reformatted". "Changes as zip" shows the same diff.
 - ↶ and ↷, or Ctrl+Z and Ctrl+Y outside a text field, undo and redo. Edits made less than 0.6 seconds apart undo as one step. Inside a text field the browser's own undo applies.
 
 ## Load error marks
 
 For 15 seconds after a save, the editor rereads `dump/load_errors.json`. Errors written by the game's auto-reload appear in the overall check list as "Load error".
 If the structure or recipe you have open has an error, its card gets a red outline. When the error names a row, as in `inputs[2]`, the outline goes on that row.
+The list on the left puts a red ! before each item with an error. Messages use a monospace font, so the `^` under a bad expression lines up.
+The game reports only the first error of an object and skips the whole object. So for an object with a load error, the editor hides its own red checks (warnings and notes still show).
 
 ## Fields the form can write
 
 - Conditions (`conditions`) can nest and, or, not, xor, nand and nor.
 - An output's `nbtList` is written as the list's path and one operation per line.
-- A structure's `tierStructures` (tier from add-on structures) is written as name, tier, component, counting mode and offsets.
+- A structure's `tierStructures` (tier from add-on structures) is written as name, tier, component, counting mode and offsets. A side structure that `tierStructures` names needs no Q and gets no recipe checks.
+- A mapping is written as one block, candidates, tiers or JSON. Every form the game reads (a string, `{ "block" }` or `{ "id" }`, an array, `{ "blocks" }`, `{ "component", "tiers" }`) opens in the form. Switching forms keeps the IDs, the tier numbers and `index`.
 - Structure IO (patterns) open from "Structure IO" in the list on the left. Draw the shape in layers or make it a sphere. Write random mappings as weights.
 
 ## Trying an expression
@@ -69,7 +74,9 @@ For an assignment, it shows the variable's value after the assignment.
 
 ## Item list and shape editing
 
-- The "Items" tab on the right searches the registry's items and blocks by ID and display name. Drag one into a field or the palette. Click one to put it in the last ID field you selected.
+- The "Items" tab on the right searches the registry's items, blocks, fluids, gases, aspects, ore dictionary names, entities and enchantments by ID and display name. Drag one into a field or the palette. Click one to put it in the last field you selected.
+- The kind follows the last field you selected (blocks for a mapping, fluids for a fluid field). Hovering an ore dictionary name shows what it holds; hovering an entity shows its drops (`drops.json`).
+- Clicking a mapping symbol's box picks that symbol's colour. Colours are kept per structure in the browser, never in the JSON. Right click resets one.
 - Dragging a block onto the palette adds a symbol for it. The swatches show display names.
 - In the shape table, left click paints and right click picks a colour. Hold Shift and drag to fill a rectangle.
 - You can copy and paste a layer and flip it across or back to front. With "all layers" ticked, a flip applies to every layer.
@@ -78,7 +85,7 @@ For an assignment, it shows the variable's value after the assignment.
 
 ## Search across files
 
-The "Find" tab on the right (Ctrl+F) searches every field of every file. You can search for an ID, a variable name or part of an expression. Keys such as the variable names in `variables` are searched too.
+The "Find" tab on the right (Ctrl+Shift+F) searches every field of every file. You can search for an ID, a variable name or part of an expression. Keys such as the variable names in `variables` are searched too.
 With "Whole field" ticked, only fields whose whole content matches are listed. Clicking a result opens that structure or recipe and moves to the field.
 
 ## Biome scatter
@@ -110,16 +117,16 @@ The copy is renamed to `My<Name>`, and each `registryName` to `my_<original name
 |---|---|
 | Ctrl+S | Save every change (after the diff) |
 | Ctrl+Z / Ctrl+Y | Undo and redo (outside text fields) |
-| Ctrl+F | Search across files |
+| Ctrl+Shift+F | Search across files (Ctrl+F stays the browser's find) |
 | Delete / Backspace | Delete the selected structure, structure IO or recipe (outside text fields) |
 | Alt+↑ / Alt+↓ | Layer above or below |
-| 1–9 | Pick a palette colour (outside text fields) |
+| 1–9 | Pick the mapping symbol to paint, in palette order (outside text fields) |
 
 ## Icons
 
 Running `/dmb dump icons` in the game writes `icons.png` and `icons.json` with the items' icons to `dump/` ([Registry dump](./REGISTRY_DUMP.md)).
 The editor reads both when it opens the folder and shows icons in the item list, the palette swatches, next to ID fields and in the materials table.
-Icons are never written automatically, so run it again after changing mods. Items without an icon show their name only. The browser's own completion list cannot show icons.
+Icons are never written automatically, so run it again after changing mods. Items without an icon show their name only. Suggestions in ID fields show icons too.
 
 ## Deleting
 
