@@ -134,6 +134,7 @@ Icons are never written automatically, so run it again after changing mods. Item
 - Press Delete or Backspace outside a text field to delete the structure, structure IO or recipe selected in the list on the left. Ctrl+Z brings it back.
 - To delete a whole file, use the × that appears when you hover over its name in the list. The file is removed from disk when you save, and until then Ctrl+Z brings it back. The diff before saving lists it as "deleted".
 - A zip cannot delete files. Delete the files listed in the `DELETE_THESE_FILES.txt` inside the zip by hand.
+- A file with unsaved changes shows ↺ next to its name. Pressing it throws away that file's changes and goes back to the file on disk. A new file that was never saved is taken out. Ctrl+Z brings either back.
 
 ## Getting started and advanced settings
 

@@ -756,6 +756,11 @@ const MSG = {
   deletedObj: ['「{0}」を消した（Ctrl+Z で戻せる）', 'Deleted "{0}" (Ctrl+Z brings it back)'],
   delFileTip: ['このファイルを消す（保存したときにディスクから消える．Ctrl+Z で戻せる）', 'Delete this file (removed from disk when you save; Ctrl+Z brings it back)'],
   deletedFile: ['{0} を消した．保存するとディスクからも消える（Ctrl+Z で戻せる）', 'Deleted {0}. Saving removes it from disk (Ctrl+Z brings it back)'],
+  discardTip: ['このファイルの保存していない変更を捨てる（Ctrl+Z で戻せる）', "Throw away this file's unsaved changes (Ctrl+Z brings them back)"],
+  discardNewTip: ['保存していない新しいファイルを取り除く（Ctrl+Z で戻せる）', 'Take out this new, never saved file (Ctrl+Z brings it back)'],
+  discardAsk1: ['{0} の保存していない変更を捨てて，ディスクの中身に戻す？', 'Throw away the unsaved changes to {0} and go back to the file on disk?'],
+  discardNewAsk: ['保存していない新しいファイル {0} を取り除く？', 'Take out the new, never saved file {0}?'],
+  discarded: ['{0} を元に戻した（Ctrl+Z で変更に戻せる）', 'Put {0} back (Ctrl+Z brings the changes back)'],
   diffDeleted: ['削除', 'deleted'], deletedN: ['{0} 個のファイルを消した', 'Deleted {0} files'],
   zipDeleteNote: ['zip ではファイルを消せない．次のファイルを手で消す:', 'A zip cannot delete files. Delete these by hand:'],
   advanced: ['高度な設定', 'Advanced settings'], advSet: ['（設定あり: {0}）', '(set: {0})'], advMachine: ['高度な設定（増設・変数・赤石・機械の条件）', 'Advanced settings (add-ons, variables, redstone, machine conditions)'],
@@ -1207,6 +1212,7 @@ function shade(col, k) {
 function fileRow(f, fi) {
   return h('div', { class: 'file' }, f.dirty ? h('span', { class: 'dirty' }, '●') : null, h('span', { class: 'fname' }, f.path),
     f.captured ? h('span', { class: 'badge cap', title: t('capturedTip') }, 'capture') : null,
+    f.dirty ? h('button', { class: 'mini fdiscard', title: t(f.orig == null ? 'discardNewTip' : 'discardTip'), onclick: e => { e.stopPropagation(); discardFile(fi); } }, '↺') : null,
     h('button', { class: 'mini del fdel', title: t('delFileTip'), onclick: e => { e.stopPropagation(); deleteFile(fi); } }, '×'));
 }
 function renderTree() {
@@ -2073,6 +2079,19 @@ function deleteFile(fi) {
   if (S.sel) S.sel = S.sel.fi === fi ? null : S.sel.fi > fi ? { ...S.sel, fi: S.sel.fi - 1 } : S.sel;
   S.patterns = new Set(S.files.filter(x => x.kind === 'pattern').flatMap(x => x.data.map(p => p.name)));
   refreshLists(); renderAll(); toast(t('deletedFile', f.path));
+}
+// Puts a file back as it is on disk, or takes out a new file that was never saved; undo brings the changes back.
+function discardFile(fi) {
+  const f = S.files[fi];
+  if (!confirm(t(f.orig == null ? 'discardNewAsk' : 'discardAsk1', f.path))) return;
+  if (f.orig == null) S.files.splice(fi, 1);
+  else addFile(f.path, JSON.parse(f.orig), f.handle, f.raw);
+  if (S.sel && S.sel.fi === fi) {
+    const nf = f.orig == null ? null : S.files[fi], n = nf ? (nf.kind === 'recipe' ? nf.data.recipes : nf.data).length : 0;
+    S.sel = n ? { fi, i: Math.min(S.sel.i, n - 1) } : null;
+  } else if (S.sel && f.orig == null && S.sel.fi > fi) S.sel = { ...S.sel, fi: S.sel.fi - 1 };
+  S.patterns = new Set(S.files.filter(x => x.kind === 'pattern').flatMap(x => x.data.map(p => p.name)));
+  refreshLists(); renderAll(); toast(t('discarded', f.path));
 }
 // Files removed in the editor that still exist on disk.
 // True when nothing unsaved would be lost by reading files again, or when the user agrees to lose it.
