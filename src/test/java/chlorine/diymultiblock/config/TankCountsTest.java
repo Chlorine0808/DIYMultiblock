@@ -1,6 +1,7 @@
 package chlorine.diymultiblock.config;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import org.junit.jupiter.api.Test;
 
@@ -35,5 +36,23 @@ class TankCountsTest {
         assertArrayEquals(TankCounts.DEFAULT, TankCounts.parse(""));
         assertArrayEquals(TankCounts.DEFAULT, TankCounts.parse("x,0"));
         assertArrayEquals(TankCounts.DEFAULT, TankCounts.parse(null));
+    }
+
+    @Test
+    void eachCountIsCraftedFromTheNextSmallerOneAndTheMissingSinglePorts() {
+        int[][] steps = TankCounts.upgrades(new int[] { 1, 2, 4, 6, 8, 16 });
+
+        assertArrayEquals(new int[] { 1, 0, 1 }, steps[0]);
+        assertArrayEquals(new int[] { 2, 1, 1 }, steps[1]);
+        assertArrayEquals(new int[] { 4, 2, 2 }, steps[2]);
+        assertArrayEquals(new int[] { 16, 8, 8 }, steps[5]);
+    }
+
+    @Test
+    void aStepNeedingMoreThanNineItemsHasNoRecipe() {
+        int[][] steps = TankCounts.upgrades(new int[] { 16, 2 });
+
+        assertEquals(1, steps.length);
+        assertArrayEquals(new int[] { 2, 0, 2 }, steps[0]);
     }
 }

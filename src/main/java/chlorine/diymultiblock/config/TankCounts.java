@@ -1,6 +1,9 @@
 package chlorine.diymultiblock.config;
 
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.Set;
 
 /** Reads the config's list of multi port tank counts; each count is one block. */
@@ -29,5 +32,23 @@ public final class TankCounts {
         return counts.stream()
             .mapToInt(Integer::intValue)
             .toArray();
+    }
+
+    /**
+     * The crafting steps: {@code {tanks, previous, singles}} makes a port of {@code tanks} from the port of the next
+     * smaller count ({@code previous}, 0 for none) and {@code singles} single ports. Steps over nine items are left
+     * out.
+     */
+    public static int[][] upgrades(int[] counts) {
+        int[] sorted = counts.clone();
+        Arrays.sort(sorted);
+        List<int[]> steps = new ArrayList<>();
+        int previous = 0;
+        for (int tanks : sorted) {
+            int singles = tanks - previous;
+            if (singles + (previous > 0 ? 1 : 0) <= 9) steps.add(new int[] { tanks, previous, singles });
+            previous = tanks;
+        }
+        return steps.toArray(new int[0][]);
     }
 }
