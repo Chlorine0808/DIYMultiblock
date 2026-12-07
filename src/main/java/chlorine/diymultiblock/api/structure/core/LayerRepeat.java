@@ -8,8 +8,11 @@ import com.google.gson.JsonObject;
  */
 public final class LayerRepeat {
 
-    /** The most times one layer may repeat; bounds the checks an unformed machine runs. */
-    public static final int MAX_LIMIT = 64;
+    /**
+     * The most times one layer may repeat. Each count is a piece of its own and an unformed machine
+     * checks them all, so a typo such as 100000 must not load.
+     */
+    public static final int MAX_LIMIT = 256;
 
     private final int min;
     private final int max;

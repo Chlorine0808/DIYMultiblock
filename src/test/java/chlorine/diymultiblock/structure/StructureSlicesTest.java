@@ -94,9 +94,26 @@ public class StructureSlicesTest {
     }
 
     @Test
-    @DisplayName("どの回数も合わなければ 0")
+    @DisplayName("どの回数も合わなければ -1")
     public void testどれも合わない() {
-        assertEquals(0, StructureSlices.firstMatch(new LayerRepeat(2, 4), n -> false));
+        assertEquals(-1, StructureSlices.firstMatch(new LayerRepeat(2, 4), n -> false));
+    }
+
+    @Test
+    @DisplayName("0 回で合えば 0 を返し，合わないときの -1 と区別できる")
+    public void test0回で合う() {
+        assertEquals(0, StructureSlices.firstMatch(new LayerRepeat(0, 2), n -> n == 0));
+    }
+
+    @Test
+    @DisplayName("0 回の形は繰り返し層を抜き，コントローラは残る")
+    public void test0回の展開() {
+        String[][] shape = StructureSlices.expand(TOWER, 0);
+
+        assertEquals(2, shape.length);
+        assertArrayEquals(new String[] { "PQ", "PP" }, shape[0]);
+        assertArrayEquals(new String[] { "CC", "CC" }, shape[1]);
+        StructureShape.findControllerOffset(StructureShape.process(shape, null));
     }
 
     @Test
@@ -173,8 +190,11 @@ public class StructureSlicesTest {
     @Test
     @DisplayName("範囲の外の min と max を断る")
     public void test範囲() {
-        assertEquals(1, problemsFor(new LayerRepeat(0, 2)).size(), "min 0");
+        assertTrue(problemsFor(new LayerRepeat(0, 2)).isEmpty(), "min 0");
+        assertEquals(1, problemsFor(new LayerRepeat(-1, 2)).size(), "min < 0");
         assertEquals(1, problemsFor(new LayerRepeat(3, 2)).size(), "max < min");
+        assertEquals(1, problemsFor(new LayerRepeat(0, 0)).size(), "max 0");
+        assertTrue(problemsFor(new LayerRepeat(1, 65)).isEmpty(), "max 65");
         assertEquals(1, problemsFor(new LayerRepeat(1, LayerRepeat.MAX_LIMIT + 1)).size(), "max > 上限");
         assertTrue(problemsFor(new LayerRepeat(1, LayerRepeat.MAX_LIMIT)).isEmpty(), "上限ちょうど");
     }

@@ -89,14 +89,14 @@ public final class StructureSlices {
     }
 
     /**
-     * Tries the counts largest first and returns the first that {@code check} accepts, or 0 when
-     * none does. Smaller counts are not tried once one matches.
+     * Tries the counts largest first and returns the first that {@code check} accepts, or -1 when
+     * none does (0 is a count: the layer left out). Smaller counts are not tried once one matches.
      */
     public static int firstMatch(LayerRepeat repeat, IntPredicate check) {
         for (int count : countsToTry(repeat)) {
             if (check.test(count)) return count;
         }
-        return 0;
+        return -1;
     }
 
     /**
@@ -131,11 +131,13 @@ public final class StructureSlices {
                 continue;
             }
             seen = i;
-            if (r.getMin() < 1) {
-                problems.add(new Problem(key, "Layer " + i + " repeat min must be at least 1, not " + r.getMin()));
+            if (r.getMin() < 0) {
+                problems.add(new Problem(key, "Layer " + i + " repeat min must be at least 0, not " + r.getMin()));
             } else if (r.getMax() < r.getMin()) {
                 problems
                     .add(new Problem(key, "Layer " + i + " repeat max " + r.getMax() + " is below min " + r.getMin()));
+            } else if (r.getMax() < 1) {
+                problems.add(new Problem(key, "Layer " + i + " repeat max must be at least 1, not " + r.getMax()));
             } else if (r.getMax() > LayerRepeat.MAX_LIMIT) {
                 problems.add(
                     new Problem(

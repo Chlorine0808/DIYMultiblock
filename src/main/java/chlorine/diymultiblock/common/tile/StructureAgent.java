@@ -280,8 +280,8 @@ public class StructureAgent {
                 int[] offset = CustomStructureRegistry.getControllerOffset(countPiece);
                 return checkPiece(def, countPiece, offset[0], offset[1], offset[2]);
             });
-            valid = formed > 0;
-            sliceCount = formed;
+            valid = formed >= 0;
+            sliceCount = Math.max(formed, 0);
         }
 
         if (valid) {
