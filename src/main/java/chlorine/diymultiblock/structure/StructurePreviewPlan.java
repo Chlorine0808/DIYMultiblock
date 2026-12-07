@@ -163,6 +163,16 @@ public final class StructurePreviewPlan {
         return out;
     }
 
+    /** {@code lines} plus the {@link #lines} of the loaded structure. */
+    public static String[] withLines(String[] lines, String structure) {
+        IStructureEntry entry = StructureManager.getInstance()
+            .getCustomStructure(structure);
+        if (entry == null) return lines;
+        List<String> out = new ArrayList<>(java.util.Arrays.asList(lines));
+        out.addAll(lines(entry));
+        return out.toArray(new String[0]);
+    }
+
     /**
      * Whether the structure gets its own NEI page. A side structure without a controller only
      * stands beside its machine, so it shows on the machine's page instead.

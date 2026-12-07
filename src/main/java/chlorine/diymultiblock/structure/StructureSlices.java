@@ -4,7 +4,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.IntPredicate;
 
-import chlorine.diymultiblock.api.structure.core.IStructureEntry;
 import chlorine.diymultiblock.api.structure.core.IStructureLayer;
 import chlorine.diymultiblock.api.structure.core.LayerRepeat;
 import chlorine.diymultiblock.api.structure.core.StructureSymbols;
@@ -68,17 +67,6 @@ public final class StructureSlices {
             + "-"
             + layer.getRepeat()
                 .getMax();
-    }
-
-    /** {@code lines} plus the {@link #describe} line of the loaded structure, when it repeats. */
-    public static String[] withRepeatLine(String[] lines, String structure) {
-        IStructureEntry entry = StructureManager.getInstance()
-            .getCustomStructure(structure);
-        String line = entry != null ? describe(entry.getLayers()) : null;
-        if (line == null) return lines;
-        String[] out = java.util.Arrays.copyOf(lines, lines.length + 1);
-        out[lines.length] = line;
-        return out;
     }
 
     /** Counts to check, largest first. */
