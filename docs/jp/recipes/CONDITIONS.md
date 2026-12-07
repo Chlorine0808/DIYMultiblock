@@ -121,7 +121,7 @@ NBT を条件にするには、`expression` の中で `nbt(...)` を使います
 
 ## 5. Tips
 
-エラーは `logs/latest.log` に出ます。
+読めない条件があると、そのレシピは読み込まれません。`/diymultiblock reload` のチャットに件数が出て、`recipes/errors.txt` とエディタのエラー一覧に載ります。詳しい理由は `logs/latest.log` に出ます。
 
 条件の判定は稼働中も毎 tick 行われます。
 ただし、周囲を調べる関数（`count_blocks`、`can_see_sky`、`can_see_void`）は結果を最大 20 tick 使い回すので、重い走査は 20 tick に 1 回で済みます。
