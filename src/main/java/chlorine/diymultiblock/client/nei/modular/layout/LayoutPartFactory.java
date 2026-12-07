@@ -22,6 +22,8 @@ import chlorine.diymultiblock.api.recipe.io.ItemInput;
 import chlorine.diymultiblock.api.recipe.io.ItemOutput;
 import chlorine.diymultiblock.api.recipe.io.ManaInput;
 import chlorine.diymultiblock.api.recipe.io.ManaOutput;
+import chlorine.diymultiblock.api.recipe.io.RedstoneInput;
+import chlorine.diymultiblock.api.recipe.io.RedstoneOutput;
 import chlorine.diymultiblock.api.recipe.io.StructureInput;
 import chlorine.diymultiblock.api.recipe.io.StructureOutput;
 import chlorine.diymultiblock.api.recipe.io.VisInput;
@@ -60,6 +62,8 @@ public class LayoutPartFactory {
         // --- Structure patterns ---
         register(StructureInput.class, LayoutPartStructure::of);
         register(StructureOutput.class, LayoutPartStructure::of);
+        register(RedstoneInput.class, LayoutPartRedstone::of);
+        register(RedstoneOutput.class, LayoutPartRedstone::of);
 
         // --- Fluids ---
         register(FluidInput.class, in -> {
