@@ -102,15 +102,20 @@ public class BiomeCondition implements ICondition {
 
     @Override
     public String getDescription() {
-        StringBuilder sb = new StringBuilder();
-        sb.append(StatCollector.translateToLocal("diymultiblock.condition.biome.base"));
-        if (!allowedBiomes.isEmpty()) sb.append(" Biomes:")
-            .append(allowedBiomes);
-        if (!allowedTags.isEmpty()) sb.append(" Tags:")
-            .append(allowedTags);
-        if (minTemp != null || maxTemp != null) sb.append(String.format(" Temp[%s, %s]", minTemp, maxTemp));
-        if (minHumid != null || maxHumid != null) sb.append(String.format(" Humid[%s, %s]", minHumid, maxHumid));
+        StringBuilder sb = new StringBuilder(StatCollector.translateToLocal("diymultiblock.condition.biome.base"));
+        for (String biome : allowedBiomes) sb.append(' ')
+            .append(biome);
+        for (String tag : allowedTags) sb.append(' ')
+            .append(tag);
+        if (minTemp != null || maxTemp != null) sb.append(" temp")
+            .append(range(minTemp, maxTemp));
+        if (minHumid != null || maxHumid != null) sb.append(" humid")
+            .append(range(minHumid, maxHumid));
         return sb.toString();
+    }
+
+    private static String range(Double min, Double max) {
+        return "[" + (min == null ? "" : min) + ", " + (max == null ? "" : max) + "]";
     }
 
     @Override
