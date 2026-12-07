@@ -1,6 +1,7 @@
 package chlorine.diymultiblock.structure;
 
 import java.io.File;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -134,6 +135,7 @@ public class StructureManager {
      *
      * @param entry           The structure entry to validate and register
      * @param defaultMappings External default mappings for validation
+     * @param sideStructures  Names listed in some tierStructures; these need no controller
      * @param source          Source identifier for error reporting (e.g., "ore_miner.json",
      *                        "custom:myStructure")
      * @param isCustom        Whether this is a custom structure (will be added to customStructures map)
@@ -141,10 +143,11 @@ public class StructureManager {
      * @return true if validation succeeded and structure was registered, false otherwise
      */
     private boolean validateAndRegister(IStructureEntry entry, Map<Character, ISymbolMapping> defaultMappings,
-        String source, boolean isCustom, String relativeFile) {
+        Set<String> sideStructures, String source, boolean isCustom, String relativeFile) {
         // Validate structure
         StructureValidationVisitor validator = new StructureValidationVisitor();
         validator.setExternalMappings(defaultMappings);
+        validator.setSideStructures(sideStructures);
         entry.accept(validator);
 
         if (validator.hasErrors()) {
@@ -227,9 +230,8 @@ public class StructureManager {
         File[] files = customDir.listFiles();
         if (files == null) return;
 
-        int successCount = 0;
-        int errorCount = 0;
-
+        // Read every file before validating any entry: a side structure may be named in another file.
+        Map<File, StructureJsonReader.FileData> read = new LinkedHashMap<>();
         for (File jsonFile : files) {
             if (!jsonFile.isFile() || !jsonFile.getName()
                 .endsWith(".json")) continue;
@@ -241,23 +243,35 @@ public class StructureManager {
                 if (fileData.dirty) {
                     saveMigratedFile(jsonFile, fileData);
                 }
-
-                for (IStructureEntry entry : fileData.structures.values()) {
-                    if (validateAndRegister(
-                        entry,
-                        fileData.defaultMappings,
-                        "custom:" + entry.getName(),
-                        true,
-                        STRUCTURES_DIR_NAME + "/" + jsonFile.getName())) {
-                        successCount++;
-                    } else {
-                        errorCount++;
-                    }
-                }
+                read.put(jsonFile, fileData);
             } catch (Exception e) {
                 errorCollector.collect(
                     StructureException.loadFailed("custom:" + jsonFile.getName(), e)
                         .at(STRUCTURES_DIR_NAME + "/" + jsonFile.getName(), null, null));
+            }
+        }
+
+        List<IStructureEntry> all = new ArrayList<>();
+        for (StructureJsonReader.FileData fileData : read.values()) all.addAll(fileData.structures.values());
+        Set<String> sideStructures = StructureValidationVisitor.sideStructureNames(all);
+
+        int successCount = 0;
+        int errorCount = 0;
+        for (Map.Entry<File, StructureJsonReader.FileData> e : read.entrySet()) {
+            for (IStructureEntry entry : e.getValue().structures.values()) {
+                if (validateAndRegister(
+                    entry,
+                    e.getValue().defaultMappings,
+                    sideStructures,
+                    "custom:" + entry.getName(),
+                    true,
+                    STRUCTURES_DIR_NAME + "/"
+                        + e.getKey()
+                            .getName())) {
+                    successCount++;
+                } else {
+                    errorCount++;
+                }
             }
         }
 

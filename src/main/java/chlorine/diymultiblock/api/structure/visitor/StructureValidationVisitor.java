@@ -1,8 +1,12 @@
 package chlorine.diymultiblock.api.structure.visitor;
 
 import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import net.minecraft.block.Block;
 import net.minecraft.world.World;
@@ -13,6 +17,7 @@ import chlorine.diymultiblock.api.structure.core.BlockMapping;
 import chlorine.diymultiblock.api.structure.core.IStructureEntry;
 import chlorine.diymultiblock.api.structure.core.IStructureLayer;
 import chlorine.diymultiblock.api.structure.core.ISymbolMapping;
+import chlorine.diymultiblock.api.structure.core.TierStructureRef;
 import chlorine.diymultiblock.api.structure.io.IStructureRequirement;
 import cpw.mods.fml.common.registry.GameRegistry;
 
@@ -26,9 +31,26 @@ public class StructureValidationVisitor implements IStructureVisitor {
     private final List<String> errorKeys = new ArrayList<>();
     private IStructureEntry currentEntry;
     private Map<Character, ?> externalMappings;
+    private Set<String> sideStructures = Collections.emptySet();
 
     public void setExternalMappings(Map<Character, ?> mappings) {
         this.externalMappings = mappings;
+    }
+
+    /** Names of structures matched around another machine's controller; they need no Q of their own. */
+    public void setSideStructures(Set<String> names) {
+        this.sideStructures = names != null ? names : Collections.emptySet();
+    }
+
+    /** Every name some entry lists in its tierStructures. */
+    public static Set<String> sideStructureNames(Collection<IStructureEntry> entries) {
+        Set<String> names = new HashSet<>();
+        for (IStructureEntry entry : entries) {
+            List<TierStructureRef> refs = entry.getTierStructures();
+            if (refs == null) continue;
+            for (TierStructureRef ref : refs) names.add(ref.getStructureName());
+        }
+        return names;
     }
 
     public List<String> getErrors() {
@@ -138,7 +160,7 @@ public class StructureValidationVisitor implements IStructureVisitor {
             }
         }
 
-        if (qCount == 0) {
+        if (qCount == 0 && !sideStructures.contains(entry.getName())) {
             addError("layers", "No controller 'Q' found");
         } else if (qCount > 1) {
             addError("layers", "Multiple controllers 'Q' found (" + qCount + "), must be exactly 1");
