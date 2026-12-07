@@ -341,7 +341,7 @@ public class StructureInput extends AbstractRecipeInput implements IModularRecip
         throw new IllegalArgumentException(
             "a structure input names the pattern \"" + pattern.getName()
                 + "\", which places a different arrangement every time it is written, so there is "
-                + "nothing for the input to match against. Patterns using 'chance' are output-only.");
+                + "nothing for the input to match against. Patterns using 'chance', 'weights', 'max' or 'alternatives' are output-only.");
     }
 
     @Override
