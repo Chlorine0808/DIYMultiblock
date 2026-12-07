@@ -28,33 +28,37 @@ the **out slot** below.
 - The ME fluid output port has no container slots; its fluid goes to the ME network.
 - A gas port saved before the out slot existed keeps its single item in the in slot.
 
-## 2. Multi fluid ports
+## 2. Multi fluid and gas ports
 
-A multi fluid port holds several fluids in one block, one fluid to a tank. They are blocks of their
-own; the single fluid ports still hold one fluid.
+A multi fluid port holds several fluids in one block, one fluid to a tank; a multi gas port does the
+same for gases. They are blocks of their own; the single ports still hold one fluid or one gas.
 
 | Block | Tanks |
 |---|---|
 | `diymultiblock:fluid_input_x<N>` / `diymultiblock:fluid_output_x<N>` | N, one block for each count in the config |
+| `diymultiblock:gas_input_x<N>` / `diymultiblock:gas_output_x<N>` | The same; only with Mekanism |
 
 - The metadata is the tier, as for the other ports. Each tank holds what the single port of the same
   tier holds; a tier 3 port with 4 tanks holds 4 × 16,000 mB.
 - A structure maps them like any port, for example `"F": { "blocks": ["diymultiblock:fluid_input_x4:*"] }`.
-  They count as fluid ports for `fluidInput` and `fluidOutput` requirements.
-- Fluid coming in first tops up the tanks that already hold it, then takes an empty tank. One fluid
-  may fill several tanks; two fluids never share a tank.
-- A recipe draws a fluid from every tank that holds it, and puts each fluid output into tanks the
-  same way.
-- In an output port's GUI, click a tank with an empty hand to pick the tank its containers fill from.
+  They count as fluid or gas ports for the `fluidInput`, `fluidOutput`, `gasInput` and `gasOutput`
+  requirements.
+- Fluid or gas coming in first tops up the tanks that already hold it, then takes an empty tank. One
+  kind may fill several tanks; two kinds never share a tank.
+- A recipe draws a fluid or gas from every tank that holds it, and puts each output into tanks the
+  same way. A gas input without a `gas` name takes whatever the first tank holding anything holds.
+- In an output port's GUI, click a tank (with an empty hand, for a fluid tank) to pick the tank its
+  containers fill from.
   The picked tank is framed in gold. With no tank picked, or the picked tank empty, containers fill
-  from the first tank that holds anything. Pipes drain the first tank holding anything.
-- Crafting: a port of N tanks is the port of the next smaller count and the single ports that make
-  up the difference, all of one tier, shapeless (with the default counts, 4 tanks = the 2-tank port +
+  from the first tank that holds anything. Mekanism tubes draw from the picked tank in the same way;
+  fluid pipes drain the first tank holding anything. Gas tanks show as bars; hover one for its gas and amount.
+- Crafting: a port of N tanks is the port of the next smaller count and the single ports (fluid or
+  gas) that make up the difference, all of one tier, shapeless (with the default counts, 4 tanks = the 2-tank port +
   2 single ports). A step that would take more than nine items has no recipe.
 
 ### Config
 
 `multiPortTankCounts` in `config/diymultiblock/modular.cfg` lists the tank counts, one input and one
-output block each. The default is `1,2,4,6,8,16`; counts outside 1 to 16 are dropped and at most 8 are
+output block each for fluid and for gas. The default is `1,2,4,6,8,16`; counts outside 1 to 16 are dropped and at most 8 are
 kept. The game must restart for a change. **A count taken out of the list removes its blocks from
 worlds**, along with what they hold.
