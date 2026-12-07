@@ -306,7 +306,7 @@ command.diymultiblock.list_header=[DIY Multiblock!] Custom structures (%s):
 
 # --- Machine GUI status and controls ---
 gui.status.idle=Idle
-gui.status.processing=Processing: %d%%
+gui.status.processing=Processing: %d%% (%s s)
 gui.status.output_full=Output Full: %s
 gui.status.insert_blueprint=Insert Blueprint
 gui.status.block_mismatch=Block mismatch or incomplete structure

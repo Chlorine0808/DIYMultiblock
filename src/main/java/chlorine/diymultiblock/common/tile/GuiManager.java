@@ -16,6 +16,7 @@ import com.cleanroommc.modularui.screen.viewport.GuiContext;
 import com.cleanroommc.modularui.screen.viewport.ModularGuiContext;
 import com.cleanroommc.modularui.theme.WidgetTheme;
 import com.cleanroommc.modularui.value.sync.BooleanSyncValue;
+import com.cleanroommc.modularui.value.sync.DoubleSyncValue;
 import com.cleanroommc.modularui.value.sync.EnumSyncValue;
 import com.cleanroommc.modularui.value.sync.IntSyncValue;
 import com.cleanroommc.modularui.value.sync.PanelSyncManager;
@@ -36,6 +37,7 @@ import chlorine.diymultiblock.client.gui.widget.RedstoneModeWidget;
 import chlorine.diymultiblock.client.gui.widget.TileWidget;
 import chlorine.diymultiblock.common.item.ItemMachineBlueprint;
 import chlorine.diymultiblock.common.recipe.ProcessAgent;
+import chlorine.diymultiblock.common.recipe.ProgressTime;
 import chlorine.diymultiblock.common.recipe.RecipeLoader;
 import chlorine.diymultiblock.util.LangHelpers;
 
@@ -45,6 +47,9 @@ import chlorine.diymultiblock.util.LangHelpers;
 public class GuiManager {
 
     private final TEMachineController controller;
+
+    /** The server's speed multiplier, synced for the seconds in the progress text. */
+    private double syncedSpeed = 1.0;
 
     public GuiManager(TEMachineController controller) {
         this.controller = controller;
@@ -109,6 +114,9 @@ public class GuiManager {
 
         syncManager.syncValue("processProgress", progressSyncer);
         syncManager.syncValue("processMaxProgress", maxProgressSyncer);
+        syncManager.syncValue(
+            "processSpeed",
+            new DoubleSyncValue(controller::getSpeedMultiplier, value -> syncedSpeed = value));
 
         EnumSyncValue<ErrorReason, ?> errorReasonSyncer = new EnumSyncValue<>(
             ErrorReason.class,
@@ -254,7 +262,8 @@ public class GuiManager {
         int percent = (int) (agent.getProgressPercent() * 100);
         if (agent.getMaxProgress() <= 0) percent = 0;
 
-        return LangHelpers.localize("gui.status.processing", percent);
+        String time = ProgressTime.text(agent.getProgress(), agent.getMaxProgress(), syncedSpeed);
+        return LangHelpers.localize("gui.status.processing", percent, time);
     }
 
     /**

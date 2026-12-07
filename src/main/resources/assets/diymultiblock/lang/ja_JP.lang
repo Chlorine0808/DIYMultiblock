@@ -304,7 +304,7 @@ command.diymultiblock.list_header=[DIY Multiblock!] 登録された構造（%s �
 
 # --- Machine GUI status and controls ---
 gui.status.idle=待機中
-gui.status.processing=レシピ処理中: %d%%
+gui.status.processing=レシピ処理中: %d%%（%s 秒）
 gui.status.output_full=出力が満杯です: %s
 gui.status.insert_blueprint=ブループリントを挿入してください
 gui.status.block_mismatch=ブロック不一致または構造体が不完全です
