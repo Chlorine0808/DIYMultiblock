@@ -31,17 +31,7 @@ public class OpOr implements ICondition {
 
     @Override
     public String getDescription() {
-        StringBuilder sb = new StringBuilder("(");
-        for (int i = 0; i < children.size(); i++) {
-            sb.append(
-                children.get(i)
-                    .getDescription());
-            if (i < children.size() - 1) {
-                sb.append(" OR ");
-            }
-        }
-        sb.append(")");
-        return sb.toString();
+        return LogicDescription.joined(children, "or");
     }
 
     @Override

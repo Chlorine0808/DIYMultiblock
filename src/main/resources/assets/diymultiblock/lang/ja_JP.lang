@@ -354,6 +354,9 @@ gui.io.output=出力
 gui.io.both=入出力
 
 # --- Recipe conditions ---
+diymultiblock.condition.and=かつ
+diymultiblock.condition.or=または
+diymultiblock.condition.not=否定
 diymultiblock.condition.biome.base=バイオーム条件
 diymultiblock.condition.block=必要なブロック: %s
 diymultiblock.condition.block_below=真下に必要なブロック: %s

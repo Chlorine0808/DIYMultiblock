@@ -22,7 +22,7 @@ public class OpNot implements ICondition {
 
     @Override
     public String getDescription() {
-        return "NOT (" + child.getDescription() + ")";
+        return LogicDescription.not(child);
     }
 
     @Override

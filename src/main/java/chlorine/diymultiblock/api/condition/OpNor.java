@@ -31,17 +31,7 @@ public class OpNor implements ICondition {
 
     @Override
     public String getDescription() {
-        StringBuilder sb = new StringBuilder("NOR (");
-        for (int i = 0; i < children.size(); i++) {
-            sb.append(
-                children.get(i)
-                    .getDescription());
-            if (i < children.size() - 1) {
-                sb.append(", ");
-            }
-        }
-        sb.append(")");
-        return sb.toString();
+        return LogicDescription.call("nor", children);
     }
 
     @Override

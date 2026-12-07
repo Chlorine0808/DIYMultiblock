@@ -36,17 +36,7 @@ public class OpXor implements ICondition {
 
     @Override
     public String getDescription() {
-        StringBuilder sb = new StringBuilder("XOR (");
-        for (int i = 0; i < children.size(); i++) {
-            sb.append(
-                children.get(i)
-                    .getDescription());
-            if (i < children.size() - 1) {
-                sb.append(", ");
-            }
-        }
-        sb.append(")");
-        return sb.toString();
+        return LogicDescription.call("xor", children);
     }
 
     @Override

@@ -356,6 +356,9 @@ gui.io.output=Output
 gui.io.both=Both
 
 # --- Recipe conditions ---
+diymultiblock.condition.and=and
+diymultiblock.condition.or=or
+diymultiblock.condition.not=not
 diymultiblock.condition.biome.base=Biome condition
 diymultiblock.condition.block=Requires block: %s
 diymultiblock.condition.block_below=Requires block below: %s
