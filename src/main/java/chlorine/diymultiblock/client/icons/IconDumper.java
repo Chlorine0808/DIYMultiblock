@@ -115,6 +115,8 @@ public final class IconDumper {
             String id = target.id;
             try {
                 int[] argb = renderOne(target.draw);
+                // Nothing drawn is no icon; a blank cell would hide that from the editor.
+                if (blank(argb)) throw new IllegalStateException("drew nothing");
                 int cell = job.success(id);
                 atlas.setRGB(
                     IconAtlas.x(cell),
@@ -178,6 +180,11 @@ public final class IconDumper {
             .getFontRenderer(stack);
         if (font == null) font = mc.fontRenderer;
         renderItem.renderItemAndEffectIntoGUI(font, mc.getTextureManager(), stack, 0, 0);
+    }
+
+    private static boolean blank(int[] argb) {
+        for (int p : argb) if ((p >>> 24) != 0) return false;
+        return true;
     }
 
     /** Flips GL's bottom-up rows and undoes the alpha premultiplication of the blend. */
