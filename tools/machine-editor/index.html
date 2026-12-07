@@ -441,7 +441,7 @@ const FIELD_INFO = {
   amountIn: { t: ['入力の量', 'Input amount'], when: ['消費するとき（perTick なら毎 tick，それ以外はレシピ開始時）', 'When it is consumed (every tick for perTick, otherwise at the start)'],
     tips: [['バッチは自動で掛かる．batch を掛けると二重になる', 'The batch is applied already. Multiplying by batch doubles it'], ['小数は切り捨て，負は 0', 'Fractions are cut off; negatives become 0']],
     ex: ['tier * 10 + 5', 'energy_p < 0.2 ? 2 : 1'] },
-  amountOut: { t: ['出力の量', 'Output amount'], when: ['レシピ開始時．Tier など性能は開始時の値で固定', 'When the recipe starts. Tier and other performance are fixed at the start'],
+  amountOut: { t: ['出力の量', 'Output amount'], when: ['レシピ開始時に決め，完了時に出す（perTick なら毎 tick）．Tier など性能は開始時の値で固定', 'Settled when the recipe starts and handed over on completion (every tick for perTick). Tier and other performance are fixed at the start'],
     tips: [['途中で Tier を上げても，払い出しは開始時の Tier', 'Raising the tier midway does not change the payout'], ['random() はバッチの回数だけ引き直して合計する', 'random() is drawn once per batch item and summed'], ['小数は切り捨て，負は 0', 'Fractions are cut off; negatives become 0']],
     ex: ['tier + 1', 'chance(0.1 + tier * 0.05) ? 1 : 0', 'min(100, floor(sqrt(recipe_count) * 5))', 'moon_phase == 0 ? 2 : 1'] },
   blockIn: { t: ['ブロック入力の必要な数', 'Blocks needed'], when: ['レシピ開始時（perTick なら毎 tick）', 'When the recipe starts (every tick for perTick)'],
@@ -644,7 +644,8 @@ const MSG = {
   fAnchor: ['アンカーの記号', 'Anchor symbol'], fAnchorTip: ['この記号のブロックの 1 つ 1 つに，構造 IO のアンカーのセルを重ねる', 'The structure IO\'s anchor cell is laid over each block of this symbol'],
   fAnchorsIn: ['揃う箇所の数', 'Matches needed'], fAnchorsInTip: ['構造 IO がそっくり揃っている箇所が，この数だけ要る', 'This many places must hold the whole structure IO'],
   fAnchorsOut: ['置く箇所の数', 'Places'], fAnchorsOutTip: ['構造 IO をこの数の箇所に書き込む．機械を壊す箇所は選ばない', 'The structure IO is written at this many places; none that would break the machine'],
-  notInStructure: ['（構造に無い）', '(not in the structure)'], ptOnce: ['開始時に 1 回', 'once at the start'], ptTick: ['毎 tick', 'every tick'], ptN: ['n tick ごと', 'every n ticks'],
+  notInStructure: ['（構造に無い）', '(not in the structure)'], ptOnce: ['開始時に 1 回', 'once at the start'],
+  ptOnceOut: ['完了時に 1 回', 'once at completion'], ptOnceOutTip: ['量はレシピの開始時に決め，完了したときに出す', 'The amount is settled when the recipe starts and handed over when it completes'], ptTick: ['毎 tick', 'every tick'], ptN: ['n tick ごと', 'every n ticks'],
   catalyst: ['触媒（消費しない）', 'Catalyst (not used up)'], consume: ['消費', 'Consume'], optional: ['無くても可', 'Optional'],
   nbtIgnore: ['見ない', 'ignore'], nbtExact: ['完全一致', 'exact'], nbtNone: ['NBT 無しだけ', 'no NBT only'], weight: ['重み', 'Weight'],
   nbtAssign: ['NBT の代入', 'NBT assignments'], extraKeys: ['フォームに無いキー（そのまま保存）: {0}', 'Keys the form does not show (saved as is): {0}'],
@@ -2012,8 +2013,8 @@ function ioCard(o, list, j, dir, group, onStructural) {
     else if (kind === 'symbol') f = selectField(o, k, symbolsForGroup(group).map(c => [c, c + (RESERVED[c] ? ' ' + tx(RESERVED[c]) : '')]).concat(o[k] && !symbolsForGroup(group).includes(o[k]) ? [[o[k], o[k] + t('notInStructure')]] : []));
     else if (kind === 'pertick') {
       const mode = o.perTick === true ? 'tick' : typeof o.perTick === 'number' ? 'n' : '';
-      f = h('span', { class: 'row' }, h('select', { onchange: e => { const v = e.target.value; setKey(o, 'perTick', v === 'tick' ? true : v === 'n' ? 5 : undefined); onStructural(); } },
-        [['', t('ptOnce')], ['tick', t('ptTick')], ['n', t('ptN')]].map(([v, l]) => h('option', { value: v, selected: v === mode }, l))),
+      f = h('span', { class: 'row' }, h('select', { title: dir === 'out' ? t('ptOnceOutTip') : null, onchange: e => { const v = e.target.value; setKey(o, 'perTick', v === 'tick' ? true : v === 'n' ? 5 : undefined); onStructural(); } },
+        [['', t(dir === 'out' ? 'ptOnceOut' : 'ptOnce')], ['tick', t('ptTick')], ['n', t('ptN')]].map(([v, l]) => h('option', { value: v, selected: v === mode }, l))),
         mode === 'n' ? textField(o, 'perTick', { num: true, w: 50 }) : null);
     } else f = textField(o, k, { w: 140 });
     card.append(h('span', { class: 'f', title: label && MSG[label + 'Tip'] ? t(label + 'Tip') : null }, label ? h('span', null, t(label)) : '', f));
