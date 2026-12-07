@@ -596,7 +596,7 @@ const MSG = {
   rotate: ['⟳ 回す', '⟳ Rotate'], highlightLayer: ['選んだ層を強調', 'Highlight the selected layer'],
   shape: ['形', 'Shape'], shapeHint: ['左クリックで塗る・右クリックで色を拾う．Q はちょうど 1 個', 'Left click paints, right click picks. Exactly one Q'],
   noLayers: ['層がない．「+ 下」で作る', 'No layers. Make one with "+ Below"'],
-  undefinedMap: ['（未定義）', '(undefined)'], emptyMap: ['（未入力）', '(empty)'], tierComp: ['Tier 部品 {0}', 'tier component {0}'], candN: ['候補 {0} 個', '{0} candidates'],
+  undefinedMap: ['（未定義）', '(undefined)'], emptyMap: ['（未入力）', '(empty)'], tierComp: ['Tier 部品 {0}', 'tier component {0}'], candsKept: ['残りの候補 {0} 個は「候補から」に戻すと戻る', 'The other {0} candidates come back when you switch to "Any of"'], candN: ['候補 {0} 個', '{0} candidates'],
   mappings: ['マッピング', 'Mappings'], mappingsHint: ['記号 → ブロック．ID の :* はメタ問わず', 'Symbol → block. :* in an ID means any meta'],
   noId: ['(id なし)', '(no id)'], onePerLine: ['1 行に 1 つ', 'one per line'], candNoId: ['✕ id の無い候補は黙って消える', '✕ Candidates without an id are dropped silently'],
   componentName: ['部品名', 'Component'], unusedInShape: ['形で使っていない', 'not used in the shape'],
@@ -1664,14 +1664,18 @@ function convertMapping(m, mode) {
   return m;
 }
 
+// Candidates dropped by switching a mapping to one block, per structure and symbol, so switching back restores them.
+const droppedCands = new WeakMap();
 function mappingsCard(st) {
   const card = h('section', { class: 'card', 'data-sec': 'mappings' }, h('h2', null, t('mappings'), h('span', { class: 'hint' }, t('mappingsHint'))));
   const used = new Set(); for (const l of st.layers) for (const r of getRows(l)) for (const c of r) used.add(c);
   for (const [c, m] of Object.entries(st.mappings)) {
     const mode = mappingMode(m);
     const body = h('div');
-    if (mode === 'single' && m && typeof m === 'object') body.append(idField(m, 'block' in m ? 'block' : 'id', 'block', 320));
-    else if (mode === 'single') { const holder = { v: m ?? '' }; const f = idField(holder, 'v', 'block', 320); f.querySelector('input').addEventListener('input', () => { st.mappings[c] = holder.v ?? ''; }); body.append(f); }
+    const kept = (droppedCands.get(st) || {})[c];
+    const keptNote = () => (kept && kept[0] === mappingIds(m)[0] ? h('div', { class: 'mute small' }, t('candsKept', kept.length - 1)) : null);
+    if (mode === 'single' && m && typeof m === 'object') body.append(idField(m, 'block' in m ? 'block' : 'id', 'block', 320), keptNote());
+    else if (mode === 'single') { const holder = { v: m ?? '' }; const f = idField(holder, 'v', 'block', 320); f.querySelector('input').addEventListener('input', () => { st.mappings[c] = holder.v ?? ''; }); body.append(f, keptNote()); }
     else if (mode === 'cands') {
       const list = Array.isArray(m) ? m : m.blocks;
       const ids = list.map(b => (typeof b === 'string' ? b : (b && b.id) || t('noId')));
@@ -1692,7 +1696,11 @@ function mappingsCard(st) {
     card.append(h('div', { class: 'map' },
       symSwatch(c, st, used.has(c) ? '' : t('unusedInShape')),
       h('select', { onchange: e => {
-        st.mappings[c] = convertMapping(m, e.target.value);
+        const to = e.target.value, ids = mappingIds(m), stash = droppedCands.get(st) || {};
+        let from = m;
+        if (to === 'single' && ids.length > 1) { stash[c] = ids; droppedCands.set(st, stash); }
+        else if (mode === 'single' && kept && kept[0] === ids[0]) { from = { blocks: kept, ...(m && typeof m === 'object' && m.index !== undefined ? { index: m.index } : {}) }; delete stash[c]; }
+        st.mappings[c] = convertMapping(from, to);
         changed({ editor: true });
       } }, [['single', t('mSingle')], ['cands', t('mCands')], ['tier', t('mTier')], ['raw', 'JSON']].map(([v, l]) => h('option', { value: v, selected: v === mode }, l))),
       body,
