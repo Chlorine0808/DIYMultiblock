@@ -30,7 +30,7 @@
 - `okmodular:` の ID はすべて読みます。上の表で名前が変わったものは新しい名前にします
 - `omoshiroikamo:` の ID は machinery のものだけを読みます。ポート、`modular_machine_controller`、`vis_bridge`、
   `machineBlueprint`、`structure_wand`、`wrench` です。`modular_machine_casing` は meta を保ったまま `casing_plain` として読みます。
-  OmoshiroiKamo のほかのモジュールの ID は触りません
+  OmoshiroiKamo のほかのモジュールの ID は触りません。`omoshiroikamo:modular_redstone_output` も読み替えません。赤石出力ポートは OK Modular になってから足したブロックで、OmoshiroiKamo にはありませんでした（`okmodular:modular_redstone_output` は読み替えます）
 
 設定フォルダのファイルは、初めて読んだときに新しい ID へ書き換えます。元のファイルは `<名前>.pre-rename` として横に残します（前のバックアップがあれば上書きしません）。
 書き換えるのは ID だけで、並び・コメント・ほかの文字はそのままです。書き換えたファイルごとに 1 行ログに出します。

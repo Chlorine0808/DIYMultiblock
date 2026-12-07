@@ -32,6 +32,9 @@ old ids. They are read as the new ids:
 - `omoshiroikamo:` ids of the machinery only: the ports, `modular_machine_controller`, `vis_bridge`,
   `machineBlueprint`, `structure_wand` and `wrench`. `modular_machine_casing` is read as
   `casing_plain`, keeping its meta. Ids of OmoshiroiKamo's other modules are left as they are.
+  `omoshiroikamo:modular_redstone_output` is not read either: OmoshiroiKamo never had that block,
+  since the redstone output port came after the move to OK Modular (`okmodular:modular_redstone_output`
+  is read).
 
 Files in the config folder are rewritten with the new ids the first time they are read, and the
 original is kept beside each as `<name>.pre-rename` (an earlier backup is not overwritten). Only the
