@@ -10,6 +10,7 @@
   --soft: #efe9dc; --tealsoft: #e3f1ef; --tealline: #9fd3cd; --capbg: #f5e3c3; --capink: #7a4f0c;
   --capcard: #fdf6e7; --capline: #e2c27f; --codebg: #f6f3ec; --nobg: #fbf7f0; --cell: #cfc8b8; --canvas: #ebe6da;
   --head: #2b2a27; --headink: #f6f3ec; --headbtn: #44423c; --headline: #5c594f; --headmute: #c9c2b2; --shadow: #0002;
+  --markbg: #f3dfa6; --markink: inherit; --flash: var(--teal);
   color-scheme: light;
 }
 :root[data-theme=dark] {
@@ -18,6 +19,7 @@
   --soft: #30343a; --tealsoft: #1f3b39; --tealline: #2f6f69; --capbg: #4a3a1c; --capink: #f0cf8e;
   --capcard: #2f2a1f; --capline: #7a6230; --codebg: #1d1f21; --nobg: #2a2626; --cell: #4a4f55; --canvas: #2a2d31;
   --head: #111315; --headink: #e4e1da; --headbtn: #2d3135; --headline: #444a50; --headmute: #8f8b83; --shadow: #0008;
+  --markbg: #f0c14b; --markink: #1d1f21; --flash: #ffd166;
   color-scheme: dark;
 }
 * { box-sizing: border-box; }
@@ -148,9 +150,9 @@ table.paint td, .palette .sw, .map .sym { color: #222; }
 .flist .fh:hover { background: var(--tealsoft); }
 .flist .fh .where { font-size: 11px; color: var(--mute); }
 .flist .fh code { font: 11px Consolas, monospace; word-break: break-all; }
-.flist .fh mark { background: var(--ochresoft, #f3dfa6); color: inherit; }
+.flist .fh mark { background: var(--markbg); color: var(--markink); }
 .flash { animation: flash 1.6s ease-out; }
-@keyframes flash { 0% { box-shadow: 0 0 0 3px var(--teal); } 100% { box-shadow: 0 0 0 3px transparent; } }
+@keyframes flash { 0% { box-shadow: 0 0 0 4px var(--flash); } 100% { box-shadow: 0 0 0 4px transparent; } }
 .scatter { margin-top: 6px; width: 100%; }
 .scatter canvas { border: 1px solid var(--line); background: var(--panel); cursor: crosshair; display: block; }
 .scatter .names { font-size: 11px; color: var(--mute); max-width: 420px; }
