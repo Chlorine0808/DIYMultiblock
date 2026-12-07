@@ -106,7 +106,7 @@ public abstract class AbstractMultiFluidPortTE extends AbstractFluidPortTE {
         multi = new MultiTanks<>(views, STACKS);
     }
 
-    private static MultiTanks.Tank<FluidStack> view(SmartTank tank) {
+    private MultiTanks.Tank<FluidStack> view(SmartTank tank) {
         return new MultiTanks.Tank<FluidStack>() {
 
             @Override
@@ -117,6 +117,7 @@ public abstract class AbstractMultiFluidPortTE extends AbstractFluidPortTE {
             @Override
             public void set(FluidStack contents) {
                 tank.setFluid(contents);
+                markDirty();
             }
 
             @Override

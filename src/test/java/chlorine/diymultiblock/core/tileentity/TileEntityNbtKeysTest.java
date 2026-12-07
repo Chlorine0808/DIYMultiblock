@@ -51,6 +51,8 @@ public class TileEntityNbtKeysTest {
         map.put("fluid.output.TEMultiFluidOutputPort", "container_slots:ItemStackHandlerBase, selected_tank:int, sides:EnumIO[], tank:SmartTank, tank_count:int, tier:int");
         map.put("fluid.output.TEFluidOutputPortME", "container_slots:ItemStackHandlerBase, sides:EnumIO[], tank:SmartTank");
         map.put("gas.input.TEGasInputPort", "gas_item_slot:ItemStackHandlerBase, sides:EnumIO[], tank:SmartGasTank, tier:int");
+        map.put("gas.input.TEMultiGasInputPort", "gas_item_slot:ItemStackHandlerBase, selected_tank:int, sides:EnumIO[], tank:SmartGasTank, tank_count:int, tier:int");
+        map.put("gas.output.TEMultiGasOutputPort", "gas_item_slot:ItemStackHandlerBase, selected_tank:int, sides:EnumIO[], tank:SmartGasTank, tank_count:int, tier:int");
         map.put("gas.output.TEGasOutputPort", "gas_item_slot:ItemStackHandlerBase, sides:EnumIO[], tank:SmartGasTank, tier:int");
         map.put("item.input.TEItemInputPort", "item_inv:ItemStackHandlerBase, sides:EnumIO[], tier:int");
         map.put("item.output.TEItemOutputPort", "item_inv:ItemStackHandlerBase, sides:EnumIO[], tier:int");
