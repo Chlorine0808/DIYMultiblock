@@ -14,10 +14,12 @@ import chlorine.diymultiblock.common.block.BlockGasOutputPort;
 import chlorine.diymultiblock.common.block.BlockItemOutputPortME;
 import chlorine.diymultiblock.common.block.BlockManaInputPort;
 import chlorine.diymultiblock.common.block.BlockManaOutputPort;
+import chlorine.diymultiblock.common.block.BlockMultiGasPort;
 import chlorine.diymultiblock.common.block.BlockVisBridge;
 import chlorine.diymultiblock.common.block.BlockVisInputPort;
 import chlorine.diymultiblock.common.block.BlockVisOutputPort;
 import chlorine.diymultiblock.common.init.MachineryBlocks;
+import chlorine.diymultiblock.common.init.MultiPortBlocks;
 import chlorine.diymultiblock.common.tile.TEMachineController;
 import chlorine.diymultiblock.common.tile.proxy.ExternalEnergyProxy;
 import chlorine.diymultiblock.common.tile.proxy.ExternalEssentiaProxy;
@@ -116,6 +118,8 @@ public class MachineryIntegration {
         static void init() {
             MachineryBlocks.GAS_INPUT_PORT.setBlock(BlockGasInputPort.create());
             MachineryBlocks.GAS_OUTPUT_PORT.setBlock(BlockGasOutputPort.create());
+            MultiPortBlocks.registerAll("gas_input", tanks -> new BlockMultiGasPort(true, tanks));
+            MultiPortBlocks.registerAll("gas_output", tanks -> new BlockMultiGasPort(false, tanks));
 
             // Gas Proxy (Mekanism integration)
             BlockResolver.registerProxyFactory(IPortType.Type.GAS, (controller, coords, tile, io) -> {

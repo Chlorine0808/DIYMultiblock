@@ -5,6 +5,7 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.IntFunction;
 
 import net.minecraft.block.Block;
 import net.minecraft.item.ItemStack;
@@ -31,10 +32,13 @@ public final class MultiPortBlocks {
     }
 
     static void preInit() {
-        for (int tanks : MachineryConfig.getMultiPortTankCounts()) {
-            register("fluid_input", tanks, new BlockMultiFluidPort(true, tanks));
-            register("fluid_output", tanks, new BlockMultiFluidPort(false, tanks));
-        }
+        registerAll("fluid_input", tanks -> new BlockMultiFluidPort(true, tanks));
+        registerAll("fluid_output", tanks -> new BlockMultiFluidPort(false, tanks));
+    }
+
+    /** One block of {@code kind} per configured tank count; the gas ports come through the Mekanism integration. */
+    public static void registerAll(String kind, IntFunction<BlockDMB> factory) {
+        for (int tanks : MachineryConfig.getMultiPortTankCounts()) register(kind, tanks, factory.apply(tanks));
     }
 
     static void register(String kind, int tanks, BlockDMB block) {
@@ -52,6 +56,8 @@ public final class MultiPortBlocks {
     public static void initRecipes() {
         addRecipes("fluid_input", MachineryBlocks.FLUID_INPUT_PORT);
         addRecipes("fluid_output", MachineryBlocks.FLUID_OUTPUT_PORT);
+        addRecipes("gas_input", MachineryBlocks.GAS_INPUT_PORT);
+        addRecipes("gas_output", MachineryBlocks.GAS_OUTPUT_PORT);
     }
 
     static void addRecipes(String kind, MachineryBlocks single) {
