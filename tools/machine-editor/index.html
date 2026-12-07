@@ -742,7 +742,6 @@ const MSG = {
   trial: ['試算', 'Try it'], trialClose: ['試算を閉じる（欄を選び直すとまた出る）', 'Close the trial (picking the field again brings it back)'],
   trialBelow: ['式の試算は，選んだ式の欄のすぐ下に出る', 'The trial for an expression shows just under the field you picked'], trialHint: ['値を入れると結果がその場で出る（乱数は入れた値に固定）', 'Enter values to see the result at once (random numbers use the value given)'],
   trialResult: ['結果: {0}', 'Result: {0}'], trialUsed: ['使われる値: {0}', 'Value used: {0}'], trialAssign: ['{0} は {1} になる', '{0} becomes {1}'],
-  trialNone: ['この式は変数を使わない', 'This expression uses no variables'], trialNeedExpr: ['式を入れると試算できる', 'Type an expression to try it'],
   tabItems: ['アイテム', 'Items'], tabItemsTip: ['登録表から探して欄やパレットへドラッグする', 'Search the registry and drag into fields or the palette'],
   itemSearch: ['探す（ID・表示名）', 'Search (ID, display name)'], itemsKind: ['種類', 'Kind'], kItems: ['アイテム', 'items'], kBlocks: ['ブロック', 'blocks'], kFluids: ['液体', 'fluids'], kGases: ['ガス', 'gases'], kAspects: ['相（エッセンシア・ビス）', 'aspects (essentia, vis)'], kOres: ['鉱石辞書', 'ore dictionary'], kEntities: ['エンティティ', 'entities'], kEnchants: ['エンチャント', 'enchantments'],
   enchMax: ['最大 {0}', 'max {0}'], dropsHead: ['倒したときのドロップ（{0}）', 'Drops when killed ({0})'], dropsRare: ['レア', 'rare'],
@@ -1038,11 +1037,12 @@ function showTrialAt(inp) {
 function renderTrial(box) {
   const inp = S.lastExpr;
   box.replaceChildren();
+  box.hidden = true;
   if (!inp || !inp.isConnected) return;
   const src = inp.value.trim(), mode = inp.dataset.mode || '';
   box.append(h('div', { class: 'row', style: 'margin:0' }, h('b', null, t('trial')), h('span', { class: 'mute small' }, t('trialHint')),
     h('button', { class: 'mini', style: 'margin-left:auto', title: t('trialClose'), onclick: () => box.remove() }, '×')));
-  if (!src) { box.append(h('div', { class: 'mute' }, t('trialNeedExpr'))); return; }
+  if (!src) return;
   S.trial = S.trial || {};
   const asked = [];
   const env = { get: name => { if (!asked.includes(name)) asked.push(name); return name in S.trial ? S.trial[name] : trialDefault(name); } };
@@ -1063,7 +1063,9 @@ function renderTrial(box) {
   run();
   vars.replaceChildren(...asked.flatMap(name => [h('code', { title: tx(VAR_DESC[name]) }, name),
     h('input', { type: 'number', step: 'any', value: name in S.trial ? S.trial[name] : trialDefault(name), oninput: e => { S.trial[name] = Number(e.target.value) || 0; run(); } })]));
-  box.append(asked.length ? vars : h('div', { class: 'mute' }, t('trialNone')), res);
+  // Without variables the result is the expression itself, so there is nothing to try.
+  box.hidden = !asked.length;
+  box.append(vars, res);
 }
 
 // ---------------------------------------------------------------- autocomplete for expression inputs
