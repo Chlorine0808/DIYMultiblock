@@ -375,6 +375,11 @@ Put shared properties on an `abstract` recipe and refer to it from others with `
 ```
 
 ## 11. Old keys
+- `inputs`, `outputs` and `conditions` are joined: the parent's entries come first, then the child's
+- Every other key (`duration`, `decorators`, `tiers`, ...) is copied from the parent only when the child has none. A child that writes its own `decorators` does not get the parent's
+- `registryName`, `parent` and `abstract` are not inherited. An `abstract` recipe is never loaded as a recipe
+- `parent` is looked up by `registryName` across all recipe files. A name that matches nothing logs a warning and the recipe loads without the parent's contents
+
 
 These keys were renamed. Files are written with the new keys only. The old keys still load, with a warning in the log.
 
