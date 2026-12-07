@@ -1194,10 +1194,11 @@ function renderTree() {
     if (f.kind !== 'recipe') return;
     tr.append(fileRow(f, fi));
     const rs = f.data.recipes;
+    // The open recipe is taken before the move: after it, its old index holds another recipe.
+    const open = S.sel && S.sel.fi === fi ? rs[S.sel.i] : null;
     rs.forEach((r, i) => tr.append(sortable(h('div', { class: 'item' + (isSel(fi, i) ? ' sel' : ''), onclick: pick(fi, i) },
       r.abstract ? h('span', { class: 'badge' }, t('abstractBadge')) : null, ' ', r.name || r.registryName || `#${i + 1}`), rs, i, () => {
-      const open = S.sel && S.sel.fi === fi ? S.sel : null;
-      if (open) { const cur = curObj(); S.sel = { fi, i: rs.indexOf(cur) }; }
+      if (open) S.sel = { fi, i: rs.indexOf(open) };
       f.dirty = true; renderAll();
     })));
   });
