@@ -1904,6 +1904,10 @@ const NBT_KIND = {
 };
 const NBT_PATH_EXAMPLES = [['ench', ['エンチャント', 'enchantments']], ['StoredEnchantments', ['エンチャントの本', 'enchanted book']],
   ['CustomPotionEffects', ['ポーション効果', 'potion effects']], ['Items', ['中のアイテム', 'items inside']]];
+// nbtList operation lines, each with what it does.
+const NBT_OP_EXAMPLES = [['id=16, lvl=>=5', ['条件: ダメージ増加が 5 以上', 'condition: Sharpness 5 or more']],
+  ['id=34, lvl=+1', ['耐久力を 1 上げる', 'raise Unbreaking by 1']], ['id=20, lvl=0', ['火属性を消す', 'remove Fire Aspect']],
+  ['Id=1, Amplifier=0, Duration=3600', ['移動速度上昇 I を 3 分', 'Speed I for 3 minutes']], ['Slot=0, Count=+1', ['スロット 0 の数を 1 増やす', 'one more in slot 0']]];
 const NBT_ASSIGN_EXAMPLES = ["nbt('display.Name') = 'Ticket'", "nbt('RepairCost') = 0", "nbt('Unbreakable') = 1", "nbt('display.color') = 16711680"];
 // Appends an element for an enchantment or potion; an empty list of another kind takes the path of this one.
 function addNbtOp(nl, kind, id) {
@@ -1940,6 +1944,8 @@ function nbtListField(o, onStructural) {
     h('button', { class: 'mini del', onclick: () => { delete o.nbtList; onStructural(); } }, '×')),
     h('div', { class: 'mute small' }, t('nbtListOps')),
     ta, names,
+    h('div', { class: 'nbtasgex ctxbox exs', style: 'padding:0;margin:0;border:0;background:none' }, h('span', { class: 'mute small' }, t('nbtAssignEx')),
+      NBT_OP_EXAMPLES.map(([x, l]) => h('code', { title: tx(l), onmousedown: e => { e.preventDefault(); (nl.ops = nl.ops || []).push(...textToOps(x)); onStructural(); } }, x))),
     h('div', { class: 'mute small' }, t('nbtListHint')), h('div', { class: 'mute small' }, t('nbtDragHint')));
 }
 
