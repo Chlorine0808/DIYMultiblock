@@ -225,9 +225,11 @@ public final class ExpectationJudge {
         String c = str(e.args, "component");
         int want = (int) num(e.args, "value");
         Integer got = o.componentTiers.get(c);
+        // A component with no tier reads 0, as getComponentTier and component_tier do.
+        boolean passed = got != null ? got == want : want == 0;
         return new CheckResult(
             e.kind,
-            got != null && got == want,
+            passed,
             c + " tier " + want,
             got == null ? c + " not observed" : c + " tier " + got);
     }
