@@ -50,6 +50,8 @@ inferred from the properties).
 
 Omitting `rolls` on `weighted_random` draws once; omitting `weight` treats it as 1.
 
+The block output inside `per_position_probability` (`output`) and each element of the `outputs` of `bonus_block_output` must carry its own `symbol`. Each element of the latter also needs `"type": "block"`; one without it makes the whole recipe fail to load.
+
 `chance` takes an expression as well as a number (`"chance": "0.1 + tier * 0.05"`).
 The `tier` and other performance values it reads are those the recipe started with, so
 rebuilding the structure before completion does not change the odds (see

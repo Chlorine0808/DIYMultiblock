@@ -49,6 +49,8 @@
 
 `weighted_random` の `rolls` を省略すると 1 回抽選、`weight` を省略すると 1 として扱われます。
 
+`per_position_probability` の `output` と、`bonus_block_output` の `outputs` の各要素は、それぞれ自分の `symbol` を書く必要があります。後者の各要素には `"type": "block"` も必要で、無いとレシピ全体が読み込めません。
+
 `chance` には数値だけでなく式も書けます（`"chance": "0.1 + tier * 0.05"`）。
 式が読む `tier` などの性能は、レシピを始めたときの値です。完成前に構造体を組み替えても確率は変わりません
 （[式リファレンスの評価タイミング](./EXPRESSION_REFERENCE.md#5-式が書けるフィールドと評価タイミング)を参照）。
