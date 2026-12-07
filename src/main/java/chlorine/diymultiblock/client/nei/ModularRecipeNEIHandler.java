@@ -556,7 +556,8 @@ public class ModularRecipeNEIHandler extends RecipeHandlerBase {
                 currentY += 10;
                 PositionedText outText = new PositionedText(
                     StatCollector.translateToLocal("gui.modular.outputs"),
-                    0x444444, new Rectangle(0, currentY, 166, 10));
+                    0x444444,
+                    new Rectangle(0, currentY, 166, 10));
                 allParts.add(new LayoutPartRenderer(outText));
                 currentY += 12;
 
@@ -564,7 +565,8 @@ public class ModularRecipeNEIHandler extends RecipeHandlerBase {
             } else {
                 PositionedText text = new PositionedText(
                     StatCollector.translateToLocal("gui.modular.no_output"),
-                    0x222222, new Rectangle(0, currentY, 166, 10));
+                    0x222222,
+                    new Rectangle(0, currentY, 166, 10));
                 allParts.add(new LayoutPartRenderer(text));
                 currentY += 12;
             }
