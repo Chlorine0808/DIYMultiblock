@@ -681,6 +681,7 @@ const MSG = {
   fxNote: ['このブラウザ（Firefox 系）はフォルダを覚えられず，直接は保存できない（zip になる）．前回のフォルダを開く・直接保存するには Chrome か Edge で開く', 'This browser (Firefox and its kin) cannot remember the folder or save into it (saving makes a zip). Open the editor in Chrome or Edge to reopen the last folder and save directly'],
   discardAsk: ['保存していない変更があります．読み直すと失われます．続けますか？', 'There are unsaved changes. Reading the files again loses them. Go on?'],
   symColorTip: ['押すと色を選べる（この構造体だけ．ブラウザに残り JSON には書かない）．右クリックで元の色', 'Click to pick its colour (this structure only; kept in the browser, not in the JSON). Right-click for the default'],
+  pSideStructure: ['tierStructures から呼ばれる副構造（Q とレシピは要らない）', 'A side structure named in tierStructures (needs no Q and no recipes)'],
   nbtClear: ['NBT の指定を全部消す（行は残る）', 'Clear every NBT setting (the row stays)'], delIo: ['この入出力の行を消す', 'Delete this input or output'],
   global: ['全体の確認（{0} 件）', 'Checks across all files ({0})'], globalNone: ['全体の確認：問題なし', 'Checks across all files: no problems'],
   gUnknownItem: ['{0}: ID {1} は登録表に無い', '{0}: ID {1} is not in the registry'], gUnknownFluid: ['{0}: 液体 {1} は登録表に無い', '{0}: fluid {1} is not in the registry'],
@@ -1129,6 +1130,9 @@ function dims(st) {
 }
 function allStructures() { return S.files.filter(f => f.kind === 'structure').flatMap(f => f.data); }
 function defaultMappings() { const d = allStructures().find(s => s.name === 'default'); return (d && d.mappings) || {}; }
+// A structure another one names in tierStructures. It is matched around that machine's controller,
+// so it needs no Q of its own and runs no recipes.
+function isSideStructure(st) { return !!st.name && allStructures().some(x => (x.tierStructures || []).some(ts => ts.name === st.name)); }
 function groupsOf(st) { const g = st.recipeGroup; return g == null ? [] : Array.isArray(g) ? g : [g]; }
 function structuresForGroup(group) { return allStructures().filter(s => groupsOf(s).includes(group)); }
 function symbolsForGroup(group) {
@@ -1314,7 +1318,7 @@ function guideCard(title, steps) {
 }
 function refreshGuide() {
   const slot = $('#guide-slot'), f = curFile(), o = curObj(); if (!slot || !f || !o) return;
-  const g = f.kind === 'structure' && o.name !== 'default' ? guideCard(t('guideTitle'), structureSteps(o)) : f.kind === 'recipe' && !o.abstract ? guideCard(t('guideRecipeTitle'), recipeSteps(f, o)) : null;
+  const g = f.kind === 'structure' && o.name !== 'default' && !isSideStructure(o) ? guideCard(t('guideTitle'), structureSteps(o)) : f.kind === 'recipe' && !o.abstract ? guideCard(t('guideRecipeTitle'), recipeSteps(f, o)) : null;
   slot.replaceChildren(...(g ? [g] : []));
 }
 function renderStructure(ed, st) {
@@ -2138,7 +2142,7 @@ function renderProblems() {
       for (const r of rows) for (const c of r) { if (c === 'Q') q++; used.add(c); }
     });
     if (o.name !== 'default') {
-      if (q === 0) add('err', t('pNoQ'));
+      if (q === 0 && !isSideStructure(o)) add('err', t('pNoQ'));
       if (q > 1) add('err', t('pManyQ', q));
     }
     const dm = defaultMappings();
@@ -2148,6 +2152,7 @@ function renderProblems() {
       if (m === '') add('err', t('pEmptyBlock', c));
       if (m && m.tiers && !m.component) add('warn', t('pNoComponent', c));
     }
+    if (isSideStructure(o)) add('info', t('pSideStructure'));
     for (const g of groupsOf(o)) if (!S.files.some(x => x.kind === 'recipe' && x.data.group === g)) add('info', t('pNoRecipes', g));
     (o.tierStructures || []).forEach((ts, k) => {
       if (!ts.name) add('warn', t('pNoTsName', k + 1));
@@ -2573,7 +2578,7 @@ function globalIssues() {
     if (f.kind === 'structure') f.data.forEach((st, i) => {
       const label = st.name || t('noName');
       for (const m of Object.values(st.mappings || {})) for (const id of mappingIds(m)) if (!idKnown(id)) add('warn', t('gUnknownItem', label, id), fi, i);
-      if (st.name === 'default') return;
+      if (st.name === 'default' || isSideStructure(st)) return;
       if ((st.layers || []).length && !(st.layers || []).some(l => getRows(l).some(row => row.includes('Q')))) add('err', t('gNoController', label), fi, i);
       if (!groupsOf(st).some(g => S.files.some(x => x.kind === 'recipe' && x.data.group === g && x.data.recipes.length))) add('info', t('gNoRecipes', label), fi, i);
     });
