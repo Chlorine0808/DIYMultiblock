@@ -75,7 +75,8 @@ The type is decided by which key is present in the object.
 | `energy` / `mana` | energy / mana | Per tick when `perTick` is true |
 | `essentia` / `vis` | aspect | The value is an aspect name |
 | `symbol` | block | Acts on a structure's symbol position → §6 |
-| `structure` | block | Acts on a whole arrangement of blocks → §7 |
+| `structure` | structure IO | Acts on a whole arrangement of blocks → §7 |
+| `redstone` | redstone | The signal of redstone ports → "Redstone" below |
 
 ```json
 { "item": "minecraft:coal", "amount": 64 }
@@ -123,6 +124,27 @@ number sets the interval.
 >
 > A structure's `energyMultiplier` applies **only when a recipe reads `energy_multi`**.
 > Setting it alone does nothing.
+
+### Redstone (`redstone`)
+
+`redstone` makes the signal of redstone ports an input or output. The value is a strength (0 - 15) and may be an expression.
+A strength is not a quantity, so a batch does not raise it.
+
+```json
+{ "redstone": 8 }
+{ "redstone": 8, "perTick": true }
+{ "redstone": 15 }
+{ "redstone": 15, "perTick": true, "strong": true }
+```
+
+| Direction | Without `perTick` | `perTick: true` |
+|---|---|---|
+| input | The recipe starts when the strongest signal on the redstone input ports reaches this strength. It is not checked after the start | Also checked every tick while running; the machine waits while it is too weak |
+| output | A pulse of this strength on completion (gone after about half a second) | Given all through the run; gone about half a second after the run stops |
+
+`index` limits it to the redstone ports of that number. On an output, `strong: true` also powers the blocks the port touches.
+Where the structure's `redstoneOutputs` feed the same port, the stronger signal wins.
+A machine without a redstone input or output port of the needed direction does not start the recipe.
 
 ## 4. Dynamic amounts
 
@@ -286,7 +308,7 @@ use `+=`.
 "nbt": [ "nbt('stored_energy') += 1000" ]
 ```
 
-## 7. Arrangements of blocks (`structure`)
+## 7. Structure IO (`structure`)
 
 Where `symbol` counts blocks one at a time, `structure` acts on a whole arrangement — a shape
 written once as a named pattern and matched or placed as a unit.

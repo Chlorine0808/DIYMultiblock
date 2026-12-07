@@ -393,6 +393,8 @@ applies to every port, so put it last as the fallback.
   falls to 0 within 10 ticks.
 - `redstone` reads the strongest signal the machine's ports give out.
 - A structure can require the port with the `redstoneOutput` requirement.
+- A recipe's `redstone` output can feed the same ports; where both do, the stronger signal wins
+  ([recipe redstone](../recipes/JSON_FORMAT.md)).
 
 ### Redstone input ports
 
@@ -402,3 +404,4 @@ there instead of pointing at it. `redstone_input` reads the strongest signal the
 `periodic`, `conditions`, recipe conditions and `redstoneOutputs` can react to it. Unlike
 `redstone_signal`, which is what reaches the controller itself, it reads the ports wherever they
 sit in the structure. A structure can require the port with the `redstoneInput` requirement.
+A recipe's `redstone` input reads these ports too.
