@@ -2514,7 +2514,7 @@ function candidates(inp, kind) {
     if (!list.length || (list.length === 1 && list[0][0] === inp.value)) return;
     on = 0;
     box = h('div', { class: 'ac ids' }, list.map(([id, nm], j) => h('div', { class: j === 0 ? 'on' : '', title: id + (nm ? '\n' + nm : ''), onmousedown: e => { e.preventDefault(); pick(id); } },
-      iconEl(id), id, nm ? h('span', null, nm) : null)));
+      iconEl(id, 16, kind), id, nm ? h('span', null, nm) : null)));
     wrap.append(box);
   };
   inp.addEventListener('compositionstart', () => { composing = true; });
@@ -2694,26 +2694,29 @@ function setIconImage(blob) {
   r.iconUrl = URL.createObjectURL(blob);
 }
 // The atlas cell for an ID: exact, then without :0 or :*, then the item's first variant.
-function iconCell(id) {
+// Fluids, gases and aspects have bare names, so their icons are keyed "#kind:name" (IconAtlas.kindId in the mod).
+const FLAT_ICON = { fluids: 'fluid', gases: 'gas', aspects: 'aspect' };
+function iconCell(id, kind) {
   const r = S.reg; if (!r || !r.icons || !id) return null;
+  if (FLAT_ICON[kind]) return r.icons.get(`#${FLAT_ICON[kind]}:${id}`) || null;
   const s = String(id).trim(), m = /^([^:]+:[^:]+)(?::(.+))?$/.exec(s); if (!m) return null;
   const [, base, meta] = m;
   return r.icons.get(s) || (meta === '0' || meta === '*' || meta === undefined ? r.icons.get(base) : null)
     || (meta === '*' ? [...r.icons].find(([k]) => k.startsWith(base + ':'))?.[1] : null) || null;
 }
 // A 16 px icon for an ID, or null when there is no icon dump or no cell for it.
-function iconEl(id, px = 16) {
-  const r = S.reg, c = iconCell(id);
+function iconEl(id, px = 16, kind) {
+  const r = S.reg, c = iconCell(id, kind);
   if (!c || !r.iconUrl) return null;
   const k = px / r.iconSize;
-  return h('span', { class: 'icon', 'data-id': id, style: `background-image:url(${r.iconUrl});background-size:${r.iconCols * r.iconSize * k}px auto;background-position:-${c[0] * k}px -${c[1] * k}px` });
+  return h('span', { class: 'icon', 'data-id': id, 'data-kind': FLAT_ICON[kind] ? kind : null, style: `background-image:url(${r.iconUrl});background-size:${r.iconCols * r.iconSize * k}px auto;background-position:-${c[0] * k}px -${c[1] * k}px` });
 }
 // Hovering an icon shows it enlarged beside the pointer, with its ID and display name.
 document.addEventListener('mouseover', e => {
   const zoom = $('#zoom'), ic = e.target.closest && e.target.closest('.icon[data-id]');
   if (!ic || ic.closest('#zoom')) { zoom.hidden = true; return; }
-  const id = ic.dataset.id, nm = idName(id);
-  zoom.replaceChildren(iconEl(id, 64) || '', h('div', null, nm ? h('div', null, nm) : '', h('code', { class: 'mute' }, id)));
+  const id = ic.dataset.id, kind = ic.dataset.kind, nm = kind ? (S.reg[kind] && S.reg[kind].get(id)) || '' : idName(id);
+  zoom.replaceChildren(iconEl(id, 64, kind) || '', h('div', null, nm ? h('div', null, nm) : '', h('code', { class: 'mute' }, id)));
   zoom.hidden = false; placeZoom(e);
 });
 document.addEventListener('mousemove', e => { if (!$('#zoom').hidden) placeZoom(e); });
@@ -2755,7 +2758,7 @@ function renderItems() {
   const row = (id, nm, sub) => h('div', { class: 'it' + (sub ? ' sub' : ''), draggable: 'true', title: sub ? '' : panelTip(kind, id, nm),
       ondragstart: e => { e.dataTransfer.setData('text/plain', id); if (!sub && NBT_KIND[kind]) e.dataTransfer.setData('application/x-dmb-nbt', JSON.stringify({ kind, id })); e.dataTransfer.effectAllowed = 'copy'; },
       onclick: () => { const n = S.lastNbt; if (!sub && NBT_KIND[kind] && n && n.ta.isConnected) { addNbtOp(n.nl, kind, id); n.redraw(); } else if (PANEL_COPY_ONLY.has(kind)) { navigator.clipboard.writeText(id); toast(t('copied')); } else putId(id); } },
-    iconEl(id) || h('span', { class: 'icon' }), h('code', null, id), h('span', null, nm));
+    iconEl(id, 16, kind) || h('span', { class: 'icon' }), h('code', null, id), h('span', null, nm));
   // Ore names list the items they hold under them, rather than a count.
   const rows = ores ? hits.slice(0, LIMIT).flatMap(([id]) => [h('div', { class: 'it orehead', draggable: 'true', title: t('oreCount', (ores.get(id) || []).length),
       ondragstart: e => { e.dataTransfer.setData('text/plain', id); e.dataTransfer.effectAllowed = 'copy'; }, onclick: () => putId(id) },

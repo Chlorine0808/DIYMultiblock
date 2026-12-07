@@ -137,7 +137,7 @@ The copy is renamed to `My<Name>`, and each `registryName` to `my_<original name
 
 ## Icons
 
-Running `/dmb dump icons` in the game writes `icons.png` and `icons.json` with the items' icons to `dump/` ([Registry dump](./REGISTRY_DUMP.md)).
+Running `/dmb dump icons` in the game writes `icons.png` and `icons.json` with the icons of items, fluids, gases and aspects to `dump/` ([Registry dump](./REGISTRY_DUMP.md)).
 The editor reads both when it opens the folder and shows icons in the item list, the palette swatches, next to ID fields and in the materials table.
 Icons are never written automatically, so run it again after changing mods. Items without an icon show their name only. Suggestions in ID fields show icons too.
 Hovering an icon shows it enlarged with its display name and ID.

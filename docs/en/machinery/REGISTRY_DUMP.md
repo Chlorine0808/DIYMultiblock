@@ -71,7 +71,7 @@ event are included. This repeats 200 times with Looting 0.
 
 ## Icons
 
-`/dmb dump icons` (permission level 2) renders every item stack's inventory icon into one atlas. It needs the game
+`/dmb dump icons` (permission level 2) renders every item stack's inventory icon, and the icons of fluids, gases and aspects, into one atlas. It needs the game
 client: on a dedicated server, or when the sender is not the local player of a single-player world, it only says so.
 It never runs automatically, and only one run can be active at a time.
 
@@ -91,7 +91,7 @@ and listed in `failed`; it does not stop the run.
   "failed": [ "modid:thing:3", ... ] }
 ```
 
-`id` is `modid:name` for meta 0 and `modid:name:meta` otherwise. `x` and `y` are the pixel offset of the cell's
+`id` is `modid:name` for meta 0 and `modid:name:meta` otherwise. Fluids, gases (Mekanism) and aspects (Thaumcraft) put their kind first, as in `#fluid:water`, `#gas:hydrogen` and `#aspect:ignis`. A fluid is drawn as its still texture in the fluid's colour, an aspect as its image in the aspect's colour. `x` and `y` are the pixel offset of the cell's
 top-left corner. Failed stacks take no cell.
 
 ## Load errors
