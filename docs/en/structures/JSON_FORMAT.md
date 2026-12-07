@@ -90,6 +90,13 @@ This is separate from the `dynamic` flag, which re-evaluates every tick when
 `speedMultiplier` and the like are written as expressions. `dynamic` governs the
 performance multipliers; `durationPolicy` governs the recipe's work amount.
 
+### Progress display
+
+The controller's GUI and WAILA tooltip show recipe progress as a percentage and as
+"elapsed / required" seconds (for example `45% (4.5 / 10.0 s)`). The seconds are the work
+amount divided by the current `speedMultiplier`, so both change when the multiplier does.
+A multiplier of 0 or less, which never finishes the recipe, shows `- / -`.
+
 ## 4. Mappings
 Mappings link the characters in `layers` to block IDs.
 
