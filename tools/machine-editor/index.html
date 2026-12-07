@@ -718,9 +718,9 @@ const MSG = {
   cAnd: ['すべて（and）', 'all (and)'], cOr: ['どれか（or）', 'any (or)'], cNot: ['でない（not）', 'not'], cXor: ['1 つだけ（xor）', 'exactly one (xor)'],
   cNand: ['すべてではない（nand）', 'not all (nand)'], cNor: ['どれでもない（nor）', 'none (nor)'], addSubCond: ['+ 中に条件', '+ Inner condition'],
   nbtListPath: ['リスト', 'List'], nbtListOps: ['操作（1 行に 1 要素．key=値 をカンマで並べる）', 'Operations (one element per line, key=value separated by commas)'],
-  nbtListHint: ['">=5" などは条件，"+1" は足す，0 は消す，それ以外は設定', '">=5" and the like are conditions, "+1" adds, 0 deletes, anything else sets'],
+  nbtListHint: ['値の書き方: ">=5" などは条件，"+1" は足す，0 は消す，それ以外は設定', 'Values: ">=5" and the like are conditions, "+1" adds, 0 deletes, anything else sets'],
   addNbtList: ['+ nbtList', '+ nbtList'], kPotions: ['ポーション効果', 'potion effects'],
-  nbtDragHint: ['右の「アイテム」のエンチャント・ポーション効果をここへドラッグするか，この欄を選んでから押すと 1 行足す', 'Drag an enchantment or potion effect from the Items panel here, or select this field and click one, to add a line'],
+  nbtDragHint: ['行の足し方: 右の「アイテム」のエンチャント・ポーション効果をここへドラッグする．この欄を選んでからクリックしても足せる', 'Adding a line: drag an enchantment or potion effect here from the Items panel, or select this field and click one'],
   nbtAssignEx: ['例（押すと足す）:', 'Examples (click to add):'],
   tierStructs: ['増設で Tier を上げる', 'Tier from add-on structures'], tierStructsHint: ['tierStructures．副構造を周りに建てると部品の Tier や個数が上がる', 'tierStructures: building a sub-structure nearby raises a component\'s tier or count'],
   tsName: ['副構造', 'Sub-structure'], tsComponent: ['部品', 'Component'], tsMode: ['数え方', 'Mode'], tsModeTier: ['Tier を上げる', 'raise the tier'], tsModeCount: ['個数を数える', 'count them'],
@@ -1913,7 +1913,7 @@ function nbtListField(o, onStructural) {
     h('button', { class: 'mini del', onclick: () => { delete o.nbtList; onStructural(); } }, '×')),
     h('div', { class: 'mute small' }, t('nbtListOps')),
     ta, names,
-    h('div', { class: 'mute small' }, t('nbtListHint'), '　', t('nbtDragHint')));
+    h('div', { class: 'mute small' }, t('nbtListHint')), h('div', { class: 'mute small' }, t('nbtDragHint')));
 }
 
 function ioCard(o, list, j, dir, group, onStructural) {
