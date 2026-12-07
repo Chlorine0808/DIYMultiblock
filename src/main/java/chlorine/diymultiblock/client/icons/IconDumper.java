@@ -22,6 +22,8 @@ import org.lwjgl.BufferUtils;
 import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL12;
 
+import com.google.gson.JsonObject;
+
 import chlorine.diymultiblock.common.dump.DumpFormat;
 import chlorine.diymultiblock.common.dump.DumpWriter;
 import chlorine.diymultiblock.common.dump.IconAtlas;
@@ -190,30 +192,50 @@ public final class IconDumper {
         return argb;
     }
 
+    /**
+     * Writes icons.png on its own thread: encoding the atlas took 2.5 seconds for 11,831 icons
+     * (measured 2026-12-07) and froze the game while the client thread did it.
+     */
     private void finish() {
+        stopRendering();
         File dir = RegistryDump.dumpDir();
-        try {
-            BufferedImage used = atlas
-                .getSubimage(0, 0, atlas.getWidth(), Math.max(1, IconAtlas.rows(job.rendered())) * IconAtlas.SIZE);
-            if (!dir.isDirectory() && !dir.mkdirs()) throw new java.io.IOException("cannot create " + dir);
-            ImageIO.write(used, "png", new File(dir, "icons.png"));
-            DumpWriter.write(dir, "icons.json", job.toJson(DumpFormat.timestamp(new Date())));
-            say("command.diymultiblock.dump_icons_done", job.rendered(), job.failed(), dir.getPath());
-        } catch (Throwable t) {
-            Logger.error("Icon dump could not be written: " + t);
-            say("command.diymultiblock.dump_icons_error", String.valueOf(t));
-        }
-        stop();
+        BufferedImage used = atlas
+            .getSubimage(0, 0, atlas.getWidth(), Math.max(1, IconAtlas.rows(job.rendered())) * IconAtlas.SIZE);
+        JsonObject json = job.toJson(DumpFormat.timestamp(new Date()));
+        Thread writer = new Thread(() -> {
+            try {
+                if (!dir.isDirectory() && !dir.mkdirs()) throw new java.io.IOException("cannot create " + dir);
+                ImageIO.write(used, "png", new File(dir, "icons.png"));
+                DumpWriter.write(dir, "icons.json", json);
+                onClientThread(
+                    () -> say("command.diymultiblock.dump_icons_done", job.rendered(), job.failed(), dir.getPath()));
+            } catch (Throwable t) {
+                Logger.error("Icon dump could not be written: " + t);
+                onClientThread(() -> say("command.diymultiblock.dump_icons_error", String.valueOf(t)));
+            } finally {
+                onClientThread(() -> running = null);
+            }
+        }, "DIY Multiblock icon writer");
+        writer.start();
     }
 
     private void stop() {
+        stopRendering();
+        running = null;
+    }
+
+    private void stopRendering() {
         FMLCommonHandler.instance()
             .bus()
             .unregister(this);
         buffer.deleteFramebuffer();
         mc.getFramebuffer()
             .bindFramebuffer(true);
-        running = null;
+    }
+
+    private static void onClientThread(Runnable task) {
+        Minecraft.getMinecraft()
+            .func_152344_a(task);
     }
 
     private static void say(String key, Object... params) {
