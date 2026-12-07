@@ -30,6 +30,7 @@ header > * { flex: none; white-space: nowrap; }
 header .sp { flex: 1; }
 header #dir-note { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 header .note { color: var(--headmute); font-size: 12px; }
+#fx-note { color: #f0b35a; cursor: help; }
 button { font: inherit; padding: 3px 9px; border: 1px solid var(--line); border-radius: 4px; background: var(--field); color: var(--ink); cursor: pointer; }
 button:hover { border-color: var(--teal); }
 button.pri { background: var(--teal); color: #fff; border-color: var(--teal); }
@@ -211,6 +212,7 @@ canvas.iso { cursor: crosshair; }
   <button id="b-sample" data-t="sample"></button>
   <span class="sp"></span>
   <span class="note" id="dir-note"></span>
+  <span class="note" id="fx-note" hidden></span>
   <button id="b-undo" data-t-title="undoTip">↶</button>
   <button id="b-redo" data-t-title="redoTip">↷</button>
   <button id="b-saveall" data-t="saveAll" data-t-title="saveAllTip"></button>
@@ -674,6 +676,8 @@ const MSG = {
   regLoaded: ['登録表 {0}', 'registry {0}'], regOld: ['登録表が古い（{0}）．ゲームで /dmb dump', 'The registry is old ({0}). Run /dmb dump in game'],
   regNone: ['登録表なし（ゲームを 1 度起動すると dump/ ができる）', 'No registry (start the game once to write dump/)'],
   unknownId: ['⚠ 登録表に無い', '⚠ not in the registry'], oreEntries: ['{0} 件: {1}', '{0} entries: {1}'], oreEmpty: ['⚠ 鉱石辞書に無い', '⚠ not in the ore dictionary'], oreCount: ['{0} 件', '{0} entries'],
+  fxBadge: ['⚠ Chrome・Edge 推奨', '⚠ Chrome or Edge recommended'],
+  fxNote: ['このブラウザ（Firefox 系）はフォルダを覚えられず，直接は保存できない（zip になる）．前回のフォルダを開く・直接保存するには Chrome か Edge で開く', 'This browser (Firefox and its kin) cannot remember the folder or save into it (saving makes a zip). Open the editor in Chrome or Edge to reopen the last folder and save directly'],
   discardAsk: ['保存していない変更があります．読み直すと失われます．続けますか？', 'There are unsaved changes. Reading the files again loses them. Go on?'],
   nbtClear: ['NBT の指定を全部消す（行は残る）', 'Clear every NBT setting (the row stays)'], delIo: ['この入出力の行を消す', 'Delete this input or output'],
   global: ['全体の確認（{0} 件）', 'Checks across all files ({0})'], globalNone: ['全体の確認：問題なし', 'Checks across all files: no problems'],
@@ -1218,7 +1222,7 @@ function renderEditor() {
   const f = curFile();
   if (!f) {
     ed.append(h('section', { class: 'card' }, h('h2', null, t('startTitle')),
-      h('p', null, t('start1')), h('p', null, t('start2')),
+      h('p', null, t('start1')), h('p', null, t('start2')), CAN_WRITE_FOLDER ? null : h('p', { class: 'st warn', style: 'white-space:normal' }, t('fxNote')),
       h('p', null, h('button', { class: 'pri', onclick: () => { if (mayDiscard()) loadSample(); } }, t('trySample')))));
     return;
   }
@@ -3203,7 +3207,8 @@ function applyLang() {
   document.title = t('appTitle');
   document.querySelectorAll('[data-t]').forEach(el => { el.textContent = t(el.dataset.t); });
   document.querySelectorAll('[data-t-title]').forEach(el => { el.title = t(el.dataset.tTitle); });
-  if (!CAN_WRITE_FOLDER) { $('#b-saveall').textContent = t('saveAllZip'); $('#b-open').title = t('openTipRO'); }
+  if (!CAN_WRITE_FOLDER) { const fx = $('#fx-note'); fx.hidden = false; fx.textContent = t('fxBadge'); fx.title = t('fxNote'); fx.onclick = () => toast(t('fxNote')); }
+  if (!CAN_WRITE_FOLDER) { $('#b-saveall').textContent = t('saveAllZip'); $('#b-open').title = t('openTipRO') + '\n' + t('fxNote'); }
   const ro = $('#b-reopen'); if (!ro.hidden) { ro.textContent = t('reopen', ro.dataset.name); ro.title = t('reopenTip'); }
   $('#s-lang').value = LANG;
   showDirNote();
