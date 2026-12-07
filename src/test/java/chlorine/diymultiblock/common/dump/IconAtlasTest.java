@@ -30,4 +30,10 @@ class IconAtlasTest {
         assertEquals("minecraft:wool", IconAtlas.id("minecraft:wool", 0));
         assertEquals("minecraft:wool:14", IconAtlas.id("minecraft:wool", 14));
     }
+
+    @Test
+    void nonItemIdsCannotCollideWithItems() {
+        assertEquals("#fluid:water", IconAtlas.kindId("fluid", "water"));
+        assertEquals("#aspect:ignis", IconAtlas.kindId("aspect", "ignis"));
+    }
 }

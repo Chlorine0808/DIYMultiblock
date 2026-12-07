@@ -24,4 +24,9 @@ public final class IconAtlas {
     public static String id(String registryName, int meta) {
         return meta == 0 ? registryName : registryName + ":" + meta;
     }
+
+    /** "#kind:name" for a fluid, gas or aspect; '#' never appears in an item's registry name. */
+    public static String kindId(String kind, String name) {
+        return "#" + kind + ":" + name;
+    }
 }
