@@ -24,6 +24,9 @@ What decides whether a recipe runs or stops.
 #### [Decorators](../recipes/DECORATORS.md)
 Chance, bonus output, catalysts.
 
+#### [Recipe Capture](../recipes/RECIPE_CAPTURE.md)
+Building a recipe from the ports of a formed machine with `/dmb recipe`.
+
 #### [Expression Reference](../recipes/EXPRESSION_REFERENCE.md)
 The list of variables and functions.
 

@@ -24,6 +24,9 @@ DIY Multiblock! の技術ドキュメントの一覧です。
 #### [デコレータ (Decorators)](../recipes/DECORATORS.md)
 確率・ボーナス出力・触媒
 
+#### [レシピのキャプチャ](../recipes/RECIPE_CAPTURE.md)
+組み上がった機械のポートから、`/dmb recipe` でレシピを作る仕組み
+
 #### [式パーサー リファレンス](../recipes/EXPRESSION_REFERENCE.md)
 式で使える変数・関数の一覧
 
