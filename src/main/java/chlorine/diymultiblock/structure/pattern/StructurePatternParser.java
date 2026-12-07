@@ -2,6 +2,7 @@ package chlorine.diymultiblock.structure.pattern;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -50,6 +51,7 @@ public final class StructurePatternParser {
      */
     public static StructurePattern parse(JsonObject json, String fileName) {
         String name = readName(json, fileName);
+        if (json.has("alternatives")) return readAlternatives(json, fileName, name);
         String[][] shape = readShape(json, fileName, name);
 
         boolean generated = json.has("shape");
@@ -96,6 +98,50 @@ public final class StructurePatternParser {
             shape,
             mappings,
             generated ? originOf(shape, json.getAsJsonObject("shape"), fileName, name) : null);
+    }
+
+    /**
+     * A pattern that names other patterns and draws one per anchor. Whether the names exist is
+     * checked by the loader once every file is read.
+     */
+    private static StructurePattern readAlternatives(JsonObject json, String fileName, String name) {
+        for (String drawnKey : new String[] { "layers", "shape", "mappings", "anchor" }) {
+            if (json.has(drawnKey)) {
+                throw new StructureException(
+                    StructureException.ErrorType.INVALID_FORMAT,
+                    fileName,
+                    name,
+                    "has both 'alternatives' and '" + drawnKey
+                        + "'; a pattern either draws its cells or picks another pattern that does")
+                            .withKey("alternatives");
+            }
+        }
+        JsonElement value = json.get("alternatives");
+        if (!value.isJsonObject() || value.getAsJsonObject()
+            .entrySet()
+            .isEmpty()) {
+            throw new StructureException(
+                StructureException.ErrorType.INVALID_FORMAT,
+                fileName,
+                name,
+                "'alternatives' must be an object of pattern name to weight with at least one entry")
+                    .withKey("alternatives");
+        }
+
+        Map<String, IExpression> alternatives = new LinkedHashMap<>();
+        for (Map.Entry<String, JsonElement> entry : value.getAsJsonObject()
+            .entrySet()) {
+            IExpression weight = ExpressionsParser.parse(entry.getValue());
+            if (weight instanceof ConstantExpression && weight.evaluateDouble(null) < 0) {
+                throw new StructureException(
+                    StructureException.ErrorType.INVALID_FORMAT,
+                    fileName,
+                    name,
+                    "'alternatives' gives \"" + entry.getKey() + "\" a negative weight").withKey("alternatives");
+            }
+            alternatives.put(entry.getKey(), weight);
+        }
+        return new StructurePattern(name, alternatives);
     }
 
     /**
