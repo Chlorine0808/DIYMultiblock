@@ -188,6 +188,8 @@ section.card details.adv { margin: 8px 0 0; }
 .card.loaderr, .ioc.loaderr { outline: 2px solid var(--err); outline-offset: 1px; }
 .cgroup { border-left: 3px solid var(--ochre); padding-left: 8px; margin: 4px 0 4px 4px; width: 100%; }
 .trial { margin-top: 8px; border-top: 1px dashed var(--tealline); padding-top: 6px; }
+.exprwrap { flex-wrap: wrap; }
+.exprwrap > .trial { flex: 1 0 100%; min-width: 280px; margin-top: 2px; padding: 4px 8px 6px; border: 1px solid var(--tealline); border-radius: 5px; background: var(--tealsoft); font-size: 12px; }
 .trial .vars { display: grid; grid-template-columns: auto 90px; gap: 3px 8px; align-items: center; margin: 4px 0; }
 .trial .vars code { font: 11px Consolas, monospace; }
 .trial .res { font: 600 13px Consolas, monospace; }
@@ -736,7 +738,8 @@ const MSG = {
   pRowCount: ['層ごとの行数がそろっていない（行の順がずれる）', 'Layers differ in row count (rows shift)'], pShapeSymbol: ['shape の記号 {0} にマッピングが無い', 'Shape symbol {0} has no mapping'],
   pPatternRandom: ['確率・重みを持つので structure 入力には使えない', 'Has chance or weights, so it cannot be a structure input'],
   undoTip: ['元に戻す（Ctrl+Z）', 'Undo (Ctrl+Z)'], redoTip: ['やり直す（Ctrl+Y）', 'Redo (Ctrl+Y)'], nothingToUndo: ['戻す操作が無い', 'Nothing to undo'], nothingToRedo: ['やり直す操作が無い', 'Nothing to redo'],
-  trial: ['試算', 'Try it'], trialHint: ['値を入れると結果がその場で出る（乱数は入れた値に固定）', 'Enter values to see the result at once (random numbers use the value given)'],
+  trial: ['試算', 'Try it'], trialClose: ['試算を閉じる（欄を選び直すとまた出る）', 'Close the trial (picking the field again brings it back)'],
+  trialBelow: ['式の試算は，選んだ式の欄のすぐ下に出る', 'The trial for an expression shows just under the field you picked'], trialHint: ['値を入れると結果がその場で出る（乱数は入れた値に固定）', 'Enter values to see the result at once (random numbers use the value given)'],
   trialResult: ['結果: {0}', 'Result: {0}'], trialUsed: ['使われる値: {0}', 'Value used: {0}'], trialAssign: ['{0} は {1} になる', '{0} becomes {1}'],
   trialNone: ['この式は変数を使わない', 'This expression uses no variables'], trialNeedExpr: ['式を入れると試算できる', 'Type an expression to try it'],
   tabItems: ['アイテム', 'Items'], tabItemsTip: ['登録表から探して欄やパレットへドラッグする', 'Search the registry and drag into fields or the palette'],
@@ -1025,12 +1028,19 @@ function trialUsed(ctx, v) {
   if (ctx === 'cond') return v ? 'true' : 'false';
   return null;
 }
+// One trial at a time, under the expression field picked last; it stays while its own value fields are used.
+function showTrialAt(inp) {
+  document.querySelectorAll('#editor .trial').forEach(x => x.remove());
+  const wrap = inp.closest('.exprwrap'); if (!wrap) return;
+  const box = h('div', { class: 'trial' }); wrap.append(box); renderTrial(box);
+}
 function renderTrial(box) {
   const inp = S.lastExpr;
   box.replaceChildren();
   if (!inp || !inp.isConnected) return;
   const src = inp.value.trim(), mode = inp.dataset.mode || '';
-  box.append(h('b', null, t('trial')), h('div', { class: 'mute' }, t('trialHint')));
+  box.append(h('div', { class: 'row', style: 'margin:0' }, h('b', null, t('trial')), h('span', { class: 'mute small' }, t('trialHint')),
+    h('button', { class: 'mini', style: 'margin-left:auto', title: t('trialClose'), onclick: () => box.remove() }, '×')));
   if (!src) { box.append(h('div', { class: 'mute' }, t('trialNeedExpr'))); return; }
   S.trial = S.trial || {};
   const asked = [];
@@ -1104,8 +1114,12 @@ function exprField(o, k, opt = {}) {
   const inp = h('input', { class: 'expr', value: o[k] ?? '', placeholder: opt.ph || '', style: opt.w ? `width:${opt.w}px` : null, 'data-mode': opt.mode || null });
   const st = h('span', { class: 'st' });
   const check = () => { const r = checkExpr(inp.value, opt.mode); st.className = 'st ' + r.level; st.textContent = r.msg; st.title = r.detail || ''; };
-  inp.addEventListener('input', () => { setKey(o, k, opt.raw ? (inp.value || undefined) : numOrStr(inp.value)); check(); changed(); const tb = $('#tab-dict .trial'); if (tb && S.lastExpr === inp) renderTrial(tb); });
-  inp.addEventListener('focus', () => { const moved = S.lastExpr !== inp; S.lastExpr = inp; if (opt.ctx !== S.ctx || moved) { S.ctx = opt.ctx; if (S.tab === 'dict') renderDict(); } });
+  inp.addEventListener('input', () => { setKey(o, k, opt.raw ? (inp.value || undefined) : numOrStr(inp.value)); check(); changed(); const tb = inp.closest('.exprwrap') && inp.closest('.exprwrap').querySelector('.trial'); if (tb) renderTrial(tb); });
+  inp.addEventListener('focus', () => {
+    const moved = S.lastExpr !== inp; S.lastExpr = inp;
+    if (opt.ctx !== S.ctx || moved) { S.ctx = opt.ctx; if (S.tab === 'dict') renderDict(); }
+    if (moved || !inp.closest('.exprwrap').querySelector('.trial')) showTrialAt(inp);
+  });
   attachComplete(inp); check();
   const q = h('button', { class: 'mini qbtn', title: t('exprHelpTip'), tabindex: -1,
     onclick: () => { S.lastExpr = inp; S.ctx = opt.ctx; showTab('dict'); } }, '?');
@@ -3242,8 +3256,7 @@ function renderDict() {
           h('code', null, n), h('span', null, tx(d)), ex ? h('span', { class: 'ex' }, t('example', ex)) : null);
       }));
   });
-  const trial = h('div', { class: 'trial' });
-  if (info) { ctx.append(trial); renderTrial(trial); }
+  if (info) ctx.append(h('div', { class: 'mute small', style: 'margin-top:4px' }, t('trialBelow')));
   box.replaceChildren(search, ctx, ...groups);
 }
 function renderCook() {

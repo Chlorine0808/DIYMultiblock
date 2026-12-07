@@ -74,7 +74,7 @@ The game reports only the first error of an object and skips the whole object. S
 
 ## Trying an expression
 
-When you select an expression field, "Try it" appears under the field notes in the dictionary on the right. Enter a value for each variable the expression uses and the result shows at once.
+When you select an expression field, "Try it" appears just under that field. Enter a value for each variable the expression uses and the result shows at once. Selecting another expression field moves it there, and × closes it.
 Random numbers (`random()` and the like) use the value you enter, 0.5 at first. For amount and time fields the value the game uses, such as a whole number of at least 0, is shown as well.
 For an assignment, it shows the variable's value after the assignment.
 
