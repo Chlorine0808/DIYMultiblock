@@ -711,7 +711,9 @@ const MSG = {
   cNand: ['すべてではない（nand）', 'not all (nand)'], cNor: ['どれでもない（nor）', 'none (nor)'], addSubCond: ['+ 中に条件', '+ Inner condition'],
   nbtListPath: ['リスト', 'List'], nbtListOps: ['操作（1 行に 1 要素．key=値 をカンマで並べる）', 'Operations (one element per line, key=value separated by commas)'],
   nbtListHint: ['">=5" などは条件，"+1" は足す，0 は消す，それ以外は設定', '">=5" and the like are conditions, "+1" adds, 0 deletes, anything else sets'],
-  addNbtList: ['+ nbtList', '+ nbtList'],
+  addNbtList: ['+ nbtList', '+ nbtList'], kPotions: ['ポーションの効果', 'potion effects'],
+  nbtDragHint: ['右の「アイテム」のエンチャント・ポーションの効果をここへドラッグするか，この欄を選んでから押すと 1 行足す', 'Drag an enchantment or potion effect from the Items panel here, or select this field and click one, to add a line'],
+  nbtAssignEx: ['例（押すと足す）:', 'Examples (click to add):'],
   tierStructs: ['増設で Tier を上げる', 'Tier from add-on structures'], tierStructsHint: ['tierStructures．副構造を周りに建てると部品の Tier や個数が上がる', 'tierStructures: building a sub-structure nearby raises a component\'s tier or count'],
   tsName: ['副構造', 'Sub-structure'], tsComponent: ['部品', 'Component'], tsMode: ['数え方', 'Mode'], tsModeTier: ['Tier を上げる', 'raise the tier'], tsModeCount: ['個数を数える', 'count them'],
   tsOffsets: ['位置（1 行に 1 か所．"3 0 0"，合わせる点まで書くなら "3 0 0 @ 0 1 0"）', 'Positions (one per line: "3 0 0", or "3 0 0 @ 0 1 0" to give the point to align)'],
@@ -1839,15 +1841,56 @@ function textToOps(text) {
     return op;
   });
 }
+// Vanilla potion effects of 1.7.10 (the dump has no potion list).
+const POTIONS = [[1, ['移動速度上昇', 'Speed']], [2, ['移動速度低下', 'Slowness']], [3, ['採掘速度上昇', 'Haste']], [4, ['採掘速度低下', 'Mining Fatigue']],
+  [5, ['攻撃力上昇', 'Strength']], [6, ['即時回復', 'Instant Health']], [7, ['即時ダメージ', 'Instant Damage']], [8, ['跳躍力上昇', 'Jump Boost']], [9, ['吐き気', 'Nausea']],
+  [10, ['再生能力', 'Regeneration']], [11, ['耐性', 'Resistance']], [12, ['火炎耐性', 'Fire Resistance']], [13, ['水中呼吸', 'Water Breathing']], [14, ['透明化', 'Invisibility']],
+  [15, ['盲目', 'Blindness']], [16, ['暗視', 'Night Vision']], [17, ['空腹', 'Hunger']], [18, ['弱体化', 'Weakness']], [19, ['毒', 'Poison']], [20, ['ウィザー', 'Wither']],
+  [21, ['体力増強', 'Health Boost']], [22, ['衝撃吸収', 'Absorption']], [23, ['満腹度回復', 'Saturation']]];
+// What an enchantment or a potion from the panel becomes in nbtList: the list it lives in and one element.
+const NBT_KIND = {
+  enchants: { path: 'ench', paths: ['ench', 'StoredEnchantments'], op: id => ({ id: Number(id), lvl: 1 }) },
+  potions: { path: 'CustomPotionEffects', paths: ['CustomPotionEffects'], op: id => ({ Id: Number(id), Amplifier: 0, Duration: 3600 }) },
+};
+const NBT_PATH_EXAMPLES = [['ench', ['エンチャント', 'enchantments']], ['StoredEnchantments', ['エンチャントの本', 'enchanted book']],
+  ['CustomPotionEffects', ['ポーションの効果', 'potion effects']], ['Items', ['中のアイテム', 'items inside']]];
+const NBT_ASSIGN_EXAMPLES = ["nbt('display.Name') = 'Ticket'", "nbt('RepairCost') = 0", "nbt('Unbreakable') = 1", "nbt('display.color') = 16711680"];
+// Appends an element for an enchantment or potion; an empty list of another kind takes the path of this one.
+function addNbtOp(nl, kind, id) {
+  const k = NBT_KIND[kind];
+  if (!(nl.ops || []).length && !k.paths.includes(nl.path)) nl.path = k.path;
+  (nl.ops = nl.ops || []).push(k.op(id));
+}
+// "id=16 → Sharpness" for each element whose id names an enchantment or a potion, by the list it is in.
+function nbtOpNames(nl) {
+  const potion = NBT_KIND.potions.paths.includes(nl.path);
+  return (nl.ops || []).map(op => {
+    const id = Number(op.id ?? op.Id); if (!Number.isInteger(id)) return null;
+    const p = POTIONS.find(([n]) => n === id), e = S.reg && S.reg.enchants.get(id);
+    const name = potion ? p && tx(p[1]) : e && (e.name || e.key);
+    return name ? `${'id' in op ? 'id' : 'Id'}=${id} → ${name}` : null;
+  }).filter(Boolean);
+}
 function nbtListField(o, onStructural) {
   const nl = o.nbtList;
+  const ta = h('textarea', { class: 'nbtops', rows: Math.max(2, (nl.ops || []).length), value: opsToText(nl.ops), placeholder: 'id=16, lvl=>=5\nid=34, lvl=+1',
+    oninput: e => { nl.ops = textToOps(e.target.value); changed(); names.textContent = nbtOpNames(nl).join('　'); },
+    onfocus: () => { S.lastNbt = { ta, nl, redraw: onStructural }; },
+    ondragover: e => e.preventDefault(),
+    ondrop: e => {
+      const raw = e.dataTransfer && e.dataTransfer.getData('application/x-dmb-nbt'); if (!raw) return;
+      e.preventDefault(); const { kind, id } = JSON.parse(raw); addNbtOp(nl, kind, id); onStructural();
+    } });
+  if (S.lastNbt && S.lastNbt.nl === nl) S.lastNbt.ta = ta;
+  const names = h('div', { class: 'small nbtnames' }, nbtOpNames(nl).join('　'));
   return h('div', { style: 'width:100%' }, h('div', { class: 'row' }, h('span', { class: 'mute small' }, 'nbtList · ' + t('nbtListPath')),
     textField(nl, 'path', { w: 120, ph: 'Items' }),
+    h('span', { class: 'nbtex ctxbox exs', style: 'padding:0 4px;margin:0;border:0;background:none' }, NBT_PATH_EXAMPLES.map(([p, l]) => h('code', { title: tx(l),
+      onmousedown: e => { e.preventDefault(); nl.path = p; onStructural(); } }, p))),
     h('button', { class: 'mini del', onclick: () => { delete o.nbtList; onStructural(); } }, '×')),
     h('div', { class: 'mute small' }, t('nbtListOps')),
-    h('textarea', { rows: Math.max(2, (nl.ops || []).length), value: opsToText(nl.ops), placeholder: 'id=16, lvl=>=5\nid=34, lvl=+1',
-      oninput: e => { nl.ops = textToOps(e.target.value); changed(); } }),
-    h('div', { class: 'mute small' }, t('nbtListHint')));
+    ta, names,
+    h('div', { class: 'mute small' }, t('nbtListHint'), '　', t('nbtDragHint')));
 }
 
 function ioCard(o, list, j, dir, group, onStructural) {
@@ -1891,7 +1934,9 @@ function ioCard(o, list, j, dir, group, onStructural) {
   if (ty === 'item' && o.nbtList) card.append(nbtListField(o, onStructural));
   else if (ty === 'item' && o.nbtMatch) card.append(h('button', { class: 'mini', onclick: () => { o.nbtList = { path: 'ench', ops: [] }; onStructural(); } }, t('addNbtList')));
   if ((ty === 'item' && (o.nbtMatch || o.nbt)) || (ty === 'symbol' && dir === 'out' && o.nbt)) {
-    card.append(h('div', { style: 'width:100%' }, h('span', { class: 'mute small' }, t('nbtAssign')), exprListField(o, 'nbt', 'action', "nbt('display.Name') = 'Ticket'", 'nbt')));
+    card.append(h('div', { style: 'width:100%' }, h('span', { class: 'mute small' }, t('nbtAssign')), exprListField(o, 'nbt', 'action', "nbt('display.Name') = 'Ticket'", 'nbt'),
+      h('div', { class: 'nbtasgex ctxbox exs', style: 'padding:0;margin:0;border:0;background:none' }, h('span', { class: 'mute small' }, t('nbtAssignEx')),
+        NBT_ASSIGN_EXAMPLES.map(x => h('code', { onmousedown: e => { e.preventDefault(); o.nbt = [...[].concat(o.nbt ?? []), x]; onStructural(); } }, x)))));
   }
   const extra = Object.keys(o).filter(k => !KNOWN_IO_KEYS.has(k));
   if (extra.length) card.append(h('div', { class: 'extra' }, t('extraKeys', extra.join(', '))));
@@ -2587,7 +2632,7 @@ function panelEntries(kind) {
   else return (S.cands && S.cands[kind]) || [];
   return [...out];
 }
-const PANEL_KINDS = [['items', 'kItems'], ['blocks', 'kBlocks'], ['fluids', 'kFluids'], ['gases', 'kGases'], ['aspects', 'kAspects'], ['ores', 'kOres'], ['entities', 'kEntities'], ['enchants', 'kEnchants']];
+const PANEL_KINDS = [['items', 'kItems'], ['blocks', 'kBlocks'], ['fluids', 'kFluids'], ['gases', 'kGases'], ['aspects', 'kAspects'], ['ores', 'kOres'], ['entities', 'kEntities'], ['enchants', 'kEnchants'], ['potions', 'kPotions']];
 function renderItems() {
   const box = $('#tab-items'), q = (S.itemQ || '').toLowerCase(), kind = S.itemKind || 'items';
   const search = h('input', { class: 'search', placeholder: t('itemSearch'), value: S.itemQ || '',
@@ -2599,8 +2644,8 @@ function renderItems() {
   box.replaceChildren(search, h('div', { class: 'row' }, h('span', { class: 'mute small' }, t('itemsKind')), kindSel),
     h('div', { class: 'small mute' }, S.reg ? t('itemsHint') : t('itemsNoReg')),
     h('div', { class: 'ilist' }, hits.slice(0, LIMIT).map(([id, nm]) => h('div', { class: 'it', draggable: 'true', title: panelTip(kind, id, nm),
-      ondragstart: e => { e.dataTransfer.setData('text/plain', id); e.dataTransfer.effectAllowed = 'copy'; },
-      onclick: () => putId(id) }, iconEl(id) || h('span', { class: 'icon' }), h('code', null, id), h('span', null, nm)))),
+      ondragstart: e => { e.dataTransfer.setData('text/plain', id); if (NBT_KIND[kind]) e.dataTransfer.setData('application/x-dmb-nbt', JSON.stringify({ kind, id })); e.dataTransfer.effectAllowed = 'copy'; },
+      onclick: () => { const n = S.lastNbt; if (NBT_KIND[kind] && n && n.ta.isConnected) { addNbtOp(n.nl, kind, id); n.redraw(); } else putId(id); } }, iconEl(id) || h('span', { class: 'icon' }), h('code', null, id), h('span', null, nm)))),
     hits.length > LIMIT ? h('div', { class: 'small mute' }, t('itemsMore', hits.length - LIMIT)) : null);
 }
 // Puts an ID into the ID field selected last, or copies it.
@@ -2614,7 +2659,7 @@ function acceptIdDrop(inp) {
   inp.addEventListener('dragover', e => { e.preventDefault(); inp.classList.add('drop'); });
   inp.addEventListener('dragleave', () => inp.classList.remove('drop'));
   inp.addEventListener('drop', e => { e.preventDefault(); inp.classList.remove('drop'); const id = e.dataTransfer.getData('text/plain').trim(); if (id) { inp.value = id; inp.dispatchEvent(new Event('input')); } });
-  inp.addEventListener('focus', () => { S.lastId = inp; });
+  inp.addEventListener('focus', () => { S.lastId = inp; S.lastNbt = null; });
 }
 
 // ---------------------------------------------------------------- checks across all files
@@ -2941,6 +2986,7 @@ function refreshLists() {
   S.cands.fluids = r ? sorted(r.fluids) : []; S.cands.gases = r ? sorted(r.gases) : []; S.cands.aspects = r ? sorted(r.aspects) : [];
   S.cands.ores = r ? sorted([...r.ores].map(([k, v]) => [k, t('oreCount', v.length)])) : [];
   S.cands.entities = r ? sorted([...r.entities].map(([k, v]) => [k, [v.name, v.mod].filter(Boolean).join(' · ')])) : [];
+  S.cands.potions = POTIONS.map(([id, n]) => [String(id), tx(n)]);
   S.cands.enchants = r ? [...r.enchants].sort((a, b) => a[0] - b[0]).map(([id, v]) => [String(id), `${v.name || v.key} (${t('enchMax', v.maxLevel)})${v.mod ? ' · ' + v.mod : ''}`]) : [];
   fill('dl-biomes', r ? [...r.biomes].map(b => [b]) : []); fill('dl-dims', r ? [...r.dims].map(([id, nm]) => [String(id), nm]) : []);
   fill('dl-patterns', [...S.patterns].sort().map(v => [v]));
@@ -3338,7 +3384,7 @@ function applyLang() {
   $('#s-lang').value = LANG;
   showDirNote();
 }
-$('#s-lang').onchange = e => { LANG = e.target.value; localStorage.setItem('dmb-editor-lang', LANG); applyLang(); renderAll(); };
+$('#s-lang').onchange = e => { LANG = e.target.value; localStorage.setItem('dmb-editor-lang', LANG); applyLang(); refreshLists(); renderAll(); };
 
 // ---------------------------------------------------------------- wiring
 $('#b-open').onclick = openFolder;

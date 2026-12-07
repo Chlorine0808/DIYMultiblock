@@ -61,7 +61,9 @@ The game reports only the first error of an object and skips the whole object. S
 ## Fields the form can write
 
 - Conditions (`conditions`) can nest and, or, not, xor, nand and nor.
-- An output's `nbtList` is written as the list's path and one operation per line.
+- An output's `nbtList` is written as the list's path and one operation per line. The examples next to the path (`ench`, `StoredEnchantments`, `CustomPotionEffects`, `Items`) put that path in when pressed.
+- Enchantments and potion effects (the 23 vanilla ones) in the Items panel add a line when dragged onto the `nbtList` operations, or clicked after selecting that field. An enchantment becomes `id=16, lvl=1` and a potion `Id=1, Amplifier=0, Duration=3600`. Into an empty list, the path also changes to the one for that kind (`ench` or `CustomPotionEffects`). Under the operations, the names of the enchantments and effects their numbers stand for are shown.
+- Under the NBT assignments are examples for the name, repair cost, unbreakable and leather colour. Pressing one adds a line.
 - A structure's `tierStructures` (tier from add-on structures) is written as name, tier, component, counting mode and offsets. A side structure that `tierStructures` names needs no Q and gets no recipe checks.
 - A mapping is written as one block, candidates, tiers or JSON. Every form the game reads (a string, `{ "block" }` or `{ "id" }`, an array, `{ "blocks" }`, `{ "component", "tiers" }`) opens in the form. Switching forms keeps the IDs, the tier numbers and `index`.
 - The list on the left has tabs for structures, recipes and structure IO, each with a count. Opening an object of another kind from the search or a check list switches to its tab.
