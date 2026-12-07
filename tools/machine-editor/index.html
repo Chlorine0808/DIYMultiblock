@@ -648,6 +648,8 @@ const MSG = {
   fBlockOut: ['置くブロック', 'Places'], fBlockOutTip: ['空なら，置き換える前のブロック（それも空なら何かあるセル）を壊す', 'Empty: the replaced block (or, with that empty too, whatever is there) is broken'],
   fMaxCountIn: ['必要な数', 'Needed'], fMaxCountInTip: ['見つかるブロックがこの数に届かないと始まらない．消費するならこの数だけ消す', 'The recipe does not start with fewer blocks found. When consumed, this many are removed'],
   fMaxCountOut: ['置く数', 'Count'], fMaxCountOutTip: ['この数のセルに置く．置けるセルが足りなければ始まらない（「無くても可」なら置ける分だけ）', 'Places this many; with too few cells the recipe does not start (with Optional, as many as fit)'],
+  fPick: ['置く箇所の選び方', 'Which places'], fPickTip: ['使える箇所が置く数より多いとき，どれを選ぶか', 'Which of the usable places to write at when there are more than needed'],
+  pickFirst: ['先頭から', 'First ones'], pickRandom: ['無作為', 'At random'],
   fPattern: ['構造 IO', 'Structure IO'], fPatternTip: ['左の一覧の「構造 IO」タブで作った名前', 'A name made in the "Structure IO" tab of the list on the left'],
   fAnchor: ['アンカーの記号', 'Anchor symbol'], fAnchorTip: ['この記号のブロックの 1 つ 1 つに，構造 IO のアンカーのセルを重ねる', 'The structure IO\'s anchor cell is laid over each block of this symbol'],
   fAnchorsIn: ['揃う箇所の数', 'Matches needed'], fAnchorsInTip: ['構造 IO がそっくり揃っている箇所が，この数だけ要る', 'This many places must hold the whole structure IO'],
@@ -776,6 +778,10 @@ const MSG = {
   pTsUnknown: ['tierStructures の {0} は構造体に無い', 'tierStructures: {0} is not a structure'],
   patterns: ['構造 IO', 'Structure IO'], patternIdPh: ['レシピから参照する名前（必須・一意）', 'name recipes refer to (required, unique)'],
   anchor: ['アンカー', 'Anchor'], anchorHint: ['レシピが名指ししたブロックに重なるセル．既定は Q', 'The cell laid over the block a recipe names. Q by default'],
+  byAlternatives: ['他の構造 IO から抽選（alternatives）', 'Draw one of other structure IO (alternatives)'],
+  alternatives: ['候補と重み', 'Candidates and weights'], alternativesPh: ['構造 IO の名前 = 重み（1 行に 1 つ）', 'structure IO name = weight (one per line)'],
+  pAltUnknown: ['alternatives の候補「{0}」が見つからない', 'alternatives names "{0}", which does not exist'],
+  mapMaxTip: ['1 回置くあいだに，この記号が置くブロックの上限．重みの行に「= 3 max 2」と書くとその項目だけの上限', 'At most this many blocks per placement. Write "= 3 max 2" on a weights line to cap that entry alone'],
   shapeHow: ['形の作り方', 'How the shape is made'], byLayers: ['層を塗る（layers）', 'Paint layers (layers)'], bySphere: ['球を作る（shape）', 'Generate a sphere (shape)'],
   radius: ['半径', 'Radius'], fillSymbol: ['全セルの記号', 'Symbol for every cell'], offset: ['中心のずれ（x y z）', 'Centre offset (x y z)'],
   cellsHint: ['記号 → 置くもの．確率（chance）と重み（weights）は別の軸', 'Symbol → what to place. chance and weights are separate axes'],
@@ -1674,10 +1680,20 @@ function renderPattern(ed, p) {
     h('label', null, 'name'), textField(p, 'name', { ph: t('patternIdPh') }),
     h('label', null, t('anchor')), h('span', { class: 'row' }, textField(p, 'anchor', { w: 40, ph: 'Q' }), h('span', { class: 'mute small' }, t('anchorHint'))),
     h('label', null, t('shapeHow')), h('select', { onchange: e => {
-      if (e.target.value === 'shape') { delete p.layers; p.shape = { type: 'sphere', radius: 4, symbol: Object.keys(p.mappings)[0] || 'S' }; }
+      delete p.alternatives;
+      if (e.target.value === 'alternatives') { delete p.layers; delete p.shape; delete p.anchor; p.mappings = {}; p.alternatives = {}; }
+      else if (e.target.value === 'shape') { delete p.layers; p.shape = { type: 'sphere', radius: 4, symbol: Object.keys(p.mappings)[0] || 'S' }; }
       else { delete p.shape; p.layers = [['   ', ' Q ', '   ']]; }
       changed({ editor: true });
-    } }, h('option', { value: 'layers', selected: !p.shape }, t('byLayers')), h('option', { value: 'shape', selected: !!p.shape }, t('bySphere'))))));
+    } }, h('option', { value: 'layers', selected: !p.shape && !p.alternatives }, t('byLayers')), h('option', { value: 'shape', selected: !!p.shape }, t('bySphere')),
+      h('option', { value: 'alternatives', selected: !!p.alternatives }, t('byAlternatives'))))));
+  if (p.alternatives) {
+    // A pattern that draws one of other patterns per place; it has no cells of its own.
+    ed.append(h('section', { class: 'card', 'data-sec': 'shape' }, h('h2', null, t('alternatives'), h('span', { class: 'hint' }, 'alternatives')),
+      h('textarea', { rows: Math.max(2, Object.keys(p.alternatives).length), value: weightsToText(p.alternatives), placeholder: t('alternativesPh'), style: 'width:100%',
+        oninput: e => { p.alternatives = textToWeights(e.target.value); changed(); } })));
+    return;
+  }
   if (p.shape) {
     const sh = p.shape;
     ed.append(h('section', { class: 'card', 'data-sec': 'shape' }, h('h2', null, t('shape'), h('span', { class: 'hint' }, 'shape')), h('div', { class: 'grid2' },
@@ -1694,10 +1710,16 @@ function renderPattern(ed, p) {
   ed.append(cellMappingsCard(p));
 }
 function cellMode(m) { return typeof m === 'string' ? 'single' : m && m.weights ? 'weights' : m && 'block' in m ? 'cell' : 'raw'; }
-function weightsToText(w) { return Object.entries(w || {}).map(([id, n]) => `${id} = ${n}`).join('\n'); }
+function weightsToText(w) { return Object.entries(w || {}).map(([id, n]) => n && typeof n === 'object' ? `${id} = ${n.weight ?? 1}${n.max !== undefined ? ' max ' + n.max : ''}` : `${id} = ${n}`).join('\n'); }
 function textToWeights(text) {
   const o = {};
-  for (const line of text.split('\n')) { const m = /^\s*(.+?)\s*=\s*(.+?)\s*$/.exec(line); if (m) o[m[1]] = /^-?\d+(\.\d+)?$/.test(m[2]) ? Number(m[2]) : m[2]; }
+  const num = v => /^-?\d+(\.\d+)?$/.test(v) ? Number(v) : v;
+  for (const line of text.split('\n')) {
+    const m = /^\s*(.+?)\s*=\s*(.+?)\s*$/.exec(line); if (!m) continue;
+    // "id = 3 max 2" is an entry that stops after 2 blocks.
+    const capped = /^(.+?)\s+max\s+(.+)$/.exec(m[2]);
+    o[m[1]] = capped ? { weight: num(capped[1]), max: num(capped[2]) } : num(m[2]);
+  }
   return o;
 }
 function cellMappingsCard(p) {
@@ -1705,8 +1727,10 @@ function cellMappingsCard(p) {
   for (const [c, m] of Object.entries(p.mappings)) {
     const mode = rawForm(p, c) ? 'raw' : cellMode(m), body = h('div');
     if (mode === 'single') { const holder = { v: m }; const f = idField(holder, 'v', 'block', 300); f.querySelector('input').addEventListener('input', () => { p.mappings[c] = holder.v ?? ''; }); body.append(f); }
-    else if (mode === 'cell') body.append(h('div', { class: 'row' }, idField(m, 'block', 'block', 260), h('span', { class: 'mute small' }, 'chance'), exprField(m, 'chance', { w: 160, ph: '1.0', ctx: 'chance' })));
-    else if (mode === 'weights') body.append(h('div', { class: 'row' }, h('span', { class: 'mute small' }, 'chance'), exprField(m, 'chance', { w: 160, ph: '1.0', ctx: 'chance' })),
+    else if (mode === 'cell') body.append(h('div', { class: 'row' }, idField(m, 'block', 'block', 260), h('span', { class: 'mute small' }, 'chance'), exprField(m, 'chance', { w: 160, ph: '1.0', ctx: 'chance' }),
+      h('span', { class: 'mute small', title: t('mapMaxTip') }, 'max'), exprField(m, 'max', { w: 80, ph: '∞', ctx: 'chance' })));
+    else if (mode === 'weights') body.append(h('div', { class: 'row' }, h('span', { class: 'mute small' }, 'chance'), exprField(m, 'chance', { w: 160, ph: '1.0', ctx: 'chance' }),
+      h('span', { class: 'mute small', title: t('mapMaxTip') }, 'max'), exprField(m, 'max', { w: 80, ph: '∞', ctx: 'chance' })),
       acceptIdLines(h('textarea', { rows: Math.max(2, Object.keys(m.weights).length), value: weightsToText(m.weights), placeholder: t('weightsPh'), onfocus: () => followKind('blocks'),
         oninput: e => { m.weights = textToWeights(e.target.value); changed(); } }), id => `${id} = 1`));
     else body.append(rawJsonField(() => m, v => { p.mappings[c] = v; }, 3));
@@ -1724,7 +1748,7 @@ function cellMappingsCard(p) {
   card.append(h('button', { class: 'mini', onclick: () => { p.mappings[nextSymbol(p)] = ''; changed({ editor: true }); } }, t('addSymbol')));
   return card;
 }
-function patternIsRandom(p) { return Object.values(p.mappings || {}).some(m => m && typeof m === 'object' && ('chance' in m || 'weights' in m)); }
+function patternIsRandom(p) { return !!p.alternatives || Object.values(p.mappings || {}).some(m => m && typeof m === 'object' && ('chance' in m || 'weights' in m || 'max' in m)); }
 function nextSymbol(st) {
   for (const c of 'ABCDEFGHIJKLMNOPRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789') if (!(c in st.mappings) && !(c in RESERVED)) return c;
   return '#';
@@ -1983,7 +2007,7 @@ const IO_FIELDS = {
 // Every input and output the game reads takes a port index, except vis input.
 const IO_INDEXED = (ty, dir) => !(ty === 'vis' && dir === 'in');
 const KNOWN_IO_KEYS = new Set(['index', 'type', 'item', 'ore', 'fluid', 'gas', 'energy', 'mana', 'essentia', 'vis', 'redstone', 'strong', 'symbol', 'pattern', 'replace', 'block',
-  'amount', 'perTick', 'consume', 'optional', 'nbtMatch', 'nbt', 'nbtList', 'weight', 'chance']);
+  'amount', 'perTick', 'consume', 'optional', 'pick', 'nbtMatch', 'nbt', 'nbtList', 'weight', 'chance']);
 // nbtList ops as lines of key=value; numbers stay numbers so 0 still means delete.
 function opsToText(ops) { return (ops || []).map(op => Object.entries(op).map(([k, v]) => `${k}=${typeof v === 'string' ? v : JSON.stringify(v)}`).join(', ')).join('\n'); }
 function textToOps(text) {
@@ -2092,6 +2116,8 @@ function ioCard(o, list, j, dir, group, onStructural) {
   if (dir === 'out' && ty === 'redstone') card.append(boolField(o, 'strong', t('strong')));
   if (dir === 'in' && (ty === 'symbol' || ty === 'structure')) card.append(boolField(o, 'consume', t('consume'), true));
   if (ty === 'symbol' || ty === 'structure') card.append(boolField(o, 'optional', t('optional'), true));
+  if (dir === 'out' && ty === 'structure') card.append(h('span', { class: 'f', title: t('fPickTip') }, h('span', null, t('fPick')),
+    selectField(o, 'pick', [['', t('pickFirst')], ['random', t('pickRandom')]])));
   if (ty === 'item') card.append(h('span', { class: 'f' }, h('span', null, 'NBT'), selectField(o, 'nbtMatch',
     [['', t('nbtIgnore')], ['exact', t('nbtExact')], ...(dir === 'in' ? [['none', t('nbtNone')]] : [])], { editor: true }),
     o.nbtMatch || o.nbt || o.nbtList ? h('button', { class: 'mini del', title: t('nbtClear'), onclick: () => { delete o.nbtMatch; delete o.nbt; delete o.nbtList; onStructural(); } }, '×') : null));
@@ -2417,7 +2443,8 @@ function renderProblems() {
   if (f.kind === 'pattern') {
     if (!o.name) add('err', t('pPatNoName'));
     else if (S.files.filter(x => x.kind === 'pattern').flatMap(x => x.data).filter(x => x.name === o.name).length > 1) add('err', t('pPatDup', o.name));
-    if (!o.layers && !o.shape) add('err', t('pPatNoShape'));
+    if (!o.layers && !o.shape && !o.alternatives) add('err', t('pPatNoShape'));
+    if (o.alternatives) for (const n of Object.keys(o.alternatives)) if (!S.patterns.has(n)) add('err', t('pAltUnknown', n));
     if (o.layers && o.shape) add('err', t('pPatBoth'));
     const used = new Set();
     if (o.layers) {
