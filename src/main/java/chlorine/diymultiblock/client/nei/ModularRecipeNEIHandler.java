@@ -416,8 +416,10 @@ public class ModularRecipeNEIHandler extends RecipeHandlerBase {
 
                         @Override
                         public void handleTooltip(List<String> currenttip) {
-                            currenttip.add("Show Structure Preview");
-                            currenttip.add("§7Structure: " + structureName);
+                            currenttip.add(StatCollector.translateToLocal("gui.modular.structure_preview"));
+                            currenttip.add(
+                                EnumChatFormatting.GRAY
+                                    + StatCollector.translateToLocalFormatted("gui.modular.structure", structureName));
                         }
                     }));
                 }
@@ -552,13 +554,17 @@ public class ModularRecipeNEIHandler extends RecipeHandlerBase {
 
             if (!outputParts.isEmpty()) {
                 currentY += 10;
-                PositionedText outText = new PositionedText("Outputs", 0x444444, new Rectangle(0, currentY, 166, 10));
+                PositionedText outText = new PositionedText(
+                    StatCollector.translateToLocal("gui.modular.outputs"),
+                    0x444444, new Rectangle(0, currentY, 166, 10));
                 allParts.add(new LayoutPartRenderer(outText));
                 currentY += 12;
 
                 currentY = layoutSection(outputParts, currentX, currentY);
             } else {
-                PositionedText text = new PositionedText("No Output", 0x222222, new Rectangle(0, currentY, 166, 10));
+                PositionedText text = new PositionedText(
+                    StatCollector.translateToLocal("gui.modular.no_output"),
+                    0x222222, new Rectangle(0, currentY, 166, 10));
                 allParts.add(new LayoutPartRenderer(text));
                 currentY += 12;
             }
