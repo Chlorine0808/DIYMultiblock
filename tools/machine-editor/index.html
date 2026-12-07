@@ -680,6 +680,7 @@ const MSG = {
   fxBadge: ['⚠ Chrome・Edge 推奨', '⚠ Chrome or Edge recommended'],
   fxNote: ['このブラウザ（Firefox 系）はフォルダを覚えられず，直接は保存できない（zip になる）．前回のフォルダを開く・直接保存するには Chrome か Edge で開く', 'This browser (Firefox and its kin) cannot remember the folder or save into it (saving makes a zip). Open the editor in Chrome or Edge to reopen the last folder and save directly'],
   discardAsk: ['保存していない変更があります．読み直すと失われます．続けますか？', 'There are unsaved changes. Reading the files again loses them. Go on?'],
+  symColorTip: ['押すと色を選べる（この構造体だけ．ブラウザに残り JSON には書かない）．右クリックで元の色', 'Click to pick its colour (this structure only; kept in the browser, not in the JSON). Right-click for the default'],
   nbtClear: ['NBT の指定を全部消す（行は残る）', 'Clear every NBT setting (the row stays)'], delIo: ['この入出力の行を消す', 'Delete this input or output'],
   global: ['全体の確認（{0} 件）', 'Checks across all files ({0})'], globalNone: ['全体の確認：問題なし', 'Checks across all files: no problems'],
   gUnknownItem: ['{0}: ID {1} は登録表に無い', '{0}: ID {1} is not in the registry'], gUnknownFluid: ['{0}: 液体 {1} は登録表に無い', '{0}: fluid {1} is not in the registry'],
@@ -809,12 +810,32 @@ function onSearch(fn) {
 function toast(msg) { const el = $('#toast'); el.textContent = msg; el.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('on'), 1800); }
 function setKey(o, k, v) { if (v === undefined || v === '' || v === null) delete o[k]; else o[k] = v; }
 function numOrStr(v) { const s = String(v).trim(); if (s === '') return undefined; return /^-?\d+(\.\d+)?$/.test(s) ? Number(s) : s; }
-function symColor(c) {
+// A symbol's colour: the one picked for it in this structure (kept in the browser, not in the JSON), else one from its letter.
+const SYM_COLORS = JSON.parse(localStorage.getItem('dmb-editor-colors') || '{}');
+function symColor(c, st) {
   if (c === 'Q') return '#d4a017';
   if (c === '_') return '#cfd8dc';
   if (c === ' ') return 'var(--field)';
-  const hue = (c.charCodeAt(0) * 47) % 360;
-  return `hsl(${hue} 45% 62%)`;
+  const own = st && st.name && (SYM_COLORS[st.name] || {})[c];
+  if (own) return own;
+  return hslHex((c.charCodeAt(0) * 47) % 360, 0.45, 0.62);
+}
+function hslHex(hue, s, l) {
+  const f = n => { const k = (n + hue / 30) % 12, a = s * Math.min(l, 1 - l); return Math.round(255 * (l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1)))).toString(16).padStart(2, '0'); };
+  return '#' + f(0) + f(8) + f(4);
+}
+function setSymColor(st, c, col) {
+  const m = SYM_COLORS[st.name] || (SYM_COLORS[st.name] = {});
+  if (col) m[c] = col; else { delete m[c]; if (!Object.keys(m).length) delete SYM_COLORS[st.name]; }
+  localStorage.setItem('dmb-editor-colors', JSON.stringify(SYM_COLORS));
+}
+// The symbol box of a mapping row: a click picks its colour, a right click goes back to the default.
+function symSwatch(c, st, title) {
+  const box = h('label', { class: 'sym', style: `background:${symColor(c, st)};position:relative;cursor:pointer`, title: [title, st.name ? t('symColorTip') : ''].filter(Boolean).join('\n'),
+    oncontextmenu: e => { e.preventDefault(); if (st.name) { setSymColor(st, c, null); renderEditor(); } } }, c);
+  if (st.name) box.append(h('input', { type: 'color', value: symColor(c, st), style: 'position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%',
+    onchange: e => { setSymColor(st, c, e.target.value); renderEditor(); } }));
+  return box;
 }
 function curFile() { return S.sel ? S.files[S.sel.fi] : null; }
 function curObj() {
@@ -1148,7 +1169,7 @@ function drawIso(cv, st, rot, hi) {
     const { rx: x, y, rz: z } = o;
     const alpha = hi >= 0 && o.li !== hi ? 0.18 : 1;
     if (o.c === '_') { poly([P(x, y + 1, z), P(x + 1, y + 1, z), P(x + 1, y + 1, z + 1), P(x, y + 1, z + 1)], null, alpha * 0.7, '#7a9aa6'); continue; }
-    const col = symColor(o.c);
+    const col = symColor(o.c, st);
     const faces = [[P(x, y + 1, z), P(x + 1, y + 1, z), P(x + 1, y + 1, z + 1), P(x, y + 1, z + 1)],
       [P(x + 1, y + 1, z), P(x + 1, y + 1, z + 1), P(x + 1, y, z + 1), P(x + 1, y, z)],
       [P(x, y + 1, z + 1), P(x + 1, y + 1, z + 1), P(x + 1, y, z + 1), P(x, y, z + 1)]];
@@ -1384,7 +1405,7 @@ function renderShape(card, st) {
       if (!c) { c = nextSymbol(st); st.mappings[c] = id; }
       S.brush = c; changed({ editor: true });
     } }, symbols.map(c => h('div', {
-    class: 'sw' + (c === S.brush ? ' sel' : ''), style: `background:${symColor(c)}`, title: tx(RESERVED[c]) || describeMapping(st.mappings[c]),
+    class: 'sw' + (c === S.brush ? ' sel' : ''), style: `background:${symColor(c, st)}`, title: tx(RESERVED[c]) || describeMapping(st.mappings[c]),
     onclick: () => { S.brush = c; renderShape(card, st); },
   }, swIcon(c), c === ' ' ? '·' : c, h('span', { class: 'nm' }, swName(c)))), h('button', { class: 'mini', onclick: () => { const c = nextSymbol(st); st.mappings[c] = ''; S.brush = c; changed({ editor: true }); } }, t('addSymbol')));
 
@@ -1412,14 +1433,14 @@ function renderShape(card, st) {
     if (row[x] === S.brush) return;
     rows[z] = row.slice(0, x) + S.brush + row.slice(x + 1);
     setRows(st, S.layer, rows);
-    td.textContent = S.brush === ' ' ? '' : S.brush; td.style.background = symColor(S.brush);
+    td.textContent = S.brush === ' ' ? '' : S.brush; td.style.background = symColor(S.brush, st);
     drawIso(iso, st, S.rot, S.hi ? S.layer : -1); changed();
   };
   const rows = n ? getRows(st.layers[S.layer]) : [];
   const table = h('table', { class: 'paint', oncontextmenu: e => e.preventDefault() },
     rows.map((row, z) => h('tr', null, Array.from({ length: W }, (_, x) => {
       const c = row[x] ?? ' ';
-      const td = h('td', { style: `background:${symColor(c)}` }, c === ' ' ? '' : c);
+      const td = h('td', { style: `background:${symColor(c, st)}` }, c === ' ' ? '' : c);
       td.addEventListener('mousedown', e => {
         if (e.button === 2) { S.brush = (getRows(st.layers[S.layer])[z][x] ?? ' '); renderShape(card, st); return; }
         if (e.shiftKey) { S.rect = { x, z }; td.classList.add('rect'); return; }
@@ -1503,7 +1524,7 @@ function cellMappingsCard(p) {
         oninput: e => { m.weights = textToWeights(e.target.value); changed(); } }));
     else body.append(rawJsonField(() => m, v => { p.mappings[c] = v; }, 3));
     card.append(h('div', { class: 'map' },
-      h('div', { class: 'sym', style: `background:${symColor(c)}` }, c),
+      symSwatch(c, p),
       h('select', { onchange: e => {
         const v = e.target.value, first = typeof m === 'string' ? m : (m && (m.block || Object.keys(m.weights || {})[0])) || '';
         p.mappings[c] = v === 'single' ? first : v === 'cell' ? { block: first, chance: 0.5 } : v === 'weights' ? { weights: first ? { [first]: 1 } : {} } : m;
@@ -1578,7 +1599,7 @@ function mappingsCard(st) {
           } }));
     } else body.append(rawJsonField(() => m, v => { st.mappings[c] = v; }, 3));
     card.append(h('div', { class: 'map' },
-      h('div', { class: 'sym', style: `background:${symColor(c)}`, title: used.has(c) ? '' : t('unusedInShape') }, c),
+      symSwatch(c, st, used.has(c) ? '' : t('unusedInShape')),
       h('select', { onchange: e => {
         st.mappings[c] = convertMapping(m, e.target.value);
         changed({ editor: true });
@@ -1627,7 +1648,7 @@ function materialsCard(st) {
       h('input', { type: 'number', min: 1, max: maxN, value: n, style: 'width:50px', onchange: e => { S.matsN = Math.max(1, +e.target.value || 1); card.replaceWith(materialsCard(st)); } }),
       h('span', { class: 'small mute' }, t('matsTierNote'))) : null,
     h('table', { class: 'mats' }, list.map(e => h('tr', null,
-      h('td', null, e.syms.map(c => h('span', { class: 'sym', style: `background:${symColor(c)}` }, c))),
+      h('td', null, e.syms.map(c => h('span', { class: 'sym', style: `background:${symColor(c, st)}` }, c))),
       h('td', null, iconEl(e.id), ' ', e.id === 'Q' ? tx(RESERVED.Q) : e.id ? idLabel(e.id) : t('matsUnknown'), e.id && e.id !== 'Q' ? h('span', { class: 'small mute' }, ' ' + e.id) : null, e.note ? h('span', { class: 'small mute' }, `（${e.note}）`) : null),
       h('td', { class: 'n' }, e.count), h('td', { class: 'small mute' }, stacks(e.count))))),
     h('div', { class: 'small mute' }, t('matsTotal', total)));
