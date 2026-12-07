@@ -21,6 +21,7 @@ The mod writes the game's registries to JSON files so the browser editor can com
 | `biomes.json` | `name`, `id`, `temperature`, `rainfall`, `types` (BiomeDictionary tags) |
 | `dimensions.json` | `id`, `name`, `provider` (`name` is null when the provider cannot be built) |
 | `enchantments.json` | `id`, `name` (lang key), `displayName`, `mod` (see [Which mod](#which-mod)), `maxLevel` |
+| `potions.json` | `id`, `name` (lang key), `displayName` and `mod` for each potion effect, mods' ones such as Thaumcraft's warp included |
 | `entities.json` | `name` (EntityList name), `displayName` (when the lang has one), `mod`, `id` (global id, when it has one), `class`, `living`, `monster`, `egg` (has a spawn egg) |
 | `drops.json` | `name`, `mod`, `drops`, `rare`. Only from `/dmb dump`. See [Drops](#drops) |
 | `gases.json` | `name`, `displayName`. Only with Mekanism |
@@ -91,7 +92,7 @@ and listed in `failed`; it does not stop the run.
   "failed": [ "modid:thing:3", ... ] }
 ```
 
-`id` is `modid:name` for meta 0 and `modid:name:meta` otherwise. Fluids, gases (Mekanism) and aspects (Thaumcraft) put their kind first, as in `#fluid:water`, `#gas:hydrogen` and `#aspect:ignis`. A fluid is drawn as its still texture in the fluid's colour, an aspect as its image in the aspect's colour. `x` and `y` are the pixel offset of the cell's
+`id` is `modid:name` for meta 0 and `modid:name:meta` otherwise. Fluids, gases (Mekanism), aspects (Thaumcraft) and potion effects put their kind first, as in `#fluid:water`, `#gas:hydrogen`, `#aspect:ignis` and `#potion:1`. An effect is drawn the way the inventory screen draws it: its status icon, then Forge's `renderInventoryEffect`. A fluid is drawn as its still texture in the fluid's colour, an aspect as its image in the aspect's colour. `x` and `y` are the pixel offset of the cell's
 top-left corner. Failed stacks take no cell.
 
 ## Load errors

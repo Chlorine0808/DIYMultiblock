@@ -21,6 +21,7 @@
 | `biomes.json` | `name`，`id`，`temperature`，`rainfall`，`types`（BiomeDictionary のタグ） |
 | `dimensions.json` | `id`，`name`，`provider`（プロバイダを作れないとき `name` は null） |
 | `enchantments.json` | `id`，`name`（lang キー），`displayName`，`mod`（[mod の割り出し](#mod-の割り出し)を見る），`maxLevel` |
+| `potions.json` | ポーションの効果 1 つにつき `id`，`name`（lang キー），`displayName`，`mod`．Thaumcraft の歪みのような Mod の効果も入る |
 | `entities.json` | `name`（EntityList の名前），`displayName`（lang にあるとき），`mod`，`id`（グローバル ID があるとき），`class`，`living`，`monster`，`egg`（スポーンエッグがあるか） |
 | `drops.json` | `name`，`mod`，`drops`，`rare`．`/dmb dump` のときだけ．[ドロップ](#ドロップ)を見る |
 | `gases.json` | `name`，`displayName`．Mekanism があるときだけ |
@@ -90,7 +91,7 @@ mob を 1 体作り，ワールドに置かないまま，プレイヤーに倒�
   "failed": [ "modid:thing:3", ... ] }
 ```
 
-`id` は meta が 0 なら `modid:name`，それ以外は `modid:name:meta` である．液体は `#fluid:water`，ガス（Mekanism）は `#gas:hydrogen`，相（Thaumcraft）は `#aspect:ignis` のように種類を前に付ける．液体は静止した見た目に液体の色を掛け，相は画像に相の色を掛けて描く．`x` と `y` はマスの左上のピクセル位置である．
+`id` は meta が 0 なら `modid:name`，それ以外は `modid:name:meta` である．液体は `#fluid:water`，ガス（Mekanism）は `#gas:hydrogen`，相（Thaumcraft）は `#aspect:ignis`，ポーションの効果は `#potion:1` のように種類を前に付ける．効果は持ち物画面と同じ描き方（状態アイコンと Forge の `renderInventoryEffect`）で描く．液体は静止した見た目に液体の色を掛け，相は画像に相の色を掛けて描く．`x` と `y` はマスの左上のピクセル位置である．
 失敗したスタックにはマスを割り当てない．
 
 ## 読み込みエラー
