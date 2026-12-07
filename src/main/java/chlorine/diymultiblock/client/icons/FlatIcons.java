@@ -7,7 +7,10 @@ import java.util.Map;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.Tessellator;
 import net.minecraft.client.renderer.texture.TextureMap;
+import net.minecraft.potion.Potion;
+import net.minecraft.potion.PotionEffect;
 import net.minecraft.util.IIcon;
+import net.minecraft.util.ResourceLocation;
 import net.minecraftforge.fluids.Fluid;
 import net.minecraftforge.fluids.FluidRegistry;
 import net.minecraftforge.fluids.FluidStack;
@@ -19,14 +22,19 @@ import chlorine.diymultiblock.util.Mods;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 
-/** Icons of things that are not items: fluids, and gases and aspects when their mods are loaded. */
+/**
+ * Icons of things that are not items: fluids, potion effects, and gases and aspects when their mods are loaded.
+ */
 @SideOnly(Side.CLIENT)
 final class FlatIcons {
+
+    private static final ResourceLocation INVENTORY = new ResourceLocation("textures/gui/container/inventory.png");
 
     private FlatIcons() {}
 
     static List<IconTarget> all() {
         List<IconTarget> out = new ArrayList<>(fluids());
+        out.addAll(potions());
         if (Mods.Mekanism.isLoaded()) out.addAll(MekanismIcons.gases());
         if (Mods.Thaumcraft.isLoaded()) out.addAll(ThaumcraftIcons.aspects());
         return out;
@@ -41,6 +49,36 @@ final class FlatIcons {
                 IIcon icon = fluid.getStillIcon() != null ? fluid.getStillIcon() : fluid.getIcon();
                 if (icon == null) throw new IllegalStateException("no icon");
                 drawAtlasIcon(icon, fluid.getColor(new FluidStack(fluid, 1000)));
+            }));
+        }
+        return out;
+    }
+
+    /**
+     * Potion effects drawn the way the inventory screen draws them: an 18 px cell of the bound sheet, then Forge's
+     * renderInventoryEffect. The inventory sheet is bound first because mods such as Thaumcraft bind their own
+     * sheet inside getStatusIconIndex.
+     */
+    private static List<IconTarget> potions() {
+        List<IconTarget> out = new ArrayList<>();
+        for (final Potion potion : Potion.potionTypes) {
+            if (potion == null) continue;
+            out.add(new IconTarget(IconAtlas.kindId("potion", String.valueOf(potion.id)), () -> {
+                Minecraft mc = Minecraft.getMinecraft();
+                if (potion.hasStatusIcon()) {
+                    mc.getTextureManager()
+                        .bindTexture(INVENTORY);
+                    int index = potion.getStatusIconIndex();
+                    double u = (index % 8) * 18 / 256.0, v = (198 + (index / 8) * 18) / 256.0;
+                    quad(0xFFFFFF, u, v, u + 18 / 256.0, v + 18 / 256.0);
+                }
+                // The inventory screen puts an effect's icon 6 px right of and 7 px below the point it passes.
+                GL11.glPushMatrix();
+                GL11.glScalef(16f / 18f, 16f / 18f, 1f);
+                GL11.glTranslatef(-6f, -7f, 0f);
+                potion.renderInventoryEffect(0, 0, new PotionEffect(potion.id, 0), mc);
+                GL11.glPopMatrix();
+                GL11.glColor4f(1f, 1f, 1f, 1f);
             }));
         }
         return out;
