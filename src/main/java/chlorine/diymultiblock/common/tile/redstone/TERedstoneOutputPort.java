@@ -13,7 +13,7 @@ import chlorine.diymultiblock.common.block.AbstractPortBlock;
 import chlorine.diymultiblock.core.persist.nbt.NBTPersist;
 import chlorine.diymultiblock.core.tileentity.AbstractTE;
 
-/** A port that gives out the redstone signal its controller's {@code redstoneOutputs} decide. */
+/** A port that gives out the redstone signal its controller's {@code redstoneOutputs} and running recipe decide. */
 public class TERedstoneOutputPort extends AbstractTE implements IVisitablePort, IRedstoneOutputPort {
 
     public static final String OVERLAY = "overlay_redstoneoutput";
@@ -22,7 +22,7 @@ public class TERedstoneOutputPort extends AbstractTE implements IVisitablePort, 
     @NBTPersist
     protected int tier = 0;
 
-    private final RedstoneSignal signal = new RedstoneSignal();
+    private final RedstoneSources signal = new RedstoneSources();
 
     public TERedstoneOutputPort() {}
 
@@ -33,7 +33,13 @@ public class TERedstoneOutputPort extends AbstractTE implements IVisitablePort, 
     @Override
     public void setRedstoneLevel(int level, boolean strong) {
         if (worldObj == null || worldObj.isRemote) return;
-        if (signal.feed(level, strong, worldObj.getTotalWorldTime())) onSignalChanged();
+        if (signal.feedMachine(level, strong, worldObj.getTotalWorldTime())) onSignalChanged();
+    }
+
+    @Override
+    public void setRecipeRedstoneLevel(int level, boolean strong) {
+        if (worldObj == null || worldObj.isRemote) return;
+        if (signal.feedRecipe(level, strong, worldObj.getTotalWorldTime())) onSignalChanged();
     }
 
     @Override
@@ -100,7 +106,7 @@ public class TERedstoneOutputPort extends AbstractTE implements IVisitablePort, 
 
     @Override
     public void accept(IRecipeVisitor visitor) {
-        // Recipes do not reach this port; the structure's redstoneOutputs do.
+        // Recipe redstone outputs find this port in the port list, not through the visitor.
     }
 
     @Override

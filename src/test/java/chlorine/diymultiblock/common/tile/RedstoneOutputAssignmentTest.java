@@ -46,6 +46,9 @@ public class RedstoneOutputAssignmentTest {
         }
 
         @Override
+        public void setRecipeRedstoneLevel(int level, boolean strong) {}
+
+        @Override
         public int getRedstoneLevel() {
             return level;
         }
