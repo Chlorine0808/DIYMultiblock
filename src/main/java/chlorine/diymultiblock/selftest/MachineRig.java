@@ -27,6 +27,7 @@ import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
 import chlorine.diymultiblock.api.modular.IModularPort;
 import chlorine.diymultiblock.api.modular.IPortType;
 import chlorine.diymultiblock.api.structure.core.IStructureEntry;
+import chlorine.diymultiblock.api.structure.core.LayerRepeat;
 import chlorine.diymultiblock.common.init.MachineryBlocks;
 import chlorine.diymultiblock.common.init.MachineryItems;
 import chlorine.diymultiblock.common.integration.structurelib.MachineControllerInfoContainer;
@@ -43,6 +44,7 @@ import chlorine.diymultiblock.selftest.scenario.MachineSpec;
 import chlorine.diymultiblock.structure.CustomStructureRegistry;
 import chlorine.diymultiblock.structure.StructureCellLocator;
 import chlorine.diymultiblock.structure.StructureManager;
+import chlorine.diymultiblock.structure.StructureSlices;
 import mekanism.api.gas.Gas;
 import mekanism.api.gas.GasRegistry;
 import mekanism.api.gas.GasStack;
@@ -84,15 +86,17 @@ final class MachineRig {
             .setStackInSlot(TEMachineController.BLUEPRINT_SLOT, blueprint);
         ItemStack trigger = blueprint.copy();
         trigger.stackSize = spec.blueprintCount;
-        if (spec.survival) {
-            placeCells(site, spec.structure, entry, facing, spec.standing);
+        if (spec.slices > 0) {
+            buildSlices(te, trigger, spec);
+        } else if (spec.survival) {
+            placeCells(site, spec, entry, facing, spec.standing);
             survivalBuild(site, te, trigger, facing, spec.carry);
         } else {
             new MachineControllerInfoContainer().construct(trigger, false, te, facing);
         }
 
         // The build places the first option of each symbol; cells overrides choose another.
-        placeCells(site, spec.structure, entry, facing, spec.cells);
+        placeCells(site, spec, entry, facing, spec.cells);
         te.getStructureAgent()
             .forceStructureCheck();
         MachineRig rig = new MachineRig(site, spec, te);
@@ -100,10 +104,35 @@ final class MachineRig {
         return rig;
     }
 
-    private static void placeCells(TestSites.Site site, String structure, IStructureEntry entry, ExtendedFacing facing,
+    /**
+     * Builds the piece with the repeatable layer standing {@code spec.slices} times; the blueprint builds the shortest.
+     */
+    private static void buildSlices(TEMachineController te, ItemStack trigger, MachineSpec spec) {
+        String piece = StructureSlices.pieceName(spec.structure, spec.slices);
+        int[] offset = CustomStructureRegistry.getControllerOffset(piece);
+        CustomStructureRegistry.getDefinition(spec.structure)
+            .buildOrHints(
+                te,
+                trigger,
+                piece,
+                te.getWorldObj(),
+                te.getExtendedFacing(),
+                te.xCoord,
+                te.yCoord,
+                te.zCoord,
+                offset[0],
+                offset[1],
+                offset[2],
+                false);
+    }
+
+    private static void placeCells(TestSites.Site site, MachineSpec spec, IStructureEntry entry, ExtendedFacing facing,
         Map<String, String> cells) {
-        String[][] shape = authoredShape(entry);
-        int[] offset = CustomStructureRegistry.getControllerOffset(structure);
+        String piece = spec.slices > 0 ? StructureSlices.pieceName(spec.structure, spec.slices) : spec.structure;
+        LayerRepeat repeat = StructureSlices.repeatOf(entry.getLayers());
+        int count = spec.slices > 0 ? spec.slices : repeat != null ? repeat.getMin() : 1;
+        String[][] shape = StructureSlices.expand(entry.getLayers(), count);
+        int[] offset = CustomStructureRegistry.getControllerOffset(piece);
         for (Map.Entry<String, String> cell : cells.entrySet()) {
             BlockId id = BlockId.parse(cell.getValue());
             Block block = block(id.name);
@@ -354,18 +383,6 @@ final class MachineRig {
                     + ")");
         }
         return (TEMachineController) te;
-    }
-
-    private static String[][] authoredShape(IStructureEntry entry) {
-        String[][] shape = new String[entry.getLayers()
-            .size()][];
-        for (int i = 0; i < shape.length; i++) {
-            shape[i] = entry.getLayers()
-                .get(i)
-                .getRows()
-                .toArray(new String[0]);
-        }
-        return shape;
     }
 
     static Block block(String name) {
