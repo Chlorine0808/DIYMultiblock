@@ -619,6 +619,8 @@ const MSG = {
   addAbove: ['+ 上', '+ Above'], addAboveTip: ['選んだ層の上に追加', 'Add above the selected layer'], addBelow: ['+ 下', '+ Below'], addBelowTip: ['選んだ層の下に追加', 'Add below the selected layer'],
   layerName: ['層の名前', 'Layer name'], size: ['広さ（横 × 奥）', 'Size (width × depth)'], addSymbol: ['+ 記号', '+ Symbol'],
   rotate: ['⟳ 回す', '⟳ Rotate'], highlightLayer: ['選んだ層を強調', 'Highlight the selected layer'],
+  repeatLayer: ['繰り返し（回）', 'Repeat (times)'], repeatTip: ['この層を min〜max 回続けて並べた形のどれでも形成する．空なら 1 回だけ．繰り返せる層は 1 つだけで，Q のある層は繰り返せない', 'The machine forms with this layer standing min to max times in a row. Empty means once. Only one layer may repeat, and not the one holding Q'],
+  repeatView: ['3D で見せる回数', 'Times shown in 3D'], repeatMark: ['×{0}〜{1}', '×{0}-{1}'],
   shape: ['形', 'Shape'], shapeHint: ['左クリックで塗る・右クリックで色を拾う．Q はちょうど 1 個', 'Left click paints, right click picks. Exactly one Q'],
   noLayers: ['層がない．「+ 下」で作る', 'No layers. Make one with "+ Below"'],
   undefinedMap: ['（未定義）', '(undefined)'], emptyMap: ['（未入力）', '(empty)'], tierComp: ['Tier 部品 {0}', 'tier component {0}'], portIndex: ['ポート番号', 'Port index'], portIndexAny: ['全部', 'any'], portIndexCellTip: ['セルがポートのブロックのときだけ効く．別の番号のポートのセルを飛ばす．ポートでないブロックには関係しない', 'Matters only where the cells are port blocks: ports of another number are skipped. Other blocks are not affected'], portIndexTip: ['index．同じ種類のポートに番号を振り，レシピの入出力で番号を指定すると，そのポートだけを使う', 'index: numbers ports of a kind; a recipe input or output naming a number uses only those ports'], candN: ['候補 {0} 個', '{0} candidates'],
@@ -700,6 +702,9 @@ const MSG = {
   movedTo: ['{0} へ移した（両方のファイルを保存する）', 'Moved to {0} (save both files)'],
   // problems
   pNoName: ['name が空', 'name is empty'], pDupName: ['name「{0}」が重複', 'name "{0}" is used twice'], pRowLen: ['層 {0} の行の長さがそろっていない', 'Rows of layer {0} differ in length'],
+  pRepeatTwo: ['層 {0} も repeat を持つ．繰り返せる層は 1 つだけ（ロードエラー）', 'Layer {0} also repeats; only one layer may (load error)'],
+  pRepeatQ: ['層 {0} は Q を含むので繰り返せない（ロードエラー）', 'Layer {0} holds Q and cannot repeat (load error)'],
+  pRepeatRange: ['層 {0} の repeat は 1 ≦ min ≦ max ≦ 64（ロードエラー）', 'Layer {0} repeat needs 1 <= min <= max <= 64 (load error)'],
   pNoQ: ['コントローラ Q が無い', 'No controller Q'], pManyQ: ['Q が {0} 個（1 個だけ）', '{0} Qs (exactly one)'], pNoMapping: ['記号 {0} にマッピングが無い', 'Symbol {0} has no mapping'],
   pUnusedSym: ['記号 {0} は形で使っていない', 'Symbol {0} is not used in the shape'], pEmptyBlock: ['記号 {0} のブロックが空', 'Symbol {0} has no block'],
   pNoComponent: ['記号 {0}: Tier 部品に component が無い', 'Symbol {0}: tier component without component'], pNoRecipes: ['グループ {0} のレシピがまだ無い', 'No recipes for group {0} yet'],
@@ -1200,6 +1205,32 @@ function rawJsonField(get, set, rows = 4) {
 
 // ---------------------------------------------------------------- structure helpers
 function getRows(layer) { return Array.isArray(layer) ? layer : (layer && layer.rows) || []; }
+// The repeating layer, as the game reads it: the first layer with repeat, or null when none does.
+function repeatAt(st) {
+  const li = (st.layers || []).findIndex(l => l && !Array.isArray(l) && l.repeat);
+  if (li < 0) return null;
+  const r = st.layers[li].repeat, min = r.min ?? 1;
+  return { li, min, max: r.max ?? min };
+}
+// The layers with the repeating one standing count times; each entry keeps the index of the layer it came from.
+function expandedLayers(st, count) {
+  const rep = repeatAt(st), out = [];
+  (st.layers || []).forEach((l, li) => { const times = rep && rep.li === li ? Math.max(1, count) : 1; for (let k = 0; k < times; k++) out.push({ rows: getRows(l), li }); });
+  return out;
+}
+// What the game refuses about the repeats, as [layer index, message key].
+function repeatProblems(st) {
+  const out = []; let seen = -1;
+  (st.layers || []).forEach((l, li) => {
+    if (!l || Array.isArray(l) || !l.repeat) return;
+    if (seen >= 0) { out.push([li, 'pRepeatTwo']); return; }
+    seen = li;
+    const min = l.repeat.min ?? 1, max = l.repeat.max ?? min;
+    if (!(min >= 1 && max >= min && max <= 64)) out.push([li, 'pRepeatRange']);
+    if (getRows(l).some(r => r.includes('Q'))) out.push([li, 'pRepeatQ']);
+  });
+  return out;
+}
 function setRows(st, li, rows) { const l = st.layers[li]; if (Array.isArray(l)) st.layers[li] = rows; else l.rows = rows; }
 function dims(st) {
   let W = 0, D = 0;
@@ -1230,10 +1261,11 @@ function componentsForGroup(group) {
 // ---------------------------------------------------------------- iso preview
 function drawIso(cv, st, rot, hi) {
   const ctx = cv.getContext('2d');
-  const layers = (st.layers || []).map(getRows), n = layers.length;
+  const rep = repeatAt(st);
+  const layers = expandedLayers(st, rep ? Math.min(Math.max(S.sliceView || rep.min, rep.min), rep.max) : 1), n = layers.length;
   const [W, D] = dims(st);
   const cells = [];
-  layers.forEach((rows, li) => rows.forEach((row, z) => [...row].forEach((c, x) => { if (c !== ' ') cells.push({ x, y: n - 1 - li, z, c, li }); })));
+  layers.forEach(({ rows, li }, k) => rows.forEach((row, z) => [...row].forEach((c, x) => { if (c !== ' ') cells.push({ x, y: n - 1 - k, z, c, li }); })));
   const R = (x, z) => [[x, z], [D - 1 - z, x], [W - 1 - x, D - 1 - z], [z, W - 1 - x]][rot & 3];
   for (const o of cells) [o.rx, o.rz] = R(o.x, o.z);
   cells.sort((a, b) => (a.rx + a.rz) - (b.rx + b.rz) || a.y - b.y);
@@ -1474,6 +1506,19 @@ function renderStructure(ed, st) {
   ed.append(advGroup('stCards', t('advMachine'), advSet, tierStructuresCard(st), variablesCard(st), conditionsCard(st, t('machineConds'), t('machineCondsHint'))));
 }
 
+// min and max of a layer's repeat; both empty removes repeat, so the layer stands once.
+function repeatInputs(layer, redraw) {
+  const r = layer.repeat || {};
+  const set = (key, v) => {
+    const next = { ...(layer.repeat || {}) };
+    if (v === '') delete next[key]; else next[key] = Math.round(+v);
+    if (Object.keys(next).length) layer.repeat = next; else delete layer.repeat;
+    redraw();
+  };
+  const box = (key) => h('input', { type: 'number', min: 1, max: 64, value: r[key] ?? '', placeholder: key, style: 'width:44px', onchange: e => set(key, e.target.value) });
+  return h('div', { title: t('repeatTip') }, h('span', { class: 'small mute' }, t('repeatLayer')), h('br'), box('min'), '〜', box('max'));
+}
+
 function renderShape(card, st) {
   card.replaceChildren();
   const n = st.layers.length;
@@ -1504,13 +1549,14 @@ function renderShape(card, st) {
   const layerList = h('div', { class: 'layers' },
     h('div', { class: 'small mute' }, t('layersTopDown')),
     st.layers.map((l, li) => h('div', { class: 'ly' + (li === S.layer ? ' sel' : ''), onclick: () => { S.layer = li; renderShape(card, st); } },
-      h('span', null, (l && l.name) || t('layerN', li + 1)), h('span', { class: 'mute small' }, li === 0 ? t('top') : li === n - 1 ? t('bottom') : ''))),
+      h('span', null, (l && l.name) || t('layerN', li + 1)), h('span', { class: 'mute small' }, l && !Array.isArray(l) && l.repeat ? t('repeatMark', l.repeat.min ?? 1, l.repeat.max ?? l.repeat.min ?? 1) : li === 0 ? t('top') : li === n - 1 ? t('bottom') : ''))),
     h('div', { class: 'row' }, h('button', { class: 'mini', onclick: () => addLayer(S.layer, false), title: t('addAboveTip') }, t('addAbove')),
       h('button', { class: 'mini', onclick: () => addLayer(n ? S.layer + 1 : 0, false), title: t('addBelowTip') }, t('addBelow'))),
     h('div', { class: 'row' }, h('button', { class: 'mini', onclick: () => addLayer(S.layer + 1, true) }, t('dup')),
       h('button', { class: 'mini del', onclick: () => { if (n) { st.layers.splice(S.layer, 1); redraw(); } } }, t('del'))),
     n && !Array.isArray(st.layers[S.layer]) ? h('div', null, h('span', { class: 'small mute' }, t('layerName')), h('br'),
       h('input', { value: st.layers[S.layer].name || '', style: 'width:110px', oninput: e => { st.layers[S.layer].name = e.target.value; changed(); } })) : null,
+    n && !Array.isArray(st.layers[S.layer]) && curFile() && curFile().kind === 'structure' ? repeatInputs(st.layers[S.layer], redraw) : null,
     h('div', { class: 'row', style: 'margin-top:6px' }, h('button', { class: 'mini', onclick: () => { if (n) { S.layerClip = [...getRows(st.layers[S.layer])]; toast(t('layerCopied')); } } }, t('copyLayer')),
       h('button', { class: 'mini', disabled: !S.layerClip || !n, onclick: () => { setRows(st, S.layer, S.layerClip.map(r => r.padEnd(W, ' ').slice(0, Math.max(W, r.length)))); redraw(); } }, t('pasteLayer'))),
     h('div', { class: 'row' }, h('button', { class: 'mini', onclick: () => flip(true) }, t('flipH')), h('button', { class: 'mini', onclick: () => flip(false) }, t('flipV'))),
@@ -1607,9 +1653,13 @@ function renderShape(card, st) {
     const hit = isoHit(iso, [e.offsetX * iso.width / (iso.clientWidth || iso.width), e.offsetY * iso.height / (iso.clientHeight || iso.height)]);
     if (hit) { S.layer = hit.li; setCell(hit.li, hit.x, hit.z, S.brush); redraw(); }
   });
+  const rep = repeatAt(st);
   const isoBox = h('div', null, iso, h('div', { class: 'row' },
     h('button', { class: 'mini', onclick: () => { S.rot = (S.rot + 1) & 3; drawIso(iso, st, S.rot, S.hi ? S.layer : -1); } }, t('rotate')),
-    h('label', { class: 'small' }, h('input', { type: 'checkbox', checked: !!S.hi, onchange: e => { S.hi = e.target.checked; drawIso(iso, st, S.rot, S.hi ? S.layer : -1); } }), t('highlightLayer'))));
+    h('label', { class: 'small' }, h('input', { type: 'checkbox', checked: !!S.hi, onchange: e => { S.hi = e.target.checked; drawIso(iso, st, S.rot, S.hi ? S.layer : -1); } }), t('highlightLayer'))),
+    rep ? h('div', { class: 'row small' }, t('repeatView'), ' ',
+      h('input', { type: 'number', min: rep.min, max: rep.max, value: Math.min(Math.max(S.sliceView || rep.min, rep.min), rep.max), style: 'width:48px',
+        onchange: e => { S.sliceView = +e.target.value; drawIso(iso, st, S.rot, S.hi ? S.layer : -1); } })) : null);
 
   card.append(h('h2', null, t('shape'), h('span', { class: 'hint' }, t('shapeHint2'))),
     h('div', { class: 'shape' }, layerList, h('div', null, palette,
@@ -1794,9 +1844,10 @@ function blockForSymbol(m, n) {
   return { id: ids[0] || '', note: ids.length > 1 ? t('matsFirstCand') : undefined };
 }
 // Counts every symbol in the layers and merges symbols that stand for the same block.
+// A repeating layer counts min times, the form the blueprint builds.
 function materialList(st, n) {
-  const count = new Map();
-  for (const l of st.layers || []) for (const row of getRows(l)) for (const c of row) if (c !== ' ' && c !== '_') count.set(c, (count.get(c) || 0) + 1);
+  const count = new Map(), rep = repeatAt(st);
+  for (const l of expandedLayers(st, rep ? rep.min : 1)) for (const row of l.rows) for (const c of row) if (c !== ' ' && c !== '_') count.set(c, (count.get(c) || 0) + 1);
   const out = new Map();
   for (const [c, k] of count) {
     const b = c === 'Q' ? { id: 'Q' } : blockForSymbol((st.mappings || {})[c], n);
@@ -2392,6 +2443,7 @@ function renderProblems() {
       if (new Set(rows.map(r => r.length)).size > 1) add('warn', t('pRowLen', li + 1));
       for (const r of rows) for (const c of r) { if (c === 'Q') q++; used.add(c); }
     });
+    for (const [li, key] of repeatProblems(o)) add('err', t(key, li + 1));
     if (o.name !== 'default') {
       if (q === 0 && !isSideStructure(o)) add('err', t('pNoQ'));
       if (q > 1) add('err', t('pManyQ', q));
