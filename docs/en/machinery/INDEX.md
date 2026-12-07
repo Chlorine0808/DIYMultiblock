@@ -81,7 +81,7 @@ ticks, and a port that gives out a redstone signal decided by an expression.
 **Audience**: anyone building their own machine
 
 #### [Fluid and Gas Ports](./FLUID_GAS_PORTS.md)
-The container slots of the fluid and gas ports.
+The container slots of the fluid and gas ports, and the multi fluid ports that hold several fluids.
 
 **Audience**: Players, Modpackers
 
