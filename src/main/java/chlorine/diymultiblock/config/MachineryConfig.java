@@ -72,6 +72,11 @@ public class MachineryConfig {
     @Config.DefaultString("1000,4000,16000,64000,256000,1024000,4096000,16384000,65536000,262144000,1048576000,1048576000,1048576000,1048576000,1048576000,1048576000")
     public static String gasPortCapacity = "1000,4000,16000,64000,256000,1024000,4096000,16384000,65536000,262144000,1048576000,1048576000,1048576000,1048576000,1048576000,1048576000";
 
+    @Config.Comment("Tank counts of the multi fluid and gas ports, one block each (1-16 tanks, at most 8 counts). Each tank holds what the single port of the same tier holds. A count taken out of the list removes its blocks from worlds")
+    @Config.DefaultString("1,2,4,6,8,16")
+    @Config.RequiresMcRestart
+    public static String multiPortTankCounts = "1,2,4,6,8,16";
+
     @Config.Comment("Energy Input/Output Port Capacity in RF (Tier 1-16)")
     @Config.DefaultString("2048,8192,32768,131072,524288,2097152,8388608,33554432,134217728,536870912,2147483647,2147483647,2147483647,2147483647,2147483647,2147483647")
     public static String energyPortCapacity = "2048,8192,32768,131072,524288,2097152,8388608,33554432,134217728,536870912,2147483647,2147483647,2147483647,2147483647,2147483647,2147483647";
@@ -114,6 +119,10 @@ public class MachineryConfig {
     private static int[] _essentiaPortCapacity;
     @Config.Ignore
     private static int[] _visPortCapacity;
+
+    public static int[] getMultiPortTankCounts() {
+        return TankCounts.parse(multiPortTankCounts);
+    }
 
     public static int[] getItemPortSlots() {
         if (_itemPortSlots == null) {
