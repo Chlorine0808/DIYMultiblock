@@ -2387,6 +2387,8 @@ function idName(id) {
 // true when there is no registry to compare with, so nothing is flagged before the game has run
 function idKnown(id) {
   const r = S.reg; if (!r || !r.items.size || !id) return true;
+  // The game reads these two words itself; they are not registry IDs.
+  if (/^(any|air)$/i.test(String(id).trim())) return true;
   if (/^ore:/.test(id)) return r.ores.has(id.slice(4));
   const base = idBase(id);
   return r.items.has(base) || r.blocks.has(base);
