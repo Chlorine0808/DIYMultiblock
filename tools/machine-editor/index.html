@@ -83,6 +83,7 @@ canvas.iso { background: var(--canvas); border-radius: 6px; border: 1px solid va
 .map { display: grid; grid-template-columns: 40px 110px 1fr 24px; gap: 6px; align-items: start; padding: 6px 0; border-top: 1px dashed var(--line); }
 .map .sym { font: 600 16px Consolas, monospace; width: 32px; height: 28px; border-radius: 4px; display: flex; align-items: center; justify-content: center; }
 .probs { margin: 0; padding-left: 18px; }
+.probs pre.lemsg { margin: 2px 0 4px; font: 12px/1.4 Consolas, monospace; white-space: pre; overflow-x: auto; }
 .probs li.err { color: var(--err); } .probs li.warn { color: var(--warn); } .probs li.info { color: var(--mute); }
 #preview .bar { display: flex; gap: 6px; padding: 8px; border-bottom: 1px solid var(--line); align-items: center; flex-wrap: wrap; }
 #preview pre { margin: 0; padding: 8px 10px; font: 12px/1.45 Consolas, monospace; white-space: pre; flex: 1; overflow: auto; }
@@ -2045,8 +2046,8 @@ function renderProblems() {
   renderGlobal(); markLoadErrors();
   const ul = $('#probs'); if (!ul) return;
   const f = curFile(), o = curObj(); const out = [];
-  const add = (lv, m) => out.push([lv, m]);
-  for (const e of loadErrorsHere()) add('err', (e.key ? e.key + ': ' : '') + e.message);
+  const add = (lv, m, node) => out.push([lv, m, node]);
+  for (const e of loadErrorsHere()) add('err', (e.key ? e.key + ': ' : '') + e.message, loadErrNode(e.key ? e.key + ':' : '', e.message));
   if (f.kind === 'pattern') {
     if (!o.name) add('err', t('pPatNoName'));
     else if (S.files.filter(x => x.kind === 'pattern').flatMap(x => x.data).filter(x => x.name === o.name).length > 1) add('err', t('pPatDup', o.name));
@@ -2117,7 +2118,7 @@ function renderProblems() {
   const errs = document.querySelectorAll('#editor .st.err').length;
   if (errs) add('err', t('pFieldErrors', errs));
   const seen = new Set();
-  ul.replaceChildren(...(out.length ? out.filter(([, m]) => !seen.has(m) && seen.add(m)).map(([lv, m]) => h('li', { class: lv }, m)) : [h('li', { class: 'info' }, t('pNone'))]));
+  ul.replaceChildren(...(out.length ? out.filter(([, m]) => !seen.has(m) && seen.add(m)).map(([lv, m, node]) => h('li', { class: lv }, node || m)) : [h('li', { class: 'info' }, t('pNone'))]));
 }
 
 // ---------------------------------------------------------------- registry dump (config/diymultiblock/dump, written by the game)
@@ -2545,7 +2546,7 @@ function renderGlobal() {
   card.replaceChildren(h('details', { open: S.globalOpen ?? issues.some(x => x.lv !== 'info'), ontoggle: e => { S.globalOpen = e.target.open; } },
     h('summary', null, t('global', issues.length)),
     h('ul', { class: 'probs' }, issues.map(x => h('li', { class: x.lv + (x.fi != null ? ' jump' : ''),
-      onclick: x.fi != null ? () => { S.sel = { fi: x.fi, i: x.i }; S.layer = 0; renderAll(); } : null }, x.msg)))));
+      onclick: x.fi != null ? () => { S.sel = { fi: x.fi, i: x.i }; S.layer = 0; renderAll(); } : null }, x.node || x.msg)))));
 }
 
 // ---------------------------------------------------------------- load errors (dump/load_errors.json, written by the game after each load)
@@ -2562,9 +2563,12 @@ function loadErrorIssues() {
   return (S.loadErrors || []).map(e => {
     const at = loadErrorTarget(e);
     const where = e.file + (e.object != null ? ' › ' + (typeof e.object === 'number' ? '#' + (e.object + 1) : e.object) : '');
-    return { lv: 'err', msg: t('loadErr', where, e.key ? ' ' + e.key : '', e.message), fi: at ? at.fi : null, i: at ? at.i : 0 };
+    return { lv: 'err', msg: t('loadErr', where, e.key ? ' ' + e.key : '', e.message), node: loadErrNode(t('loadErr', where, e.key ? ' ' + e.key : '', ''), e.message),
+      fi: at ? at.fi : null, i: at ? at.i : 0 };
   });
 }
+// The game's message in a monospace block: parse errors point at the column with ^ on the next line.
+function loadErrNode(head, message) { return [head, h('pre', { class: 'lemsg' }, String(message ?? ''))]; }
 function loadErrorsHere() {
   if (!S.sel) return [];
   return (S.loadErrors || []).filter(e => { const at = loadErrorTarget(e); return at && at.fi === S.sel.fi && at.i === S.sel.i; });
