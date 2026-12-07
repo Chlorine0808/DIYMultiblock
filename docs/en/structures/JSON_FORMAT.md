@@ -193,7 +193,7 @@ Available types: `itemInput`, `itemOutput`, `fluidInput`, `fluidOutput`, `energy
 ```
 
 ### Object Format
-Since 1.5.1.4, an object format using each type as a key is also supported.
+An object format using each type as a key is also supported.
 ```json
 "requirements": {
     "energyInput": { "min": 1 },
