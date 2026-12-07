@@ -1697,7 +1697,7 @@ function mappingsCard(st) {
       const ids = list.map(b => (typeof b === 'string' ? b : (b && b.id) || t('noId')));
       body.append(h('textarea', { rows: Math.max(2, ids.length), value: ids.join('\n'), placeholder: t('onePerLine'), onfocus: () => followKind('blocks'),
         oninput: e => { const v = e.target.value.split('\n').map(s => s.trim()).filter(Boolean); if (Array.isArray(m)) st.mappings[c] = v; else m.blocks = v; changed(); } }),
-        list.some(b => typeof b === 'object' && !(b && b.id)) ? h('div', { class: 'st err' }, t('candNoId')) : null);
+        ...(list.some(b => typeof b === 'object' && !(b && b.id)) ? [h('div', { class: 'st err' }, t('candNoId'))] : []));
     } else if (mode === 'tier') {
       const tiers = m.tiers || (m.tiers = {});
       body.append(h('div', { class: 'row' }, h('span', { class: 'mute small' }, t('componentName')), textField(m, 'component', { w: 120 })),
@@ -1762,7 +1762,7 @@ function materialsCard(st) {
   card.append(h('h2', null, t('mats'), h('span', { class: 'hint' }, t('matsHint'))),
     maxN > 1 ? h('div', { class: 'row' }, h('span', { class: 'small mute' }, t('matsBlueprints')),
       h('input', { type: 'number', min: 1, max: maxN, value: n, style: 'width:50px', onchange: e => { S.matsN = Math.max(1, +e.target.value || 1); card.replaceWith(materialsCard(st)); } }),
-      h('span', { class: 'small mute' }, t('matsTierNote'))) : null,
+      h('span', { class: 'small mute' }, t('matsTierNote'))) : '',
     h('table', { class: 'mats' }, list.map(e => h('tr', null,
       h('td', null, e.syms.map(c => h('span', { class: 'sym', style: `background:${symColor(c, st)}` }, c))),
       h('td', null, iconEl(e.id), ' ', e.id === 'Q' ? tx(RESERVED.Q) : e.id ? idLabel(e.id) : t('matsUnknown'), e.id && e.id !== 'Q' ? h('span', { class: 'small mute' }, ' ' + e.id) : null, e.note ? h('span', { class: 'small mute' }, `（${e.note}）`) : null),
@@ -3398,7 +3398,7 @@ function renderCook() {
   const no = CANNOT.filter(([a, b]) => !q || (tx(a) + tx(b)).toLowerCase().includes(q));
   box.replaceChildren(search, ...sections,
     no.length ? h('details', { open: !!q }, h('summary', null, t('cannot')),
-      no.map(([a, b]) => h('div', { class: 'cook no' }, h('h4', null, '✕ ' + tx(a)), h('p', null, tx(b))))) : null);
+      no.map(([a, b]) => h('div', { class: 'cook no' }, h('h4', null, '✕ ' + tx(a)), h('p', null, tx(b))))) : '');
 }
 
 // ---------------------------------------------------------------- folders without the File System Access API (Firefox)
