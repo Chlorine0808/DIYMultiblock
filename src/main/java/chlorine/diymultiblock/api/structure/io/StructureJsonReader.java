@@ -166,16 +166,24 @@ public class StructureJsonReader extends AbstractJsonReader<StructureJsonReader.
             }
         } else if (root.isJsonArray()) {
             JsonArray array = root.getAsJsonArray();
+            // The defaults come first, wherever the file writes them, so every structure in it can take them.
+            JsonObject defaults = new JsonObject();
+            for (JsonElement element : array) {
+                if (element.isJsonObject() && isDefaults(element.getAsJsonObject())) {
+                    JsonObject obj = element.getAsJsonObject();
+                    parseDefaultMappings(obj, data.defaultMappings);
+                    if (obj.has("mappings")) {
+                        for (Map.Entry<String, JsonElement> m : obj.getAsJsonObject("mappings")
+                            .entrySet()) defaults.add(m.getKey(), m.getValue());
+                    }
+                }
+            }
             for (JsonElement element : array) {
                 if (element.isJsonObject()) {
                     JsonObject obj = element.getAsJsonObject();
-                    String name = obj.has("name") ? obj.get("name")
-                        .getAsString() : "";
-                    if ("default".equals(name) || "defaults".equals(name)) {
-                        parseDefaultMappings(obj, data.defaultMappings);
-                    } else if (obj.has("layers")) {
+                    if (!isDefaults(obj) && obj.has("layers")) {
                         try {
-                            data.add(readEntry(obj));
+                            data.add(readEntry(withDefaults(obj, defaults)));
                         } catch (RuntimeException e) {
                             data.failures.add(e);
                         }
@@ -185,6 +193,28 @@ public class StructureJsonReader extends AbstractJsonReader<StructureJsonReader.
         }
 
         return data;
+    }
+
+    private static boolean isDefaults(JsonObject obj) {
+        String name = obj.has("name") ? obj.get("name")
+            .getAsString() : "";
+        return "default".equals(name) || "defaults".equals(name);
+    }
+
+    /** A copy of the structure with each default mapping it does not map itself. */
+    private static JsonObject withDefaults(JsonObject structure, JsonObject defaults) {
+        if (defaults.entrySet()
+            .isEmpty()) return structure;
+        JsonObject copy = new JsonObject();
+        for (Map.Entry<String, JsonElement> e : structure.entrySet()) copy.add(e.getKey(), e.getValue());
+        JsonObject mappings = new JsonObject();
+        for (Map.Entry<String, JsonElement> e : defaults.entrySet()) mappings.add(e.getKey(), e.getValue());
+        if (structure.has("mappings")) {
+            for (Map.Entry<String, JsonElement> e : structure.getAsJsonObject("mappings")
+                .entrySet()) mappings.add(e.getKey(), e.getValue());
+        }
+        copy.add("mappings", mappings);
+        return copy;
     }
 
     private void parseDefaultMappings(JsonObject obj, Map<Character, ISymbolMapping> target) {
