@@ -9,8 +9,11 @@ import com.google.gson.JsonObject;
 /** Progress, atlas cells and failures of one icon dump; knows nothing about GL. */
 public final class IconJob {
 
-    /** Stacks rendered per client tick. */
+    /** Most stacks rendered per client tick. */
     public static final int BATCH = 32;
+
+    /** Render time one client tick may spend; slow renderers otherwise freeze the game. */
+    public static final long TICK_BUDGET_NANOS = 15_000_000L;
 
     private final int total;
     private final List<String> ids = new ArrayList<>();
@@ -43,6 +46,13 @@ public final class IconJob {
 
     public int batchSize() {
         return Math.min(BATCH, total - processed());
+    }
+
+    /** Whether this tick should render another stack: always one, then until the budget or the cap. */
+    public boolean wantsMore(int renderedThisTick, long elapsedNanos) {
+        if (finished()) return false;
+        if (renderedThisTick == 0) return true;
+        return renderedThisTick < BATCH && elapsedNanos < TICK_BUDGET_NANOS;
     }
 
     /** Records a rendered stack and returns its cell index. */

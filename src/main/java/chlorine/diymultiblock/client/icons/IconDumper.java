@@ -99,10 +99,9 @@ public final class IconDumper {
     }
 
     private void renderBatch() {
-        int count = job.batchSize();
-        int from = job.processed();
-        for (int i = from; i < from + count; i++) {
-            Map.Entry<String, ItemStack> entry = stacks.get(i);
+        long started = System.nanoTime();
+        for (int done = 0; job.wantsMore(done, System.nanoTime() - started); done++) {
+            Map.Entry<String, ItemStack> entry = stacks.get(job.processed());
             ItemStack stack = entry.getValue();
             String id = IconAtlas.id(entry.getKey(), stack.getItemDamage());
             try {

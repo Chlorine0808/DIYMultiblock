@@ -1,6 +1,7 @@
 package chlorine.diymultiblock.common.dump;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.Test;
@@ -18,6 +19,28 @@ class IconJobTest {
         for (int i = 0; i < 5; i++) job.success("b:" + i);
         assertTrue(job.finished());
         assertEquals(0, job.batchSize());
+    }
+
+    /**
+     * C15: a fixed 32 per tick froze the client for up to a second when a batch hit slow
+     * renderers (measured 2026-12-07). A tick now stops once its time budget is spent,
+     * but always draws at least one stack so the dump keeps moving.
+     */
+    @Test
+    void aTickStopsWhenItsTimeBudgetIsSpent() {
+        IconJob job = new IconJob(100);
+        long budget = IconJob.TICK_BUDGET_NANOS;
+        assertTrue(job.wantsMore(0, budget * 10));
+        assertTrue(job.wantsMore(5, budget - 1));
+        assertFalse(job.wantsMore(5, budget));
+        assertFalse(job.wantsMore(IconJob.BATCH, 0));
+    }
+
+    @Test
+    void aFinishedJobWantsNoMore() {
+        IconJob job = new IconJob(1);
+        job.success("a:0");
+        assertFalse(job.wantsMore(0, 0));
     }
 
     @Test
