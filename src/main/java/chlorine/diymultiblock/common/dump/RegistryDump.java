@@ -57,6 +57,7 @@ public final class RegistryDump {
         dumpFile(results, dir, generated, "biomes.json", VanillaDump::biomes);
         dumpFile(results, dir, generated, "dimensions.json", VanillaDump::dimensions);
         dumpFile(results, dir, generated, "enchantments.json", VanillaDump::enchantments);
+        dumpFile(results, dir, generated, "potions.json", VanillaDump::potions);
         dumpFile(results, dir, generated, "entities.json", EntityDump::entities);
         if (world != null) {
             dumpFile(results, dir, generated, "drops.json", out -> DropDump.drops(out, world));

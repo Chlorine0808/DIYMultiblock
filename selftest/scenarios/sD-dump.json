@@ -13,7 +13,8 @@
       { "kind": "fileContains", "path": "dump/entities.json", "text": "\"class\": \"net.minecraft.entity.monster.EntityZombie\"" },
       { "kind": "fileContains", "path": "dump/drops.json", "text": "\"id\": \"minecraft:rotten_flesh\"" },
       { "kind": "fileContains", "path": "dump/drops.json", "text": "\"id\": \"minecraft:iron_ingot\"" },
-      { "kind": "fileContains", "path": "dump/enchantments.json", "text": "\"mod\": \"minecraft\"" }
+      { "kind": "fileContains", "path": "dump/enchantments.json", "text": "\"mod\": \"minecraft\"" },
+      { "kind": "fileContains", "path": "dump/potions.json", "text": "\"name\": \"potion.moveSpeed\"" }
     ]
   }
 ]

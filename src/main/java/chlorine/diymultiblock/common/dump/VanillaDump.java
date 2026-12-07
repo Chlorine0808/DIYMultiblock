@@ -10,6 +10,7 @@ import net.minecraft.block.Block;
 import net.minecraft.enchantment.Enchantment;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.potion.Potion;
 import net.minecraft.util.StatCollector;
 import net.minecraft.world.WorldProvider;
 import net.minecraft.world.biome.BiomeGenBase;
@@ -22,7 +23,7 @@ import net.minecraftforge.oredict.OreDictionary;
 
 import com.google.gson.JsonObject;
 
-/** Reads the registries Forge and vanilla own: fluids, oredict, biomes, dimensions, enchantments. */
+/** Reads the registries Forge and vanilla own: fluids, oredict, biomes, dimensions, enchantments, potion effects. */
 final class VanillaDump {
 
     private VanillaDump() {}
@@ -129,6 +130,23 @@ final class VanillaDump {
                 String mod = ModOwner.ofClass(enchantment.getClass());
                 if (mod != null) row.addProperty("mod", mod);
                 row.addProperty("maxLevel", enchantment.getMaxLevel());
+                return row;
+            });
+        }
+        return out;
+    }
+
+    /** Every potion effect, mods' included (Thaumcraft's warp effects and the like). */
+    static DumpCollector potions(DumpCollector out) {
+        for (final Potion potion : Potion.potionTypes) {
+            if (potion == null) continue;
+            out.attempt("potion " + potion.id, () -> {
+                JsonObject row = new JsonObject();
+                row.addProperty("id", potion.id);
+                row.addProperty("name", potion.getName());
+                row.addProperty("displayName", StatCollector.translateToLocal(potion.getName()));
+                String mod = ModOwner.ofClass(potion.getClass());
+                if (mod != null) row.addProperty("mod", mod);
                 return row;
             });
         }
