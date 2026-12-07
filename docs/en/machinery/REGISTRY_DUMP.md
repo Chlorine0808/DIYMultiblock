@@ -78,7 +78,7 @@ It never runs automatically, and only one run can be active at a time.
 
 It draws the same stacks as `items.json` (one per creative-tab variant) off-screen, spending 15 ms per client tick (32 stacks at most),
 and writes `icons.png` on a separate thread, so the game keeps running. About ten thousand stacks take just under a
-minute. A tick that draws a slow item for the first time can still hitch for about 0.3 seconds. Progress goes to the chat every 10 % and at the end. A stack that fails to render is skipped
+minute. A tick that draws a slow item for the first time can still hitch for about 0.3 seconds. Progress goes to the chat every 10 % and at the end. A stack that fails to render, or that draws nothing, is skipped
 and listed in `failed`; it does not stop the run.
 
 | File | Content |
@@ -109,7 +109,7 @@ An empty `entries` list means the last load was clean, and the editor clears its
 |---|---|
 | `file` | The file relative to `config/diymultiblock`, with `/`. Always present |
 | `kind` | `structure`, `recipe` or `pattern` |
-| `object` | A structure or pattern name, or the position of a recipe in the file's `recipes` array (a number, counted from 0). Left out when unknown |
+| `object` | A structure or pattern name, or the position of a recipe in the file's `recipes` array (a number, counted from 0; the recipe's `registryName` when the position is unknown). Left out when unknown |
 | `key` | The JSON key inside the object, such as `layers[1]`, `mappings.C` or `outputs[0]`. Left out when unknown |
 | `message` | The error text |
 
