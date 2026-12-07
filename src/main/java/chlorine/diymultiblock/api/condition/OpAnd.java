@@ -31,7 +31,7 @@ public class OpAnd implements ICondition {
 
     @Override
     public String getDescription() {
-        return LogicDescription.joined(children, "and");
+        return LogicDescription.joined(children, "diymultiblock.condition.and");
     }
 
     @Override

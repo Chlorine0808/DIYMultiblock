@@ -31,7 +31,7 @@ public class OpOr implements ICondition {
 
     @Override
     public String getDescription() {
-        return LogicDescription.joined(children, "or");
+        return LogicDescription.joined(children, "diymultiblock.condition.or");
     }
 
     @Override

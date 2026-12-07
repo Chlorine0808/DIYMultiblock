@@ -10,9 +10,9 @@ final class LogicDescription {
 
     private LogicDescription() {}
 
-    /** "(A) and (B)", with the joining word taken from {@code diymultiblock.condition.<word>}. */
-    static String joined(List<ICondition> children, String word) {
-        String join = " " + StatCollector.translateToLocal("diymultiblock.condition." + word) + " ";
+    /** "(A) and (B)", with the joining word translated from {@code wordKey}. */
+    static String joined(List<ICondition> children, String wordKey) {
+        String join = " " + StatCollector.translateToLocal(wordKey) + " ";
         List<String> parts = new ArrayList<>();
         for (ICondition child : children) parts.add("(" + child.getDescription() + ")");
         return String.join(join, parts);
