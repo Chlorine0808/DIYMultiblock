@@ -289,7 +289,7 @@ const PORT_TYPES = ['itemInput', 'itemOutput', 'fluidInput', 'fluidOutput', 'ene
   'manaInput', 'manaOutput', 'gasInput', 'gasOutput', 'essentiaInput', 'essentiaOutput', 'visInput', 'visOutput', 'redstoneInput', 'redstoneOutput'];
 const IO_TYPES = ['item', 'ore', 'fluid', 'gas', 'energy', 'mana', 'essentia', 'vis', 'symbol', 'structure'];
 const IO_LABEL = { item: ['アイテム', 'Item'], ore: ['鉱石辞書', 'Ore dict'], fluid: ['液体', 'Fluid'], gas: ['ガス', 'Gas'], energy: ['エネルギー', 'Energy'],
-  mana: ['マナ', 'Mana'], essentia: ['エッセンチア', 'Essentia'], vis: ['ヴィス', 'Vis'], symbol: ['ブロック', 'Block'], structure: ['配置', 'Structure'] };
+  mana: ['マナ', 'Mana'], essentia: ['エッセンシア', 'Essentia'], vis: ['ビス', 'Vis'], symbol: ['ブロック', 'Block'], structure: ['配置', 'Structure'] };
 const DYE = ['white', 'orange', 'magenta', 'light_blue', 'yellow', 'lime', 'pink', 'gray', 'silver', 'cyan', 'purple', 'blue', 'brown', 'green', 'red', 'black'];
 
 const VAR_DESC = {
@@ -602,9 +602,9 @@ const MSG = {
   mSingle: ['単体', 'Single'], mCands: ['候補から', 'Any of'], mTier: ['Tier 部品', 'Tier component'],
   delSymbolTip: ['記号を消す（形の中の記号はそのまま）', 'Delete the symbol (the shape keeps it)'],
   ports: ['必要なポート', 'Required ports'], min: ['最小', 'min'], max: ['最大', 'max'],
-  external: ['外部接続', 'External connections'], externalHint: ['固定する記号は「外と繋げる」にも入れる', 'A pinned symbol also goes in "Connect outside"'],
-  extPorts: ['外と繋げる', 'Connect outside'], inOnly: ['搬入固定', 'Input only'], outOnly: ['搬出固定', 'Output only'], bothOnly: ['双方向固定', 'Both ways'],
-  pinnedNotExternal: ['⚠ 固定した記号が「外と繋げる」に入っていない', '⚠ A pinned symbol is not in "Connect outside"'],
+  external: ['外部接続', 'External connections'], externalHint: ['固定する記号は「外部IOブロック」にも入れる', 'A pinned symbol also goes in "Connect outside"'],
+  extPorts: ['外部IOブロック', 'Connect outside'], inOnly: ['搬入固定', 'Input only'], outOnly: ['搬出固定', 'Output only'], bothOnly: ['双方向固定', 'Both ways'],
+  pinnedNotExternal: ['⚠ 固定した記号が「外部IOブロック」に入っていない', '⚠ A pinned symbol is not in "Connect outside"'],
   varsAndRs: ['変数と赤石出力', 'Variables and redstone output'], varsHint: ["var('名前') で読み書き", "read and write with var('name')"],
   varsList: ['変数（名前 = 初期値）', 'Variables (name = initial value)'], varNameRule: ['名前は英小文字・数字・_（先頭は英字）', 'Names use a-z, 0-9 and _ and start with a letter'],
   addVar: ['+ 変数', '+ Variable'], periodicHint: ['periodic（数 tick ごとの代入．止まっている間も動く）', 'periodic (assignments every few ticks, also while stopped)'],
@@ -617,7 +617,7 @@ const MSG = {
   catalyst: ['触媒（消費しない）', 'Catalyst (not used up)'], consume: ['消費', 'Consume'], optional: ['無くても可', 'Optional'],
   nbtIgnore: ['見ない', 'ignore'], nbtExact: ['完全一致', 'exact'], nbtNone: ['NBT 無しだけ', 'no NBT only'], weight: ['重み', 'Weight'],
   nbtAssign: ['NBT の代入', 'NBT assignments'], extraKeys: ['フォームに無いキー（そのまま保存）: {0}', 'Keys the form does not show (saved as is): {0}'],
-  addOther: ['+ 他の種類…', '+ Other type…'], addOtherTip: ['鉱石辞書・ガス・マナ・エッセンチア・ヴィス・ブロック・配置などを足す', 'Add an ore dictionary entry, gas, mana, essentia, vis, block, structure and so on'],
+  addOther: ['+ 他の種類…', '+ Other type…'], addOtherTip: ['鉱石辞書・ガス・マナ・エッセンシア・ビス・ブロック・配置などを足す', 'Add an ore dictionary entry, gas, mana, essentia, vis, block, structure and so on'],
   addItem: ['+ アイテム', '+ Item'], addFluid: ['+ 液体', '+ Fluid'], addEnergy: ['+ エネルギー', '+ Energy'],
   // conditions and decorators
   conds: ['条件', 'Conditions'], condsHint: ['すべて満たすと動く．「どれか」「でない」は入れ子にする', 'Runs when all pass. Nest "any" and "not" for other logic'],
@@ -718,8 +718,8 @@ const MSG = {
   cNand: ['すべてではない（nand）', 'not all (nand)'], cNor: ['どれでもない（nor）', 'none (nor)'], addSubCond: ['+ 中に条件', '+ Inner condition'],
   nbtListPath: ['リスト', 'List'], nbtListOps: ['操作（1 行に 1 要素．key=値 をカンマで並べる）', 'Operations (one element per line, key=value separated by commas)'],
   nbtListHint: ['">=5" などは条件，"+1" は足す，0 は消す，それ以外は設定', '">=5" and the like are conditions, "+1" adds, 0 deletes, anything else sets'],
-  addNbtList: ['+ nbtList', '+ nbtList'], kPotions: ['ポーションの効果', 'potion effects'],
-  nbtDragHint: ['右の「アイテム」のエンチャント・ポーションの効果をここへドラッグするか，この欄を選んでから押すと 1 行足す', 'Drag an enchantment or potion effect from the Items panel here, or select this field and click one, to add a line'],
+  addNbtList: ['+ nbtList', '+ nbtList'], kPotions: ['ポーション効果', 'potion effects'],
+  nbtDragHint: ['右の「アイテム」のエンチャント・ポーション効果をここへドラッグするか，この欄を選んでから押すと 1 行足す', 'Drag an enchantment or potion effect from the Items panel here, or select this field and click one, to add a line'],
   nbtAssignEx: ['例（押すと足す）:', 'Examples (click to add):'],
   tierStructs: ['増設で Tier を上げる', 'Tier from add-on structures'], tierStructsHint: ['tierStructures．副構造を周りに建てると部品の Tier や個数が上がる', 'tierStructures: building a sub-structure nearby raises a component\'s tier or count'],
   tsName: ['副構造', 'Sub-structure'], tsComponent: ['部品', 'Component'], tsMode: ['数え方', 'Mode'], tsModeTier: ['Tier を上げる', 'raise the tier'], tsModeCount: ['個数を数える', 'count them'],
@@ -744,7 +744,7 @@ const MSG = {
   trialResult: ['結果: {0}', 'Result: {0}'], trialUsed: ['使われる値: {0}', 'Value used: {0}'], trialAssign: ['{0} は {1} になる', '{0} becomes {1}'],
   trialNone: ['この式は変数を使わない', 'This expression uses no variables'], trialNeedExpr: ['式を入れると試算できる', 'Type an expression to try it'],
   tabItems: ['アイテム', 'Items'], tabItemsTip: ['登録表から探して欄やパレットへドラッグする', 'Search the registry and drag into fields or the palette'],
-  itemSearch: ['探す（ID・表示名）', 'Search (ID, display name)'], itemsKind: ['種類', 'Kind'], kItems: ['アイテム', 'items'], kBlocks: ['ブロック', 'blocks'], kFluids: ['液体', 'fluids'], kGases: ['ガス', 'gases'], kAspects: ['相（エッセンチア・ヴィス）', 'aspects (essentia, vis)'], kOres: ['鉱石辞書', 'ore dictionary'], kEntities: ['エンティティ', 'entities'], kEnchants: ['エンチャント', 'enchantments'],
+  itemSearch: ['探す（ID・表示名）', 'Search (ID, display name)'], itemsKind: ['種類', 'Kind'], kItems: ['アイテム', 'items'], kBlocks: ['ブロック', 'blocks'], kFluids: ['液体', 'fluids'], kGases: ['ガス', 'gases'], kAspects: ['相（エッセンシア・ビス）', 'aspects (essentia, vis)'], kOres: ['鉱石辞書', 'ore dictionary'], kEntities: ['エンティティ', 'entities'], kEnchants: ['エンチャント', 'enchantments'],
   enchMax: ['最大 {0}', 'max {0}'], dropsHead: ['倒したときのドロップ（{0}）', 'Drops when killed ({0})'], dropsRare: ['レア', 'rare'],
   itemsHint: ['ドラッグで欄・パレットへ．押すと最後に選んだ ID の欄へ入る', 'Drag into a field or the palette. Click to put it in the last ID field selected'],
   itemsMore: ['ほか {0} 件（もっと絞る）', '{0} more (narrow the search)'], itemsNoReg: ['登録表が無いので，よく使う ID だけ出す', 'No registry, so only common IDs are listed'],
@@ -775,7 +775,7 @@ const MSG = {
   deletedFile: ['{0} を消した．保存するとディスクからも消える（Ctrl+Z で戻せる）', 'Deleted {0}. Saving removes it from disk (Ctrl+Z brings it back)'],
   discardTip: ['このファイルの保存していない変更を捨てる（Ctrl+Z で戻せる）', "Throw away this file's unsaved changes (Ctrl+Z brings them back)"],
   discardNewTip: ['保存していない新しいファイルを取り除く（Ctrl+Z で戻せる）', 'Take out this new, never saved file (Ctrl+Z brings it back)'],
-  discardAsk1: ['{0} の保存していない変更を捨てて，ディスクの中身に戻す？', 'Throw away the unsaved changes to {0} and go back to the file on disk?'],
+  discardAsk1: ['{0} の保存していない変更を捨てる？', 'Throw away the unsaved changes to {0}?'],
   discardNewAsk: ['保存していない新しいファイル {0} を取り除く？', 'Take out the new, never saved file {0}?'],
   discarded: ['{0} を元に戻した（Ctrl+Z で変更に戻せる）', 'Put {0} back (Ctrl+Z brings the changes back)'],
   diffDeleted: ['削除', 'deleted'], deletedN: ['{0} 個のファイルを消した', 'Deleted {0} files'],
@@ -1872,7 +1872,7 @@ const NBT_KIND = {
   potions: { path: 'CustomPotionEffects', paths: ['CustomPotionEffects'], op: id => ({ Id: Number(id), Amplifier: 0, Duration: 3600 }) },
 };
 const NBT_PATH_EXAMPLES = [['ench', ['エンチャント', 'enchantments']], ['StoredEnchantments', ['エンチャントの本', 'enchanted book']],
-  ['CustomPotionEffects', ['ポーションの効果', 'potion effects']], ['Items', ['中のアイテム', 'items inside']]];
+  ['CustomPotionEffects', ['ポーション効果', 'potion effects']], ['Items', ['中のアイテム', 'items inside']]];
 const NBT_ASSIGN_EXAMPLES = ["nbt('display.Name') = 'Ticket'", "nbt('RepairCost') = 0", "nbt('Unbreakable') = 1", "nbt('display.color') = 16711680"];
 // Appends an element for an enchantment or potion; an empty list of another kind takes the path of this one.
 function addNbtOp(nl, kind, id) {
