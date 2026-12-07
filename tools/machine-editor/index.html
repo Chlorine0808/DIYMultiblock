@@ -873,8 +873,8 @@ function changed(opt = {}) {
   scheduleStep();
   refreshGuide();
   const mc = $('#editor [data-sec="materials"]'); if (mc && f && f.kind === 'structure' && curObj()) mc.replaceWith(materialsCard(curObj()));
-  renderTree(); renderPreview(); renderProblems();
-  if (opt.editor) renderEditor();
+  renderTree(); renderPreview();
+  if (opt.editor) renderEditor(); else renderProblems();
 }
 
 // ---------------------------------------------------------------- expression check
@@ -1298,6 +1298,8 @@ function renderTree() {
 }
 
 // ---------------------------------------------------------------- editor
+// Rebuilds the editor, then fills its checks again: the rebuild leaves the global and problem cards empty,
+// and an empty card above the edited one would scroll the page.
 function renderEditor() {
   const ed = $('#editor'); ed.replaceChildren(globalCard());
   const f = curFile();
@@ -1305,11 +1307,13 @@ function renderEditor() {
     ed.append(h('section', { class: 'card' }, h('h2', null, t('startTitle')),
       h('p', null, t('start1')), h('p', null, t('start2')), CAN_WRITE_FOLDER ? null : h('p', { class: 'st warn', style: 'white-space:normal' }, t('fxNote')),
       h('p', null, h('button', { class: 'pri', onclick: () => { if (mayDiscard()) loadSample(); } }, t('trySample')))));
+    renderGlobal();
     return;
   }
   if (f.kind === 'structure') renderStructure(ed, f.data[S.sel.i]);
   else if (f.kind === 'pattern') renderPattern(ed, f.data[S.sel.i]);
   else renderRecipe(ed, f, f.data.recipes[S.sel.i]);
+  renderProblems();
 }
 
 function globalCard() { return h('section', { class: 'card', id: 'global-card' }); }
@@ -3075,7 +3079,7 @@ function renderPreview() {
   $('#pv').innerHTML = !f ? '' : jsonHtml(mode === 'file' ? fileText(f) : JSON.stringify(curObj(), null, 2));
   $('#b-save').disabled = !f || !S.root;
 }
-function renderAll() { scheduleStep(); trackNav(); renderTree(); renderEditor(); renderPreview(); renderProblems(); if (S.tab === 'cook') renderCook(); if (S.tab === 'dict') renderDict(); }
+function renderAll() { scheduleStep(); trackNav(); renderTree(); renderEditor(); renderPreview(); if (S.tab === 'cook') renderCook(); if (S.tab === 'dict') renderDict(); }
 
 // The browser's back and forward buttons (and the mouse's) step through the objects opened, not off the page.
 const NAV = { list: [], at: -1, quiet: false };
