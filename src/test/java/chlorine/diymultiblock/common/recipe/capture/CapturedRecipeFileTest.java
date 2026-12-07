@@ -209,6 +209,32 @@ public class CapturedRecipeFileTest {
         assertArrayEquals(bytes, Files.readAllBytes(file.toPath()));
     }
 
+    /** run/ingame_check_release.html H2-9: a "// メモ" line anywhere in a pretty-printed file is refused. */
+    @Test
+    public void commentLineAnywhereIsRefused() throws IOException {
+        String body = "{\n  \"group\": \"crusher\",\n  \"recipes\": []\n}";
+        String[] texts = { "// メモ\n" + body, body + "\n// メモ\n",
+            body.replace("\"recipes\"", "// メモ\n  \"recipes\""), body.replace("[]", "[\n    // メモ\n  ]") };
+        for (String text : texts) {
+            File file = CapturedRecipeFile.fileFor(tmp.toFile(), "crusher");
+            file.getParentFile()
+                .mkdirs();
+            byte[] bytes = text.getBytes(StandardCharsets.UTF_8);
+            Files.write(file.toPath(), bytes);
+
+            IOException e = assertThrows(
+                IOException.class,
+                () -> CapturedRecipeFile.append(tmp.toFile(), "crusher", json("{'duration':1}")),
+                text);
+
+            assertTrue(
+                e.getMessage()
+                    .contains("comment"),
+                e.getMessage());
+            assertArrayEquals(bytes, Files.readAllBytes(file.toPath()));
+        }
+    }
+
     @Test
     public void handWrittenFilesAreNotTouched() throws IOException {
         Path hand = tmp.resolve("crusher.json");

@@ -19,7 +19,6 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
-import com.google.gson.JsonParser;
 import com.google.gson.internal.bind.TypeAdapters;
 import com.google.gson.stream.JsonReader;
 import com.google.gson.stream.JsonToken;
@@ -125,8 +124,8 @@ public final class CapturedRecipeFile {
             parsed = parseStrict(text);
         } catch (IOException | JsonParseException strictError) {
             try {
-                new JsonParser().parse(text);
-            } catch (JsonParseException e) {
+                parseLenient(text);
+            } catch (IOException | JsonParseException e) {
                 throw new IOException(file.getName() + " is not valid JSON: " + e.getMessage(), e);
             }
             throw new IOException(
@@ -149,6 +148,13 @@ public final class CapturedRecipeFile {
             throw new IOException(file.getName() + " belongs to group " + header + ", not \"" + group + "\"");
         }
         return root;
+    }
+
+    /** As the loader reads: comments anywhere, including after the closing brace. */
+    private static void parseLenient(String text) throws IOException {
+        JsonReader reader = new JsonReader(new StringReader(text));
+        reader.setLenient(true);
+        TypeAdapters.JSON_ELEMENT.read(reader);
     }
 
     /** JsonParser is always lenient, so it accepts comments that a rewrite would lose. */
