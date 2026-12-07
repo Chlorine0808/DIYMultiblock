@@ -568,7 +568,8 @@ const BUILTIN_ITEMS = ['minecraft:cobblestone', 'minecraft:stone', 'minecraft:gr
   'minecraft:flint', 'minecraft:furnace', 'minecraft:obsidian', 'minecraft:netherrack', 'minecraft:paper', 'minecraft:lava', 'minecraft:water',
   ...[0, 1, 2, 3, 4, 5].map(m => 'diymultiblock:casing_plain:' + m), 'diymultiblock:casing_plain:*', 'diymultiblock:casing_reinforced:0', 'diymultiblock:casing_vented:0',
   'diymultiblock:casing_circuitry:0', 'diymultiblock:item_input:*', 'diymultiblock:item_output:*', 'diymultiblock:energy_input:*',
-  'diymultiblock:fluid_input:*', 'diymultiblock:fluid_output:*', 'diymultiblock:redstone_output:*', 'diymultiblock:dust:26', 'diymultiblock:plate', 'diymultiblock:gear', 'diymultiblock:ingot'];
+  'diymultiblock:fluid_input:*', 'diymultiblock:fluid_output:*', ...[1, 2, 4, 6, 8, 16].flatMap(n => [`diymultiblock:fluid_input_x${n}:*`, `diymultiblock:fluid_output_x${n}:*`]),
+  'diymultiblock:redstone_output:*', 'diymultiblock:dust:26', 'diymultiblock:plate', 'diymultiblock:gear', 'diymultiblock:ingot'];
 
 // ---------------------------------------------------------------- screen texts [ja, en]
 const MSG = {
@@ -2941,7 +2942,8 @@ function structureHasPort(st, kind, dir) {
   const maps = { ...defaultMappings(), ...(st.mappings || {}) };
   const ids = Object.values(maps).flatMap(mappingIds).map(idBase);
   const want = `diymultiblock:${kind}_${dir === 'in' ? 'input' : 'output'}`;
-  if (ids.some(x => x === want || x === want + '_me')) return true;
+  // Multi ports are named <kind>_input_x<tanks> (fluid and gas).
+  if (ids.some(x => x === want || x === want + '_me' || x.startsWith(want + '_x'))) return true;
   // inputOnly / outputOnly fix the direction of an outside port; otherwise the wrench sets it, so either works.
   // The game reads only the first character of each entry.
   const syms = k => (st[k] || []).map(s => String(s)[0]);
