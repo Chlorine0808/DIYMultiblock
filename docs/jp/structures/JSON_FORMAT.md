@@ -96,7 +96,7 @@
 マッピングは、`layers` 内の文字とブロック ID を対応づけます。
 
 ### 文字列形式
-`"F": "diymultiblock:basaltStructure:*"`（メタデータにはワイルドカード `*` を使えます）
+`"F": "diymultiblock:casing_plain:*"`（メタデータにはワイルドカード `*` を使えます）
 
 ### オブジェクト形式 (一部実装予定)
 ```json
@@ -141,8 +141,8 @@
   "G": {
     "component": "glass",
     "tiers": {
-      "diymultiblock:glass:1": 1,
-      "diymultiblock:glass:2": 2
+      "minecraft:stained_glass:0": 1,
+      "minecraft:stained_glass:1": 2
     }
   },
   "C": {
@@ -158,11 +158,11 @@
 
 `component` が部品の名前、`tiers` が「そのブロックなら何 Tier か」の表です。
 レシピ側で `"tier": { "glass": 2 }` と指定されていれば、
-上の設定では `diymultiblock:glass:2` を使って組んだ構造体でのみそのレシピが有効になります。
+上の設定では `minecraft:stained_glass:1` を使って組んだ構造体でのみそのレシピが有効になります。
 
 マシンの設計図は、重ねた枚数でホロ表示と建造に使う Tier を選びます。
 1 枚なら各部品の最も低い Tier、N 枚なら低いほうから N 番目、部品の Tier の数より多ければ最も高い Tier です。
-順番は Tier の数値で数えるため、上の例で 3 枚重ねると `diymultiblock:glass:2` と `diymultiblock:casing_reinforced:2` で建造します。
+順番は Tier の数値で数えるため、上の例で 3 枚重ねると `minecraft:stained_glass:1` と `diymultiblock:casing_reinforced:2` で建造します。
 建造しても設計図は減りません。サバイバルで建造するとき、別の Tier のブロックが既に置いてあればそのまま残します。どの Tier で組んだ構造体でもマシンは成立します。
 
 > [!WARNING]

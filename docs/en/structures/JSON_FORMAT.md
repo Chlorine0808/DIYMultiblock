@@ -101,7 +101,7 @@ A multiplier of 0 or less, which never finishes the recipe, shows `- / -`.
 Mappings link the characters in `layers` to block IDs.
 
 ### String Format
-`"F": "diymultiblock:basaltStructure:*"` (the wildcard `*` may be used for metadata)
+`"F": "diymultiblock:casing_plain:*"` (the wildcard `*` may be used for metadata)
 
 ### Object Format (partly planned)
 ```json
@@ -146,8 +146,8 @@ A part of the machine can carry a tier that depends on the material it was built
   "G": {
     "component": "glass",
     "tiers": {
-      "diymultiblock:glass:1": 1,
-      "diymultiblock:glass:2": 2
+      "minecraft:stained_glass:0": 1,
+      "minecraft:stained_glass:1": 2
     }
   },
   "C": {
@@ -163,12 +163,12 @@ A part of the machine can carry a tier that depends on the material it was built
 
 `component` names the part and `tiers` says which tier each block counts as.
 When a recipe asks for `"tier": { "glass": 2 }`, the settings above make it valid only on
-structures built with `diymultiblock:glass:2`.
+structures built with `minecraft:stained_glass:1`.
 
 The machine blueprint picks the tier it shows and builds from its stack size: one blueprint
 shows and builds the lowest tier of every tiered part, N blueprints the N-th lowest, and more
 blueprints than a part has tiers its highest. Tiers are counted in the order of their numbers,
-so in the example above three blueprints build `diymultiblock:glass:2` and
+so in the example above three blueprints build `minecraft:stained_glass:1` and
 `diymultiblock:casing_reinforced:2`. The blueprint is not used up. A survival build keeps a block of
 another tier that already stands in place. A structure built from any tier
 still forms the machine.
