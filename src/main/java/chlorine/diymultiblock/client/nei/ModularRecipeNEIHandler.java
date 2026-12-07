@@ -5,6 +5,7 @@ import java.awt.Rectangle;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 import net.minecraft.block.Block;
@@ -527,12 +528,19 @@ public class ModularRecipeNEIHandler extends RecipeHandlerBase {
                         currenttip.add(
                             EnumChatFormatting.GRAY + StatCollector
                                 .translateToLocalFormatted("diymultiblock.nei.duration_expression", durationExpr));
+                    } else {
+                        currenttip.add(
+                            EnumChatFormatting.GRAY + StatCollector.translateToLocalFormatted(
+                                "diymultiblock.nei.duration_seconds",
+                                String.format(Locale.ROOT, "%.1f", duration / 20.0)));
                     }
                 }
             }));
 
-            String timeString = durationExpr != null ? durationExpr.toString()
-                : String.format("%.2f", duration / 20.0f) + "seconds";
+            // Work, not time, as the editor's preview says it: the seconds depend on the machine's speed
+            String timeString = StatCollector.translateToLocalFormatted(
+                "diymultiblock.nei.duration",
+                durationExpr != null ? durationExpr.toString() : String.valueOf(duration));
 
             PositionedText timeText = new PositionedText(
                 timeString,
