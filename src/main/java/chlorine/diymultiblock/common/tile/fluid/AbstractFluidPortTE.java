@@ -3,6 +3,8 @@ package chlorine.diymultiblock.common.tile.fluid;
 import java.util.Arrays;
 
 import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.inventory.ISidedInventory;
+import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.world.World;
 import net.minecraftforge.common.util.ForgeDirection;
@@ -28,15 +30,19 @@ import chlorine.diymultiblock.api.enums.RedstoneMode;
 import chlorine.diymultiblock.api.modular.IPortType;
 import chlorine.diymultiblock.api.modular.IVisitablePort;
 import chlorine.diymultiblock.api.recipe.visitor.IRecipeVisitor;
+import chlorine.diymultiblock.client.gui.handler.ItemStackHandlerBase;
 import chlorine.diymultiblock.client.gui.widget.RedstoneModeWidget;
 import chlorine.diymultiblock.client.gui.widget.TileWidget;
+import chlorine.diymultiblock.common.tile.container.ContainerSlotWidgets;
+import chlorine.diymultiblock.common.tile.container.ContainerSlots;
+import chlorine.diymultiblock.common.tile.container.FluidContainers;
 import chlorine.diymultiblock.core.fluid.SmartTank;
 import chlorine.diymultiblock.core.persist.nbt.NBTPersist;
 import chlorine.diymultiblock.core.tileentity.AbstractTE;
 import chlorine.diymultiblock.util.LangHelpers;
 
 public abstract class AbstractFluidPortTE extends AbstractTE
-    implements IVisitablePort, IFluidHandler, IGuiHolder<PosGuiData> {
+    implements IVisitablePort, IFluidHandler, IGuiHolder<PosGuiData>, ISidedInventory {
 
     @NBTPersist
     protected final EnumIO[] sides = new EnumIO[6];
@@ -44,6 +50,25 @@ public abstract class AbstractFluidPortTE extends AbstractTE
     @NBTPersist
     protected SmartTank tank;
     private boolean tankDirty = false;
+
+    /** The fluid containers (buckets, cells) going in and coming out. */
+    @NBTPersist("container_slots")
+    protected ItemStackHandlerBase containerItems = new ItemStackHandlerBase(2);
+
+    protected final ContainerSlots containers = new ContainerSlots(
+        FluidContainers::isContainer,
+        new ContainerSlots.Storage() {
+
+            @Override
+            public ItemStack get(int slot) {
+                return containerItems.getStackInSlot(slot);
+            }
+
+            @Override
+            public void set(int slot, ItemStack stack) {
+                containerItems.setStackInSlot(slot, stack);
+            }
+        });
 
     public AbstractFluidPortTE(int fluidCapacity) {
         tank = new SmartTank(fluidCapacity) {
@@ -99,6 +124,7 @@ public abstract class AbstractFluidPortTE extends AbstractTE
     @Override
     public void readCommon(NBTTagCompound root) {
         super.readCommon(root);
+        if (containerItems.getSlots() != 2) containerItems.resize(2);
         if (worldObj != null) {
             worldObj.markBlockForUpdate(xCoord, yCoord, zCoord);
         }
@@ -106,6 +132,9 @@ public abstract class AbstractFluidPortTE extends AbstractTE
 
     @Override
     public boolean processTasks(boolean redstoneCheckPassed) {
+        if (usesContainerSlots() && shouldDoWorkThisTick(5) && moveContainers()) {
+            tankDirty = true;
+        }
         if (tankDirty && shouldDoWorkThisTick(20)) {
             tankDirty = false;
             return true;
@@ -147,6 +176,42 @@ public abstract class AbstractFluidPortTE extends AbstractTE
             tankDirty = true;
         }
         return res;
+    }
+
+    /** Whether this port shows and works the container slots; the ME port hands its fluid to the network. */
+    protected boolean usesContainerSlots() {
+        return true;
+    }
+
+    /** An input port empties containers into its tanks; an output port fills containers from them. */
+    private boolean moveContainers() {
+        if (getPortDirection() == Direction.OUTPUT) {
+            FluidContainers.Source source = containerSource();
+            return containers.step((one, doTransfer) -> FluidContainers.fillFrom(one, source, doTransfer));
+        }
+        FluidContainers.Sink sink = containerSink();
+        return containers.step((one, doTransfer) -> FluidContainers.emptyInto(one, sink, doTransfer));
+    }
+
+    /** Where an input port's containers empty to. */
+    protected FluidContainers.Sink containerSink() {
+        return this::internalFill;
+    }
+
+    /** Where an output port's containers fill from. */
+    protected FluidContainers.Source containerSource() {
+        return new FluidContainers.Source() {
+
+            @Override
+            public FluidStack peek() {
+                return tank.getFluid();
+            }
+
+            @Override
+            public FluidStack drain(FluidStack resource, boolean doDrain) {
+                return internalDrain(resource, doDrain);
+            }
+        };
     }
 
     public boolean canFill(ForgeDirection from) {
@@ -247,9 +312,91 @@ public abstract class AbstractFluidPortTE extends AbstractTE
                 .topRel(0.15f)
                 .syncHandler(SyncHandlers.fluidSlot(this.tank)));
 
+        if (usesContainerSlots()) {
+            ContainerSlotWidgets.add(panel, syncManager, containerItems, FluidContainers::isContainer);
+        }
+
         return panel;
     }
 
     @Override
     public void accept(IRecipeVisitor visitor) {}
+
+    // ========== ISidedInventory: hoppers put into the in slot and take from the out slot ==========
+
+    private static final int[] NO_SLOTS = {};
+
+    @Override
+    public int[] getAccessibleSlotsFromSide(int side) {
+        return usesContainerSlots() ? containers.accessibleSlots() : NO_SLOTS;
+    }
+
+    @Override
+    public boolean canInsertItem(int slot, ItemStack stack, int side) {
+        return usesContainerSlots() && containers.canInsertItem(slot, stack, side);
+    }
+
+    @Override
+    public boolean canExtractItem(int slot, ItemStack stack, int side) {
+        return usesContainerSlots() && containers.canExtractItem(slot, stack, side);
+    }
+
+    @Override
+    public int getSizeInventory() {
+        return 2;
+    }
+
+    @Override
+    public ItemStack getStackInSlot(int slot) {
+        return containers.getStackInSlot(slot);
+    }
+
+    @Override
+    public ItemStack decrStackSize(int slot, int amount) {
+        ItemStack taken = containers.decrStackSize(slot, amount);
+        if (taken != null) markDirty();
+        return taken;
+    }
+
+    @Override
+    public ItemStack getStackInSlotOnClosing(int slot) {
+        return null;
+    }
+
+    @Override
+    public void setInventorySlotContents(int slot, ItemStack stack) {
+        containers.setStackInSlot(slot, stack);
+        markDirty();
+    }
+
+    @Override
+    public String getInventoryName() {
+        return getLocalizedName();
+    }
+
+    @Override
+    public boolean hasCustomInventoryName() {
+        return false;
+    }
+
+    @Override
+    public int getInventoryStackLimit() {
+        return 64;
+    }
+
+    @Override
+    public boolean isUseableByPlayer(EntityPlayer player) {
+        return canInteractWith(player);
+    }
+
+    @Override
+    public void openInventory() {}
+
+    @Override
+    public void closeInventory() {}
+
+    @Override
+    public boolean isItemValidForSlot(int slot, ItemStack stack) {
+        return usesContainerSlots() && containers.isItemValid(slot, stack);
+    }
 }
