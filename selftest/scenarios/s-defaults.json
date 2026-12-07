@@ -173,5 +173,30 @@
       { "kind": "inputCount", "item": "minecraft:iron_block", "min": 0, "max": 0 },
       { "kind": "inputCount", "item": "minecraft:glowstone", "min": 0, "max": 0 }
     ]
+  },
+  {
+    "id": "s-defaults-tall-smelter",
+    "section": "defaults",
+    "title": "The shipped Tall Smelter forms with three body slices and smelts iron ore twice as fast",
+    "source": "docs/jp/structures/JSON_FORMAT.md 繰り返す層 (repeat); src/main/resources/assets/diymultiblock/defaults/structures/tall_smelter.json (speedMultiplier 1 + 0.5 * (slice_count - 1)); src/main/resources/assets/diymultiblock/defaults/recipes/tall_smelter.json tall_smelter_iron (16 RF/t, duration 100)",
+    "machine": {
+      "structure": "TallSmelter",
+      "slices": 3,
+      "cells": {
+        "C*": "diymultiblock:casing_plain:0",
+        "P#0": "diymultiblock:item_input:0",
+        "P#1": "diymultiblock:item_output:0",
+        "P#2": "diymultiblock:energy_input:2"
+      }
+    },
+    "inputs": [
+      { "item": "minecraft:iron_ore", "amount": 2 },
+      { "energy": 32768 }
+    ],
+    "ticks": 130,
+    "expect": [
+      { "kind": "formed", "value": true },
+      { "kind": "outputCount", "item": "minecraft:iron_ingot", "min": 2, "max": 2 }
+    ]
   }
 ]
