@@ -154,6 +154,7 @@
 
 ```json
 {
+  "name": "Iron to water",
   "inputs":  [ { "item": "minecraft:iron_ingot", "amount": "tier * 10 + 5" } ],
   "outputs": [ { "fluid": "water", "amount": "energy_p * 1000" } ]
 }
@@ -369,12 +370,12 @@
 { "parent": "base_miner", "outputs": [ ... ] }
 ```
 
-## 11. 旧キー
 - `inputs`・`outputs`・`conditions` は連結されます。親の要素が先で、子の要素が後です
 - ほかのキー（`duration`・`decorators`・`tiers` など）は、子に無いときだけ親から写されます。子が自分の `decorators` を書くと、親の `decorators` は使われません
 - `registryName`・`parent`・`abstract` は継承されません。`abstract` なレシピはレシピとして読み込まれません
 - `parent` は、すべてのレシピファイルを通して `registryName` で探します。一致する名前が無いときは警告が出て、親の内容なしで読み込まれます
 
+## 11. 旧キー
 
 次のキーは名前を変えました。書き込みは新しいキーだけです。旧キーも読み込めますが、ログに警告が出ます。
 

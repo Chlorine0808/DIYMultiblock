@@ -352,6 +352,7 @@ machine's own shape resolve normally, so an IO region can sit beside or below th
 
 ```json
 {
+  "name": "Altar core",
   "inputs": [
     { "type": "structure", "pattern": "altar_core", "symbol": "P", "consume": true }
   ],

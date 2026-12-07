@@ -47,6 +47,7 @@ DIY Multiblock! の技術ドキュメントの一覧です。
 入出力量を式で書く例です。
 ```json
 {
+  "name": "Coal by tier",
   "inputs": [
     { "item": "minecraft:coal", "amount": "tier * 10 + 5" }
   ],

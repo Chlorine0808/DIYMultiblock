@@ -335,6 +335,7 @@ IO の領域を機械の横や下に置けます。
 
 ```json
 {
+  "name": "Altar core",
   "inputs": [
     { "type": "structure", "pattern": "altar_core", "symbol": "P", "consume": true }
   ],

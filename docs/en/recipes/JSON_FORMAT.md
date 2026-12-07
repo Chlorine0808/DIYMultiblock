@@ -154,6 +154,7 @@ A machine without a redstone input or output port of the needed direction does n
 
 ```json
 {
+  "name": "Iron to water",
   "inputs":  [ { "item": "minecraft:iron_ingot", "amount": "tier * 10 + 5" } ],
   "outputs": [ { "fluid": "water", "amount": "energy_p * 1000" } ]
 }
@@ -374,12 +375,12 @@ Put shared properties on an `abstract` recipe and refer to it from others with `
 { "parent": "base_miner", "outputs": [ ... ] }
 ```
 
-## 11. Old keys
 - `inputs`, `outputs` and `conditions` are joined: the parent's entries come first, then the child's
 - Every other key (`duration`, `decorators`, `tiers`, ...) is copied from the parent only when the child has none. A child that writes its own `decorators` does not get the parent's
 - `registryName`, `parent` and `abstract` are not inherited. An `abstract` recipe is never loaded as a recipe
 - `parent` is looked up by `registryName` across all recipe files. A name that matches nothing logs a warning and the recipe loads without the parent's contents
 
+## 11. Old keys
 
 These keys were renamed. Files are written with the new keys only. The old keys still load, with a warning in the log.
 

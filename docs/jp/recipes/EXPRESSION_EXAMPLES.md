@@ -16,6 +16,7 @@
 
 ```json
 {
+  "name": "Diamonds by tier",
   "inputs":  [ { "item": "minecraft:iron_ingot", "amount": "tier * 8" } ],
   "outputs": [ { "item": "minecraft:diamond", "amount": "tier" } ],
   "duration": 200
@@ -31,6 +32,7 @@ Tier 1 なら鉄 8 個からダイヤ 1 個、Tier 8 なら鉄 64 個からダ�
 
 ```json
 {
+  "name": "Night smelting",
   "inputs":  [ { "energy": 10000, "perTick": true },
                { "item": "minecraft:coal", "amount": 1 } ],
   "outputs": [ { "fluid": "steam", "amount": "floor(1000 * (1.0 + energy_p * 0.5))" } ],
@@ -61,6 +63,7 @@ Tier 1 なら鉄 8 個からダイヤ 1 個、Tier 8 なら鉄 64 個からダ�
 
 ```json
 {
+  "name": "Moonstone",
   "inputs":  [ { "essentia": "luna", "amount": "8 - moon_phase" } ],
   "outputs": [ { "item": "moonstone", "amount": "moon_phase + 1" } ]
 }

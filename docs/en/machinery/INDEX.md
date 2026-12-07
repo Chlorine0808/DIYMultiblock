@@ -46,6 +46,7 @@ The Dynamic Amount System (Expression System) is an expression system for varyin
 **Example**:
 ```json
 {
+  "name": "Coal by tier",
   "inputs": [
     { "item": "minecraft:coal", "amount": "tier * 10 + 5" }
   ],

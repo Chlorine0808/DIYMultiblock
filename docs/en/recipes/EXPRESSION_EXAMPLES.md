@@ -17,6 +17,7 @@ The list of variables and functions, and the common mistakes, are in the
 
 ```json
 {
+  "name": "Diamonds by tier",
   "inputs":  [ { "item": "minecraft:iron_ingot", "amount": "tier * 8" } ],
   "outputs": [ { "item": "minecraft:diamond", "amount": "tier" } ],
   "duration": 200
@@ -32,6 +33,7 @@ To change behaviour past a certain tier, write it as `tier >= 5 ? tier * 2 : tie
 
 ```json
 {
+  "name": "Night smelting",
   "inputs":  [ { "energy": 10000, "perTick": true },
                { "item": "minecraft:coal", "amount": 1 } ],
   "outputs": [ { "fluid": "steam", "amount": "floor(1000 * (1.0 + energy_p * 0.5))" } ],
@@ -63,6 +65,7 @@ Rises quickly at first, flattens later, and stops at 100.
 
 ```json
 {
+  "name": "Moonstone",
   "inputs":  [ { "essentia": "luna", "amount": "8 - moon_phase" } ],
   "outputs": [ { "item": "moonstone", "amount": "moon_phase + 1" } ]
 }
