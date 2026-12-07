@@ -38,13 +38,12 @@ public class MachineryRecipeLoader {
         }
 
         // 1. Index recipes by registryName and validate basic info
+        assignRegistryNames(recipeJsons);
         for (JsonObject json : recipeJsons) {
-            String registryName = getOrGenerateRegistryName(json);
-            if (registryName != null) {
-                recipeMap.put(registryName, json);
-                // Ensure registryName is set in JSON for inheritance/parsing
-                json.addProperty("registryName", registryName);
-            }
+            recipeMap.put(
+                json.get("registryName")
+                    .getAsString(),
+                json);
         }
 
         // 2. Resolve inheritance
@@ -69,21 +68,46 @@ public class MachineryRecipeLoader {
         return recipes;
     }
 
-    private static String getOrGenerateRegistryName(JsonObject json) {
+    /**
+     * Gives every recipe a registryName: its own, its name made safe (letters of any script are kept), or else
+     * {@code <group>_<position in the group>}, moved past any name already taken.
+     */
+    static void assignRegistryNames(List<JsonObject> recipeJsons) {
+        Set<String> taken = new HashSet<>();
+        String[] names = new String[recipeJsons.size()];
+        for (int i = 0; i < names.length; i++) {
+            names[i] = givenName(recipeJsons.get(i));
+            if (names[i] != null) taken.add(names[i]);
+        }
+        Map<String, Integer> positions = new HashMap<>();
+        for (int i = 0; i < names.length; i++) {
+            JsonObject json = recipeJsons.get(i);
+            String group = json.has("group") ? json.get("group")
+                .getAsString() : "recipe";
+            int position = positions.merge(group, 1, Integer::sum);
+            if (names[i] == null) {
+                String base = group + "_" + position;
+                String name = base;
+                for (int n = 2; taken.contains(name); n++) name = base + "_" + n;
+                taken.add(name);
+                names[i] = name;
+            }
+            json.addProperty("registryName", names[i]);
+        }
+    }
+
+    private static String givenName(JsonObject json) {
         if (json.has("registryName")) {
             return json.get("registryName")
                 .getAsString();
         }
-
-        String name = json.has("name") ? json.get("name")
-            .getAsString() : null;
-
-        if (name != null) {
-            return name.toLowerCase()
-                .replaceAll("\\s+", "_")
-                .replaceAll("[^a-z0-9_]", "");
-        }
-        return null;
+        if (!json.has("name")) return null;
+        String name = json.get("name")
+            .getAsString()
+            .toLowerCase()
+            .replaceAll("\\s+", "_")
+            .replaceAll("[^\\p{L}\\p{N}_]", "");
+        return name.isEmpty() ? null : name;
     }
 
     private static void resolveInheritance(String name, Map<String, JsonObject> map, Set<String> resolved,

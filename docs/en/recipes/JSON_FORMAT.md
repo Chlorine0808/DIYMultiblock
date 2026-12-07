@@ -39,7 +39,7 @@ machine's ports, see [Recipe Capture](./RECIPE_CAPTURE.md).
 | `onComplete` | string or array | `var()` assignments run after the outputs are handed over → same |
 | `tiers` | object | Required component tiers (e.g. `{"glass": 1, "casing": 3}`) |
 | `priority` | number | Priority |
-| `name` | string | Display name. Unless `registryName` is written, the `registryName` is made from it: lower-cased, spaces turned into `_`, and every character other than `a-z`, `0-9` and `_` dropped. **A recipe that ends up with no `registryName` is not loaded**, so write one of the two |
+| `name` | string | Display name. Unless `registryName` is written, the `registryName` is made from it: lower-cased, spaces turned into `_`, and every character other than letters (of any script), digits and `_` dropped. With neither, or when nothing is left, it becomes `<group>_<n>`, where `n` is the recipe's position in its group (with `_2`, `_3`… added if that name is taken). Such a name changes when recipes are reordered, so write `registryName` when another recipe inherits from this one |
 | `registryName` | string | The name inheritance refers to → §10 |
 | `parent` | string | The `registryName` to inherit from → §10 |
 | `abstract` | boolean | Make this an inheritance-only recipe → §10 |
