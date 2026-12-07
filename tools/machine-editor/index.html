@@ -2097,11 +2097,13 @@ function ioCard(o, list, j, dir, group, onStructural) {
     else if (kind === 'pattern') f = textField(o, k, { list: 'dl-patterns', w: 140 });
     else if (kind === 'symbol') f = selectField(o, k, symbolsForGroup(group).map(c => [c, c + (RESERVED[c] ? ' ' + tx(RESERVED[c]) : '')]).concat(o[k] && !symbolsForGroup(group).includes(o[k]) ? [[o[k], o[k] + t('notInStructure')]] : []));
     else if (kind === 'pertick') {
-      const mode = o.perTick === true ? 'tick' : typeof o.perTick === 'number' ? 'n' : '';
+      // The Mod reads a missing perTick as every tick for energy only, so "once" there has to be written out.
+      const tickByDefault = ty === 'energy';
+      const mode = o.perTick === true || (tickByDefault && o.perTick === undefined) ? 'tick' : typeof o.perTick === 'number' ? 'n' : '';
       // A redstone strength is on or off for the run, so it offers no "every n ticks".
       const choices = ty === 'redstone' ? [['', t('rsOnce' + D)], ['tick', t('rsTick' + D)]] : [['', t(dir === 'out' ? 'ptOnceOut' : 'ptOnce')], ['tick', t('ptTick')], ['n', t('ptN')]];
       const tip = ty === 'redstone' ? t(dir === 'out' ? 'rsOnceOutTip' : 'rsTickInTip') : dir === 'out' ? t('ptOnceOutTip') : null;
-      f = h('span', { class: 'row' }, h('select', { title: tip, onchange: e => { const v = e.target.value; setKey(o, 'perTick', v === 'tick' ? true : v === 'n' ? 5 : undefined); onStructural(); } },
+      f = h('span', { class: 'row' }, h('select', { title: tip, onchange: e => { const v = e.target.value; setKey(o, 'perTick', v === 'tick' ? true : v === 'n' ? 5 : tickByDefault ? false : undefined); onStructural(); } },
         choices.map(([v, l]) => h('option', { value: v, selected: v === mode }, l))),
         mode === 'n' ? textField(o, 'perTick', { num: true, w: 50 }) : null);
     } else f = textField(o, k, { w: 140 });
