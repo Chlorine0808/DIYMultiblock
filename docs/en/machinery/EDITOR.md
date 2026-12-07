@@ -65,6 +65,7 @@ The game reports only the first error of an object and skips the whole object. S
 - A structure's `tierStructures` (tier from add-on structures) is written as name, tier, component, counting mode and offsets. A side structure that `tierStructures` names needs no Q and gets no recipe checks.
 - A mapping is written as one block, candidates, tiers or JSON. Every form the game reads (a string, `{ "block" }` or `{ "id" }`, an array, `{ "blocks" }`, `{ "component", "tiers" }`) opens in the form. Switching forms keeps the IDs, the tier numbers and `index`.
 - The list on the left has tabs for structures, recipes and structure IO, each with a count. Opening an object of another kind from the search or a check list switches to its tab.
+- The basics of a recipe show a button for each machine that runs it, which opens that structure. The basics of a structure show a button for each recipe file of its groups, which opens the first recipe there.
 - Structure IO (patterns) open from the "Structure IO" tab in the list on the left. Draw the shape in layers or make it a sphere. Write random mappings as weights.
 
 ## Trying an expression

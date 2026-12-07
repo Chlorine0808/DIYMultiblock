@@ -636,7 +636,8 @@ const MSG = {
   capturedTitle: ['キャプチャで作ったファイル', 'A captured file'],
   capturedBody: ['ゲームの /dmb recipe save はこのファイル全体を書き直す．条件や式を足すなら，手書きのファイルへ移してから直す．', '/dmb recipe save in game rewrites this whole file. To add conditions or expressions, move the recipe to a hand-written file first.'],
   moveTo: ['手書きファイル {0} へ移す', 'Move to the hand-written file {0}'],
-  group: ['グループ', 'Group'], runsOn: ['{0} で動く', 'runs on {0}'], regNamePh: ['継承で参照する名前', 'name used by parent'],
+  group: ['グループ', 'Group'], runsOn: ['{0} で動く', 'runs on {0}'], runsOnBtn: ['動かす機械:', 'Runs on:'], goMachineTip: ['この機械（構造体）を開く', 'Open this machine (structure)'],
+  recipesOfMachine: ['レシピ', 'Recipes'], goRecipeTip: ['{0} の最初のレシピを開く', 'Open the first recipe of {0}'], nRecipes: ['{0} 件', '{0}'], regNamePh: ['継承で参照する名前', 'name used by parent'],
   durationLabel: ['作業量 duration', 'Work (duration)'], durationPh: ['100 / 例: 200 - tier * 20', '100 / e.g. 200 - tier * 20'], priority: ['優先度', 'Priority'],
   parent: ['継承元', 'Parent'], none: ['なし', 'none'], otherFile: ['{0}（別ファイル）', '{0} (other file)'], abstractLabel: ['継承専用（これ自体は動かない）', 'Base only (does not run itself)'],
   inputs: ['入力', 'Inputs'], outputs: ['出力', 'Outputs'], varAssign: ['変数の代入', 'Variable assignments'], varAssignHint: ['構造体の variables で宣言した名前だけ', 'only names declared in the structure\'s variables'],
@@ -1340,6 +1341,18 @@ function refreshGuide() {
   const g = f.kind === 'structure' && o.name !== 'default' && !isSideStructure(o) ? guideCard(t('guideTitle'), structureSteps(o)) : f.kind === 'recipe' && !o.abstract ? guideCard(t('guideRecipeTitle'), recipeSteps(f, o)) : null;
   slot.replaceChildren(...(g ? [g] : []));
 }
+// Opens a structure, structure IO or recipe object, wherever it is.
+function openObject(o) {
+  for (const [fi, f] of S.files.entries()) { const i = (f.kind === 'recipe' ? f.data.recipes : f.data).indexOf(o); if (i >= 0) { S.sel = { fi, i }; S.layer = 0; renderAll(); return; } }
+}
+// A row of buttons to the recipe files of a machine's groups, each opening its first recipe.
+function recipeLinks(st) {
+  const groups = groupsOf(st).length ? groupsOf(st) : [st.name];
+  const files = S.files.filter(f => f.kind === 'recipe' && groups.includes(f.data.group) && f.data.recipes.length);
+  if (!files.length) return [];
+  return [h('label', null, t('recipesOfMachine')), h('span', { class: 'row' }, files.map(f => h('button', { class: 'mini gorecipe', title: t('goRecipeTip', f.path),
+    onclick: () => openObject(f.data.recipes[0]) }, `→ ${f.data.group}${f.captured ? ' (capture)' : ''}　${t('nRecipes', f.data.recipes.length)}`)))];
+}
 function renderStructure(ed, st) {
   if (!st.layers) st.layers = [];
   if (!st.mappings) st.mappings = {};
@@ -1350,6 +1363,7 @@ function renderStructure(ed, st) {
     h('label', null, t('displayName')), textField(st, 'displayName'),
     h('label', null, t('recipeGroup')), h('input', { value: groupsOf(st).join(', '), placeholder: t('commaSep'),
       oninput: e => { const g = e.target.value.split(',').map(s => s.trim()).filter(Boolean); setKey(st, 'recipeGroup', g.length ? g : undefined); changed(); } }),
+    ...recipeLinks(st),
   ), advGroup('stBasics', t('advanced'), [['tintColor', t('colour')], ['tier', 'Tier'], ['defaultFacing', t('facing')], ['speedMultiplier', t('speedMul')], ['energyMultiplier', t('energyMul')], ['batchMax', t('batchMinMax')], ['durationPolicy', t('durationEval')]].filter(([k]) => has(st, k)).map(([, l]) => l),
     h('div', { class: 'grid2' },
     h('label', null, t('colour')), h('span', { class: 'row' }, h('input', { type: 'color', value: st.tintColor || '#888888', oninput: e => { st.tintColor = e.target.value.toUpperCase(); changed(); } }),
@@ -2052,7 +2066,7 @@ function renderRecipe(ed, f, r) {
   if (r.parent && !parents.some(([p]) => p === r.parent)) parents.push([r.parent, t('otherFile', r.parent)]);
   ed.append(h('section', { class: 'card', 'data-sec': 'basics' }, h('h2', null, t('basics')), h('div', { class: 'grid2' },
     h('label', null, t('group')), h('span', null, h('input', { value: group, oninput: e => { f.data.group = e.target.value; changed(); } }),
-      structuresForGroup(group).length ? h('span', { class: 'mute small' }, '　' + t('runsOn', structuresForGroup(group).map(s => s.displayName || s.name).join(', '))) : null),
+      structuresForGroup(group).length ? h('span', { class: 'mute small' }, '　' + t('runsOnBtn'), ...structuresForGroup(group).map(s => h('button', { class: 'mini gomachine', title: t('goMachineTip'), onclick: () => openObject(s) }, '→ ' + (s.displayName || s.name)))) : null),
     h('label', null, t('displayName')), textField(r, 'name'),
     h('label', null, t('durationLabel')), exprField(r, 'duration', { ph: t('durationPh'), ctx: 'duration' }),
   ), advGroup('rcBasics', t('advanced'), [['registryName', 'registryName'], ['priority', t('priority')], ['parent', t('parent')], ['abstract', t('abstractLabel')]].filter(([k]) => has(r, k)).map(([, l]) => l),
