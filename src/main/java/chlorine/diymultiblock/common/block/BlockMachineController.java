@@ -28,6 +28,7 @@ import chlorine.diymultiblock.common.tile.TEMachineController;
 import chlorine.diymultiblock.config.MachineryConfig;
 import chlorine.diymultiblock.core.block.AbstractBlock;
 import chlorine.diymultiblock.integration.waila.ProgressLine;
+import chlorine.diymultiblock.integration.waila.TierLine;
 import chlorine.diymultiblock.integration.waila.VariableLines;
 import chlorine.diymultiblock.util.BlockPos;
 import chlorine.diymultiblock.util.InventoryHelpers;
@@ -227,6 +228,10 @@ public class BlockMachineController extends AbstractBlock<TEMachineController> i
         IWailaConfigHandler config) {
         Object[] progress = ProgressLine.args(accessor.getNBTData());
         if (progress != null) tooltip.add(LangHelpers.localize("waila.diymultiblock.progress", progress));
+        String tiers = TierLine.tiers(accessor.getNBTData());
+        if (tiers != null) tooltip.add(LangHelpers.localize("waila.diymultiblock.tiers", tiers));
+        Integer slices = TierLine.slices(accessor.getNBTData());
+        if (slices != null) tooltip.add(LangHelpers.localize("waila.diymultiblock.slices", slices));
         tooltip.addAll(
             VariableLines.tooltip(
                 VariableLines.read(accessor.getNBTData()),

@@ -429,6 +429,8 @@ waila.me.no_channel=ME チャンネルがありません
 waila.diymultiblock.progress=レシピ処理中: %d%%（%s 秒）
 waila.diymultiblock.variables=変数:
 waila.diymultiblock.variables_sneak=§7スニークで変数を表示
+waila.diymultiblock.tiers=Tier: %s
+waila.diymultiblock.slices=繰り返し: %d 段
 waila.me.offline=ME ネットワークに接続していません
 
 # --- /diymultiblock recipe ---
