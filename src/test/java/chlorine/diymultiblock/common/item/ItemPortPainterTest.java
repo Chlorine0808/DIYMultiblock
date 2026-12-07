@@ -39,4 +39,25 @@ class ItemPortPainterTest {
 
         assertEquals(PortColor.NONE.toColorIndex(), ItemPortPainter.paintIndex(stack, true));
     }
+
+    /**
+     * IC2 reads recolourBlock's colour as 15 minus it, and keeps 0 (black wool) as its plain cable. Washing with
+     * the shared NONE index came out as 15, a white cable (run/ingame_check_release.html D-3).
+     */
+    @Test
+    void washingAnIc2CableHandsItBlack() {
+        ItemStack stack = new ItemStack(painter);
+
+        assertEquals(PortColor.BLACK.toColorIndex(), ItemPortPainter.paintIndex(stack, true, "IC2:blockCable"));
+        ItemPortPainter.select(stack, PortColor.NONE);
+        assertEquals(PortColor.BLACK.toColorIndex(), ItemPortPainter.paintIndex(stack, false, "IC2:blockCable"));
+    }
+
+    @Test
+    void paintingAnIc2CableKeepsTheColour() {
+        ItemStack stack = new ItemStack(painter);
+        ItemPortPainter.select(stack, PortColor.RED);
+
+        assertEquals(PortColor.RED.toColorIndex(), ItemPortPainter.paintIndex(stack, false, "IC2:blockCable"));
+    }
 }

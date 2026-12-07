@@ -41,6 +41,7 @@ public class ItemPortPainter extends ItemDMB implements IGuiHolder<PlayerInvento
     private static final String COLOR = "color";
     private static final int DYES = 16;
     private static final int GRID_COLUMNS = 4;
+    private static final String IC2_CABLE = "IC2:blockCable";
 
     private IIcon tip;
 
@@ -66,6 +67,16 @@ public class ItemPortPainter extends ItemDMB implements IGuiHolder<PlayerInvento
         return sneaking ? PortColor.NONE.toColorIndex() : colorOf(stack).toColorIndex();
     }
 
+    /**
+     * As {@link #paintIndex(ItemStack, boolean)}, for the block with this registry name. An IC2 cable keeps 15 minus
+     * the index, and 0 is its plain cable, so it is washed with black.
+     */
+    static int paintIndex(ItemStack stack, boolean sneaking, String blockId) {
+        int index = paintIndex(stack, sneaking);
+        if (index == PortColor.NONE.toColorIndex() && IC2_CABLE.equals(blockId)) return PortColor.BLACK.toColorIndex();
+        return index;
+    }
+
     @Override
     public boolean onItemUseFirst(ItemStack stack, EntityPlayer player, World world, int x, int y, int z, int side,
         float hitX, float hitY, float hitZ) {
@@ -73,13 +84,13 @@ public class ItemPortPainter extends ItemDMB implements IGuiHolder<PlayerInvento
         // onItemUseFirst returns false, and the server is where the block is painted.
         if (world.isRemote) return false;
         ForgeDirection face = ForgeDirection.getOrientation(side);
-        int colour = paintIndex(stack, player.isSneaking());
+        Block block = world.getBlock(x, y, z);
+        int colour = paintIndex(stack, player.isSneaking(), Block.blockRegistry.getNameForObject(block));
         // AE2's Color Applicator also asks the tile first and the block second.
         if (Mods.AppliedEnergistics2.isLoaded()
             && AE2Painting.recolour(world.getTileEntity(x, y, z), face, colour, player)) {
             return true;
         }
-        Block block = world.getBlock(x, y, z);
         block.recolourBlock(world, x, y, z, face, colour);
         return true;
     }
