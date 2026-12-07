@@ -50,8 +50,8 @@ public final class TankGrid {
         return Minecraft.getMinecraft().thePlayer.inventory.getItemStack() == null;
     }
 
-    static void frame(int width, int height) {
-        GuiDraw.drawBorderInsideLTRB(0, 0, width, height, SELECTED_COLOR);
+    static void frame(int x, int y, int width, int height) {
+        GuiDraw.drawBorderInsideLTRB(x, y, x + width, y + height, SELECTED_COLOR);
     }
 
     private static final class SelectableFluidSlot extends FluidSlot {
@@ -77,7 +77,7 @@ public final class TankGrid {
         public void drawOverlay(ModularGuiContext context, WidgetThemeEntry<?> widgetTheme) {
             super.drawOverlay(context, widgetTheme);
             if (selected != null && selected.getIntValue() == index) {
-                frame(getArea().width, getArea().height);
+                frame(0, 0, getArea().width, getArea().height);
             }
         }
     }
