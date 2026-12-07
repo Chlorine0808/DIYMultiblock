@@ -1,7 +1,7 @@
 # Expression Parser Variable & Function Reference
 
 A comprehensive reference for variables, functions, and advanced queries available in DIY Multiblock!'s `ExpressionParser`.
-These can be used in the `amount` field of JSON recipes, the `expression` key in `Condition` objects, and machine property configurations.
+These can be used in the `amount` field of JSON recipes, the `expression` key in `Condition` objects, and a structure's performance modifiers.
 
 ## Related Documentation
 
@@ -171,7 +171,7 @@ means something where the kind holds more than one:
 - `recipe_count` / `count_recipe`: Cumulative number of recipes processed by the machine
 - `recipe_types_count` / `count_recipe_type`: Number of distinct recipes processed
 - `progress` / `progress_percent`: Current recipe progress (0.0 ~ 1.0)
-- `tier`: Current machine Tier
+- `tier`: Current machine Tier (on completion, the Tier the recipe started at; see [5. Where Expressions Are Accepted](#5-where-expressions-are-accepted-and-when-they-are-evaluated))
 - `is_running`: Whether the machine is running a recipe (1 or 0). It reads 0 while redstone or the machine's `conditions` hold a recipe paused
 - `is_waiting`: Whether the machine is held up waiting for output room (1 or 0)
 - `redstone`: The strongest signal the machine's redstone output ports give out (0 - 15).
