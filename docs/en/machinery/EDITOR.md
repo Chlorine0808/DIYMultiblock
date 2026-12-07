@@ -170,7 +170,7 @@ removes `repeat`. See [§10 of the structure JSON](../structures/JSON_FORMAT.md#
 for how it works.
 
 - The check panel shows the same three load errors as the game: more than one repeating layer, a
-  repeating layer that holds Q, and a range outside 1 <= min <= max <= 64.
+  repeating layer that holds Q, and a range outside 0 <= min <= max with 1 <= max <= 256.
 - The 3D view draws the min form. With a repeating layer, a "Times shown in 3D" box changes the count
   within min to max. Painting any copy of the repeated layer in 3D changes the one layer it came from.
 - The material list counts the min form, the shape the blueprint builds.
