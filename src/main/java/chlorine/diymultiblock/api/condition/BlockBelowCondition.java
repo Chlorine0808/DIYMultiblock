@@ -57,6 +57,12 @@ public class BlockBelowCondition implements ICondition {
         }
     }
 
+    /** {@code data} picks the meta as in the block condition; -1 matches any. Without it the item's meta stands. */
+    static int metaOf(JsonObject blockJson, int itemMeta) {
+        return blockJson.has("data") ? blockJson.get("data")
+            .getAsInt() : itemMeta;
+    }
+
     public static ICondition fromJson(JsonObject json) {
         if (json.has("block")) {
             JsonObject blockJson = json.getAsJsonObject("block");
@@ -64,12 +70,7 @@ public class BlockBelowCondition implements ICondition {
             ItemStack stack = ItemJson.resolveItemStack(itemData);
             if (stack != null && stack.getItem() != null) {
                 Block block = Block.getBlockFromItem(stack.getItem());
-                int meta = stack.getItemDamage();
-                if (blockJson.has("data") && blockJson.get("data")
-                    .getAsInt() == -1) {
-                    meta = -1;
-                }
-                return new BlockBelowCondition(block, meta);
+                return new BlockBelowCondition(block, metaOf(blockJson, stack.getItemDamage()));
             }
         }
         return null;
