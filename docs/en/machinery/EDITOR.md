@@ -61,6 +61,7 @@ The game reports only the first error of an object and skips the whole object. S
 
 ## Fields the form can write
 
+- Besides the "+ Item", "+ Fluid" and "+ Energy" buttons, the "+ Other type…" list adds an ore dictionary entry, gas, mana, essentia, vis, block or structure (and energy among outputs).
 - Conditions (`conditions`) can nest and, or, not, xor, nand and nor.
 - An output's `nbtList` is written as the list's path and one operation per line. The examples next to the path (`ench`, `StoredEnchantments`, `CustomPotionEffects`, `Items`) put that path in when pressed.
 - Enchantments and potion effects (the 23 vanilla ones) in the Items panel add a line when dragged onto the `nbtList` operations, or clicked after selecting that field. An enchantment becomes `id=16, lvl=1` and a potion `Id=1, Amplifier=0, Duration=3600`. Into an empty list, the path also changes to the one for that kind (`ench` or `CustomPotionEffects`). Under the operations, the names of the enchantments and effects their numbers stand for are shown.

@@ -617,6 +617,7 @@ const MSG = {
   catalyst: ['触媒（消費しない）', 'Catalyst (not used up)'], consume: ['消費', 'Consume'], optional: ['無くても可', 'Optional'],
   nbtIgnore: ['見ない', 'ignore'], nbtExact: ['完全一致', 'exact'], nbtNone: ['NBT 無しだけ', 'no NBT only'], weight: ['重み', 'Weight'],
   nbtAssign: ['NBT の代入', 'NBT assignments'], extraKeys: ['フォームに無いキー（そのまま保存）: {0}', 'Keys the form does not show (saved as is): {0}'],
+  addOther: ['+ 他の種類…', '+ Other type…'], addOtherTip: ['鉱石辞書・ガス・マナ・エッセンチア・ヴィス・ブロック・配置などを足す', 'Add an ore dictionary entry, gas, mana, essentia, vis, block, structure and so on'],
   addItem: ['+ アイテム', '+ Item'], addFluid: ['+ 液体', '+ Fluid'], addEnergy: ['+ エネルギー', '+ Energy'],
   // conditions and decorators
   conds: ['条件', 'Conditions'], condsHint: ['すべて満たすと動く．「どれか」「でない」は入れ子にする', 'Runs when all pass. Nest "any" and "not" for other logic'],
@@ -1915,12 +1916,9 @@ function ioCard(o, list, j, dir, group, onStructural) {
   const ty = ioType(o);
   const card = h('div', { class: 'ioc' + (dir === 'out' ? ' out' : '') });
   card.append(h('select', { onchange: e => {
-    const nt = e.target.value, amount = o.amount;
+    const amount = o.amount;
     for (const k of Object.keys(o)) delete o[k];
-    if (nt === 'energy' || nt === 'mana') { o[nt] = 100; o.perTick = true; }
-    else if (nt === 'symbol') { o.symbol = symbolsForGroup(group).find(c => c !== 'Q' && c !== '_') || 'A'; }
-    else if (nt === 'structure') { o.type = 'structure'; o.pattern = ''; o.symbol = 'Q'; }
-    else { o[nt] = ''; o.amount = amount ?? (nt === 'fluid' || nt === 'gas' ? 1000 : 1); }
+    Object.assign(o, ioDefault(e.target.value, group, amount));
     onStructural();
   } }, IO_TYPES.map(k => h('option', { value: k, selected: k === ty }, tx(IO_LABEL[k])))));
   for (const [k, label, kind] of IO_FIELDS[ty]) {
@@ -1961,6 +1959,13 @@ function ioCard(o, list, j, dir, group, onStructural) {
   return card;
 }
 
+// A new input or output of a type, keeping an amount carried over from the row it replaces.
+function ioDefault(nt, group, amount) {
+  if (nt === 'energy' || nt === 'mana') return { [nt]: 100, perTick: true };
+  if (nt === 'symbol') return { symbol: symbolsForGroup(group).find(c => c !== 'Q' && c !== '_') || 'A' };
+  if (nt === 'structure') return { type: 'structure', pattern: '', symbol: 'Q' };
+  return { [nt]: '', amount: amount ?? (nt === 'fluid' || nt === 'gas' ? 1000 : 1) };
+}
 function ioList(r, key, dir, group) {
   const list = r[key] || [];
   const box = h('div');
@@ -1969,7 +1974,10 @@ function ioList(r, key, dir, group) {
   box.append(h('div', { class: 'row' },
     h('button', { class: 'mini', onclick: () => { list.push({ item: '', amount: 1 }); redraw(); } }, t('addItem')),
     h('button', { class: 'mini', onclick: () => { list.push({ fluid: '', amount: 1000 }); redraw(); } }, t('addFluid')),
-    dir === 'in' ? h('button', { class: 'mini', onclick: () => { list.push({ energy: 100, perTick: true }); redraw(); } }, t('addEnergy')) : null));
+    dir === 'in' ? h('button', { class: 'mini', onclick: () => { list.push({ energy: 100, perTick: true }); redraw(); } }, t('addEnergy')) : null,
+    h('select', { class: 'addother', title: t('addOtherTip'), onchange: e => { const nt = e.target.value; e.target.value = ''; if (nt) { list.push(ioDefault(nt, group)); redraw(); } } },
+      h('option', { value: '' }, t('addOther')),
+      IO_TYPES.filter(k => k !== 'item' && k !== 'fluid' && !(k === 'energy' && dir === 'in')).map(k => h('option', { value: k }, tx(IO_LABEL[k]))))));
   return box;
 }
 
