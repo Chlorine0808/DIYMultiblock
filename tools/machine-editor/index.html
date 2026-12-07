@@ -297,7 +297,7 @@ const PORT_TYPES = ['itemInput', 'itemOutput', 'fluidInput', 'fluidOutput', 'ene
   'manaInput', 'manaOutput', 'gasInput', 'gasOutput', 'essentiaInput', 'essentiaOutput', 'visInput', 'visOutput', 'redstoneInput', 'redstoneOutput'];
 const IO_TYPES = ['item', 'ore', 'fluid', 'gas', 'energy', 'mana', 'essentia', 'vis', 'symbol', 'structure'];
 const IO_LABEL = { item: ['アイテム', 'Item'], ore: ['鉱石辞書', 'Ore dict'], fluid: ['液体', 'Fluid'], gas: ['ガス', 'Gas'], energy: ['エネルギー（RF）', 'Energy (RF)'],
-  mana: ['マナ', 'Mana'], essentia: ['エッセンシア', 'Essentia'], vis: ['ビス', 'Vis'], symbol: ['ブロック', 'Block'], structure: ['配置', 'Structure'] };
+  mana: ['マナ', 'Mana'], essentia: ['エッセンシア', 'Essentia'], vis: ['ビス', 'Vis'], symbol: ['ブロック（構造の中）', 'Block (in the structure)'], structure: ['構造 IO', 'Structure IO'] };
 const DYE = ['white', 'orange', 'magenta', 'light_blue', 'yellow', 'lime', 'pink', 'gray', 'silver', 'cyan', 'purple', 'blue', 'brown', 'green', 'red', 'black'];
 
 const VAR_DESC = {
@@ -444,6 +444,18 @@ const FIELD_INFO = {
   amountOut: { t: ['出力の量', 'Output amount'], when: ['レシピ開始時．Tier など性能は開始時の値で固定', 'When the recipe starts. Tier and other performance are fixed at the start'],
     tips: [['途中で Tier を上げても，払い出しは開始時の Tier', 'Raising the tier midway does not change the payout'], ['random() はバッチの回数だけ引き直して合計する', 'random() is drawn once per batch item and summed'], ['小数は切り捨て，負は 0', 'Fractions are cut off; negatives become 0']],
     ex: ['tier + 1', 'chance(0.1 + tier * 0.05) ? 1 : 0', 'min(100, floor(sqrt(recipe_count) * 5))', 'moon_phase == 0 ? 2 : 1'] },
+  blockIn: { t: ['ブロック入力の必要な数', 'Blocks needed'], when: ['レシピ開始時（perTick なら毎 tick）', 'When the recipe starts (every tick for perTick)'],
+    tips: [['記号のセルのうち，探すブロックのあるセルを見つけた順にこの数だけ使う', 'Uses this many of the symbol\'s cells holding the block, in the order found'], ['バッチは自動で掛かる', 'The batch is applied already'], ['小数は切り捨て，負は 0', 'Fractions are cut off; negatives become 0']],
+    ex: ['1', 'tier'] },
+  blockOut: { t: ['ブロック出力の置く数', 'Blocks placed'], when: ['レシピ開始時に決め，完了時に置く（perTick なら毎 tick）', 'Settled when the recipe starts, placed on completion (every tick for perTick)'],
+    tips: [['置けるセルが足りなければ始まらない．「無くても可」なら置ける分だけ置く', 'With too few cells the recipe does not start; with Optional, as many as fit are placed'], ['バッチは自動で掛かる', 'The batch is applied already']],
+    ex: ['1', 'tier'] },
+  structIn: { t: ['構造 IO 入力の揃う箇所の数', 'Structure IO matches needed'], when: ['レシピ開始時（perTick なら毎 tick）', 'When the recipe starts (every tick for perTick)'],
+    tips: [['アンカーの記号のブロックごとに構造 IO を重ね，全部のセルが合う箇所を数える', 'The structure IO is laid over each block of the anchor symbol; places where every cell matches count'], ['バッチは自動で掛かる', 'The batch is applied already']],
+    ex: ['1', 'tier'] },
+  structOut: { t: ['構造 IO 出力の置く箇所の数', 'Structure IO places written'], when: ['レシピ開始時に決め，完了時に書き込む（perTick なら毎 tick）', 'Settled when the recipe starts, written on completion (every tick for perTick)'],
+    tips: [['機械を壊す箇所は選ばない．足りなければ始まらない', 'Places that would break the machine are skipped; with too few the recipe does not start'], ['バッチは自動で掛かる', 'The batch is applied already']],
+    ex: ['1', 'tier'] },
   energy: { t: ['エネルギー・マナの量', 'Energy or mana amount'], when: ['入力か出力か，perTick かで決まる', 'Depends on input or output and on perTick'],
     tips: [['単位は実 tick でなく作業量．速い機械ほど 1 tick に多く引く', 'Counted in work, not real ticks. Faster machines draw more per tick'], ['構造体の energyMultiplier は，ここに energy_multi を書いたときだけ効く', 'The structure\'s energyMultiplier only works if energy_multi is written here']],
     ex: ['100 * energy_multi', '100 * speed_multi', '100 / speed_multi', '100 * tier ^ 2'] },
@@ -619,13 +631,24 @@ const MSG = {
   interval: ['間隔', 'Interval'], rsHint: ['redstoneOutputs（上から順に，当てはまる最初の 1 つを使う）', 'redstoneOutputs (the first matching entry from the top is used)'],
   strength: ['強度', 'Signal'], unset: ['指定なし', 'not set'], strong: ['強い信号', 'Strong signal'], addOutput: ['+ 出力', '+ Output'],
   // recipe io
-  fId: ['ID', 'ID'], fAmount: ['量', 'Amount'], fName: ['名前', 'Name'], fAspect: ['アスペクト', 'Aspect'], fSymbol: ['記号', 'Symbol'], fReplace: ['置換前', 'Replaces'],
-  fBlock: ['ブロック', 'Block'], fMaxCount: ['最大個数', 'Max count'], fPattern: ['パターン', 'Pattern'], fAnchor: ['基準の記号', 'Anchor symbol'], fAnchors: ['アンカー数', 'Anchors'],
+  fId: ['ID', 'ID'], fAmount: ['量', 'Amount'], fName: ['名前', 'Name'], fAspect: ['アスペクト', 'Aspect'], 
+  fSymbolIn: ['探す場所（記号）', 'Look in (symbol)'], fSymbolInTip: ['この記号のセルからブロックを探す', 'Blocks are looked for in the cells of this symbol'],
+  fSymbolOut: ['置く場所（記号）', 'Place in (symbol)'], fSymbolOutTip: ['この記号のセルにブロックを置く', 'Blocks are placed in the cells of this symbol'],
+  fReplaceIn: ['変える前', 'Turns from'], fReplaceInTip: ['書くと，このブロックを探して「ブロック」に変える（消費しないとき）．空なら「ブロック」そのものを探す', 'When set, this block is looked for and turned into "Block" (when not consumed). Empty: "Block" itself is looked for'],
+  fBlockIn: ['ブロック', 'Block'], fBlockInTip: ['探すブロック．「変える前」を書いたときは，変えた後のブロック', 'The block looked for; with "Turns from" set, the block it turns into'],
+  fReplaceOut: ['置き換える前', 'Replaces'], fReplaceOutTip: ['書くと，このブロックのあるセルだけを「置くブロック」に変える．空なら空いたセルに置く', 'When set, only cells holding this block become "Places". Empty: empty cells are filled'],
+  fBlockOut: ['置くブロック', 'Places'], fBlockOutTip: ['空なら，置き換える前のブロック（それも空なら何かあるセル）を壊す', 'Empty: the replaced block (or, with that empty too, whatever is there) is broken'],
+  fMaxCountIn: ['必要な数', 'Needed'], fMaxCountInTip: ['見つかるブロックがこの数に届かないと始まらない．消費するならこの数だけ消す', 'The recipe does not start with fewer blocks found. When consumed, this many are removed'],
+  fMaxCountOut: ['置く数', 'Count'], fMaxCountOutTip: ['この数のセルに置く．置けるセルが足りなければ始まらない（「無くても可」なら置ける分だけ）', 'Places this many; with too few cells the recipe does not start (with Optional, as many as fit)'],
+  fPattern: ['構造 IO', 'Structure IO'], fPatternTip: ['左の一覧の「構造 IO」タブで作った名前', 'A name made in the "Structure IO" tab of the list on the left'],
+  fAnchor: ['アンカーの記号', 'Anchor symbol'], fAnchorTip: ['この記号のブロックの 1 つ 1 つに，構造 IO のアンカーのセルを重ねる', 'The structure IO\'s anchor cell is laid over each block of this symbol'],
+  fAnchorsIn: ['揃う箇所の数', 'Matches needed'], fAnchorsInTip: ['構造 IO がそっくり揃っている箇所が，この数だけ要る', 'This many places must hold the whole structure IO'],
+  fAnchorsOut: ['置く箇所の数', 'Places'], fAnchorsOutTip: ['構造 IO をこの数の箇所に書き込む．機械を壊す箇所は選ばない', 'The structure IO is written at this many places; none that would break the machine'],
   notInStructure: ['（構造に無い）', '(not in the structure)'], ptOnce: ['開始時に 1 回', 'once at the start'], ptTick: ['毎 tick', 'every tick'], ptN: ['n tick ごと', 'every n ticks'],
   catalyst: ['触媒（消費しない）', 'Catalyst (not used up)'], consume: ['消費', 'Consume'], optional: ['無くても可', 'Optional'],
   nbtIgnore: ['見ない', 'ignore'], nbtExact: ['完全一致', 'exact'], nbtNone: ['NBT 無しだけ', 'no NBT only'], weight: ['重み', 'Weight'],
   nbtAssign: ['NBT の代入', 'NBT assignments'], extraKeys: ['フォームに無いキー（そのまま保存）: {0}', 'Keys the form does not show (saved as is): {0}'],
-  addOther: ['+ 他の種類…', '+ Other type…'], addOtherTip: ['鉱石辞書・ガス・マナ・エッセンシア・ビス・ブロック・配置などを足す', 'Add an ore dictionary entry, gas, mana, essentia, vis, block, structure and so on'],
+  addOther: ['+ 他の種類…', '+ Other type…'], addOtherTip: ['鉱石辞書・ガス・マナ・エッセンシア・ビス・構造の中のブロック・構造 IO などを足す', 'Add an ore dictionary entry, gas, mana, essentia, vis, block, structure and so on'],
   addItem: ['+ アイテム', '+ Item'], addFluid: ['+ 液体', '+ Fluid'], addEnergy: ['+ エネルギー（RF）', '+ Energy (RF)'],
   // conditions and decorators
   conds: ['条件', 'Conditions'], condsHint: ['すべて満たすと動く．「どれか」「でない」は入れ子にする', 'Runs when all pass. Nest "any" and "not" for other logic'],
@@ -1976,9 +1999,12 @@ function ioCard(o, list, j, dir, group, onStructural) {
     Object.assign(o, ioDefault(e.target.value, group, amount));
     onStructural();
   } }, IO_TYPES.map(k => h('option', { value: k, selected: k === ty }, tx(IO_LABEL[k])))));
-  for (const [k, label, kind] of IO_FIELDS[ty]) {
+  const D = dir === 'in' ? 'In' : 'Out';
+  const amountCtx = ty === 'energy' || ty === 'mana' ? 'energy' : ty === 'symbol' ? 'block' + D : ty === 'structure' ? 'struct' + D : 'amount' + D;
+  for (const [k, label0, kind] of IO_FIELDS[ty]) {
+    const label = label0 && MSG[label0 + D] ? label0 + D : label0;
     let f;
-    if (kind === 'expr') f = exprField(o, k, { w: 130, ctx: ty === 'energy' || ty === 'mana' ? 'energy' : dir === 'in' ? 'amountIn' : 'amountOut' });
+    if (kind === 'expr') f = exprField(o, k, { w: 130, ctx: amountCtx });
     else if (kind === 'item' || kind === 'block') f = idField(o, k, kind);
     else if (kind === 'ore') f = oreField(o, k);
     else if (CAND_KIND[kind]) f = nameField(o, k, kind);
@@ -1990,7 +2016,7 @@ function ioCard(o, list, j, dir, group, onStructural) {
         [['', t('ptOnce')], ['tick', t('ptTick')], ['n', t('ptN')]].map(([v, l]) => h('option', { value: v, selected: v === mode }, l))),
         mode === 'n' ? textField(o, 'perTick', { num: true, w: 50 }) : null);
     } else f = textField(o, k, { w: 140 });
-    card.append(h('span', { class: 'f' }, label ? h('span', null, t(label)) : null, f));
+    card.append(h('span', { class: 'f', title: label && MSG[label + 'Tip'] ? t(label + 'Tip') : null }, label ? h('span', null, t(label)) : '', f));
   }
   if (dir === 'in' && !['symbol', 'structure', 'energy', 'mana'].includes(ty)) card.append(boolField(o, 'consume', t('catalyst'), false));
   if (dir === 'in' && (ty === 'symbol' || ty === 'structure')) card.append(boolField(o, 'consume', t('consume'), true));
