@@ -110,12 +110,27 @@ public final class StructurePatternLoader {
         File[] files = dir.listFiles();
         if (files == null) return;
 
-        int loaded = 0;
+        Map<String, List<String>> filesByName = new LinkedHashMap<>();
         for (File file : files) {
             if (!file.isFile() || !file.getName()
                 .endsWith(".json")) continue;
-            loaded += readFile(file);
+            readFile(file, filesByName);
         }
+        // The order listFiles gives is not fixed, so no copy of a shared name can be the one meant.
+        for (Map.Entry<String, List<String>> e : filesByName.entrySet()) {
+            if (e.getValue()
+                .size() < 2) continue;
+            patterns.remove(e.getKey());
+            for (String fileName : e.getValue()) {
+                errors.add(
+                    new StructureException(
+                        StructureException.ErrorType.VALIDATION_ERROR,
+                        fileName,
+                        e.getKey(),
+                        "Pattern name '" + e.getKey() + "' is used more than once (" + e.getValue() + "); none is loaded"));
+            }
+        }
+        int loaded = patterns.size();
 
         if (loaded > 0) {
             Logger.info("Loaded {} structure IO pattern(s) from {}", loaded, dir.getName());
@@ -140,10 +155,8 @@ public final class StructurePatternLoader {
         errors.clear();
     }
 
-    /**
-     * @return how many patterns this file contributed
-     */
-    private int readFile(File file) {
+    /** Reads the file's patterns, noting each name against the file it came from. */
+    private void readFile(File file, Map<String, List<String>> filesByName) {
         JsonElement root;
         LegacyIds.tryRewriteFile(file);
         try (Reader reader = new InputStreamReader(Files.newInputStream(file.toPath()), StandardCharsets.UTF_8)) {
@@ -151,26 +164,25 @@ public final class StructurePatternLoader {
             LegacyIds.upgrade(root);
         } catch (Exception e) {
             errors.add(StructureException.parseError(file.getName(), e.getMessage(), e));
-            return 0;
+            return;
         }
 
         if (StructureMigrationRegistry.migrate(root)) {
             saveMigrated(file, root);
         }
 
-        int loaded = 0;
         for (JsonElement element : patternObjects(root, file)) {
             try {
                 StructurePattern pattern = StructurePatternParser.parse(element.getAsJsonObject(), file.getName());
                 patterns.put(pattern.getName(), pattern);
-                loaded++;
+                filesByName.computeIfAbsent(pattern.getName(), k -> new ArrayList<>())
+                    .add(file.getName());
             } catch (StructureException e) {
                 errors.add(e);
             } catch (Exception e) {
                 errors.add(StructureException.parseError(file.getName(), e.getMessage(), e));
             }
         }
-        return loaded;
     }
 
     /**

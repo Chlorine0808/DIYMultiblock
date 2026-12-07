@@ -52,7 +52,7 @@ A file may hold a single pattern object, an array of them, or an object with a `
 
 | Property | Type | Description |
 | :--- | :--- | :--- |
-| `name` | String | Identifier a recipe refers to (required, must be unique) |
+| `name` | String | Identifier a recipe refers to (required, must be unique). When two patterns share a name, neither is loaded and `errors.txt` names both |
 | `layers` | Array | The shape, written exactly as in a structure definition (**exclusive** with `shape`; one of them is required) |
 | `shape` | Object | **Generates** the shape instead of `layers`. [See below](#4-generating-a-shape-shape) |
 | `mappings` | Object | Character → block ID, or [an object describing the cell](#3-writing-a-cell). The list form a structure accepts is not available here |
