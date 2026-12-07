@@ -2046,8 +2046,10 @@ function renderProblems() {
   renderGlobal(); markLoadErrors();
   const ul = $('#probs'); if (!ul) return;
   const f = curFile(), o = curObj(); const out = [];
-  const add = (lv, m, node) => out.push([lv, m, node]);
-  for (const e of loadErrorsHere()) add('err', (e.key ? e.key + ': ' : '') + e.message, loadErrNode(e.key ? e.key + ':' : '', e.message));
+  // The game rejects an object at its first error and says why; the editor's own errors would repeat it.
+  const loadErrs = loadErrorsHere();
+  const add = (lv, m, node) => { if (!(lv === 'err' && !node && loadErrs.length)) out.push([lv, m, node]); };
+  for (const e of loadErrs) add('err', (e.key ? e.key + ': ' : '') + e.message, loadErrNode(e.key ? e.key + ':' : '', e.message));
   if (f.kind === 'pattern') {
     if (!o.name) add('err', t('pPatNoName'));
     else if (S.files.filter(x => x.kind === 'pattern').flatMap(x => x.data).filter(x => x.name === o.name).length > 1) add('err', t('pPatDup', o.name));
@@ -2539,7 +2541,8 @@ function globalIssues() {
 }
 function renderGlobal() {
   const card = $('#global-card'); if (!card) return;
-  const issues = [...loadErrorIssues(), ...globalIssues()];
+  const loadIssues = loadErrorIssues(), failed = new Set(loadIssues.filter(x => x.fi != null).map(x => x.fi + ':' + x.i));
+  const issues = [...loadIssues, ...globalIssues().filter(x => !(x.lv === 'err' && failed.has(x.fi + ':' + x.i)))];
   if (!issues.length) { card.replaceChildren(h('div', { class: 'small mute' }, t('globalNone'))); return; }
   const rank = { err: 0, warn: 1, info: 2 };
   issues.sort((a, b) => rank[a.lv] - rank[b.lv]);
