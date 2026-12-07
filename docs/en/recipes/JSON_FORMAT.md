@@ -60,6 +60,7 @@ Recipes are searched and run in this order.
 2. **Priority (`priority`)**: for equal tier requirements, the larger number
 3. **Number of input kinds**: the recipe demanding more distinct kinds of input
 4. **Total item inputs**: the recipe demanding more items in total
+5. **`registryName`**: alphabetical order, as the final tie-break
 
 ## 3. Inputs and outputs
 
