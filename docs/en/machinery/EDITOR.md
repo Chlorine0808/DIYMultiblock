@@ -83,6 +83,7 @@ For an assignment, it shows the variable's value after the assignment.
 - Dragging a block onto the palette adds a symbol for it. The swatches show display names.
 - In the shape table, left click paints and right click picks a colour. Hold Shift and drag to fill a rectangle.
 - You can copy and paste a layer and flip it across or back to front. With "all layers" ticked, a flip applies to every layer.
+- "↻ Turn 90°" turns the shape a quarter clockwise, seen from above. It always turns every layer. It works on structures and structure IO alike, and the 3D view follows.
 - Dragging the 3D view sideways turns it by 90°. Clicking a block paints that position with the current colour.
 - Rows of inputs and outputs, conditions, decorators, periodic, redstone outputs and add-on structures, and recipes in the list on the left, can be reordered by dragging the ⠿ at their left.
 

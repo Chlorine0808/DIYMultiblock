@@ -639,6 +639,7 @@ const MSG = {
   capturedBody: ['ゲームの /dmb recipe save はこのファイル全体を書き直す．条件や式を足すなら，手書きのファイルへ移してから直す．', '/dmb recipe save in game rewrites this whole file. To add conditions or expressions, move the recipe to a hand-written file first.'],
   moveTo: ['手書きファイル {0} へ移す', 'Move to the hand-written file {0}'],
   anchorMark: ['アンカー', 'anchor'], anchorMarkTip: ['アンカー：レシピが名指ししたブロックに重なるセル（anchor，書かなければ Q）', 'Anchor: the cell placed on the block the recipe names (anchor, Q when unset)'],
+  rotShape: ['↻ 90° 回す', '↻ Turn 90°'], rotShapeTip: ['上から見て時計回りに 90° 回す（全層）', 'Turn a quarter clockwise, seen from above (every layer)'],
   group: ['グループ', 'Group'], newGroupOpt: ['＋ 新しいグループ…', '+ New group…'], newGroupAsk: ['新しいグループの名前', 'Name of the new group'], noGroup: ['（グループ無し）', '(no group)'], runsOn: ['{0} で動く', 'runs on {0}'], runsOnBtn: ['動かす機械:', 'Runs on:'], goMachineTip: ['この機械（構造体）を開く', 'Open this machine (structure)'],
   recipesOfMachine: ['レシピ', 'Recipes'], goRecipeTip: ['{0} の最初のレシピを開く', 'Open the first recipe of {0}'], nRecipes: ['{0} 件', '{0}'], regNamePh: ['継承で参照する名前', 'name used by parent'],
   durationLabel: ['作業量 duration', 'Work (duration)'], durationPh: ['100 / 例: 200 - tier * 20', '100 / e.g. 200 - tier * 20'], priority: ['優先度', 'Priority'],
@@ -1442,6 +1443,7 @@ function renderShape(card, st) {
     h('div', { class: 'row', style: 'margin-top:6px' }, h('button', { class: 'mini', onclick: () => { if (n) { S.layerClip = [...getRows(st.layers[S.layer])]; toast(t('layerCopied')); } } }, t('copyLayer')),
       h('button', { class: 'mini', disabled: !S.layerClip || !n, onclick: () => { setRows(st, S.layer, S.layerClip.map(r => r.padEnd(W, ' ').slice(0, Math.max(W, r.length)))); redraw(); } }, t('pasteLayer'))),
     h('div', { class: 'row' }, h('button', { class: 'mini', onclick: () => flip(true) }, t('flipH')), h('button', { class: 'mini', onclick: () => flip(false) }, t('flipV'))),
+    h('div', { class: 'row' }, h('button', { class: 'mini', 'data-act': 'rotcw', title: t('rotShapeTip'), onclick: () => rotateShape() }, t('rotShape'))),
     h('label', { class: 'small' }, h('input', { type: 'checkbox', checked: !!S.flipAll, onchange: e => { S.flipAll = e.target.checked; } }), t('allLayers')),
     h('div', { class: 'small mute', style: 'margin-top:8px' }, t('size')),
     h('div', { class: 'row' },
@@ -1481,6 +1483,14 @@ function renderShape(card, st) {
       const rows = getRows(st.layers[li]).map(r => r.padEnd(W, ' '));
       setRows(st, li, across ? rows.map(r => [...r].reverse().join('')) : rows.reverse());
     }
+    redraw();
+  };
+  // A quarter turn clockwise seen from above, on every layer (a turn of one layer alone would break the size).
+  const rotateShape = () => {
+    st.layers.forEach((l, li) => {
+      const rows = getRows(l).map(r => r.padEnd(W, ' '));
+      setRows(st, li, Array.from({ length: W }, (_, x) => rows.map(r => r[x]).reverse().join('').padStart(D, ' ')));
+    });
     redraw();
   };
   const paint = (x, z, td) => {
