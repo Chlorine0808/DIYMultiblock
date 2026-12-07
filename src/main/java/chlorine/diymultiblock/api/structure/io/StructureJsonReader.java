@@ -414,12 +414,18 @@ public class StructureJsonReader extends AbstractJsonReader<StructureJsonReader.
                 JsonObject reqsObj = reqsElement.getAsJsonObject();
                 for (Map.Entry<String, JsonElement> entry : reqsObj.entrySet()) {
                     String type = entry.getKey();
-                    if (entry.getValue()
-                        .isJsonObject()) {
-                        IStructureRequirement req = RequirementRegistry.parse(
-                            type,
-                            entry.getValue()
-                                .getAsJsonObject());
+                    JsonElement value = entry.getValue();
+                    JsonObject data = null;
+                    if (value.isJsonObject()) {
+                        data = value.getAsJsonObject();
+                    } else if (value.isJsonPrimitive() && value.getAsJsonPrimitive()
+                        .isNumber()) {
+                            // "itemOutput": 1 is short for { "min": 1 }.
+                            data = new JsonObject();
+                            data.add("min", value);
+                        }
+                    if (data != null) {
+                        IStructureRequirement req = RequirementRegistry.parse(type, data);
                         if (req != null) builder.addRequirement(req);
                     }
                 }
