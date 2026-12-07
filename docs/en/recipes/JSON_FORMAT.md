@@ -77,7 +77,7 @@ The type is decided by which key is present in the object.
 | `mana` | mana | Once unless `perTick` is set |
 | `essentia` / `vis` | aspect | The value is an aspect name |
 | `symbol` | block | Acts on a structure's symbol position → §6 |
-| `structure` | structure IO | Acts on a whole arrangement of blocks → §7 |
+| `structure` | structure IO | Acts on a whole arrangement of blocks → §7. Write `"type": "structure"`: with `symbol` alone the object is read as a block |
 | `redstone` | redstone | The signal of redstone ports → "Redstone" below |
 
 ```json
