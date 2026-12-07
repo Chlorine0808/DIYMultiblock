@@ -1,7 +1,7 @@
 # Machine editor
 
 `tools/machine-editor/index.html` is a single HTML page for editing structure and recipe JSON through forms.
-It needs no server; open it in a browser. It is still a prototype.
+It needs no server; open it in a browser.
 
 ## Opening it
 

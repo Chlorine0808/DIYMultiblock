@@ -91,7 +91,7 @@ Painting a machine's ports so that only ports of the same colour are treated as 
 **Audience**: Players, Modpackers
 
 #### [Machine editor](./EDITOR.md)
-A single HTML page for editing structures and recipes through forms (prototype).
+A single HTML page for editing structures and recipes through forms.
 
 #### [Registry dump](./REGISTRY_DUMP.md)
 What `/dmb dump` writes to `config/diymultiblock/dump/` for the editor's ID completion.
