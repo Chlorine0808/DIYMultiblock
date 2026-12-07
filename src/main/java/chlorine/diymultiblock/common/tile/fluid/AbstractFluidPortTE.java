@@ -49,7 +49,7 @@ public abstract class AbstractFluidPortTE extends AbstractTE
 
     @NBTPersist
     protected SmartTank tank;
-    private boolean tankDirty = false;
+    protected boolean tankDirty = false;
 
     /** The fluid containers (buckets, cells) going in and coming out. */
     @NBTPersist("container_slots")
