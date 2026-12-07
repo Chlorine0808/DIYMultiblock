@@ -322,6 +322,11 @@ public class TEMachineController extends AbstractTE implements IWailaNBTProvider
     }
 
     @Override
+    public int getSliceCount() {
+        return structureAgent.getSliceCount();
+    }
+
+    @Override
     public Map<String, Integer> getComponentTiers() {
         return structureAgent.getComponentTiers();
     }
