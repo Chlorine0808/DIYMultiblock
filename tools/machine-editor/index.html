@@ -921,6 +921,8 @@ function changed(opt = {}) {
   scheduleStep();
   refreshGuide();
   const mc = $('#editor [data-sec="materials"]'); if (mc && f && f.kind === 'structure' && curObj()) mc.replaceWith(materialsCard(curObj()));
+  // The links follow recipeGroup (or the name when there is none) as it is typed.
+  const rl = $('#editor .reclinks'); if (rl && f && f.kind === 'structure' && curObj()) rl.replaceChildren(...recipeLinks(curObj()));
   renderTree(); renderPreview();
   if (opt.editor) renderEditor(); else renderProblems();
 }
@@ -1488,7 +1490,7 @@ function renderStructure(ed, st) {
     h('label', null, t('displayName')), textField(st, 'displayName'),
     h('label', null, t('recipeGroup')), h('input', { value: groupsOf(st).join(', '), placeholder: t('commaSep'),
       oninput: e => { const g = e.target.value.split(',').map(s => s.trim()).filter(Boolean); setKey(st, 'recipeGroup', g.length ? g : undefined); changed(); } }),
-    ...recipeLinks(st),
+    h('div', { class: 'reclinks', style: 'display:contents' }, ...recipeLinks(st)),
   ), advGroup('stBasics', t('advanced'), [['tintColor', t('colour')], ['tier', 'Tier'], ['defaultFacing', t('facing')], ['speedMultiplier', t('speedMul')], ['energyMultiplier', t('energyMul')], ['batchMax', t('batchMinMax')], ['durationPolicy', t('durationEval')]].filter(([k]) => has(st, k)).map(([, l]) => l),
     h('div', { class: 'grid2' },
     h('label', null, t('colour')), h('span', { class: 'row' }, h('input', { type: 'color', value: st.tintColor || '#888888', oninput: e => { st.tintColor = e.target.value.toUpperCase(); changed(); } }),
