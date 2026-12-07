@@ -469,8 +469,8 @@ Errors from a failed expression parse appear in `logs/latest.log`.
 
 NEI has no machine, so it cannot evaluate machine-dependent variables like `tier` or
 `speed_multi`. When a `duration` is a machine-dependent expression, NEI shows **the
-expression itself** instead of a time. Expressions written purely from constants are
-folded to a number at load time and still show as seconds.
+expression itself** instead of the work amount. Expressions written purely from constants are
+folded to a number at load time and still show as a number.
 
 ### Performance
 Since expressions may be evaluated every tick, avoid extremely complex logic.

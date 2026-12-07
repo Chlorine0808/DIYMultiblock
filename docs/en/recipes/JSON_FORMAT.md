@@ -374,3 +374,13 @@ These keys were renamed. Files are written with the new keys only. The old keys 
 - The warning is one line per old key per recipe reload. It does not go to `errors.txt`, because the recipe still loads and runs
 - Some words mean different things in different places. The `condition` of a `requirement` decorator (one expression) is not the recipe's `condition`, and keeps its name
 - `nbtMatch`, `nbtList` and `perTick` are the correct spellings. The all-lowercase forms are old keys
+
+## 12. How recipes look in NEI
+
+NEI's recipe screen uses the same wording as the editor's "Roughly how NEI shows it" card.
+
+- Next to the arrow is the work amount, as `Duration: 200`. A `duration` is work, not time, so the seconds depend on the machine's speed multiplier. Hovering over the arrow shows the seconds at speed 1
+- A machine-dependent duration is shown as the expression ([NEI and expressions](./EXPRESSION_REFERENCE.md#how-this-looks-in-nei))
+- Combined conditions read `(A) and (B)`, `(A) or (B)` and `not (A)`. `xor`, `nand` and `nor` read `nand(A, B)`
+- A biome condition lists its names and tags, then ranges such as `temp[0.5, ]`. An empty side has no limit
+- The tooltip of an item or fluid says "Every tick" or "Every 20 ticks" for `perTick`, and "Not consumed (catalyst)" for `consume: false`. An `optional` block says "(optional)"
