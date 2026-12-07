@@ -239,4 +239,19 @@ public class StructurePreviewPlanTest {
             Collections.singletonList("Tier: coil +1 per Coil standing, up to 2 spots"),
             StructurePreviewPlan.lines(e));
     }
+
+    @Test
+    @DisplayName("副構造だけの構造（Q が無く，どこかの tierStructures に載る）には NEI のページを作らない")
+    public void testOwnPage() {
+        java.util.Set<String> sides = Collections.singleton("TierStructureDemoBooster");
+        IStructureEntry booster = new StructureEntryBuilder().setName("TierStructureDemoBooster")
+            .addLayer(layer("only", null, "G"))
+            .build();
+        IStructureEntry machineAlsoSide = new StructureEntryBuilder().setName("TierStructureDemoBooster")
+            .addLayer(layer("only", null, "GQ"))
+            .build();
+        assertEquals(false, StructurePreviewPlan.hasOwnPage(booster, sides));
+        assertEquals(true, StructurePreviewPlan.hasOwnPage(machineAlsoSide, sides));
+        assertEquals(true, StructurePreviewPlan.hasOwnPage(sample9(), sides));
+    }
 }

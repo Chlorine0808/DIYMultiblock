@@ -9,6 +9,7 @@ import chlorine.diymultiblock.api.structure.core.IStructureEntry;
 import chlorine.diymultiblock.api.structure.core.IStructureLayer;
 import chlorine.diymultiblock.api.structure.core.ISymbolMapping;
 import chlorine.diymultiblock.api.structure.core.LayerRepeat;
+import chlorine.diymultiblock.api.structure.core.StructureSymbols;
 import chlorine.diymultiblock.api.structure.core.TierStructureRef;
 import chlorine.diymultiblock.api.structure.core.TierStructureRef.OffsetPair;
 import chlorine.diymultiblock.api.structure.core.TieredBlockMapping;
@@ -160,6 +161,20 @@ public final class StructurePreviewPlan {
             }
         }
         return out;
+    }
+
+    /**
+     * Whether the structure gets its own NEI page. A side structure without a controller only
+     * stands beside its machine, so it shows on the machine's page instead.
+     */
+    public static boolean hasOwnPage(IStructureEntry entry, java.util.Set<String> sideStructures) {
+        if (!sideStructures.contains(entry.getName())) return true;
+        for (IStructureLayer layer : entry.getLayers()) {
+            for (String row : layer.getRows()) {
+                if (row.indexOf(StructureSymbols.CONTROLLER) >= 0) return true;
+            }
+        }
+        return false;
     }
 
     private static String repeatChannel(IStructureEntry entry) {
