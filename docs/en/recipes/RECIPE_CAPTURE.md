@@ -76,8 +76,8 @@ An item with NBT is saved with `nbt` assignments that rebuild its tag, and match
 
 | Mode | Meaning |
 |---|---|
-| `exact` (default) | Only the captured tag is accepted. On an output, the item gets that tag and stacks only with the same tag |
-| `ignore` | NBT is not written or looked at |
+| `exact` (the default for an item captured with NBT) | Only the captured tag is accepted. On an output, the item gets that tag and stacks only with the same tag |
+| `ignore` (the default in recipe JSON, and for an item captured without NBT) | NBT is not written or looked at |
 | `none` | Only items with no NBT are accepted (inputs only) |
 
 Some NBT cannot be written as assignments: lists of compounds (enchantments in `ench` or
