@@ -19,6 +19,7 @@ import chlorine.diymultiblock.api.structure.core.IStructureLayer;
 import chlorine.diymultiblock.api.structure.core.ISymbolMapping;
 import chlorine.diymultiblock.api.structure.core.TierStructureRef;
 import chlorine.diymultiblock.api.structure.io.IStructureRequirement;
+import chlorine.diymultiblock.structure.StructureSlices;
 import cpw.mods.fml.common.registry.GameRegistry;
 
 /**
@@ -158,6 +159,10 @@ public class StructureValidationVisitor implements IStructureVisitor {
                     }
                 }
             }
+        }
+
+        for (StructureSlices.Problem problem : StructureSlices.problems(layers)) {
+            addError(problem.key, problem.message);
         }
 
         if (qCount == 0 && !sideStructures.contains(entry.getName())) {

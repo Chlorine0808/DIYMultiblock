@@ -26,6 +26,7 @@ import chlorine.diymultiblock.api.structure.core.ConditionPolicy;
 import chlorine.diymultiblock.api.structure.core.IStructureEntry;
 import chlorine.diymultiblock.api.structure.core.IStructureLayer;
 import chlorine.diymultiblock.api.structure.core.ISymbolMapping;
+import chlorine.diymultiblock.api.structure.core.LayerRepeat;
 import chlorine.diymultiblock.api.structure.core.MachineLogic;
 import chlorine.diymultiblock.api.structure.core.StructureEntryBuilder;
 import chlorine.diymultiblock.api.structure.core.StructureLayer;
@@ -579,6 +580,7 @@ public class StructureJsonReader extends AbstractJsonReader<StructureJsonReader.
         for (JsonElement rowEl : rowsArray) {
             rows.add(rowEl.getAsString());
         }
-        return new StructureLayer(name, rows);
+        LayerRepeat repeat = obj.has("repeat") ? LayerRepeat.fromJson(obj.getAsJsonObject("repeat")) : null;
+        return new StructureLayer(name, rows, repeat);
     }
 }
