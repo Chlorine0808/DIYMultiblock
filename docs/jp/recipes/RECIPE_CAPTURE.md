@@ -68,7 +68,7 @@ NBT を持つアイテムは、タグを作り直す `nbt` の代入式付きで
 | `ignore`（レシピ JSON の既定。NBT なしでキャプチャしたアイテムもこれ） | NBT を書かず、見ません |
 | `none` | NBT を持たないアイテムだけ受け付けます（入力だけ） |
 
-代入式で書けない NBT があります。compound のリスト（`ench` や `StoredEnchantments` のエンチャント、`Items` のインベントリ）、int と byte の配列、空の compound、double 以外の負の数、`.` や `'` を含むキー、`'` と `"` の両方を含む文字列です。
+代入式で書けない NBT があります。compound のリスト（`ench` や `StoredEnchantments` のエンチャント、`Items` のインベントリ）、int と byte の配列、空の compound、double 以外の負の数（リストの中では double も）、空のリスト、リストのリスト、NaN や無限大の float、`.` や `'` を含むキー、`'` と `"` の両方を含む文字列です。
 これらを 1 つでも含むアイテムは、NBT **なし**でキャプチャし、`show` に「NBT（書けない）」と表示します。
 エンチャントで照合したいときは、保存したあとで JSON に `nbtList` を手で足してください。
 

@@ -82,7 +82,7 @@ An item with NBT is saved with `nbt` assignments that rebuild its tag, and match
 
 Some NBT cannot be written as assignments: lists of compounds (enchantments in `ench` or
 `StoredEnchantments`, inventories in `Items`), int and byte arrays, empty compounds, negative
-numbers other than doubles, keys with `.` or `'`, and strings with both `'` and `"`. An item
+numbers other than doubles (inside a list, doubles too), empty lists, lists of lists, NaN and infinite floats, keys with `.` or `'`, and strings with both `'` and `"`. An item
 with any of these is captured **without** NBT and marked "NBT (not writable)" in `show`.
 To match enchantments, add `nbtList` to the JSON by hand after saving.
 
