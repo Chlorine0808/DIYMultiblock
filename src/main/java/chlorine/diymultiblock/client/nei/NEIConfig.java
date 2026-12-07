@@ -13,6 +13,7 @@ import chlorine.diymultiblock.MachineryModule;
 import chlorine.diymultiblock.Reference;
 import chlorine.diymultiblock.api.recipe.core.IModularRecipe;
 import chlorine.diymultiblock.api.structure.core.IStructureEntry;
+import chlorine.diymultiblock.api.structure.visitor.StructureValidationVisitor;
 import chlorine.diymultiblock.client.nei.base.IRecipeHandlerBase;
 import chlorine.diymultiblock.common.init.MachineryBlocks;
 import chlorine.diymultiblock.common.init.MachineryItems;
@@ -20,6 +21,7 @@ import chlorine.diymultiblock.common.item.ItemMachineBlueprint;
 import chlorine.diymultiblock.common.recipe.RecipeLoader;
 import chlorine.diymultiblock.structure.CustomStructureRegistry;
 import chlorine.diymultiblock.structure.StructureManager;
+import chlorine.diymultiblock.structure.StructurePreviewPlan;
 import chlorine.diymultiblock.util.Logger;
 import chlorine.diymultiblock.util.Mods;
 import codechicken.nei.api.API;
@@ -100,7 +102,16 @@ public class NEIConfig implements IConfigureNEI {
             .getEffectiveSide()
             .isClient()) return;
 
+        StructureManager manager = StructureManager.getInstance();
+        Set<String> sideStructures = StructureValidationVisitor.sideStructureNames(
+            manager.getCustomStructureNames()
+                .stream()
+                .map(manager::getCustomStructure)
+                .filter(java.util.Objects::nonNull)
+                .collect(java.util.stream.Collectors.toList()));
         for (String structureName : CustomStructureRegistry.getRegisteredNames()) {
+            IStructureEntry entry = manager.getCustomStructure(structureName);
+            if (entry != null && !StructurePreviewPlan.hasOwnPage(entry, sideStructures)) continue;
             ModularMachineNEIHandler handler = new ModularMachineNEIHandler(structureName);
             API.registerUsageHandler(handler);
 
