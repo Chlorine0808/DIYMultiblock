@@ -63,8 +63,8 @@ public class ModularMachineNEIHandler extends MultiblockHandler {
         IStructureDefinition<IMachineController> def = CustomStructureRegistry.getDefinition(structureName);
         IStructureEntry entry = StructureManager.getInstance()
             .getCustomStructure(structureName);
-        int[] offset = (entry != null && entry.getControllerOffset() != null) ? entry.getControllerOffset()
-            : new int[] { 0, 0, 0 };
+        int[] offset = CustomStructureRegistry
+            .displayOffset(structureName, entry != null ? entry.getControllerOffset() : null, new int[] { 0, 0, 0 });
 
         this.constructable = new CustomStructureConstructable(structureName, def, offset);
         this.guiHandler.setCurrentStructure(this.constructable);

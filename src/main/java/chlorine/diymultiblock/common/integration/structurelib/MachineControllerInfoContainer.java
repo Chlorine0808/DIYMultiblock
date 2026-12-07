@@ -176,21 +176,11 @@ public class MachineControllerInfoContainer implements IMultiblockInfoContainer<
      */
     private int[] getOffset(String structureName, TEMachineController ctx) {
         if (structureName != null && !structureName.isEmpty()) {
-            // Priority 1: Use offset from Registry (this is the rotated/correct offset)
-            int[] registryOffset = CustomStructureRegistry.getControllerOffset(structureName);
-            if (registryOffset != null
-                && (registryOffset[0] != 0 || registryOffset[1] != 0 || registryOffset[2] != 0)) {
-                return registryOffset;
-            }
-
-            // Priority 2: Use offset from Entry (raw JSON)
+            // Where Q stands in the registered shape, the same offset the formation check uses.
             IStructureEntry entry = StructureManager.getInstance()
                 .getCustomStructure(structureName);
-            if (entry != null && entry.getControllerOffset() != null) {
-                return entry.getControllerOffset();
-            }
-            // Default offset for custom structures
-            return new int[] { 0, 0, 1 };
+            return CustomStructureRegistry
+                .displayOffset(structureName, entry != null ? entry.getControllerOffset() : null, new int[] { 0, 0, 1 });
         }
         // Use controller's default offset
         int[][] offsets = ctx.getOffSet();

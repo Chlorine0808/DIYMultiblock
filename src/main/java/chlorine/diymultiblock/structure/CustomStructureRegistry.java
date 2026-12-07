@@ -170,6 +170,21 @@ public class CustomStructureRegistry {
         return controllerOffsets.getOrDefault(name, new int[] { 0, 0, 0 });
     }
 
+    /**
+     * The offset to show or build a structure at: where Q stands once it is registered, otherwise the JSON
+     * controllerOffset, otherwise {@code fallback}.
+     */
+    public static int[] displayOffset(String name, int[] fromJson, int[] fallback) {
+        int[] fromQ = controllerOffsets.get(name);
+        return chooseOffset(fromQ != null ? fromQ.clone() : null, fromJson, fallback);
+    }
+
+    /** {0,0,0} from Q is a real offset (Q at the shape's corner), not "unknown". */
+    static int[] chooseOffset(int[] fromQ, int[] fromJson, int[] fallback) {
+        if (fromQ != null) return fromQ;
+        return fromJson != null ? fromJson : fallback;
+    }
+
     private static IStructureElement<IMachineController> wrapTracking(char symbol,
         IStructureElement<IMachineController> element) {
         return new IStructureElementChain<IMachineController>() {

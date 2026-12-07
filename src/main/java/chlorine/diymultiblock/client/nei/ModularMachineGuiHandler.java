@@ -106,14 +106,8 @@ public class ModularMachineGuiHandler extends GuiMultiblockHandler {
 
         ExtendedFacing facing = ExtendedFacing.SOUTH_NORMAL_NONE;
         if (entry != null) {
-            // Note: CustomStructureRegistry stores the offset for the processed shape.
-            int[] registryOffset = CustomStructureRegistry.getControllerOffset(structureName);
-            if (registryOffset != null
-                && (registryOffset[0] != 0 || registryOffset[1] != 0 || registryOffset[2] != 0)) {
-                offset = registryOffset;
-            } else if (entry.getControllerOffset() != null) {
-                offset = entry.getControllerOffset();
-            }
+            // CustomStructureRegistry stores the offset for the processed shape.
+            offset = CustomStructureRegistry.displayOffset(structureName, entry.getControllerOffset(), offset);
 
             if (entry.getDefaultFacing() != null) {
                 try {

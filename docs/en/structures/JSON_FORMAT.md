@@ -33,7 +33,7 @@ A special object named `default` can be used to define shared mappings.
 | `batchMin` | Integer / expression | Minimum batch size for recipes (default: 1) |
 | `batchMax` | Integer / expression | Maximum batch size for recipes (default: 1) |
 | `tier` | Integer | Machine tier (default: 0) |
-| `controllerOffset` | Array `[a, b, c]` | Where the controller stands in the structure. → [§7](#controlleroffset--where-the-controller-stands) |
+| `controllerOffset` | Array `[a, b, c]` | Not used: the controller stands where `Q` is drawn. → [§7](#controlleroffset--where-the-controller-stands) |
 | `externalPorts` | Array of symbols | Which port symbols may connect to the outside. → [§7](#externalports--ports-that-reach-outside) |
 | `inputOnly` / `outputOnly` / `bothOnly` | Array of symbols | Fix a symbol's side IO. → [§7](#externalports--ports-that-reach-outside) |
 | `tierStructures` | Array | Sub-structures that raise a tier or a count when built. → [§7](#tierstructures--building-more-raises-a-tier) |
@@ -250,14 +250,13 @@ fail where it was written than to succeed at run time having acted on nothing.
 
 ### `controllerOffset` — where the controller stands
 
-Says where the controller (`Q`) sits within `layers`, as an offset from the anchor.
+**Not used.** The controller stands where `Q` is drawn in `layers`. The formation check, the
+hologram, the auto-build and NEI all take that position, so the key changes nothing and can be
+left out. Old files that have it still load.
 
 ```json
 "controllerOffset": [2, 0, 2]
 ```
-
-The order matches `layers`: `[a, b, c]` (across, height, depth). Fewer than three entries is
-**ignored silently**. Left out, the position where `Q` was drawn is used as-is.
 
 ### `externalPorts` — ports that reach outside
 

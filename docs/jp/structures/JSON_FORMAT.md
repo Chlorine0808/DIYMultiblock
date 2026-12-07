@@ -32,7 +32,7 @@
 | `batchMin` | Integer / 式 | レシピの最小バッチサイズ（デフォルト: 1） |
 | `batchMax` | Integer / 式 | レシピの最大バッチサイズ（デフォルト: 1） |
 | `tier` | Integer | マシンのティア（デフォルト: 0） |
-| `controllerOffset` | 配列 `[a, b, c]` | コントローラが構造体のどこに立つか。→ [§7](#controlleroffset--コントローラの立ち位置) |
+| `controllerOffset` | 配列 `[a, b, c]` | 使われません。コントローラは `Q` を書いた位置に立ちます。→ [§7](#controlleroffset--コントローラの立ち位置) |
 | `externalPorts` | 配列（記号） | 外部と繋がってよいポート記号。→ [§7](#externalports--外から繋げるポート) |
 | `inputOnly` / `outputOnly` / `bothOnly` | 配列（記号） | その記号の面 IO を固定する。→ [§7](#externalports--外から繋げるポート) |
 | `tierStructures` | 配列 | 増設で Tier や個数が上がる副構造。→ [§7](#tierstructures--増設で-tier-が上がる) |
@@ -242,14 +242,13 @@
 
 ### `controllerOffset` — コントローラの立ち位置
 
-`layers` の中でコントローラ（`Q`）がどこに来るかを、アンカーからのズレで指定します。
+**使われません。** コントローラは `layers` で `Q` を書いた位置に立ちます。
+形成の判定・ホログラム・自動建設・NEI はすべてその位置を使うので、このキーを書いても何も変わりません。省いてかまいません。
+このキーを書いた古いファイルも、そのまま読み込めます。
 
 ```json
 "controllerOffset": [2, 0, 2]
 ```
-
-要素の順は `layers` と同じ `[a, b, c]`（横・高さ・奥行き）です。3 要素未満の指定は、エラーにならずに無視されます。
-指定しない場合は、`Q` を書いた位置がそのまま使われます。
 
 ### `externalPorts` — 外から繋げるポート
 
