@@ -45,6 +45,15 @@ A special object named `default` can be used to define shared mappings.
 | `variables` | Object | The machine's variables and their initial values. → [§9](#9-machine-variables-and-redstone-outputs) |
 | `periodic` | Array | Variable assignments run every few ticks. → [§9](#9-machine-variables-and-redstone-outputs) |
 | `redstoneOutputs` | Array | What the redstone output ports give out. → [§9](#9-machine-variables-and-redstone-outputs) |
+| `dynamic` | Boolean | Makes a running recipe re-sum its reported per-tick energy and mana totals every tick. Turns on by itself when `speedMultiplier`, `energyMultiplier`, `batchMin` or `batchMax` is an expression |
+
+> [!NOTE]
+> A structure is registered only if it passes these checks; otherwise it is left out and the error goes to `structures/errors.txt` (and `dump/load_errors.json`).
+> - Every layer has the same number of rows as the first, and every row the same length as the first row.
+> - Every symbol other than space, `_` and `Q` has a mapping, in `mappings` or in the `default` object.
+> - Exactly one `Q` is drawn (a structure named in another structure's `tierStructures` needs none).
+>
+> Only files directly inside `structures/` are read; files in sub-folders are not.
 
 ## 3. Performance Modifiers
 
@@ -86,9 +95,9 @@ Decides when a recipe's `duration` is evaluated, for durations written as expres
 > `perTick` moves the denominator of the progress bar. The bar jumps when the value drops,
 > and the recipe completes the moment the duration falls below the work already done.
 
-This is separate from the `dynamic` flag, which re-evaluates every tick when
-`speedMultiplier` and the like are written as expressions. `dynamic` governs the
-performance multipliers; `durationPolicy` governs the recipe's work amount.
+This is separate from the `dynamic` flag, which only makes a running recipe re-sum its reported
+per-tick energy and mana totals every tick. It does not decide when the performance multipliers are
+evaluated (see the table above); `durationPolicy` governs the recipe's work amount.
 
 ### Progress display
 
