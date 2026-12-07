@@ -92,8 +92,6 @@ public class MachineryModule {
         MachineryBlocks.preInit();
         BlockResolver.registerHintBlock(MachineryBlocks.CASING_PLAIN.getBlock());
         CustomStructureRegistry.registerControllerBlock(MachineryBlocks.MACHINE_CONTROLLER.getBlock());
-        // Fallback for the 'F' symbol when a structure declares no mapping for it.
-        CustomStructureRegistry.registerDefaultStructureBlock(MachineryBlocks.CASING_PLAIN.getBlock());
         MachineryItems.preInit();
         MachineryOreDict.init();
 

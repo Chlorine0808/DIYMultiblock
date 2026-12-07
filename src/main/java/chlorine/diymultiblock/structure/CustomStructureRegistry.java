@@ -40,15 +40,9 @@ public class CustomStructureRegistry {
 
     // Registered by MachineryModule.preInit()
     private static Block controllerBlock = null;
-    // Registered by MachineryModule.preInit()
-    private static Block defaultStructureBlock = null;
 
     public static void registerControllerBlock(Block block) {
         controllerBlock = block;
-    }
-
-    public static void registerDefaultStructureBlock(Block block) {
-        defaultStructureBlock = block;
     }
 
     public static void registerAll() {
@@ -109,16 +103,6 @@ public class CustomStructureRegistry {
             // Neither holds a block worth taking, which is why they were left bare, but an
             // effect placed at a cell wants the position whatever the cell holds.
             builder.addElement(StructureSymbols.AIR, wrapTracking(StructureSymbols.AIR, isAir()));
-
-            if (!entry.getMappings()
-                .containsKey('F')) {
-                if (defaultStructureBlock == null) {
-                    Logger.warn(
-                        "CustomStructureRegistry: no default structure block registered — 'F' symbol will be skipped");
-                } else {
-                    builder.addElement('F', wrapTracking('F', ofBlock(defaultStructureBlock, 0)));
-                }
-            }
 
             // Add dynamic mappings
             for (Map.Entry<Character, ISymbolMapping> mapEntry : entry.getMappings()
