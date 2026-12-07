@@ -1,0 +1,345 @@
+[
+  {
+    "id": "sPK-pick-one",
+    "section": "PK",
+    "title": "pick: random with amount 1 writes the slab at exactly one of the two anchors",
+    "source": "docs/jp/structures/STRUCTURE_IO.md §5 どこに置かれるかを決める (pick: random)",
+    "machine": {
+      "structure": "selftest_chance_io2"
+    },
+    "inputs": [
+      {
+        "item": "minecraft:apple",
+        "amount": 1
+      }
+    ],
+    "ticks": 60,
+    "snapshots": {
+      "area": {
+        "from": [
+          -11,
+          2,
+          -5
+        ],
+        "to": [
+          11,
+          6,
+          5
+        ]
+      }
+    },
+    "expect": [
+      {
+        "kind": "recipeStarted",
+        "value": true,
+        "from": 0,
+        "to": 40
+      },
+      {
+        "kind": "blockCount",
+        "snapshot": "area",
+        "block": "minecraft:obsidian",
+        "min": 9,
+        "max": 9
+      }
+    ]
+  },
+  {
+    "id": "sPK-pick-two",
+    "section": "PK",
+    "title": "pick: random with amount 2 writes the slab at both anchors",
+    "source": "docs/jp/structures/STRUCTURE_IO.md §5 どこに置かれるかを決める (pick: random)",
+    "machine": {
+      "structure": "selftest_chance_io2"
+    },
+    "inputs": [
+      {
+        "item": "minecraft:bone",
+        "amount": 1
+      }
+    ],
+    "ticks": 60,
+    "snapshots": {
+      "area": {
+        "from": [
+          -11,
+          2,
+          -5
+        ],
+        "to": [
+          11,
+          6,
+          5
+        ]
+      }
+    },
+    "expect": [
+      {
+        "kind": "recipeStarted",
+        "value": true,
+        "from": 0,
+        "to": 40
+      },
+      {
+        "kind": "blockCount",
+        "snapshot": "area",
+        "block": "minecraft:obsidian",
+        "min": 18,
+        "max": 18
+      }
+    ]
+  },
+  {
+    "id": "sPK-pick-short",
+    "section": "PK",
+    "title": "pick: random asking 3 anchors of 2 usable does not start and places nothing",
+    "source": "docs/jp/structures/STRUCTURE_IO.md §5 どこに置かれるかを決める (使える箇所が amount より少なければ開始しない)",
+    "machine": {
+      "structure": "selftest_chance_io2"
+    },
+    "inputs": [
+      {
+        "item": "minecraft:feather",
+        "amount": 1
+      }
+    ],
+    "ticks": 60,
+    "snapshots": {
+      "area": {
+        "from": [
+          -11,
+          2,
+          -5
+        ],
+        "to": [
+          11,
+          6,
+          5
+        ]
+      }
+    },
+    "expect": [
+      {
+        "kind": "recipeStarted",
+        "value": false,
+        "from": 0,
+        "to": 40
+      },
+      {
+        "kind": "blockCount",
+        "snapshot": "area",
+        "block": "minecraft:obsidian",
+        "min": 0,
+        "max": 0
+      }
+    ]
+  },
+  {
+    "id": "sPK-alt-obsidian",
+    "section": "PK",
+    "title": "alternatives weighted 1:0 always writes the obsidian candidate",
+    "source": "docs/jp/structures/STRUCTURE_IO.md §2 候補から 1 つ選ぶ (alternatives)",
+    "machine": {
+      "structure": "selftest_chance_io"
+    },
+    "inputs": [
+      {
+        "item": "minecraft:flint",
+        "amount": 1
+      }
+    ],
+    "ticks": 60,
+    "snapshots": {
+      "area": {
+        "from": [
+          -1,
+          2,
+          -1
+        ],
+        "to": [
+          1,
+          2,
+          1
+        ]
+      }
+    },
+    "expect": [
+      {
+        "kind": "recipeStarted",
+        "value": true,
+        "from": 0,
+        "to": 40
+      },
+      {
+        "kind": "blockCount",
+        "snapshot": "area",
+        "block": "minecraft:obsidian",
+        "min": 9,
+        "max": 9
+      },
+      {
+        "kind": "blockCount",
+        "snapshot": "area",
+        "block": "minecraft:glowstone",
+        "min": 0,
+        "max": 0
+      }
+    ]
+  },
+  {
+    "id": "sPK-alt-glowstone",
+    "section": "PK",
+    "title": "alternatives weighted 0:1 always writes the glowstone candidate",
+    "source": "docs/jp/structures/STRUCTURE_IO.md §2 候補から 1 つ選ぶ (alternatives)",
+    "machine": {
+      "structure": "selftest_chance_io"
+    },
+    "inputs": [
+      {
+        "item": "minecraft:string",
+        "amount": 1
+      }
+    ],
+    "ticks": 60,
+    "snapshots": {
+      "area": {
+        "from": [
+          -1,
+          2,
+          -1
+        ],
+        "to": [
+          1,
+          2,
+          1
+        ]
+      }
+    },
+    "expect": [
+      {
+        "kind": "recipeStarted",
+        "value": true,
+        "from": 0,
+        "to": 40
+      },
+      {
+        "kind": "blockCount",
+        "snapshot": "area",
+        "block": "minecraft:glowstone",
+        "min": 9,
+        "max": 9
+      },
+      {
+        "kind": "blockCount",
+        "snapshot": "area",
+        "block": "minecraft:obsidian",
+        "min": 0,
+        "max": 0
+      }
+    ]
+  },
+  {
+    "id": "sPK-max-total",
+    "section": "PK",
+    "title": "A mapping max of 3 puts exactly 3 stone into the 605-cell box",
+    "source": "docs/jp/structures/STRUCTURE_IO.md §3 個数の上限 (max)",
+    "machine": {
+      "structure": "selftest_chance_io"
+    },
+    "inputs": [
+      {
+        "item": "minecraft:wheat",
+        "amount": 1
+      }
+    ],
+    "ticks": 60,
+    "snapshots": {
+      "area": {
+        "from": [
+          -5,
+          2,
+          -5
+        ],
+        "to": [
+          5,
+          6,
+          5
+        ]
+      }
+    },
+    "expect": [
+      {
+        "kind": "recipeStarted",
+        "value": true,
+        "from": 0,
+        "to": 40
+      },
+      {
+        "kind": "blockCount",
+        "snapshot": "area",
+        "block": "minecraft:stone",
+        "min": 3,
+        "max": 3
+      },
+      {
+        "kind": "blockCount",
+        "snapshot": "area",
+        "block": "minecraft:air",
+        "min": 602,
+        "max": 602
+      }
+    ]
+  },
+  {
+    "id": "sPK-max-entry",
+    "section": "PK",
+    "title": "An entry max of 2 caps diamond ore at 2 and fills the other 603 cells with stone",
+    "source": "docs/jp/structures/STRUCTURE_IO.md §3 個数の上限 (max)",
+    "machine": {
+      "structure": "selftest_chance_io"
+    },
+    "inputs": [
+      {
+        "item": "minecraft:leather",
+        "amount": 1
+      }
+    ],
+    "ticks": 60,
+    "snapshots": {
+      "area": {
+        "from": [
+          -5,
+          2,
+          -5
+        ],
+        "to": [
+          5,
+          6,
+          5
+        ]
+      }
+    },
+    "expect": [
+      {
+        "kind": "recipeStarted",
+        "value": true,
+        "from": 0,
+        "to": 40
+      },
+      {
+        "kind": "blockCount",
+        "snapshot": "area",
+        "block": "minecraft:diamond_ore",
+        "min": 2,
+        "max": 2
+      },
+      {
+        "kind": "blockCount",
+        "snapshot": "area",
+        "block": "minecraft:stone",
+        "min": 603,
+        "max": 603
+      }
+    ]
+  }
+]

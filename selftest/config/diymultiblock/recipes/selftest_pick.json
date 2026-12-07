@@ -1,0 +1,137 @@
+{
+  "group": "SelftestChanceIO",
+  "recipes": [
+    {
+      "registryName": "selftest_pick_one",
+      "name": "Selftest Pick: one of two anchors at random",
+      "duration": 20,
+      "inputs": [
+        {
+          "item": "minecraft:apple",
+          "amount": 1
+        }
+      ],
+      "outputs": [
+        {
+          "type": "structure",
+          "pattern": "selftest_pick_slab",
+          "symbol": "A",
+          "amount": 1,
+          "pick": "random"
+        }
+      ]
+    },
+    {
+      "registryName": "selftest_pick_two",
+      "name": "Selftest Pick: both anchors at random",
+      "duration": 20,
+      "inputs": [
+        {
+          "item": "minecraft:bone",
+          "amount": 1
+        }
+      ],
+      "outputs": [
+        {
+          "type": "structure",
+          "pattern": "selftest_pick_slab",
+          "symbol": "A",
+          "amount": 2,
+          "pick": "random"
+        }
+      ]
+    },
+    {
+      "registryName": "selftest_pick_three",
+      "name": "Selftest Pick: three anchors asked, two usable",
+      "duration": 20,
+      "inputs": [
+        {
+          "item": "minecraft:feather",
+          "amount": 1
+        }
+      ],
+      "outputs": [
+        {
+          "type": "structure",
+          "pattern": "selftest_pick_slab",
+          "symbol": "A",
+          "amount": 3,
+          "pick": "random"
+        }
+      ]
+    },
+    {
+      "registryName": "selftest_alt_obsidian",
+      "name": "Selftest Alternatives: obsidian weighted 1, glowstone 0",
+      "duration": 20,
+      "inputs": [
+        {
+          "item": "minecraft:flint",
+          "amount": 1
+        }
+      ],
+      "outputs": [
+        {
+          "type": "structure",
+          "pattern": "selftest_alt_only_obsidian",
+          "symbol": "A"
+        }
+      ]
+    },
+    {
+      "registryName": "selftest_alt_glowstone",
+      "name": "Selftest Alternatives: obsidian weighted 0, glowstone 1",
+      "duration": 20,
+      "inputs": [
+        {
+          "item": "minecraft:string",
+          "amount": 1
+        }
+      ],
+      "outputs": [
+        {
+          "type": "structure",
+          "pattern": "selftest_alt_only_glowstone",
+          "symbol": "A"
+        }
+      ]
+    },
+    {
+      "registryName": "selftest_max_total",
+      "name": "Selftest Max: stone capped at 3",
+      "duration": 20,
+      "inputs": [
+        {
+          "item": "minecraft:wheat",
+          "amount": 1
+        }
+      ],
+      "outputs": [
+        {
+          "type": "structure",
+          "pattern": "selftest_max_total",
+          "symbol": "A"
+        }
+      ]
+    },
+    {
+      "registryName": "selftest_max_entry",
+      "name": "Selftest Max: diamond ore capped at 2, the rest stone",
+      "duration": 20,
+      "inputs": [
+        {
+          "item": "minecraft:leather",
+          "amount": 1
+        }
+      ],
+      "outputs": [
+        {
+          "type": "structure",
+          "pattern": "selftest_max_entry",
+          "symbol": "A"
+        }
+      ]
+    }
+  ]
+}
