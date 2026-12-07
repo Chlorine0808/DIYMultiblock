@@ -712,7 +712,7 @@ const MSG = {
   trialResult: ['結果: {0}', 'Result: {0}'], trialUsed: ['使われる値: {0}', 'Value used: {0}'], trialAssign: ['{0} は {1} になる', '{0} becomes {1}'],
   trialNone: ['この式は変数を使わない', 'This expression uses no variables'], trialNeedExpr: ['式を入れると試算できる', 'Type an expression to try it'],
   tabItems: ['アイテム', 'Items'], tabItemsTip: ['登録表から探して欄やパレットへドラッグする', 'Search the registry and drag into fields or the palette'],
-  itemSearch: ['探す（ID・表示名）', 'Search (ID, display name)'], itemsKind: ['種類', 'Kind'], kItems: ['アイテム', 'items'], kBlocks: ['ブロック', 'blocks'],
+  itemSearch: ['探す（ID・表示名）', 'Search (ID, display name)'], itemsKind: ['種類', 'Kind'], kItems: ['アイテム', 'items'], kBlocks: ['ブロック', 'blocks'], kFluids: ['液体', 'fluids'], kGases: ['ガス', 'gases'], kAspects: ['相（エッセンチア・ヴィス）', 'aspects (essentia, vis)'],
   itemsHint: ['ドラッグで欄・パレットへ．押すと最後に選んだ ID の欄へ入る', 'Drag into a field or the palette. Click to put it in the last ID field selected'],
   itemsMore: ['ほか {0} 件（もっと絞る）', '{0} more (narrow the search)'], itemsNoReg: ['登録表が無いので，よく使う ID だけ出す', 'No registry, so only common IDs are listed'],
   paletteDrop: ['ブロックをここへドラッグすると記号が増える', 'Drag a block here to add a symbol'],
@@ -2200,7 +2200,9 @@ function oreField(o, k) {
 }
 // A fluid, gas or aspect name, with candidates from the registry dump.
 function nameField(o, k, kind) {
-  return candidates(textField(o, k, { w: 140 }), CAND_KIND[kind]);
+  const inp = textField(o, k, { w: 140 });
+  acceptIdDrop(inp);
+  return candidates(inp, CAND_KIND[kind]);
 }
 // A drop-down of registry entries matching the ID or the display name. An IME sends key and input events
 // while it composes (isComposing, keyCode 229); those are left to the IME, and the list follows on compositionend.
@@ -2223,6 +2225,7 @@ function candidates(inp, kind) {
   inp.addEventListener('compositionend', () => { composing = false; show(); });
   inp.addEventListener('input', e => { if (e.isTrusted && !e.isComposing && !composing) show(); });
   inp.addEventListener('blur', close);
+  inp.addEventListener('focus', () => { S.lastId = inp; followKind(kind); });
   inp.addEventListener('keydown', e => {
     if (e.isComposing || e.keyCode === 229 || composing || !box) return;
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
@@ -2234,6 +2237,12 @@ function candidates(inp, kind) {
   });
   const wrap = h('span', { class: 'idwrap' }, inp);
   return wrap;
+}
+// Shows the kind of the field selected last in the item panel, so a block field lists blocks and a fluid field fluids.
+function followKind(kind) {
+  if (S.itemKind === kind || !PANEL_KINDS.some(([k]) => k === kind)) return;
+  S.itemKind = kind;
+  if (S.tab === 'items') renderItems();
 }
 // Entries whose ID or name contains q; ones that start with it come first.
 function candidateHits(kind, q) {
@@ -2407,15 +2416,17 @@ function iconEl(id) {
 function panelEntries(kind) {
   const r = S.reg, out = new Map();
   if (kind === 'blocks') { for (const id of BUILTIN_ITEMS) out.set(id, ''); if (r) for (const [id, e] of r.blocks) { out.set(id, e.name); if (e.metas.length > 1) for (const m of e.metas) out.set(`${id}:${m}`, e.name); } }
-  else { for (const id of S.items) out.set(id, ''); if (r) for (const [id, e] of r.items) for (const v of e.variants) out.set(v.meta ? `${id}:${v.meta}` : id, v.name); }
+  else if (kind === 'items') { for (const id of S.items) out.set(id, ''); if (r) for (const [id, e] of r.items) for (const v of e.variants) out.set(v.meta ? `${id}:${v.meta}` : id, v.name); }
+  else return (S.cands && S.cands[kind]) || [];
   return [...out];
 }
+const PANEL_KINDS = [['items', 'kItems'], ['blocks', 'kBlocks'], ['fluids', 'kFluids'], ['gases', 'kGases'], ['aspects', 'kAspects']];
 function renderItems() {
   const box = $('#tab-items'), q = (S.itemQ || '').toLowerCase(), kind = S.itemKind || 'items';
   const search = h('input', { class: 'search', placeholder: t('itemSearch'), value: S.itemQ || '',
     ...onSearch(v => { S.itemQ = v; renderItems(); const el = $('#tab-items .search'); el.focus(); el.setSelectionRange(el.value.length, el.value.length); }) });
   const kindSel = h('select', { onchange: e => { S.itemKind = e.target.value; renderItems(); } },
-    [['items', t('kItems')], ['blocks', t('kBlocks')]].map(([v, l]) => h('option', { value: v, selected: v === kind }, l)));
+    PANEL_KINDS.map(([v, l]) => h('option', { value: v, selected: v === kind }, t(l))));
   const hits = panelEntries(kind).filter(([id, nm]) => !q || id.toLowerCase().includes(q) || (nm || '').toLowerCase().includes(q));
   const LIMIT = 300;
   box.replaceChildren(search, h('div', { class: 'row' }, h('span', { class: 'mute small' }, t('itemsKind')), kindSel),
