@@ -1882,16 +1882,16 @@ function ioType(o) {
 }
 // [key, label message, kind]
 const IO_FIELDS = {
-  item: [['item', 'fId', 'item'], ['amount', 'fAmount', 'expr']],
-  ore: [['ore', 'fName', 'ore'], ['amount', 'fAmount', 'expr']],
+  item: [['item', 'fId', 'item'], ['amount', 'fAmount', 'expr'], ['perTick', '', 'pertick']],
+  ore: [['ore', 'fName', 'ore'], ['amount', 'fAmount', 'expr'], ['perTick', '', 'pertick']],
   fluid: [['fluid', 'fName', 'fluid'], ['amount', 'mB', 'expr'], ['perTick', '', 'pertick']],
   gas: [['gas', 'fName', 'gas'], ['amount', 'mB', 'expr'], ['perTick', '', 'pertick']],
   energy: [['energy', 'fAmount', 'expr'], ['perTick', '', 'pertick']],
   mana: [['mana', 'fAmount', 'expr'], ['perTick', '', 'pertick']],
   essentia: [['essentia', 'fAspect', 'aspect'], ['amount', 'fAmount', 'expr'], ['perTick', '', 'pertick']],
   vis: [['vis', 'fAspect', 'aspect'], ['amount', 'fAmount', 'expr'], ['perTick', '', 'pertick']],
-  symbol: [['symbol', 'fSymbol', 'symbol'], ['replace', 'fReplace', 'block'], ['block', 'fBlock', 'block'], ['amount', 'fMaxCount', 'expr']],
-  structure: [['pattern', 'fPattern', 'pattern'], ['symbol', 'fAnchor', 'symbol'], ['amount', 'fAnchors', 'expr']],
+  symbol: [['symbol', 'fSymbol', 'symbol'], ['replace', 'fReplace', 'block'], ['block', 'fBlock', 'block'], ['amount', 'fMaxCount', 'expr'], ['perTick', '', 'pertick']],
+  structure: [['pattern', 'fPattern', 'pattern'], ['symbol', 'fAnchor', 'symbol'], ['amount', 'fAnchors', 'expr'], ['perTick', '', 'pertick']],
 };
 // Every input and output the game reads takes a port index, except vis input.
 const IO_INDEXED = (ty, dir) => !(ty === 'vis' && dir === 'in');
