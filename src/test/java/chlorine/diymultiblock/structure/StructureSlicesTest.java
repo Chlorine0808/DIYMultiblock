@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 
 import org.junit.jupiter.api.DisplayName;
@@ -205,6 +206,22 @@ public class StructureSlicesTest {
         List<IStructureLayer> bad = Arrays.asList(layer("a", new LayerRepeat(1, 2), "PQ"), layer("b", null, "PP"));
         assertNull(StructureSlices.repeatOf(bad));
         assertSame(-1, StructureSlices.repeatIndex(bad));
+    }
+
+    @Test
+    @DisplayName("tierStructures の副構造に repeat があれば，min 回で判定すると知らせる")
+    public void test副構造のrepeat() {
+        StructureSlices.Problem note = StructureSlices.sideRepeatNote("tower", TOWER, Collections.singleton("tower"));
+        assertEquals("layers[1].repeat", note.key);
+        assertTrue(note.message.contains("1"), note.message);
+    }
+
+    @Test
+    @DisplayName("副構造でないか，repeat が無ければ知らせない")
+    public void test副構造でない() {
+        assertNull(StructureSlices.sideRepeatNote("tower", TOWER, Collections.emptySet()));
+        List<IStructureLayer> plain = Arrays.asList(layer("a", null, "PQ"));
+        assertNull(StructureSlices.sideRepeatNote("plain", plain, Collections.singleton("plain")));
     }
 
     private static List<StructureSlices.Problem> problemsFor(LayerRepeat r) {

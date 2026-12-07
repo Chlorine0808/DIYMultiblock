@@ -748,6 +748,7 @@ const MSG = {
   discardAsk: ['保存していない変更があります．読み直すと失われます．続けますか？', 'There are unsaved changes. Reading the files again loses them. Go on?'],
   symColorTip: ['押すと色を選べる（この構造体だけ．ブラウザに残り JSON には書かない）．右クリックで元の色', 'Click to pick its colour (this structure only; kept in the browser, not in the JSON). Right-click for the default'],
   pSideStructure: ['tierStructures から呼ばれる副構造（Q とレシピは要らない）', 'A side structure named in tierStructures (needs no Q and no recipes)'],
+  pSideRepeat: ['層 {0} は繰り返すが，副構造は min 回（{1} 回）の形でしか判定しない', 'Layer {0} repeats, but a side structure is matched only in its min form ({1} times)'],
   nbtClear: ['NBT の指定を全部消す（行は残る）', 'Clear every NBT setting (the row stays)'], delIo: ['この入出力の行を消す', 'Delete this input or output'],
   global: ['全体の確認（{0} 件）', 'Checks across all files ({0})'], globalNone: ['全体の確認：問題なし', 'Checks across all files: no problems'],
   gUnknownItem: ['{0}: ID {1} は登録表に無い', '{0}: ID {1} is not in the registry'], gUnknownFluid: ['{0}: 液体 {1} は登録表に無い', '{0}: fluid {1} is not in the registry'],
@@ -2464,6 +2465,7 @@ function renderProblems() {
       if (m && m.tiers && !m.component) add('warn', t('pNoComponent', c));
     }
     if (isSideStructure(o)) add('info', t('pSideStructure'));
+    if (isSideStructure(o) && repeatAt(o)) add('warn', t('pSideRepeat', repeatAt(o).li + 1, repeatAt(o).min));
     for (const g of groupsOf(o)) if (!S.files.some(x => x.kind === 'recipe' && x.data.group === g)) add('info', t('pNoRecipes', g));
     (o.tierStructures || []).forEach((ts, k) => {
       if (!ts.name) add('warn', t('pNoTsName', k + 1));

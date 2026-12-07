@@ -466,4 +466,5 @@ one definition.
 > **When structure IO or anything else points at a cell by coordinates, point before the
 > repeating layer.** Cell coordinates follow the shape the machine formed at, so cells after the
 > repeating layer move with the count. Pointing by symbol works at any count. A sub-structure in
-> `tierStructures` is checked in its `min` form even if it has `repeat`.
+> `tierStructures` is checked in its `min` form even if it has `repeat`. The load reports this in
+> `errors.txt` (the structure still loads), and the editor shows it as a warning.

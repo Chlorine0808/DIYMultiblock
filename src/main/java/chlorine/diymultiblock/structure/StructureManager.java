@@ -177,6 +177,15 @@ public class StructureManager {
         // Register structure (validation succeeded)
         structureEntries.put(entry.getName(), entry);
 
+        // Registered all the same; the note only says the repeat does not apply where it is used.
+        StructureSlices.Problem sideRepeat = StructureSlices
+            .sideRepeatNote(entry.getName(), entry.getLayers(), sideStructures);
+        if (sideRepeat != null) {
+            errorCollector.collect(
+                new StructureException(StructureException.ErrorType.VALIDATION_ERROR, source, sideRepeat.message)
+                    .at(relativeFile, entry.getName(), sideRepeat.key));
+        }
+
         // Also add to customStructures if this is a custom structure
         if (isCustom) {
             customStructures.put(entry.getName(), entry);

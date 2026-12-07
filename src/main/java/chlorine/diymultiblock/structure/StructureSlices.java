@@ -2,6 +2,7 @@ package chlorine.diymultiblock.structure;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 import java.util.function.IntPredicate;
 
 import chlorine.diymultiblock.api.structure.core.IStructureEntry;
@@ -114,6 +115,25 @@ public final class StructureSlices {
             for (int t = 0; t < times; t++) out.add(rows.clone());
         }
         return out.toArray(new String[0][]);
+    }
+
+    /**
+     * A note for a structure that some tierStructures lists and that repeats: a side structure is matched in its
+     * {@code min} form, so the repeat does not widen it. Null when there is nothing to say.
+     */
+    public static Problem sideRepeatNote(String name, List<? extends IStructureLayer> layers,
+        Set<String> sideStructures) {
+        if (!sideStructures.contains(name)) return null;
+        int i = repeatIndex(layers);
+        if (i < 0) return null;
+        return new Problem(
+            "layers[" + i + "].repeat",
+            "Layer " + i
+                + " repeats, but this structure is a tierStructures side structure, which is matched only in its min form ("
+                + layers.get(i)
+                    .getRepeat()
+                    .getMin()
+                + " times)");
     }
 
     /** What makes the repeats unusable; empty when they load. */
