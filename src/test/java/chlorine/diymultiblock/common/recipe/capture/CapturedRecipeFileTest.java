@@ -213,8 +213,8 @@ public class CapturedRecipeFileTest {
     @Test
     public void commentLineAnywhereIsRefused() throws IOException {
         String body = "{\n  \"group\": \"crusher\",\n  \"recipes\": []\n}";
-        String[] texts = { "// メモ\n" + body, body + "\n// メモ\n",
-            body.replace("\"recipes\"", "// メモ\n  \"recipes\""), body.replace("[]", "[\n    // メモ\n  ]") };
+        String[] texts = { "// メモ\n" + body, body + "\n// メモ\n", body.replace("\"recipes\"", "// メモ\n  \"recipes\""),
+            body.replace("[]", "[\n    // メモ\n  ]") };
         for (String text : texts) {
             File file = CapturedRecipeFile.fileFor(tmp.toFile(), "crusher");
             file.getParentFile()
