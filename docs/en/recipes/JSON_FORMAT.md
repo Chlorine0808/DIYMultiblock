@@ -73,7 +73,8 @@ The type is decided by which key is present in the object.
 | `ore` | item | Ore dictionary name. Input only |
 | `fluid` | fluid | `amount` is in mB |
 | `gas` | gas | `amount` is in mB |
-| `energy` / `mana` | energy / mana | Per tick when `perTick` is true |
+| `energy` | energy | **Per tick by default** (an omitted `perTick` means `true`); write `"perTick": false` for a one-off total |
+| `mana` | mana | Once unless `perTick` is set |
 | `essentia` / `vis` | aspect | The value is an aspect name |
 | `symbol` | block | Acts on a structure's symbol position → §6 |
 | `structure` | structure IO | Acts on a whole arrangement of blocks → §7 |

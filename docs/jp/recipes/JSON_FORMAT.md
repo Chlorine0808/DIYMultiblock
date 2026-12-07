@@ -73,7 +73,8 @@
 | `ore` | アイテム | 鉱石辞書名。input のみ |
 | `fluid` | 液体 | `amount` は mB |
 | `gas` | ガス | `amount` は mB |
-| `energy` / `mana` | エネルギー / マナ | `perTick` が true なら毎 tick |
+| `energy` | エネルギー | **既定で毎 tick**（`perTick` を省くと `true` 扱い）。1 回きりの総量にするには `"perTick": false` と書く |
+| `mana` | マナ | `perTick` を付けない限り 1 回 |
 | `essentia` / `vis` | アスペクト | 値はアスペクト名 |
 | `symbol` | ブロック | 構造体のシンボル位置を操作 → §6 |
 | `structure` | 構造 IO | ブロックの配置全体を操作 → §7 |
