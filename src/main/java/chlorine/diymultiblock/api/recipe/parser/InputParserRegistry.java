@@ -14,6 +14,7 @@ import chlorine.diymultiblock.api.recipe.io.GasInput;
 import chlorine.diymultiblock.api.recipe.io.IRecipeInput;
 import chlorine.diymultiblock.api.recipe.io.ItemInput;
 import chlorine.diymultiblock.api.recipe.io.ManaInput;
+import chlorine.diymultiblock.api.recipe.io.RedstoneInput;
 import chlorine.diymultiblock.api.recipe.io.StructureInput;
 import chlorine.diymultiblock.api.recipe.io.VisInput;
 
@@ -34,6 +35,7 @@ public class InputParserRegistry {
         // Registered under the same word it writes as its "type", so the round trip does not
         // depend on the identifying-key fallback below the way "block" currently does.
         register(StructureInput.TYPE, StructureInput::fromJson);
+        register(RedstoneInput.KEY, RedstoneInput::fromJson);
     }
 
     /**

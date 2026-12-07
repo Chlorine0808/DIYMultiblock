@@ -15,6 +15,7 @@ import chlorine.diymultiblock.api.recipe.io.GasInput;
 import chlorine.diymultiblock.api.recipe.io.IRecipeInput;
 import chlorine.diymultiblock.api.recipe.io.ItemInput;
 import chlorine.diymultiblock.api.recipe.io.ManaInput;
+import chlorine.diymultiblock.api.recipe.io.RedstoneInput;
 import chlorine.diymultiblock.api.recipe.io.StructureInput;
 import chlorine.diymultiblock.api.recipe.io.VisInput;
 import chlorine.diymultiblock.util.Logger;
@@ -36,6 +37,7 @@ public class InputNBTRegistry {
         register("vis", () -> new VisInput("", 0));
         register("block", () -> new BlockInput());
         register(StructureInput.TYPE, () -> new StructureInput());
+        register(RedstoneInput.KEY, RedstoneInput::new);
     }
 
     public static void register(String id, Supplier<IRecipeInput> supplier) {

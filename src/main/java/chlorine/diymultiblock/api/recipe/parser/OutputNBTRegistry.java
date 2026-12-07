@@ -15,6 +15,7 @@ import chlorine.diymultiblock.api.recipe.io.GasOutput;
 import chlorine.diymultiblock.api.recipe.io.IRecipeOutput;
 import chlorine.diymultiblock.api.recipe.io.ItemOutput;
 import chlorine.diymultiblock.api.recipe.io.ManaOutput;
+import chlorine.diymultiblock.api.recipe.io.RedstoneOutput;
 import chlorine.diymultiblock.api.recipe.io.StructureOutput;
 import chlorine.diymultiblock.api.recipe.io.VisOutput;
 import chlorine.diymultiblock.util.Logger;
@@ -36,6 +37,7 @@ public class OutputNBTRegistry {
         register("vis", () -> new VisOutput("", 0));
         register("block", () -> new BlockOutput());
         register(StructureOutput.TYPE, () -> new StructureOutput());
+        register(RedstoneOutput.KEY, RedstoneOutput::new);
         // Add more integrations here as needed
     }
 

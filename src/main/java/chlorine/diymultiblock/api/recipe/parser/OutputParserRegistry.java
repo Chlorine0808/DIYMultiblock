@@ -14,6 +14,7 @@ import chlorine.diymultiblock.api.recipe.io.GasOutput;
 import chlorine.diymultiblock.api.recipe.io.IRecipeOutput;
 import chlorine.diymultiblock.api.recipe.io.ItemOutput;
 import chlorine.diymultiblock.api.recipe.io.ManaOutput;
+import chlorine.diymultiblock.api.recipe.io.RedstoneOutput;
 import chlorine.diymultiblock.api.recipe.io.StructureOutput;
 import chlorine.diymultiblock.api.recipe.io.VisOutput;
 
@@ -33,6 +34,7 @@ public class OutputParserRegistry {
         // Registered under the word it writes as its "type". BlockOutput above writes "block" and
         // only resolves through the identifying-key fallback further down; do not copy that.
         register(StructureOutput.TYPE, StructureOutput::fromJson);
+        register(RedstoneOutput.KEY, RedstoneOutput::fromJson);
     }
 
     /**

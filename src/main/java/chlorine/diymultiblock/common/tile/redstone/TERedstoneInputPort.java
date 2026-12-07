@@ -73,7 +73,7 @@ public class TERedstoneInputPort extends AbstractTE implements IVisitablePort, I
 
     @Override
     public void accept(IRecipeVisitor visitor) {
-        // Recipes do not reach this port; expressions read it through redstone_input.
+        // Recipe redstone inputs find this port in the port list; expressions read it through redstone_input.
     }
 
     @Override
