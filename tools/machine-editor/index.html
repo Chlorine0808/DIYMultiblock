@@ -744,7 +744,7 @@ const MSG = {
   trialBelow: ['式の試算は，選んだ式の欄のすぐ下に出る', 'The trial for an expression shows just under the field you picked'], trialHint: ['値を入れると結果がその場で出る（乱数は入れた値に固定）', 'Enter values to see the result at once (random numbers use the value given)'],
   trialResult: ['結果: {0}', 'Result: {0}'], trialUsed: ['使われる値: {0}', 'Value used: {0}'], trialAssign: ['{0} は {1} になる', '{0} becomes {1}'],
   tabItems: ['アイテム', 'Items'], tabItemsTip: ['登録表から探して欄やパレットへドラッグする', 'Search the registry and drag into fields or the palette'],
-  itemSearch: ['探す（ID・表示名）', 'Search (ID, display name)'], itemsKind: ['種類', 'Kind'], kItems: ['アイテム', 'items'], kBlocks: ['ブロック', 'blocks'], kFluids: ['液体', 'fluids'], kGases: ['ガス', 'gases'], kAspects: ['相（エッセンシア・ビス）', 'aspects (essentia, vis)'], kOres: ['鉱石辞書', 'ore dictionary'], kEntities: ['エンティティ', 'entities'], kEnchants: ['エンチャント', 'enchantments'],
+  itemSearch: ['探す（ID・表示名）', 'Search (ID, display name)'], itemsKind: ['種類', 'Kind'], kItems: ['アイテム', 'items'], kBlocks: ['ブロック', 'blocks'], kFluids: ['液体', 'fluids'], kGases: ['ガス', 'gases'], kAspects: ['相（エッセンシア・ビス）', 'aspects (essentia, vis)'], kOres: ['鉱石辞書', 'ore dictionary'], kEntities: ['エンティティ', 'entities'], kEnchants: ['エンチャント', 'enchantments'], kAll: ['全部', 'everything'], kBiomes: ['バイオーム', 'biomes'], kDims: ['ディメンション', 'dimensions'], climateOf: ['気温 {0}・降水 {1}', 'temperature {0}, rainfall {1}'],
   enchMax: ['最大 {0}', 'max {0}'], dropsHead: ['倒したときのドロップ（{0}）', 'Drops when killed ({0})'], dropsRare: ['レア', 'rare'],
   itemsHint: ['ドラッグで欄・パレットへ．押すと最後に選んだ ID の欄へ入る', 'Drag into a field or the palette. Click to put it in the last ID field selected'],
   itemsMore: ['ほか {0} 件（もっと絞る）', '{0} more (narrow the search)'], itemsNoReg: ['登録表が無いので，よく使う ID だけ出す', 'No registry, so only common IDs are listed'],
@@ -2484,6 +2484,7 @@ function candidates(inp, kind) {
 }
 // Shows the kind of the field selected last in the item panel, so a block field lists blocks and a fluid field fluids.
 function followKind(kind) {
+  if (kind === 'items') kind = 'all'; // an item field takes a block's item form too
   if (S.itemKind === kind || !PANEL_KINDS.some(([k]) => k === kind)) return;
   S.itemKind = kind;
   if (S.tab === 'items') renderItems();
@@ -2661,11 +2662,19 @@ function panelEntries(kind) {
   const r = S.reg, out = new Map();
   // The built-in IDs stand in only before the game has written a dump; they are mostly items, so they stay out of a dumped block list.
   if (kind === 'blocks') { if (!(r && r.blocks.size)) for (const id of BUILTIN_ITEMS) out.set(id, ''); if (r) for (const [id, e] of r.blocks) { out.set(id, e.name); if (e.metas.length > 1) for (const m of e.metas) out.set(`${id}:${m}`, e.name); } }
-  else if (kind === 'items') { if (r) for (const [id, e] of r.items) for (const v of e.variants) out.set(v.meta ? `${id}:${v.meta}` : id, v.name); for (const id of S.items) if (!out.has(id)) out.set(id, ''); }
+  else if (kind === 'items' || kind === 'all') {
+    // A block's item form belongs to the block list, except under "all".
+    const isBlock = id => kind === 'items' && r && r.blocks.size && r.blocks.has(idBase(id));
+    if (r) for (const [id, e] of r.items) if (!isBlock(id)) for (const v of e.variants) out.set(v.meta ? `${id}:${v.meta}` : id, v.name);
+    for (const id of S.items) if (!out.has(id) && !isBlock(id)) out.set(id, '');
+    if (kind === 'all') for (const [id, nm] of panelEntries('blocks')) if (!out.has(id) && !out.has(id.replace(/:0$/, ''))) out.set(id, nm);
+  }
   else return (S.cands && S.cands[kind]) || [];
   return [...out];
 }
-const PANEL_KINDS = [['items', 'kItems'], ['blocks', 'kBlocks'], ['fluids', 'kFluids'], ['gases', 'kGases'], ['aspects', 'kAspects'], ['ores', 'kOres'], ['entities', 'kEntities'], ['enchants', 'kEnchants'], ['potions', 'kPotions']];
+const PANEL_KINDS = [['all', 'kAll'], ['items', 'kItems'], ['blocks', 'kBlocks'], ['fluids', 'kFluids'], ['gases', 'kGases'], ['aspects', 'kAspects'], ['ores', 'kOres'], ['entities', 'kEntities'], ['enchants', 'kEnchants'], ['potions', 'kPotions'], ['biomes', 'kBiomes'], ['dims', 'kDims']];
+// Biomes and dimensions go in condition fields, not ID fields, so a click copies them.
+const PANEL_COPY_ONLY = new Set(['biomes', 'dims']);
 function renderItems() {
   const box = $('#tab-items'), q = (S.itemQ || '').toLowerCase(), kind = S.itemKind || 'items';
   const search = h('input', { class: 'search', placeholder: t('itemSearch'), value: S.itemQ || '',
@@ -2678,7 +2687,7 @@ function renderItems() {
     h('div', { class: 'small mute' }, S.reg ? t('itemsHint') : t('itemsNoReg')),
     h('div', { class: 'ilist' }, hits.slice(0, LIMIT).map(([id, nm]) => h('div', { class: 'it', draggable: 'true', title: panelTip(kind, id, nm),
       ondragstart: e => { e.dataTransfer.setData('text/plain', id); if (NBT_KIND[kind]) e.dataTransfer.setData('application/x-dmb-nbt', JSON.stringify({ kind, id })); e.dataTransfer.effectAllowed = 'copy'; },
-      onclick: () => { const n = S.lastNbt; if (NBT_KIND[kind] && n && n.ta.isConnected) { addNbtOp(n.nl, kind, id); n.redraw(); } else putId(id); } }, iconEl(id) || h('span', { class: 'icon' }), h('code', null, id), h('span', null, nm)))),
+      onclick: () => { const n = S.lastNbt; if (NBT_KIND[kind] && n && n.ta.isConnected) { addNbtOp(n.nl, kind, id); n.redraw(); } else if (PANEL_COPY_ONLY.has(kind)) { navigator.clipboard.writeText(id); toast(t('copied')); } else putId(id); } }, iconEl(id) || h('span', { class: 'icon' }), h('code', null, id), h('span', null, nm)))),
     hits.length > LIMIT ? h('div', { class: 'small mute' }, t('itemsMore', hits.length - LIMIT)) : null);
 }
 // Puts an ID into the ID field selected last, or copies it.
@@ -3078,6 +3087,8 @@ function refreshLists() {
   S.cands.entities = r ? sorted([...r.entities].map(([k, v]) => [k, [v.name, v.mod].filter(Boolean).join(' · ')])) : [];
   S.cands.potions = POTIONS.map(([id, n]) => [String(id), tx(n)]);
   S.cands.enchants = r ? [...r.enchants].sort((a, b) => a[0] - b[0]).map(([id, v]) => [String(id), `${v.name || v.key} (${t('enchMax', v.maxLevel)})${v.mod ? ' · ' + v.mod : ''}`]) : [];
+  S.cands.biomes = r ? [...r.biomes].sort().map(b => { const k = r.climate.get(b); return [b, k ? t('climateOf', k.temp, k.rain) : '']; }) : [];
+  S.cands.dims = r ? [...r.dims].sort((a, b) => a[0] - b[0]).map(([id, nm]) => [String(id), nm]) : [];
   fill('dl-biomes', r ? [...r.biomes].map(b => [b]) : []); fill('dl-dims', r ? [...r.dims].map(([id, nm]) => [String(id), nm]) : []);
   fill('dl-patterns', [...S.patterns].sort().map(v => [v]));
   fill('dl-structs', allStructures().filter(st => st.name).map(st => [st.name, st.displayName]));

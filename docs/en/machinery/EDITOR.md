@@ -81,9 +81,9 @@ For an assignment, it shows the variable's value after the assignment.
 
 ## Item list and shape editing
 
-- The "Items" tab on the right searches the registry's items, blocks, fluids, gases, aspects, ore dictionary names, entities, enchantments and potion effects by ID and display name. Drag one into a field or the palette. Click one to put it in the last field you selected.
-- "blocks" lists only the registry's blocks. Blocks have an item form too, so "items" lists block items as well. Before there is a registry dump, both show the few IDs the editor carries.
-- The kind follows the last field you selected (blocks for a mapping, fluids for a fluid field). Hovering an ore dictionary name shows what it holds; hovering an entity shows its drops (`drops.json`).
+- The "Items" tab on the right searches the registry's items, blocks, fluids, gases, aspects, ore dictionary names, entities, enchantments and potion effects by ID and display name, along with biomes and dimensions. Drag one into a field or the palette. Click one to put it in the last field you selected. Biomes and dimensions go in condition fields, so a click copies them.
+- "blocks" lists only the registry's blocks and "items" only the items that are not blocks. "everything" lists both. Before there is a registry dump, the few IDs the editor carries are shown.
+- The kind follows the last field you selected (blocks for a mapping, everything for an item field, fluids for a fluid field). Hovering an ore dictionary name shows what it holds; hovering an entity shows its drops (`drops.json`).
 - Clicking a mapping symbol's box picks that symbol's colour. Colours are kept per structure in the browser, never in the JSON. Right click resets one.
 - Dragging a block onto the palette adds a symbol for it. The swatches show display names.
 - In the shape table, left click paints and right click picks a colour. Hold Shift and drag to fill a rectangle.
