@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<title>DIY Multiblock! 機械エディタ（試作）</title>
+<title>DIY Multiblock! 機械エディタ</title>
 <style>
 :root {
   --bg: #f6f3ec; --panel: #fffdf8; --field: #fff; --line: #d9d2c3; --ink: #2b2a27; --mute: #7a7466;
@@ -29,7 +29,6 @@ header h1 { font-size: 14px; margin: 0 12px 0 0; font-weight: 600; }
 header > * { flex: none; white-space: nowrap; }
 header .sp { flex: 1; }
 header #dir-note { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-header .note { color: var(--headmute); font-size: 12px; }
 #fx-note { color: #f0b35a; cursor: help; }
 button { font: inherit; padding: 3px 9px; border: 1px solid var(--line); border-radius: 4px; background: var(--field); color: var(--ink); cursor: pointer; }
 button:hover { border-color: var(--teal); }
@@ -221,7 +220,7 @@ canvas.iso { cursor: crosshair; }
 </head>
 <body>
 <header>
-  <h1><span data-t="appTitle"></span> <span class="note" data-t="prototype"></span></h1>
+  <h1><span data-t="appTitle"></span></h1>
   <button id="b-open" data-t="open" data-t-title="openTip"></button>
   <button id="b-reopen" hidden></button>
   <button id="b-reload" data-t="reload" data-t-title="reloadTip"></button>
@@ -572,7 +571,7 @@ const BUILTIN_ITEMS = ['minecraft:cobblestone', 'minecraft:stone', 'minecraft:gr
 
 // ---------------------------------------------------------------- screen texts [ja, en]
 const MSG = {
-  appTitle: ['DIY Multiblock! 機械エディタ', 'DIY Multiblock! Machine Editor'], prototype: ['試作', 'prototype'],
+  appTitle: ['DIY Multiblock! 機械エディタ', 'DIY Multiblock! Machine Editor'],
   open: ['フォルダを開く', 'Open folder'], openTip: ['config/diymultiblock を選ぶ（Chrome / Edge）', 'Pick config/diymultiblock (Chrome / Edge)'],
   openTipRO: ['config/diymultiblock を選ぶ（このブラウザでは読むだけ．保存は zip）', 'Pick config/diymultiblock (read only in this browser; saving makes a zip)'],
   reload: ['再読込', 'Reload'], reloadTip: ['開いたフォルダを読み直す（ゲームで capture → save した後に）', 'Read the folder again (after capture → save in game)'],
