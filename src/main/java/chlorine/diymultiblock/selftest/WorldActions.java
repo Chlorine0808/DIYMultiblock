@@ -115,6 +115,12 @@ final class WorldActions {
             case "recordNbt":
                 Observer.recordNbt(machine(rig, step), str(a, "label"), obs);
                 break;
+            case "putContainer":
+                PortProbe.putContainer(machine(rig, step), a);
+                break;
+            case "recordPort":
+                PortProbe.record(machine(rig, step), a, str(a, "label"), obs);
+                break;
             case "recordRedstone":
                 if (a.has("pos")) {
                     int[] p = triple(a, "pos");

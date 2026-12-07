@@ -32,7 +32,9 @@ public final class Step {
             "clearInputs",
             "redstoneMode",
             "command",
-            "paint"));
+            "paint",
+            "putContainer",
+            "recordPort"));
 
     public final int at;
     public final String action;
