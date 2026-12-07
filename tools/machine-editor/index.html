@@ -2481,10 +2481,15 @@ function acceptIdDrop(inp) {
 
 // ---------------------------------------------------------------- checks across all files
 const PORT_OF = { item: 'item', ore: 'item', fluid: 'fluid', gas: 'gas', energy: 'energy', mana: 'mana', essentia: 'essentia', vis: 'vis' };
+// Every block ID of a structure mapping, in the forms the game reads: a string, an array, { block } or { id },
+// { blocks: [...] } and { component, tiers }. Array entries are strings or { id }.
 function mappingIds(m) {
   if (typeof m === 'string') return [m];
+  const one = b => (typeof b === 'string' ? b : b && b.id);
+  if (Array.isArray(m)) return m.map(one).filter(Boolean);
   if (!m || typeof m !== 'object') return [];
-  return [...(m.blocks || []).map(b => (typeof b === 'string' ? b : b && b.id)), ...Object.keys(m.tiers || {})].filter(Boolean);
+  if (typeof (m.block ?? m.id) === 'string') return [m.block ?? m.id];
+  return [...(Array.isArray(m.blocks) ? m.blocks : []).map(one), ...Object.keys(m.tiers || {})].filter(Boolean);
 }
 function structureHasPort(st, kind, dir) {
   const ids = Object.values({ ...defaultMappings(), ...(st.mappings || {}) }).flatMap(mappingIds).map(idBase);
