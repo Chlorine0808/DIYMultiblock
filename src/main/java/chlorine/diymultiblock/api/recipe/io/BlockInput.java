@@ -60,7 +60,6 @@ public class BlockInput extends AbstractRecipeInput implements IModularRecipeInp
     private List<IExpression> nbtExpressions;
     private NBTListOperation nbtListOp;
     private NBTMatchMode nbtMatchMode = NBTMatchMode.IGNORE;
-    private int interval = 0;
 
     public BlockInput(char symbol, String block, String replace, int amount, boolean consume, boolean optional) {
         this.symbol = symbol;
@@ -532,14 +531,14 @@ public class BlockInput extends AbstractRecipeInput implements IModularRecipeInp
             .getAsString() : null;
         String replace = json.has("replace") ? json.get("replace")
             .getAsString() : null;
-        int amount = json.has("amount") ? json.get("amount")
-            .getAsInt() : 1;
         boolean consume = json.has("consume") && json.get("consume")
             .getAsBoolean();
         boolean optional = json.has("optional") && json.get("optional")
             .getAsBoolean();
 
-        BlockInput input = new BlockInput(symbol, block, replace, amount, consume, optional);
+        BlockInput input = new BlockInput(symbol, block, replace, 1, consume, optional);
+        // read() takes the amount (an expression too), index and nbtMatch, as the other kinds do.
+        input.read(json);
         input.readPerTick(json, 0);
 
         // Read NBT expressions

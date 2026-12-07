@@ -270,8 +270,8 @@
 | `block` | 結果 / 新ブロックの ID |
 | `consume` | true でブロックを消費（input のみ） |
 | `optional` | true なら対象が見つからなくてもレシピを開始・完了できる |
-| `amount` | 操作する最大個数 |
-| `nbt` | 設置するブロックの TileEntity に書き込む NBT（output のみ）。式が使える |
+| `amount` | 操作する最大個数。式が使える |
+| `nbt` | output では、設置するブロックの TileEntity に書き込む NBT。input では、対象のブロックの TileEntity が満たすべき条件。式が使える。`nbtList`・`nbtMatch` もアイテムと同じく使える |
 
 | # | ケース | 入出力 | 設定例 | 挙動 |
 | :--- | :--- | :--- | :--- | :--- |

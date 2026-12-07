@@ -51,7 +51,6 @@ public class BlockOutput extends AbstractRecipeOutput implements IModularRecipeO
     private List<IExpression> nbtExpressions; // New NBT system
     private NBTListOperation nbtListOp; // New NBT list system
     private NBTMatchMode nbtMatchMode = NBTMatchMode.IGNORE;
-    private int interval = 0;
     private int index = -1;
 
     @Override
@@ -417,8 +416,6 @@ public class BlockOutput extends AbstractRecipeOutput implements IModularRecipeO
             .getAsString() : null;
         String replace = json.has("replace") ? json.get("replace")
             .getAsString() : null;
-        int amount = json.has("amount") ? json.get("amount")
-            .getAsInt() : 1;
         boolean optional = json.has("optional") && json.get("optional")
             .getAsBoolean();
 
@@ -475,7 +472,9 @@ public class BlockOutput extends AbstractRecipeOutput implements IModularRecipeO
             }
         }
 
-        BlockOutput output = new BlockOutput(symbol, block, replace, amount, optional, dynamicNbt);
+        BlockOutput output = new BlockOutput(symbol, block, replace, 1, optional, dynamicNbt);
+        // read() takes the amount (an expression too), index, perTick and nbtMatch, as the other kinds do.
+        output.read(json);
         output.nbtExpressions = nbtExpressions;
         output.nbtListOp = nbtListOp;
         return output;

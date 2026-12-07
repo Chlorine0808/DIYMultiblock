@@ -271,8 +271,8 @@ consistent: `replace` (before) and `block` (after).
 | `block` | The ID of the result / new block |
 | `consume` | true consumes the block (input only) |
 | `optional` | true lets the recipe start and finish even when the target is missing |
-| `amount` | Maximum number of blocks acted on |
-| `nbt` | NBT written to the placed block's TileEntity (output only). Expressions allowed |
+| `amount` | Maximum number of blocks acted on. Expressions allowed |
+| `nbt` | Output: NBT written to the placed block's TileEntity. Input: conditions the target block's TileEntity must meet. Expressions allowed; `nbtList` and `nbtMatch` work as for items |
 
 | # | Case | I/O | Example | Behaviour |
 | :--- | :--- | :--- | :--- | :--- |
