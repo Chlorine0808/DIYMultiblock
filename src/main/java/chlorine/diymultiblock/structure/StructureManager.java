@@ -253,6 +253,11 @@ public class StructureManager {
                 if (fileData.dirty) {
                     saveMigratedFile(jsonFile, fileData);
                 }
+                for (RuntimeException failure : fileData.failures) {
+                    errorCollector.collect(
+                        StructureException.loadFailed("custom:" + jsonFile.getName(), failure)
+                            .at(STRUCTURES_DIR_NAME + "/" + jsonFile.getName(), null, null));
+                }
                 read.put(jsonFile, fileData);
             } catch (Exception e) {
                 errorCollector.collect(

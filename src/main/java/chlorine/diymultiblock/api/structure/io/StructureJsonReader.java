@@ -53,6 +53,8 @@ public class StructureJsonReader extends AbstractJsonReader<StructureJsonReader.
         public final Map<Character, ISymbolMapping> defaultMappings = new LinkedHashMap<>();
         /** How many entries of this file carry each name; more than 1 means one was overwritten. */
         public final Map<String, Integer> nameCounts = new LinkedHashMap<>();
+        /** Entries of the file that could not be read, each left out on its own. */
+        public final List<RuntimeException> failures = new ArrayList<>();
         public boolean dirty = false; // Set to true if migration was applied
 
         void add(IStructureEntry entry) {
@@ -65,6 +67,7 @@ public class StructureJsonReader extends AbstractJsonReader<StructureJsonReader.
             this.structures.putAll(other.structures);
             this.defaultMappings.putAll(other.defaultMappings);
             other.nameCounts.forEach((name, count) -> this.nameCounts.merge(name, count, Integer::sum));
+            this.failures.addAll(other.failures);
             this.dirty |= other.dirty; // Merge dirty flag
         }
     }
@@ -104,6 +107,7 @@ public class StructureJsonReader extends AbstractJsonReader<StructureJsonReader.
             fileData.structures.putAll(parsedData.structures);
             fileData.defaultMappings.putAll(parsedData.defaultMappings);
             fileData.nameCounts.putAll(parsedData.nameCounts);
+            fileData.failures.addAll(parsedData.failures);
             // dirty flag is handled by the migrate call above
         } catch (Exception e) {
             throw new IOException("Failed to parse structure JSON", e);
@@ -170,7 +174,11 @@ public class StructureJsonReader extends AbstractJsonReader<StructureJsonReader.
                     if ("default".equals(name) || "defaults".equals(name)) {
                         parseDefaultMappings(obj, data.defaultMappings);
                     } else if (obj.has("layers")) {
-                        data.add(readEntry(obj));
+                        try {
+                            data.add(readEntry(obj));
+                        } catch (RuntimeException e) {
+                            data.failures.add(e);
+                        }
                     }
                 }
             }
