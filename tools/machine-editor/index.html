@@ -2416,10 +2416,10 @@ function renderProblems() {
   renderGlobal(); markLoadErrors();
   const ul = $('#probs'); if (!ul) return;
   const f = curFile(), o = curObj(); const out = [];
-  // The game rejects an object at its first error and says why; the editor's own errors would repeat it.
+  // The game rejects an object at its first error, in English. The editor's own errors say the same in the
+  // chosen language, so the game's are shown only when the editor finds none.
   const loadErrs = loadErrorsHere();
-  const add = (lv, m, node) => { if (!(lv === 'err' && !node && loadErrs.length)) out.push([lv, m, node]); };
-  for (const e of loadErrs) add('err', (e.key ? e.key + ': ' : '') + e.message, loadErrNode(e.key ? e.key + ':' : '', e.message));
+  const add = (lv, m, node) => out.push([lv, m, node]);
   if (f.kind === 'pattern') {
     if (!o.name) add('err', t('pPatNoName'));
     else if (S.files.filter(x => x.kind === 'pattern').flatMap(x => x.data).filter(x => x.name === o.name).length > 1) add('err', t('pPatDup', o.name));
@@ -2491,6 +2491,9 @@ function renderProblems() {
   }
   const errs = document.querySelectorAll('#editor .st.err').length;
   if (errs) add('err', t('pFieldErrors', errs));
+  if (!out.some(([lv]) => lv === 'err')) {
+    out.unshift(...loadErrs.map(e => ['err', (e.key ? e.key + ': ' : '') + e.message, loadErrNode(e.key ? e.key + ':' : '', e.message)]));
+  }
   const seen = new Set();
   ul.replaceChildren(...(out.length ? out.filter(([, m]) => !seen.has(m) && seen.add(m)).map(([lv, m, node]) => h('li', { class: lv }, node || m)) : [h('li', { class: 'info' }, t('pNone'))]));
 }

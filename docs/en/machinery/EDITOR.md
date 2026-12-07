@@ -58,7 +58,7 @@ Checks for the selected structure or recipe alone are listed below it under "Che
 For 15 seconds after a save, the editor rereads `dump/load_errors.json`. Errors written by the game's auto-reload appear in the overall check list as "Load error".
 If the structure or recipe you have open has an error, its card gets a red outline. When the error names a row, as in `inputs[2]`, the outline goes on that row.
 The list on the left puts a red ! before each item with an error and on the tab of its kind. Messages use a monospace font, so the `^` under a bad expression lines up.
-The game reports only the first error of an object and skips the whole object. So for an object with a load error, the editor hides its own red checks (warnings and notes still show).
+The game reports only the first error of an object, in English, and skips the whole object. When the editor finds its own red checks for that object, it shows them in the chosen language instead of the game's message. The game's message appears only when the editor finds no error of its own.
 
 ## Fields the form can write
 
