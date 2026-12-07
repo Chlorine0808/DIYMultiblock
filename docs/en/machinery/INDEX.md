@@ -80,6 +80,11 @@ ticks, and a port that gives out a redstone signal decided by an expression.
 
 **Audience**: anyone building their own machine
 
+#### [Fluid and Gas Ports](./FLUID_GAS_PORTS.md)
+The container slots of the fluid and gas ports.
+
+**Audience**: Players, Modpackers
+
 #### [Port Colours](./PORT_COLORS.md)
 Painting a machine's ports so that only ports of the same colour are treated as one group.
 
