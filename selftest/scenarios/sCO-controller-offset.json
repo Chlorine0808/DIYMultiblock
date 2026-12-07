@@ -1,0 +1,13 @@
+[
+  {
+    "id": "sCO-q-corner",
+    "section": "CO",
+    "title": "The blueprint builds a structure whose Q sits at the shape's corner where it forms",
+    "source": "docs/jp/structures/JSON_FORMAT.md controllerOffset (使われない，Q の位置に立つ); run/docs_audit_2026-12-07.md DC9; selftest/config/diymultiblock/structures/selftest_q_corner.json",
+    "machine": { "structure": "selftest_q_corner" },
+    "ticks": 20,
+    "expect": [
+      { "kind": "formed", "value": true }
+    ]
+  }
+]
