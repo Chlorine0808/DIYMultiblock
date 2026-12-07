@@ -18,6 +18,7 @@ import com.google.gson.JsonObject;
 import chlorine.diymultiblock.api.modular.IPortType;
 import chlorine.diymultiblock.common.tile.container.ContainerSlots;
 import chlorine.diymultiblock.common.tile.fluid.AbstractMultiFluidPortTE;
+import chlorine.diymultiblock.common.tile.gas.AbstractMultiGasPortTE;
 import chlorine.diymultiblock.core.gas.GasTankInfo;
 import chlorine.diymultiblock.core.gas.IGasHandler;
 import chlorine.diymultiblock.selftest.judge.Observation;
@@ -80,6 +81,8 @@ final class PortProbe {
             .getAsInt();
         if (port instanceof AbstractMultiFluidPortTE fluids) {
             fluids.setSelectedTank(tank);
+        } else if (port instanceof AbstractMultiGasPortTE gases) {
+            gases.setSelectedTank(tank);
         } else {
             throw new IllegalStateException(port + " has no tanks to pick from");
         }
