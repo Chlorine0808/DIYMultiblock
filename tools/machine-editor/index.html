@@ -672,6 +672,7 @@ const MSG = {
   regLoaded: ['登録表 {0}', 'registry {0}'], regOld: ['登録表が古い（{0}）．ゲームで /dmb dump', 'The registry is old ({0}). Run /dmb dump in game'],
   regNone: ['登録表なし（ゲームを 1 度起動すると dump/ ができる）', 'No registry (start the game once to write dump/)'],
   unknownId: ['⚠ 登録表に無い', '⚠ not in the registry'], oreEntries: ['{0} 件: {1}', '{0} entries: {1}'], oreEmpty: ['⚠ 鉱石辞書に無い', '⚠ not in the ore dictionary'], oreCount: ['{0} 件', '{0} entries'],
+  nbtClear: ['NBT の指定を全部消す（行は残る）', 'Clear every NBT setting (the row stays)'], delIo: ['この入出力の行を消す', 'Delete this input or output'],
   global: ['全体の確認（{0} 件）', 'Checks across all files ({0})'], globalNone: ['全体の確認：問題なし', 'Checks across all files: no problems'],
   gUnknownItem: ['{0}: ID {1} は登録表に無い', '{0}: ID {1} is not in the registry'], gUnknownFluid: ['{0}: 液体 {1} は登録表に無い', '{0}: fluid {1} is not in the registry'],
   gUnknownGas: ['{0}: ガス {1} は登録表に無い', '{0}: gas {1} is not in the registry'], gUnknownAspect: ['{0}: アスペクト {1} は登録表に無い', '{0}: aspect {1} is not in the registry'],
@@ -1782,11 +1783,12 @@ function ioCard(o, list, j, dir, group, onStructural) {
   if (dir === 'in' && (ty === 'symbol' || ty === 'structure')) card.append(boolField(o, 'consume', t('consume'), true));
   if (ty === 'symbol' || ty === 'structure') card.append(boolField(o, 'optional', t('optional'), true));
   if (ty === 'item') card.append(h('span', { class: 'f' }, h('span', null, 'NBT'), selectField(o, 'nbtMatch',
-    [['', t('nbtIgnore')], ['exact', t('nbtExact')], ...(dir === 'in' ? [['none', t('nbtNone')]] : [])], { editor: true })));
+    [['', t('nbtIgnore')], ['exact', t('nbtExact')], ...(dir === 'in' ? [['none', t('nbtNone')]] : [])], { editor: true }),
+    o.nbtMatch || o.nbt || o.nbtList ? h('button', { class: 'mini del', title: t('nbtClear'), onclick: () => { delete o.nbtMatch; delete o.nbt; delete o.nbtList; onStructural(); } }, '×') : null));
   if (o.weight !== undefined) card.append(h('span', { class: 'f' }, h('span', null, t('weight')), textField(o, 'weight', { num: true, w: 50 })));
   card.append(h('div', { class: 'tail' },
     h('button', { class: 'mini', title: t('dup'), onclick: () => { list.splice(j + 1, 0, JSON.parse(JSON.stringify(o))); onStructural(); } }, '⧉'),
-    h('button', { class: 'mini del', onclick: () => { list.splice(j, 1); onStructural(); } }, '×')));
+    h('button', { class: 'mini del', title: t('delIo'), onclick: () => { list.splice(j, 1); onStructural(); } }, '×')));
   if (ty === 'item' && o.nbtList) card.append(nbtListField(o, onStructural));
   else if (ty === 'item' && o.nbtMatch) card.append(h('button', { class: 'mini', onclick: () => { o.nbtList = { path: 'ench', ops: [] }; onStructural(); } }, t('addNbtList')));
   if ((ty === 'item' && (o.nbtMatch || o.nbt)) || (ty === 'symbol' && dir === 'out' && o.nbt)) {
