@@ -295,9 +295,9 @@ function t(key, ...args) {
 const RESERVED = { Q: ['コントローラ', 'controller'], _: ['空気（必須）', 'air (required)'], ' ': ['任意（判定しない）', 'any (not checked)'] };
 const PORT_TYPES = ['itemInput', 'itemOutput', 'fluidInput', 'fluidOutput', 'energyInput', 'energyOutput',
   'manaInput', 'manaOutput', 'gasInput', 'gasOutput', 'essentiaInput', 'essentiaOutput', 'visInput', 'visOutput', 'redstoneInput', 'redstoneOutput'];
-const IO_TYPES = ['item', 'ore', 'fluid', 'gas', 'energy', 'mana', 'essentia', 'vis', 'symbol', 'structure'];
+const IO_TYPES = ['item', 'ore', 'fluid', 'gas', 'energy', 'mana', 'essentia', 'vis', 'redstone', 'symbol', 'structure'];
 const IO_LABEL = { item: ['アイテム', 'Item'], ore: ['鉱石辞書', 'Ore dict'], fluid: ['液体', 'Fluid'], gas: ['ガス', 'Gas'], energy: ['エネルギー（RF）', 'Energy (RF)'],
-  mana: ['マナ', 'Mana'], essentia: ['エッセンシア', 'Essentia'], vis: ['ビス', 'Vis'], symbol: ['ブロック（構造の中）', 'Block (in the structure)'], structure: ['構造 IO', 'Structure IO'] };
+  mana: ['マナ', 'Mana'], essentia: ['エッセンシア', 'Essentia'], vis: ['ビス', 'Vis'], redstone: ['赤石', 'Redstone'], symbol: ['ブロック（構造の中）', 'Block (in the structure)'], structure: ['構造 IO', 'Structure IO'] };
 const DYE = ['white', 'orange', 'magenta', 'light_blue', 'yellow', 'lime', 'pink', 'gray', 'silver', 'cyan', 'purple', 'blue', 'brown', 'green', 'red', 'black'];
 
 const VAR_DESC = {
@@ -456,6 +456,12 @@ const FIELD_INFO = {
   structOut: { t: ['構造 IO 出力の置く箇所の数', 'Structure IO places written'], when: ['レシピ開始時に決め，完了時に書き込む（perTick なら毎 tick）', 'Settled when the recipe starts, written on completion (every tick for perTick)'],
     tips: [['機械を壊す箇所は選ばない．足りなければ始まらない', 'Places that would break the machine are skipped; with too few the recipe does not start'], ['バッチは自動で掛かる', 'The batch is applied already']],
     ex: ['1', 'tier'] },
+  redstoneIn: { t: ['赤石入力の強度', 'Redstone input strength'], when: ['レシピ開始時（稼働中ずっとなら毎 tick）', 'When the recipe starts (every tick for all through the run)'],
+    tips: [['赤石入力ポートのいちばん強い信号と比べる．0〜15 に収める', 'Compared with the strongest signal on the redstone input ports; kept within 0 - 15'], ['バッチは掛からない', 'The batch does not apply'], ['ポート番号を書くと，その番号のポートだけを見る', 'A port index limits it to those ports']],
+    ex: ['8', 'tier * 3'] },
+  redstoneOut: { t: ['赤石出力の強度', 'Redstone output strength'], when: ['レシピ開始時に決める', 'Settled when the recipe starts'],
+    tips: [['0〜15 に収める', 'Kept within 0 - 15'], ['バッチは掛からない', 'The batch does not apply'], ['構造体の赤石出力と重なれば，強いほうが出る', 'Where the structure\'s redstone outputs also feed the port, the stronger wins']],
+    ex: ['15', 'tier * 4'] },
   energy: { t: ['エネルギー・マナの量', 'Energy or mana amount'], when: ['入力か出力か，perTick かで決まる', 'Depends on input or output and on perTick'],
     tips: [['単位は実 tick でなく作業量．速い機械ほど 1 tick に多く引く', 'Counted in work, not real ticks. Faster machines draw more per tick'], ['構造体の energyMultiplier は，ここに energy_multi を書いたときだけ効く', 'The structure\'s energyMultiplier only works if energy_multi is written here']],
     ex: ['100 * energy_multi', '100 * speed_multi', '100 / speed_multi', '100 * tier ^ 2'] },
@@ -645,11 +651,16 @@ const MSG = {
   fAnchorsIn: ['揃う箇所の数', 'Matches needed'], fAnchorsInTip: ['構造 IO がそっくり揃っている箇所が，この数だけ要る', 'This many places must hold the whole structure IO'],
   fAnchorsOut: ['置く箇所の数', 'Places'], fAnchorsOutTip: ['構造 IO をこの数の箇所に書き込む．機械を壊す箇所は選ばない', 'The structure IO is written at this many places; none that would break the machine'],
   notInStructure: ['（構造に無い）', '(not in the structure)'], ptOnce: ['開始時に 1 回', 'once at the start'],
+  fStrengthIn: ['強度（以上）', 'At least'], fStrengthInTip: ['赤石入力ポートのうち，いちばん強い信号がこの強度以上なら満たす（0〜15）', 'Met when the strongest signal on the redstone input ports reaches this (0 - 15)'],
+  fStrengthOut: ['強度', 'Strength'], fStrengthOutTip: ['赤石出力ポートから出す強度（0〜15）．構造体の赤石出力と重なれば強いほうが出る', 'The strength the redstone output ports give (0 - 15); with the structure\'s redstone outputs, the stronger wins'],
+  rsOnceIn: ['開始時だけ', 'at the start only'], rsTickIn: ['稼働中ずっと', 'all through the run'], rsOnceOut: ['完了時にパルス', 'pulse on completion'], rsTickOut: ['稼働中ずっと', 'all through the run'],
+  rsTickInTip: ['開始時だけなら，始まった後に信号が切れても止まらない．稼働中ずっとなら，切れている間は待つ', 'At the start only: losing the signal later does not stop it. All through the run: it waits while the signal is too weak'],
+  rsOnceOutTip: ['パルスは完了したときに出て，0.5 秒ほどで消える．稼働中ずっとなら，止まって 0.5 秒ほどで消える', 'A pulse comes on completion and fades after about half a second; all through the run fades about half a second after the run stops'],
   ptOnceOut: ['完了時に 1 回', 'once at completion'], ptOnceOutTip: ['量はレシピの開始時に決め，完了したときに出す', 'The amount is settled when the recipe starts and handed over when it completes'], ptTick: ['毎 tick', 'every tick'], ptN: ['n tick ごと', 'every n ticks'],
   catalyst: ['触媒（消費しない）', 'Catalyst (not used up)'], consume: ['消費', 'Consume'], optional: ['無くても可', 'Optional'],
   nbtIgnore: ['見ない', 'ignore'], nbtExact: ['完全一致', 'exact'], nbtNone: ['NBT 無しだけ', 'no NBT only'], weight: ['重み', 'Weight'],
   nbtAssign: ['NBT の代入', 'NBT assignments'], extraKeys: ['フォームに無いキー（そのまま保存）: {0}', 'Keys the form does not show (saved as is): {0}'],
-  addOther: ['+ 他の種類…', '+ Other type…'], addOtherTip: ['鉱石辞書・ガス・マナ・エッセンシア・ビス・構造の中のブロック・構造 IO などを足す', 'Add an ore dictionary entry, gas, mana, essentia, vis, block, structure and so on'],
+  addOther: ['+ 他の種類…', '+ Other type…'], addOtherTip: ['鉱石辞書・ガス・マナ・エッセンシア・ビス・赤石・構造の中のブロック・構造 IO などを足す', 'Add an ore dictionary entry, gas, mana, essentia, vis, redstone, block, structure and so on'],
   addItem: ['+ アイテム', '+ Item'], addFluid: ['+ 液体', '+ Fluid'], addEnergy: ['+ エネルギー（RF）', '+ Energy (RF)'],
   // conditions and decorators
   conds: ['条件', 'Conditions'], condsHint: ['すべて満たすと動く．「どれか」「でない」は入れ子にする', 'Runs when all pass. Nest "any" and "not" for other logic'],
@@ -1914,12 +1925,13 @@ const IO_FIELDS = {
   mana: [['mana', 'fAmount', 'expr'], ['perTick', '', 'pertick']],
   essentia: [['essentia', 'fAspect', 'aspect'], ['amount', 'fAmount', 'expr'], ['perTick', '', 'pertick']],
   vis: [['vis', 'fAspect', 'aspect'], ['amount', 'fAmount', 'expr'], ['perTick', '', 'pertick']],
+  redstone: [['redstone', 'fStrength', 'expr'], ['perTick', '', 'pertick']],
   symbol: [['symbol', 'fSymbol', 'symbol'], ['replace', 'fReplace', 'block'], ['block', 'fBlock', 'block'], ['amount', 'fMaxCount', 'expr'], ['perTick', '', 'pertick']],
   structure: [['pattern', 'fPattern', 'pattern'], ['symbol', 'fAnchor', 'symbol'], ['amount', 'fAnchors', 'expr'], ['perTick', '', 'pertick']],
 };
 // Every input and output the game reads takes a port index, except vis input.
 const IO_INDEXED = (ty, dir) => !(ty === 'vis' && dir === 'in');
-const KNOWN_IO_KEYS = new Set(['index', 'type', 'item', 'ore', 'fluid', 'gas', 'energy', 'mana', 'essentia', 'vis', 'symbol', 'pattern', 'replace', 'block',
+const KNOWN_IO_KEYS = new Set(['index', 'type', 'item', 'ore', 'fluid', 'gas', 'energy', 'mana', 'essentia', 'vis', 'redstone', 'strong', 'symbol', 'pattern', 'replace', 'block',
   'amount', 'perTick', 'consume', 'optional', 'nbtMatch', 'nbt', 'nbtList', 'weight', 'chance']);
 // nbtList ops as lines of key=value; numbers stay numbers so 0 still means delete.
 function opsToText(ops) { return (ops || []).map(op => Object.entries(op).map(([k, v]) => `${k}=${typeof v === 'string' ? v : JSON.stringify(v)}`).join(', ')).join('\n'); }
@@ -2001,7 +2013,7 @@ function ioCard(o, list, j, dir, group, onStructural) {
     onStructural();
   } }, IO_TYPES.map(k => h('option', { value: k, selected: k === ty }, tx(IO_LABEL[k])))));
   const D = dir === 'in' ? 'In' : 'Out';
-  const amountCtx = ty === 'energy' || ty === 'mana' ? 'energy' : ty === 'symbol' ? 'block' + D : ty === 'structure' ? 'struct' + D : 'amount' + D;
+  const amountCtx = ty === 'energy' || ty === 'mana' ? 'energy' : ty === 'redstone' ? 'redstone' + D : ty === 'symbol' ? 'block' + D : ty === 'structure' ? 'struct' + D : 'amount' + D;
   for (const [k, label0, kind] of IO_FIELDS[ty]) {
     const label = label0 && MSG[label0 + D] ? label0 + D : label0;
     let f;
@@ -2013,13 +2025,17 @@ function ioCard(o, list, j, dir, group, onStructural) {
     else if (kind === 'symbol') f = selectField(o, k, symbolsForGroup(group).map(c => [c, c + (RESERVED[c] ? ' ' + tx(RESERVED[c]) : '')]).concat(o[k] && !symbolsForGroup(group).includes(o[k]) ? [[o[k], o[k] + t('notInStructure')]] : []));
     else if (kind === 'pertick') {
       const mode = o.perTick === true ? 'tick' : typeof o.perTick === 'number' ? 'n' : '';
-      f = h('span', { class: 'row' }, h('select', { title: dir === 'out' ? t('ptOnceOutTip') : null, onchange: e => { const v = e.target.value; setKey(o, 'perTick', v === 'tick' ? true : v === 'n' ? 5 : undefined); onStructural(); } },
-        [['', t(dir === 'out' ? 'ptOnceOut' : 'ptOnce')], ['tick', t('ptTick')], ['n', t('ptN')]].map(([v, l]) => h('option', { value: v, selected: v === mode }, l))),
+      // A redstone strength is on or off for the run, so it offers no "every n ticks".
+      const choices = ty === 'redstone' ? [['', t('rsOnce' + D)], ['tick', t('rsTick' + D)]] : [['', t(dir === 'out' ? 'ptOnceOut' : 'ptOnce')], ['tick', t('ptTick')], ['n', t('ptN')]];
+      const tip = ty === 'redstone' ? t(dir === 'out' ? 'rsOnceOutTip' : 'rsTickInTip') : dir === 'out' ? t('ptOnceOutTip') : null;
+      f = h('span', { class: 'row' }, h('select', { title: tip, onchange: e => { const v = e.target.value; setKey(o, 'perTick', v === 'tick' ? true : v === 'n' ? 5 : undefined); onStructural(); } },
+        choices.map(([v, l]) => h('option', { value: v, selected: v === mode }, l))),
         mode === 'n' ? textField(o, 'perTick', { num: true, w: 50 }) : null);
     } else f = textField(o, k, { w: 140 });
     card.append(h('span', { class: 'f', title: label && MSG[label + 'Tip'] ? t(label + 'Tip') : null }, label ? h('span', null, t(label)) : '', f));
   }
-  if (dir === 'in' && !['symbol', 'structure', 'energy', 'mana'].includes(ty)) card.append(boolField(o, 'consume', t('catalyst'), false));
+  if (dir === 'in' && !['symbol', 'structure', 'energy', 'mana', 'redstone'].includes(ty)) card.append(boolField(o, 'consume', t('catalyst'), false));
+  if (dir === 'out' && ty === 'redstone') card.append(boolField(o, 'strong', t('strong')));
   if (dir === 'in' && (ty === 'symbol' || ty === 'structure')) card.append(boolField(o, 'consume', t('consume'), true));
   if (ty === 'symbol' || ty === 'structure') card.append(boolField(o, 'optional', t('optional'), true));
   if (ty === 'item') card.append(h('span', { class: 'f' }, h('span', null, 'NBT'), selectField(o, 'nbtMatch',
@@ -2045,6 +2061,7 @@ function ioCard(o, list, j, dir, group, onStructural) {
 // A new input or output of a type, keeping an amount carried over from the row it replaces.
 function ioDefault(nt, group, amount) {
   if (nt === 'energy' || nt === 'mana') return { [nt]: 100, perTick: true };
+  if (nt === 'redstone') return { redstone: 15 };
   if (nt === 'symbol') return { symbol: symbolsForGroup(group).find(c => c !== 'Q' && c !== '_') || 'A' };
   if (nt === 'structure') return { type: 'structure', pattern: '', symbol: 'Q' };
   return { [nt]: '', amount: amount ?? (nt === 'fluid' || nt === 'gas' ? 1000 : 1) };
@@ -2834,7 +2851,7 @@ function addIdLine(ta, id) {
 function nextTierLine(id, text) { return `${id} = ${Math.max(0, ...[...text.matchAll(/=\s*(\d+)/g)].map(m => +m[1])) + 1}`; }
 
 // ---------------------------------------------------------------- checks across all files
-const PORT_OF = { item: 'item', ore: 'item', fluid: 'fluid', gas: 'gas', energy: 'energy', mana: 'mana', essentia: 'essentia', vis: 'vis' };
+const PORT_OF = { item: 'item', ore: 'item', fluid: 'fluid', gas: 'gas', energy: 'energy', mana: 'mana', essentia: 'essentia', vis: 'vis', redstone: 'redstone' };
 // Every block ID of a structure mapping, in the forms the game reads: a string, an array, { block } or { id },
 // { blocks: [...] } and { component, tiers }. Array entries are strings or { id }.
 function mappingIds(m) {
