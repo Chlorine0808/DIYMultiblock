@@ -405,10 +405,7 @@ public class StructureJsonReader extends AbstractJsonReader<StructureJsonReader.
                         .getAsJsonObject();
                     String type = reqObj.has("type") ? reqObj.get("type")
                         .getAsString() : null;
-                    if (type != null) {
-                        IStructureRequirement req = RequirementRegistry.parse(type, reqObj);
-                        if (req != null) builder.addRequirement(req);
-                    }
+                    if (type != null) addRequirement(builder, type, reqObj);
                 }
             } else if (reqsElement.isJsonObject()) {
                 JsonObject reqsObj = reqsElement.getAsJsonObject();
@@ -424,10 +421,7 @@ public class StructureJsonReader extends AbstractJsonReader<StructureJsonReader.
                             data = new JsonObject();
                             data.add("min", value);
                         }
-                    if (data != null) {
-                        IStructureRequirement req = RequirementRegistry.parse(type, data);
-                        if (req != null) builder.addRequirement(req);
-                    }
+                    if (data != null) addRequirement(builder, type, data);
                 }
             }
         }
@@ -506,6 +500,18 @@ public class StructureJsonReader extends AbstractJsonReader<StructureJsonReader.
         }
 
         return builder.build();
+    }
+
+    private static void addRequirement(StructureEntryBuilder builder, String type, JsonObject data) {
+        IStructureRequirement req = RequirementRegistry.parse(type, data);
+        if (req != null) {
+            builder.addRequirement(req);
+        } else {
+            Logger.warn(
+                "Unknown requirement type '{}' in {} is ignored",
+                type,
+                ParsingContext.getCurrentFileName());
+        }
     }
 
     private static ISymbolMapping parseMapping(char symbol, JsonElement element) {
