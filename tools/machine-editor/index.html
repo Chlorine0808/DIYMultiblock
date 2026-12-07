@@ -93,6 +93,10 @@ canvas.iso { background: var(--canvas); border-radius: 6px; border: 1px solid va
 .probs li.err { color: var(--err); } .probs li.warn { color: var(--warn); } .probs li.info { color: var(--mute); }
 #preview .bar { display: flex; gap: 6px; padding: 8px; border-bottom: 1px solid var(--line); align-items: center; flex-wrap: wrap; }
 #preview pre { margin: 0; padding: 8px 10px; font: 12px/1.45 Consolas, monospace; white-space: pre; flex: 1; overflow: auto; }
+#pv .ind { box-shadow: inset 1px 0 0 var(--line); }
+#pv .br { font-weight: 700; } #pv .b0 { color: #b7791f; } #pv .b1 { color: #8e44ad; } #pv .b2 { color: #1f7a74; }
+:root[data-theme=dark] #pv .b0 { color: #f0c14b; } :root[data-theme=dark] #pv .b1 { color: #d291ff; } :root[data-theme=dark] #pv .b2 { color: #4fb3aa; }
+#pv .jk { color: var(--teal); } #pv .js { color: var(--ink); } #pv .jl { color: var(--ochre); }
 .nei { background: #c6c6c6; border: 2px solid #555; border-radius: 3px; padding: 8px; font: 12px Consolas, monospace; color: #222; }
 .nei .slot { display: inline-block; background: #8b8b8b; color: #fff; padding: 1px 5px; margin: 2px; border-radius: 2px; }
 .nei .arrow { font-size: 18px; margin: 0 8px; }
@@ -2941,11 +2945,28 @@ function fileText(f) {
     : f.kind === 'structure' && f.single && f.data.length === 1 ? f.data[0] : f.data;
   return JSON.stringify(data, null, 2) + '\n';
 }
+// JSON from JSON.stringify(x, null, 2) as HTML: brackets coloured by depth, keys and values by kind, a guide per indent step.
+// The text stays the same, so copying the preview gives the JSON.
+function jsonHtml(text) {
+  const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  let depth = 0;
+  return text.split('\n').map(line => {
+    const m = /^( *)(.*)$/.exec(line), ind = m[1].length >> 1;
+    let out = '<span class="ind">  </span>'.repeat(ind) + (m[1].length & 1 ? ' ' : '');
+    out += m[2].replace(/("(?:[^"\\]|\\.)*")(\s*:)?|([[\]{}])|(-?\d[\d.eE+-]*|true|false|null)|([^"[\]{}\d\-tfn]+|.)/g, (all, str, colon, br, lit, other) => {
+      if (str) return `<span class="${colon ? 'jk' : 'js'}">${esc(str)}</span>${colon || ''}`;
+      if (br) { const open = br === '[' || br === '{'; const k = (open ? depth++ : --depth) % 3; return `<span class="br b${k}">${br}</span>`; }
+      if (lit) return `<span class="jl">${lit}</span>`;
+      return esc(other);
+    });
+    return out;
+  }).join('\n');
+}
 function renderPreview() {
   const f = curFile();
   const mode = document.querySelector('input[name=pvmode]:checked').value;
   $('#pv-title').textContent = f ? f.path : 'JSON';
-  $('#pv').textContent = !f ? '' : mode === 'file' ? fileText(f) : JSON.stringify(curObj(), null, 2);
+  $('#pv').innerHTML = !f ? '' : jsonHtml(mode === 'file' ? fileText(f) : JSON.stringify(curObj(), null, 2));
   $('#b-save').disabled = !f || !S.root;
 }
 function renderAll() { scheduleStep(); renderTree(); renderEditor(); renderPreview(); renderProblems(); if (S.tab === 'cook') renderCook(); if (S.tab === 'dict') renderDict(); }

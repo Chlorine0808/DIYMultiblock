@@ -15,6 +15,7 @@ It needs no server; open it in a browser. It is still a prototype.
 
 - The language menu at the top right switches between Japanese and English, including the dictionary and the "How do I" tab.
 - ◐ switches between the light and dark themes.
+- The JSON tab on the right colours brackets in three colours by depth and draws a vertical line for each indent step. Keys, strings, and numbers and booleans have their own colours too. What gets copied stays the same.
 - Both choices are remembered by the browser. The first time, the editor follows the browser language and the system colour scheme.
 
 ## Completion and checks from the registry
