@@ -74,7 +74,7 @@ output runs.
 > A group whose output is blocked is skipped.
 > A full red output tank does not hold blue back.
 
-When no group can run, the GUI shows the error from the highest-priority colour.
+When no group can run, the GUI shows the error from the first group, in the order above, that had a recipe it could not run (for example because its output is full).
 
 ## 5. Tips
 
