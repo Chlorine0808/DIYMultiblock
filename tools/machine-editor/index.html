@@ -734,6 +734,7 @@ const MSG = {
   fileKind: ['{0} の種類: s = 構造体，r = レシピ，c = キャプチャのレシピ，p = 構造 IO', 'Kind of {0}: s = structure, r = recipe, c = captured recipe, p = structure IO'],
   idsAdded: ['{0} 個の ID を補完に足した', 'Added {0} IDs to completion'], copied: ['コピーした', 'Copied'],
   savedOne: ['{0} を保存した．ゲームで /dmb reload', 'Saved {0}. Run /dmb reload in game'], cannotSave: ['保存できない: {0}', 'Cannot save: {0}'],
+  changedOnDisk: ['{0} は読み込んだ後にエディタの外で変わった（コメントの書き足しや capture など）．上書きすると消えるので，読み直してからやり直す', '{0} changed outside the editor after it was read (a comment added by hand, a capture). Saving would drop that; read the folder again and redo the edit'],
   noChanges: ['変えたファイルが無い', 'No changed files'], zipped: ['{0} ファイルを zip にした．config/diymultiblock に展開して /dmb reload', 'Zipped {0} files. Unpack into config/diymultiblock and run /dmb reload'],
   // registry dump and global checks
   regLoaded: ['登録表 {0}', 'registry {0}'], regOld: ['登録表が古い（{0}）．ゲームで /dmb dump', 'The registry is old ({0}). Run /dmb dump in game'],
@@ -3378,6 +3379,16 @@ async function restoreFolder() {
     b.hidden = true; await readFolder(handle);
   };
 }
+// The paths whose file on disk no longer holds the text the editor read, e.g. a hand-added comment or a capture.
+async function changedOnDisk(files) {
+  const out = [];
+  for (const f of files) {
+    if (!f.handle || f.raw == null) continue;
+    let now; try { now = await (await f.handle.getFile()).text(); } catch { continue; }
+    if (now !== f.raw) out.push(f.path);
+  }
+  return out;
+}
 async function saveFile(f) {
   if (!S.root) return false;
   if (!f.handle) {
@@ -3758,6 +3769,8 @@ document.querySelectorAll('.tabs button').forEach(b => (b.onclick = () => showTa
 $('#b-save').onclick = async () => {
   const f = curFile(); if (!f) return;
   if (!(await confirmSave([f], false))) return;
+  const changed = await changedOnDisk([f]);
+  if (changed.length) { toast(t('cannotSave', t('changedOnDisk', changed.join(', ')))); return; }
   const since = Date.now();
   try { if (await saveFile(f)) { renderTree(); toast(t('savedOne', f.path)); watchLoadErrors(since); } }
   catch (e) { toast(t('cannotSave', e.message)); }
@@ -3774,6 +3787,8 @@ $('#b-saveall').onclick = async () => {
     toast(t('zipped', dirty.length) + (gone.length ? '　' + t('zipDeleteNote') + ' ' + gone.join(', ') : ''));
     return;
   }
+  const changed = await changedOnDisk(dirty);
+  if (changed.length) { toast(t('cannotSave', t('changedOnDisk', changed.join(', ')))); return; }
   const since = Date.now();
   try {
     for (const f of dirty) await saveFile(f);
