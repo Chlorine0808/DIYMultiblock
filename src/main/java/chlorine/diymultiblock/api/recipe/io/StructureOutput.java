@@ -26,6 +26,7 @@ import chlorine.diymultiblock.api.recipe.visitor.IRecipeVisitor;
 import chlorine.diymultiblock.api.structure.core.IStructureEntry;
 import chlorine.diymultiblock.api.structure.core.StructureSymbols;
 import chlorine.diymultiblock.structure.pattern.CellMapping;
+import chlorine.diymultiblock.structure.pattern.PlacementDraw;
 import chlorine.diymultiblock.structure.pattern.StructurePattern;
 import chlorine.diymultiblock.structure.pattern.StructurePatternLoader;
 import chlorine.diymultiblock.util.Logger;
@@ -184,15 +185,19 @@ public class StructureOutput extends AbstractRecipeOutput implements IModularRec
             List<StructurePattern.Cell> cells = placement.pattern.cellsFor(facing);
             Map<CellMapping, CellMapping.Resolved> settled = StructurePattern.settle(cells, condContext);
 
+            List<int[]> positions = new ArrayList<>();
             for (StructurePattern.Cell cell : cells) {
-                int[] pos = context
-                    .getCellPosition(anchorCell[0] + cell.a, anchorCell[1] + cell.b, anchorCell[2] + cell.c);
-                if (pos == null) continue;
+                positions.add(
+                    context.getCellPosition(anchorCell[0] + cell.a, anchorCell[1] + cell.b, anchorCell[2] + cell.c));
+            }
 
-                // Asked here rather than read off the cell: a mapping may answer per position.
-                String blockId = settled.get(cell.mapping)
-                    .blockFor(pos[0], pos[1], pos[2], cell.cellX, cell.cellY, cell.cellZ);
-                if (blockId != null && setBlockAt(world, pos, blockId)) written.add(pos);
+            // Asked here rather than read off the cell: a mapping may answer per position, and a
+            // capped one has to count what the whole placement puts down.
+            String[] blocks = PlacementDraw
+                .blocksFor(cells, positions, settled, condContext != null ? condContext.getEvaluationSeed() : 0L);
+            for (int i = 0; i < blocks.length; i++) {
+                int[] pos = positions.get(i);
+                if (pos != null && blocks[i] != null && setBlockAt(world, pos, blocks[i])) written.add(pos);
             }
         }
 
