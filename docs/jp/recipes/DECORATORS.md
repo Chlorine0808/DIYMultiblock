@@ -242,6 +242,8 @@
 > "inputs": [ { "item": "minecraft:redstone", "amount": 10, "consume": false } ]
 > ```
 > デコレータ側で書く利点は、`parent` を使ったレシピ継承で、親のレシピに触媒の要件を持たせられることです。
+> ただしこれが効くのは、子が自分の `decorators` を書いていないときだけです。子の `decorators` は親のものに足されず、置き換えます
+> （[継承](./JSON_FORMAT.md#10-レシピの継承)）。
 
 > [!IMPORTANT]
 > 構造 JSON 側にも `requirements` がありますが、**これとは別物**です。

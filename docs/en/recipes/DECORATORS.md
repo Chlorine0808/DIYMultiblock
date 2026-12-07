@@ -251,7 +251,9 @@ They are checked on start and every tick, and the recipe stops if they run short
 > "inputs": [ { "item": "minecraft:redstone", "amount": 10, "consume": false } ]
 > ```
 > The advantage of the decorator form is that a parent can hold catalyst requirements when
-> recipes inherit through `parent`.
+> recipes inherit through `parent`. This works only while the child writes no `decorators` of its
+> own: a child's `decorators` replaces the parent's rather than joining it
+> ([inheritance](./JSON_FORMAT.md#10-recipe-inheritance)).
 
 > [!IMPORTANT]
 > Structure JSON also has a `requirements` key, and it is **a different thing**.
