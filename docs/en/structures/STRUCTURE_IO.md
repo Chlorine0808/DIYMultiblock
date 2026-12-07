@@ -106,7 +106,8 @@ An entry in `mappings` takes an object as well as a block ID string.
 - **C** - every cell filled, split 8:2
 - **D** - 70% of the cells filled, and those are split 8:2
 
-`chance` and `weights` are **two independent axes**. Write either or both.
+`chance` and `weights` are **two independent axes**. Write either or both, together with what goes
+in: an entry needs `block` or `weights`, and one that has only a `chance` is a load error.
 
 **`block` is the one-entry form of `weights`**, so writing both is a load error: it says what
 goes in the same cell twice, and the engine would have to pick one silently.
