@@ -58,6 +58,7 @@ section.card > h2 { font-size: 13px; margin: 0 0 8px; display: flex; gap: 8px; a
 section.card > h2 .hint { font-weight: normal; color: var(--mute); font-size: 12px; }
 .grid2 { display: grid; grid-template-columns: 130px 1fr; gap: 5px 10px; align-items: center; }
 .grid2 > label { color: var(--mute); text-align: right; }
+.groupcell { min-width: 0; } .groupsel { max-width: 100%; text-overflow: ellipsis; }
 input, select, textarea { font: inherit; padding: 2px 5px; border: 1px solid var(--line); border-radius: 3px; background: var(--field); color: var(--ink); }
 input:focus, select:focus, textarea:focus { outline: 2px solid var(--tealline); border-color: var(--teal); }
 textarea { width: 100%; font-family: Consolas, monospace; font-size: 12px; }
@@ -647,7 +648,7 @@ const MSG = {
   moveTo: ['手書きファイル {0} へ移す', 'Move to the hand-written file {0}'],
   anchorMark: ['アンカー', 'anchor'], anchorMarkTip: ['アンカー：レシピが名指ししたブロックに重なるセル（anchor，書かなければ Q）', 'Anchor: the cell placed on the block the recipe names (anchor, Q when unset)'],
   rotShape: ['↻ 90° 回す', '↻ Turn 90°'], rotShapeTip: ['上から見て時計回りに 90° 回す（全層）', 'Turn a quarter clockwise, seen from above (every layer)'],
-  group: ['グループ', 'Group'], newGroupOpt: ['＋ 新しいグループ…', '+ New group…'], newGroupAsk: ['新しいグループの名前', 'Name of the new group'], noGroup: ['（グループ無し）', '(no group)'], runsOn: ['{0} で動く', 'runs on {0}'], runsOnBtn: ['動かす機械:', 'Runs on:'], goMachineTip: ['この機械（構造体）を開く', 'Open this machine (structure)'],
+  group: ['グループ', 'Group'], newGroupOpt: ['＋ 新しいグループ…', '+ New group…'], newGroupAsk: ['新しいグループの名前', 'Name of the new group'], noGroup: ['（グループ無し）', '(no group)'], andMore: ['ほか {0}', '+{0} more'], runsOn: ['{0} で動く', 'runs on {0}'], runsOnBtn: ['動かす機械:', 'Runs on:'], goMachineTip: ['この機械（構造体）を開く', 'Open this machine (structure)'],
   recipesOfMachine: ['レシピ', 'Recipes'], goRecipeTip: ['{0} の最初のレシピを開く', 'Open the first recipe of {0}'], nRecipes: ['{0} 件', '{0}'], regNamePh: ['継承で参照する名前', 'name used by parent'],
   durationLabel: ['作業量 duration', 'Work (duration)'], durationPh: ['100 / 例: 200 - tier * 20', '100 / e.g. 200 - tier * 20'], priority: ['優先度', 'Priority'],
   parent: ['継承元', 'Parent'], none: ['なし', 'none'], otherFile: ['{0}（別ファイル）', '{0} (other file)'], abstractLabel: ['継承専用（これ自体は動かない）', 'Base only (does not run itself)'],
@@ -1379,7 +1380,8 @@ function groupSelect(f) {
     let g = e.target.value;
     if (g === '\u0000new') { g = (prompt(t('newGroupAsk')) || '').trim(); if (!g) { e.target.value = cur; return; } }
     f.data.group = g; changed({ editor: true });
-  } }, [...names].sort((a, b) => a[0].localeCompare(b[0])).map(([g, m]) => h('option', { value: g, selected: g === cur }, (g || t('noGroup')) + (m.length ? `（${m.join(', ')}）` : ''))),
+  } }, [...names].sort((a, b) => a[0].localeCompare(b[0])).map(([g, m]) => h('option', { value: g, selected: g === cur, title: m.join(', ') },
+    (g || t('noGroup')) + (m.length ? `（${m.slice(0, 2).join(', ')}${m.length > 2 ? ' ' + t('andMore', m.length - 2) : ''}）` : ''))),
     h('option', { value: '\u0000new' }, t('newGroupOpt')));
 }
 // Opens a structure, structure IO or recipe object, wherever it is.
@@ -2167,7 +2169,7 @@ function renderRecipe(ed, f, r) {
   const parents = f.data.recipes.filter(x => x.abstract && x !== r && x.registryName).map(x => [x.registryName]);
   if (r.parent && !parents.some(([p]) => p === r.parent)) parents.push([r.parent, t('otherFile', r.parent)]);
   ed.append(h('section', { class: 'card', 'data-sec': 'basics' }, h('h2', null, t('basics')), h('div', { class: 'grid2' },
-    h('label', null, t('group')), h('span', null, groupSelect(f),
+    h('label', null, t('group')), h('span', { class: 'groupcell' }, groupSelect(f),
       structuresForGroup(group).length ? h('span', { class: 'mute small' }, '　' + t('runsOnBtn'), ...structuresForGroup(group).map(s => h('button', { class: 'mini gomachine', title: t('goMachineTip'), onclick: () => openObject(s) }, '→ ' + (s.displayName || s.name)))) : null),
     h('label', null, t('displayName')), textField(r, 'name'),
     h('label', null, t('durationLabel')), exprField(r, 'duration', { ph: t('durationPh'), ctx: 'duration' }),
