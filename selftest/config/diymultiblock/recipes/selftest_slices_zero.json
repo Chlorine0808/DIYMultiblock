@@ -1,0 +1,16 @@
+{
+  "group": "SelftestSlicesZero",
+  "recipes": [
+    {
+      "registryName": "selftest_slices_zero_cobble",
+      "name": "Selftest Slices (min 0): one stone more than the slices",
+      "duration": 20,
+      "inputs": [
+        { "item": "minecraft:cobblestone", "amount": 1 }
+      ],
+      "outputs": [
+        { "item": "minecraft:stone", "amount": "slice_count + 1" }
+      ]
+    }
+  ]
+}
