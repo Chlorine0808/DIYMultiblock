@@ -3,6 +3,7 @@ package chlorine.diymultiblock.common.tile.gas;
 import java.util.Arrays;
 
 import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.inventory.ISidedInventory;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.StatCollector;
@@ -21,9 +22,6 @@ import com.cleanroommc.modularui.value.sync.IntSyncValue;
 import com.cleanroommc.modularui.value.sync.PanelSyncManager;
 import com.cleanroommc.modularui.widgets.ProgressWidget;
 import com.cleanroommc.modularui.widgets.layout.Column;
-import com.cleanroommc.modularui.widgets.slot.ItemSlot;
-import com.cleanroommc.modularui.widgets.slot.ModularSlot;
-import com.cleanroommc.modularui.widgets.slot.SlotGroup;
 
 import chlorine.diymultiblock.Reference;
 import chlorine.diymultiblock.api.enums.EnumIO;
@@ -34,6 +32,9 @@ import chlorine.diymultiblock.client.gui.DMBGuiTextures;
 import chlorine.diymultiblock.client.gui.handler.ItemStackHandlerBase;
 import chlorine.diymultiblock.client.gui.widget.RedstoneModeWidget;
 import chlorine.diymultiblock.client.gui.widget.TileWidget;
+import chlorine.diymultiblock.common.tile.container.ContainerSlotWidgets;
+import chlorine.diymultiblock.common.tile.container.ContainerSlots;
+import chlorine.diymultiblock.common.tile.container.GasContainers;
 import chlorine.diymultiblock.config.MachineryConfig;
 import chlorine.diymultiblock.core.gas.GasTankInfo;
 import chlorine.diymultiblock.core.gas.IGasHandler;
@@ -42,14 +43,13 @@ import chlorine.diymultiblock.core.persist.nbt.NBTPersist;
 import chlorine.diymultiblock.core.tileentity.AbstractTE;
 import mekanism.api.gas.Gas;
 import mekanism.api.gas.GasStack;
-import mekanism.api.gas.IGasItem;
 import mekanism.api.gas.ITubeConnection;
 
 /*
  * Mekanism Handle Push/Pull itself so skip Auto PushPull
  */
 public abstract class AbstractGasPortTE extends AbstractTE
-    implements IVisitablePort, IGasHandler, ITubeConnection, IGuiHolder<PosGuiData> {
+    implements IVisitablePort, IGasHandler, ITubeConnection, IGuiHolder<PosGuiData>, ISidedInventory {
 
     @NBTPersist
     protected int tier = 0; // 0-15 (display: 1-16)
@@ -61,20 +61,27 @@ public abstract class AbstractGasPortTE extends AbstractTE
     protected final SmartGasTank tank;
     protected boolean tankDirty = false;
 
-    /** One gas item (a canister, a Mekanism tank) to fill from or empty into the tank. */
+    /**
+     * The gas items (canisters, Mekanism tanks) going in and coming out. The key predates the second slot: an old
+     * save's single item lands in the in slot.
+     */
     @NBTPersist("gas_item_slot")
-    protected final ItemStackHandlerBase gasItemSlot = new ItemStackHandlerBase(1) {
+    protected ItemStackHandlerBase gasItemSlot = new ItemStackHandlerBase(2);
 
-        @Override
-        public int getSlotLimit(int slot) {
-            return 1;
-        }
+    protected final ContainerSlots containers = new ContainerSlots(
+        GasContainers::isContainer,
+        new ContainerSlots.Storage() {
 
-        @Override
-        public boolean isItemValid(int slot, ItemStack stack) {
-            return stack != null && stack.getItem() instanceof IGasItem;
-        }
-    };
+            @Override
+            public ItemStack get(int slot) {
+                return gasItemSlot.getStackInSlot(slot);
+            }
+
+            @Override
+            public void set(int slot, ItemStack stack) {
+                gasItemSlot.setStackInSlot(slot, stack);
+            }
+        });
 
     public AbstractGasPortTE() {
         // Capacity will be set by setTier() in onBlockPlacedBy or readCommon
@@ -159,6 +166,7 @@ public abstract class AbstractGasPortTE extends AbstractTE
             updateTankCapacity();
         }
         super.readCommon(root);
+        if (gasItemSlot.getSlots() != 2) gasItemSlot.resize(2);
         if (worldObj != null) {
             worldObj.markBlockForUpdate(xCoord, yCoord, zCoord);
         }
@@ -166,7 +174,7 @@ public abstract class AbstractGasPortTE extends AbstractTE
 
     @Override
     public boolean processTasks(boolean redstoneCheckPassed) {
-        if (shouldDoWorkThisTick(5) && moveGasItemSlot()) {
+        if (shouldDoWorkThisTick(5) && moveContainers()) {
             tankDirty = true;
             markDirty();
         }
@@ -177,14 +185,35 @@ public abstract class AbstractGasPortTE extends AbstractTE
         return false;
     }
 
-    /** An input port empties the item into its tank; an output port fills the item from its tank. */
-    private boolean moveGasItemSlot() {
-        ItemStack stack = gasItemSlot.getStackInSlot(0);
-        if (stack == null) return false;
-        boolean moved = getPortDirection() == Direction.OUTPUT ? GasItemSlot.fill(stack, tank)
-            : GasItemSlot.empty(stack, tank);
-        if (moved) gasItemSlot.setStackInSlot(0, stack);
-        return moved;
+    /** An input port empties items into its tank; an output port fills items from its tank. */
+    private boolean moveContainers() {
+        if (getPortDirection() == Direction.OUTPUT) {
+            GasContainers.Source source = containerSource();
+            return containers.step((one, doTransfer) -> GasContainers.fillFrom(one, source, doTransfer));
+        }
+        GasContainers.Sink sink = containerSink();
+        return containers.step((one, doTransfer) -> GasContainers.emptyInto(one, sink, doTransfer));
+    }
+
+    /** Where an input port's items empty to. */
+    protected GasContainers.Sink containerSink() {
+        return this::internalReceiveGas;
+    }
+
+    /** Where an output port's items fill from. */
+    protected GasContainers.Source containerSource() {
+        return new GasContainers.Source() {
+
+            @Override
+            public GasStack peek() {
+                return tank.getGas();
+            }
+
+            @Override
+            public GasStack draw(int amount, boolean doDraw) {
+                return internalDrawGas(amount, doDraw);
+            }
+        };
     }
 
     public boolean canReceiveGas(ForgeDirection from) {
@@ -328,12 +357,7 @@ public abstract class AbstractGasPortTE extends AbstractTE
 
         panel.child(column);
 
-        panel.child(
-            new ItemSlot().slot(
-                new ModularSlot(gasItemSlot, 0).filter(stack -> stack.getItem() instanceof IGasItem)
-                    .slotGroup("gas_item"))
-                .pos(30, 25));
-        syncManager.registerSlotGroup(new SlotGroup("gas_item", 1, 100, true));
+        ContainerSlotWidgets.add(panel, syncManager, gasItemSlot, GasContainers::isContainer);
 
         syncManager.bindPlayerInventory(data.getPlayer());
         panel.bindPlayerInventory();
@@ -343,4 +367,80 @@ public abstract class AbstractGasPortTE extends AbstractTE
 
     @Override
     public void accept(IRecipeVisitor visitor) {}
+
+    // ========== ISidedInventory: hoppers put into the in slot and take from the out slot ==========
+
+    @Override
+    public int[] getAccessibleSlotsFromSide(int side) {
+        return containers.accessibleSlots();
+    }
+
+    @Override
+    public boolean canInsertItem(int slot, ItemStack stack, int side) {
+        return containers.canInsertItem(slot, stack, side);
+    }
+
+    @Override
+    public boolean canExtractItem(int slot, ItemStack stack, int side) {
+        return containers.canExtractItem(slot, stack, side);
+    }
+
+    @Override
+    public int getSizeInventory() {
+        return 2;
+    }
+
+    @Override
+    public ItemStack getStackInSlot(int slot) {
+        return containers.getStackInSlot(slot);
+    }
+
+    @Override
+    public ItemStack decrStackSize(int slot, int amount) {
+        ItemStack taken = containers.decrStackSize(slot, amount);
+        if (taken != null) markDirty();
+        return taken;
+    }
+
+    @Override
+    public ItemStack getStackInSlotOnClosing(int slot) {
+        return null;
+    }
+
+    @Override
+    public void setInventorySlotContents(int slot, ItemStack stack) {
+        containers.setStackInSlot(slot, stack);
+        markDirty();
+    }
+
+    @Override
+    public String getInventoryName() {
+        return getLocalizedName();
+    }
+
+    @Override
+    public boolean hasCustomInventoryName() {
+        return false;
+    }
+
+    @Override
+    public int getInventoryStackLimit() {
+        return 64;
+    }
+
+    @Override
+    public boolean isUseableByPlayer(EntityPlayer player) {
+        return canInteractWith(player);
+    }
+
+    @Override
+    public void openInventory() {}
+
+    @Override
+    public void closeInventory() {}
+
+    @Override
+    public boolean isItemValidForSlot(int slot, ItemStack stack) {
+        return containers.isItemValid(slot, stack);
+    }
 }
