@@ -1509,12 +1509,35 @@ function nextSymbol(st) {
 }
 function describeMapping(m) {
   if (m == null) return t('undefinedMap');
-  if (typeof m === 'string') return m || t('emptyMap');
-  if (m.component) return t('tierComp', m.component);
-  if (m.blocks) return t('candN', m.blocks.length);
+  const mode = mappingMode(m), ids = mappingIds(m);
+  if (mode === 'single') return ids[0] || t('emptyMap');
+  if (mode === 'tier') return t('tierComp', m.component || 'default');
+  if (mode === 'cands') return t('candN', ids.length);
   return JSON.stringify(m);
 }
-function mappingMode(m) { return typeof m === 'string' ? 'single' : m && m.component ? 'tier' : m && m.blocks ? 'cands' : 'raw'; }
+// How a mapping is edited, following the forms the game reads: one block (a string, { block } or { id }),
+// candidates (an array or { blocks }), tiers ({ component, tiers }), or JSON for anything else.
+function mappingMode(m) {
+  if (m == null || typeof m === 'string') return 'single';
+  if (Array.isArray(m)) return 'cands';
+  if (typeof m !== 'object') return 'raw';
+  if (typeof (m.block ?? m.id) === 'string') return 'single';
+  if (Array.isArray(m.blocks)) return 'cands';
+  if (m.component != null || m.tiers) return 'tier';
+  return 'raw';
+}
+// The mapping in another form, keeping its IDs, their tier numbers and the port index.
+function convertMapping(m, mode) {
+  const ids = mappingIds(m), index = m && typeof m === 'object' && !Array.isArray(m) ? m.index : undefined;
+  const withIndex = o => (index === undefined ? o : { ...o, index });
+  if (mode === 'single') return index === undefined ? ids[0] || '' : { block: ids[0] || '', index };
+  if (mode === 'cands') return withIndex({ blocks: ids });
+  if (mode === 'tier') {
+    const old = (m && m.tiers) || {};
+    return withIndex({ component: (m && m.component) || '', tiers: Object.fromEntries(ids.map((id, k) => [id, old[id] ?? k + 1])) });
+  }
+  return m;
+}
 
 function mappingsCard(st) {
   const card = h('section', { class: 'card', 'data-sec': 'mappings' }, h('h2', null, t('mappings'), h('span', { class: 'hint' }, t('mappingsHint'))));
@@ -1522,12 +1545,14 @@ function mappingsCard(st) {
   for (const [c, m] of Object.entries(st.mappings)) {
     const mode = mappingMode(m);
     const body = h('div');
-    if (mode === 'single') { const holder = { v: m }; const f = idField(holder, 'v', 'block', 320); f.querySelector('input').addEventListener('input', () => { st.mappings[c] = holder.v ?? ''; }); body.append(f); }
+    if (mode === 'single' && m && typeof m === 'object') body.append(idField(m, 'block' in m ? 'block' : 'id', 'block', 320));
+    else if (mode === 'single') { const holder = { v: m ?? '' }; const f = idField(holder, 'v', 'block', 320); f.querySelector('input').addEventListener('input', () => { st.mappings[c] = holder.v ?? ''; }); body.append(f); }
     else if (mode === 'cands') {
-      const ids = m.blocks.map(b => (typeof b === 'string' ? b : b.id || t('noId')));
+      const list = Array.isArray(m) ? m : m.blocks;
+      const ids = list.map(b => (typeof b === 'string' ? b : (b && b.id) || t('noId')));
       body.append(h('textarea', { rows: Math.max(2, ids.length), value: ids.join('\n'), placeholder: t('onePerLine'), onfocus: () => followKind('blocks'),
-        oninput: e => { m.blocks = e.target.value.split('\n').map(s => s.trim()).filter(Boolean); changed(); } }),
-        m.blocks.some(b => typeof b === 'object' && !b.id) ? h('div', { class: 'st err' }, t('candNoId')) : null);
+        oninput: e => { const v = e.target.value.split('\n').map(s => s.trim()).filter(Boolean); if (Array.isArray(m)) st.mappings[c] = v; else m.blocks = v; changed(); } }),
+        list.some(b => typeof b === 'object' && !(b && b.id)) ? h('div', { class: 'st err' }, t('candNoId')) : null);
     } else if (mode === 'tier') {
       const tiers = m.tiers || (m.tiers = {});
       body.append(h('div', { class: 'row' }, h('span', { class: 'mute small' }, t('componentName')), textField(m, 'component', { w: 120 })),
@@ -1542,8 +1567,7 @@ function mappingsCard(st) {
     card.append(h('div', { class: 'map' },
       h('div', { class: 'sym', style: `background:${symColor(c)}`, title: used.has(c) ? '' : t('unusedInShape') }, c),
       h('select', { onchange: e => {
-        const v = e.target.value, first = describeFirst(m);
-        st.mappings[c] = v === 'single' ? first : v === 'cands' ? { blocks: first ? [first] : [] } : v === 'tier' ? { component: '', tiers: first ? { [first]: 1 } : {} } : m;
+        st.mappings[c] = convertMapping(m, e.target.value);
         changed({ editor: true });
       } }, [['single', t('mSingle')], ['cands', t('mCands')], ['tier', t('mTier')], ['raw', 'JSON']].map(([v, l]) => h('option', { value: v, selected: v === mode }, l))),
       body,
@@ -1551,12 +1575,7 @@ function mappingsCard(st) {
   }
   return card;
 }
-function describeFirst(m) {
-  if (typeof m === 'string') return m;
-  if (m && m.blocks && m.blocks[0]) return typeof m.blocks[0] === 'string' ? m.blocks[0] : m.blocks[0].id;
-  if (m && m.tiers) return Object.keys(m.tiers)[0] || '';
-  return '';
-}
+function describeFirst(m) { return mappingIds(m)[0] || ''; }
 
 // The block a symbol stands for when built with n blueprints, as the blueprint picks it:
 // the nth lowest tier of a component (the highest when n is larger), the first of several candidates.
@@ -1568,8 +1587,8 @@ function blockForSymbol(m, n) {
     const [id, tier] = byTier[Math.min(n, byTier.length) - 1];
     return { id, note: `${m.component} Tier ${tier}` };
   }
-  if (m && m.blocks && m.blocks.length) return { id: describeFirst(m), note: t('matsFirstCand') };
-  return { id: '' };
+  const ids = mappingIds(m);
+  return { id: ids[0] || '', note: ids.length > 1 ? t('matsFirstCand') : undefined };
 }
 // Counts every symbol in the layers and merges symbols that stand for the same block.
 function materialList(st, n) {
