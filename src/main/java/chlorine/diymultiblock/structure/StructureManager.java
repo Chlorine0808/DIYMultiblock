@@ -3,6 +3,7 @@ package chlorine.diymultiblock.structure;
 import java.io.File;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -260,6 +261,27 @@ public class StructureManager {
             }
         }
 
+        Map<String, StructureJsonReader.FileData> byFileName = new LinkedHashMap<>();
+        for (Map.Entry<File, StructureJsonReader.FileData> e : read.entrySet()) {
+            byFileName.put(
+                e.getKey()
+                    .getName(),
+                e.getValue());
+        }
+        Map<String, List<String>> shared = sharedNames(byFileName);
+        for (Map.Entry<String, List<String>> e : shared.entrySet()) {
+            for (String fileName : new LinkedHashSet<>(e.getValue())) {
+                errorCollector.collect(
+                    new StructureException(
+                        StructureException.ErrorType.VALIDATION_ERROR,
+                        "custom:" + e.getKey(),
+                        "Structure name '" + e.getKey()
+                            + "' is used more than once ("
+                            + e.getValue()
+                            + "); none is registered").at(STRUCTURES_DIR_NAME + "/" + fileName, e.getKey(), "name"));
+            }
+        }
+
         List<IStructureEntry> all = new ArrayList<>();
         for (StructureJsonReader.FileData fileData : read.values()) all.addAll(fileData.structures.values());
         Set<String> sideStructures = StructureValidationVisitor.sideStructureNames(all);
@@ -268,6 +290,10 @@ public class StructureManager {
         int errorCount = 0;
         for (Map.Entry<File, StructureJsonReader.FileData> e : read.entrySet()) {
             for (IStructureEntry entry : e.getValue().structures.values()) {
+                if (shared.containsKey(entry.getName())) {
+                    errorCount++;
+                    continue;
+                }
                 if (validateAndRegister(
                     entry,
                     e.getValue().defaultMappings,
@@ -288,6 +314,23 @@ public class StructureManager {
             Logger.info(
                 "Custom structures: " + successCount + " loaded successfully, " + errorCount + " failed validation");
         }
+    }
+
+    /**
+     * Names carried by more than one entry, with the file of each entry. The order listFiles gives is not fixed, so
+     * no copy of a shared name can be the one meant.
+     */
+    static Map<String, List<String>> sharedNames(Map<String, StructureJsonReader.FileData> byFileName) {
+        Map<String, List<String>> files = new LinkedHashMap<>();
+        for (Map.Entry<String, StructureJsonReader.FileData> e : byFileName.entrySet()) {
+            e.getValue().nameCounts.forEach((name, count) -> {
+                List<String> list = files.computeIfAbsent(name, k -> new ArrayList<>());
+                for (int i = 0; i < count; i++) list.add(e.getKey());
+            });
+        }
+        files.values()
+            .removeIf(list -> list.size() < 2);
+        return files;
     }
 
     public IStructureEntry getStructureEntry(String name) {

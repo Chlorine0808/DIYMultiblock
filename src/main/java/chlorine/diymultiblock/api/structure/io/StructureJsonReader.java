@@ -51,12 +51,20 @@ public class StructureJsonReader extends AbstractJsonReader<StructureJsonReader.
 
         public final Map<String, IStructureEntry> structures = new LinkedHashMap<>();
         public final Map<Character, ISymbolMapping> defaultMappings = new LinkedHashMap<>();
+        /** How many entries of this file carry each name; more than 1 means one was overwritten. */
+        public final Map<String, Integer> nameCounts = new LinkedHashMap<>();
         public boolean dirty = false; // Set to true if migration was applied
+
+        void add(IStructureEntry entry) {
+            structures.put(entry.getName(), entry);
+            nameCounts.merge(entry.getName(), 1, Integer::sum);
+        }
 
         public void merge(FileData other) {
             if (other == null) return;
             this.structures.putAll(other.structures);
             this.defaultMappings.putAll(other.defaultMappings);
+            other.nameCounts.forEach((name, count) -> this.nameCounts.merge(name, count, Integer::sum));
             this.dirty |= other.dirty; // Merge dirty flag
         }
     }
@@ -95,6 +103,7 @@ public class StructureJsonReader extends AbstractJsonReader<StructureJsonReader.
             FileData parsedData = readFile(root, null);
             fileData.structures.putAll(parsedData.structures);
             fileData.defaultMappings.putAll(parsedData.defaultMappings);
+            fileData.nameCounts.putAll(parsedData.nameCounts);
             // dirty flag is handled by the migrate call above
         } catch (Exception e) {
             throw new IOException("Failed to parse structure JSON", e);
@@ -147,8 +156,7 @@ public class StructureJsonReader extends AbstractJsonReader<StructureJsonReader.
         if (root.isJsonObject()) {
             JsonObject obj = root.getAsJsonObject();
             if (obj.has("layers")) {
-                IStructureEntry entry = readEntry(obj);
-                data.structures.put(entry.getName(), entry);
+                data.add(readEntry(obj));
             } else if (obj.has("mappings")) {
                 parseDefaultMappings(obj, data.defaultMappings);
             }
@@ -162,8 +170,7 @@ public class StructureJsonReader extends AbstractJsonReader<StructureJsonReader.
                     if ("default".equals(name) || "defaults".equals(name)) {
                         parseDefaultMappings(obj, data.defaultMappings);
                     } else if (obj.has("layers")) {
-                        IStructureEntry entry = readEntry(obj);
-                        data.structures.put(entry.getName(), entry);
+                        data.add(readEntry(obj));
                     }
                 }
             }
