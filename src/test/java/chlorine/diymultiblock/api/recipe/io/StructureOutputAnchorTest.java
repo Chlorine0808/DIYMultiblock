@@ -1,5 +1,6 @@
 package chlorine.diymultiblock.api.recipe.io;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -11,9 +12,12 @@ import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
+import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.ChunkCoordinates;
 import net.minecraft.world.World;
 import net.minecraftforge.common.util.ForgeDirection;
@@ -22,6 +26,9 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
 
 import chlorine.diymultiblock.api.condition.ConditionContext;
 import chlorine.diymultiblock.api.recipe.context.IRecipeContext;
@@ -99,6 +106,103 @@ public class StructureOutputAnchorTest {
     @DisplayName("解決できるアンカーが無ければ書けない")
     public void testアンカーが無ければ断る() {
         assertFalse(output(1).checkCapacity(new StubContext(), 1, null), "記号が 1 つも無いのに開始を許すと、入力だけ消えて何も置かれない");
+    }
+
+    private static StructureOutput randomOutput(int amount) {
+        StructureOutput output = output(amount);
+        output.setPick(StructureOutput.Pick.RANDOM);
+        return output;
+    }
+
+    private static ConditionContext seeded(long seed) {
+        return new ConditionContext(null, 0, 0, 0, null, seed);
+    }
+
+    private static StubContext threeAnchors() {
+        StubContext context = new StubContext();
+        context.anchor(1, 0, 0);
+        context.anchor(5, 0, 0);
+        context.anchor(9, 0, 0);
+        return context;
+    }
+
+    @Test
+    @DisplayName("pick: random spreads amount 1 over the usable anchors, and repeats per seed")
+    public void testRandomPickSpreads() {
+        StubContext context = threeAnchors();
+        Set<Integer> chosen = new HashSet<>();
+        for (long seed = 0; seed < 64; seed++) {
+            StructureOutput out = randomOutput(1);
+            assertTrue(out.checkCapacity(context, 1, seeded(seed)));
+            int first = out.chosenAnchors(context, 1, seeded(seed))
+                .get(0)[0];
+            int again = out.chosenAnchors(context, 1, seeded(seed))
+                .get(0)[0];
+            assertEquals(first, again, "the capacity check and the write would disagree on seed " + seed);
+            chosen.add(first);
+        }
+        assertEquals(new HashSet<>(Arrays.asList(1, 5, 9)), chosen);
+    }
+
+    @Test
+    @DisplayName("pick: first keeps taking the first usable anchor")
+    public void testFirstPickUnchanged() {
+        StubContext context = threeAnchors();
+        for (long seed = 0; seed < 16; seed++) {
+            assertEquals(
+                1,
+                output(1).chosenAnchors(context, 1, seeded(seed))
+                    .get(0)[0]);
+        }
+    }
+
+    @Test
+    @DisplayName("pick: random never skips an anchor that would break the machine")
+    public void testRandomPickSkipsUnsafe() {
+        StubContext context = threeAnchors();
+        context.machineBlockAt(4, 0, 0); // the cell anchor (5,0,0) writes
+        for (long seed = 0; seed < 64; seed++) {
+            int x = randomOutput(1).chosenAnchors(context, 1, seeded(seed))
+                .get(0)[0];
+            assertTrue(x != 5, "seed " + seed + " chose the anchor that writes into the machine");
+        }
+    }
+
+    @Test
+    @DisplayName("pick: random with more anchors asked than usable refuses to start")
+    public void testRandomPickShort() {
+        StubContext context = threeAnchors();
+        assertTrue(randomOutput(3).checkCapacity(context, 1, seeded(5)));
+        assertFalse(randomOutput(4).checkCapacity(context, 1, seeded(5)));
+        assertFalse(randomOutput(1).checkCapacity(new StubContext(), 1, seeded(5)));
+    }
+
+    @Test
+    @DisplayName("pick survives JSON and NBT, and the default is not written")
+    public void testPickRoundTrip() {
+        JsonObject json = new JsonParser()
+            .parse("{\"type\":\"structure\",\"pattern\":\"pair\",\"symbol\":\"D\",\"pick\":\"random\"}")
+            .getAsJsonObject();
+        StructureOutput read = (StructureOutput) StructureOutput.fromJson(json);
+        assertEquals(StructureOutput.Pick.RANDOM, read.getPick());
+
+        JsonObject written = new JsonObject();
+        read.write(written);
+        assertEquals(
+            "random",
+            written.get("pick")
+                .getAsString());
+
+        NBTTagCompound nbt = new NBTTagCompound();
+        read.writeToNBT(nbt);
+        StructureOutput back = new StructureOutput();
+        back.readFromNBT(nbt);
+        assertEquals(StructureOutput.Pick.RANDOM, back.getPick());
+        assertEquals(StructureOutput.Pick.RANDOM, ((StructureOutput) read.copy(2)).getPick());
+
+        JsonObject plain = new JsonObject();
+        output(1).write(plain);
+        assertFalse(plain.has("pick"));
     }
 
     /**

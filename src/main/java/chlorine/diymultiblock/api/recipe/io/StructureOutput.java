@@ -48,12 +48,36 @@ public class StructureOutput extends AbstractRecipeOutput implements IModularRec
     /** The JSON {@code type}, the NBT {@code id} and the parser registry key. All one word. */
     public static final String TYPE = "structure";
 
+    /** How the anchors to write at are chosen from the usable ones. */
+    public enum Pick {
+
+        /** In the order the formation check recorded the symbol's blocks. */
+        FIRST,
+        /** Drawn from the machine's evaluation seed, so a run always draws the same ones. */
+        RANDOM;
+
+        public String key() {
+            return name().toLowerCase(java.util.Locale.ROOT);
+        }
+
+        /** An unknown value falls back to {@link #FIRST} with a warning. */
+        public static Pick fromKey(String key) {
+            for (Pick pick : values()) {
+                if (pick.key()
+                    .equals(key)) return pick;
+            }
+            Logger.warn("A structure output has an unknown 'pick': {} (expected first or random)", key);
+            return FIRST;
+        }
+    }
+
     private char symbol;
     private String patternName;
     private int amount;
     private IExpression amountExpr;
     private boolean optional;
     private int index = -1;
+    private Pick pick = Pick.FIRST;
 
     public StructureOutput(char symbol, String patternName, int amount, boolean optional) {
         this.symbol = symbol;
@@ -98,6 +122,14 @@ public class StructureOutput extends AbstractRecipeOutput implements IModularRec
         return optional;
     }
 
+    public Pick getPick() {
+        return pick;
+    }
+
+    public void setPick(Pick pick) {
+        this.pick = pick;
+    }
+
     /**
      * Whether enough usable anchors exist to write the pattern at.
      * <p>
@@ -119,7 +151,7 @@ public class StructureOutput extends AbstractRecipeOutput implements IModularRec
         if (optional) return true;
 
         int required = Amounts.toInt(getRequiredAmount(condContext) * multiplier);
-        return anchors(context, required).size() >= required;
+        return anchors(context, required, condContext).size() >= required;
     }
 
     @Override
@@ -145,7 +177,10 @@ public class StructureOutput extends AbstractRecipeOutput implements IModularRec
         Map<CellMapping, CellMapping.Resolved> settled = StructurePattern.settle(cells, condContext);
         List<int[]> written = new ArrayList<>();
 
-        for (int[] anchorCell : anchors(context, Amounts.toInt(getRequiredAmount(condContext) * multiplier))) {
+        for (int[] anchorCell : anchors(
+            context,
+            Amounts.toInt(getRequiredAmount(condContext) * multiplier),
+            condContext)) {
             // An anchor that does not resolve to a block has nowhere to put the pattern.
             int[] anchorPos = context.getCellPosition(anchorCell[0], anchorCell[1], anchorCell[2]);
             if (anchorPos == null) continue;
@@ -170,10 +205,26 @@ public class StructureOutput extends AbstractRecipeOutput implements IModularRec
         }
     }
 
+    /** The anchor cells this output will write at, up to {@code limit}; visible for tests. */
+    List<int[]> chosenAnchors(IRecipeContext context, int limit, ConditionContext condContext) {
+        return anchors(context, limit, condContext);
+    }
+
     /**
      * The anchor cells this output will write at, up to {@code limit}.
+     * <p>
+     * Every usable anchor is gathered before any is chosen, so a random pick draws from all of
+     * them rather than from the first few.
      */
-    private List<int[]> anchors(IRecipeContext context, int limit) {
+    private List<int[]> anchors(IRecipeContext context, int limit, ConditionContext condContext) {
+        List<int[]> usable = usableAnchors(context);
+        if (pick == Pick.RANDOM) {
+            return SeededSample.take(usable, limit, condContext != null ? condContext.getEvaluationSeed() : 0L);
+        }
+        return usable.size() > limit ? new ArrayList<>(usable.subList(0, Math.max(limit, 0))) : usable;
+    }
+
+    private List<int[]> usableAnchors(IRecipeContext context) {
         List<int[]> found = new ArrayList<>();
         List<ChunkCoordinates> positions = context.getSymbolPositions(symbol);
         if (positions == null) return found;
@@ -186,7 +237,6 @@ public class StructureOutput extends AbstractRecipeOutput implements IModularRec
         World world = context.getWorld();
 
         for (ChunkCoordinates pos : positions) {
-            if (found.size() >= limit) break;
             if (!indexMatches(world, pos)) continue;
 
             int[] cell = context.getSymbolCell(pos.posX, pos.posY, pos.posZ);
@@ -280,6 +330,7 @@ public class StructureOutput extends AbstractRecipeOutput implements IModularRec
         result.amountExpr = ArithmeticExpression.scaled(this.amountExpr, multiplier);
         result.interval = this.interval;
         result.index = this.index;
+        result.pick = this.pick;
         return result;
     }
 
@@ -296,6 +347,7 @@ public class StructureOutput extends AbstractRecipeOutput implements IModularRec
         nbt.setBoolean("optional", optional);
         nbt.setInteger("interval", interval);
         nbt.setInteger("index", index);
+        nbt.setString("pick", pick.key());
     }
 
     @Override
@@ -308,6 +360,7 @@ public class StructureOutput extends AbstractRecipeOutput implements IModularRec
         this.optional = nbt.getBoolean("optional");
         this.interval = nbt.getInteger("interval");
         this.index = nbt.hasKey("index") ? nbt.getInteger("index") : -1;
+        this.pick = nbt.hasKey("pick") ? Pick.fromKey(nbt.getString("pick")) : Pick.FIRST;
 
         this.amount = nbt.getInteger("amount");
         this.amountExpr = nbt.hasKey("amountExpr") ? ExpressionParser.parseExpression(nbt.getString("amountExpr"))
@@ -317,6 +370,11 @@ public class StructureOutput extends AbstractRecipeOutput implements IModularRec
     @Override
     public void read(JsonObject json) {
         readPerTick(json, 0);
+        if (json.has("pick")) {
+            this.pick = Pick.fromKey(
+                json.get("pick")
+                    .getAsString());
+        }
         if (json.has("index")) {
             this.index = json.get("index")
                 .getAsInt();
@@ -344,6 +402,7 @@ public class StructureOutput extends AbstractRecipeOutput implements IModularRec
         }
         if (optional) json.addProperty("optional", true);
         if (index != -1) json.addProperty("index", index);
+        if (pick != Pick.FIRST) json.addProperty("pick", pick.key());
         if (interval > 0) json.addProperty("perTick", interval);
     }
 
