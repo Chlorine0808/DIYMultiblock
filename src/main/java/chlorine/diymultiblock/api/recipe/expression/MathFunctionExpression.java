@@ -225,19 +225,17 @@ public class MathFunctionExpression implements IExpression {
                     .asDouble();
                 return new EvaluationValue(tetrate(val, height));
             }
-            case "min": {
-                if (arguments.size() < 2) return EvaluationValue.ZERO;
-                double v2 = arguments.get(1)
-                    .evaluate(context)
-                    .asDouble();
-                return new EvaluationValue(Math.min(val, v2));
-            }
+            case "min":
             case "max": {
                 if (arguments.size() < 2) return EvaluationValue.ZERO;
-                double v2 = arguments.get(1)
-                    .evaluate(context)
-                    .asDouble();
-                return new EvaluationValue(Math.max(val, v2));
+                boolean min = functionName.equals("min");
+                for (int i = 1; i < arguments.size(); i++) {
+                    double v = arguments.get(i)
+                        .evaluate(context)
+                        .asDouble();
+                    val = min ? Math.min(val, v) : Math.max(val, v);
+                }
+                return new EvaluationValue(val);
             }
             case "clamp": {
                 if (arguments.size() < 3) return new EvaluationValue(val);
