@@ -313,7 +313,7 @@ const VAR_DESC = {
   tier: ['機械の Tier', 'machine tier'], is_running: ['稼働中なら 1', '1 while running'], is_waiting: ['出力待ちなら 1', '1 while waiting for output room'],
   redstone: ['出している赤石強度の最大', 'highest redstone signal emitted'], timeplaced: ['設置からの tick', 'ticks since placed'],
   timecontinue: ['連続稼働 tick', 'ticks running without a break'], batch: ['バッチサイズ', 'batch size'], speed_multi: ['速度倍率', 'speed multiplier'],
-  energy_multi: ['エネルギー倍率', 'energy multiplier'], progress: ['進行度 0-1', 'progress 0-1'], recipe_count: ['処理したレシピ数', 'recipes processed'],
+  energy_multi: ['エネルギー倍率', 'energy multiplier'], slice_count: ['繰り返す層の段数', 'times the repeating layer stands'], progress: ['進行度 0-1', 'progress 0-1'], recipe_count: ['処理したレシピ数', 'recipes processed'],
   recipe_types_count: ['処理したレシピの種類数', 'kinds of recipe processed'], energy_per_tick: ['1 tick の消費', 'use per tick'],
   energy_p: ['エネルギー充填率', 'energy fill ratio'], fluid_p: ['液体充填率', 'fluid fill ratio'], mana_p: ['マナ充填率', 'mana fill ratio'],
   power: ['energy の別名', 'alias of energy'], power_p: ['energy_p の別名', 'alias of energy_p'],
@@ -322,7 +322,7 @@ const VARS = new Set(['day', 'total_days', 'time', 'tick', 'moon', 'moon_phase',
   'is_day', 'is_night', 'is_raining', 'is_thundering', 'temp', 'humidity', 'light', 'light_block', 'light_sky', 'can_see_sky', 'can_see_void',
   'recipe_tick', 'progress_tick', 'redstone_signal', 'random_seed', 'world_seed', 'facing', 'pi', 'e',
   'power', 'power_p', 'energy_per_tick', 'recipe_count', 'count_recipe', 'recipe_types_count', 'count_recipe_type', 'progress', 'progress_percent',
-  'tier', 'is_running', 'is_waiting', 'redstone', 'timeplaced', 'timecontinue', 'batch', 'speed_multi', 'energy_multi']);
+  'tier', 'is_running', 'is_waiting', 'redstone', 'timeplaced', 'timecontinue', 'batch', 'speed_multi', 'energy_multi', 'slice_count']);
 const FUNCS = new Set(['abs', 'sqrt', 'cbrt', 'pow', 'min', 'max', 'sin', 'cos', 'tan', 'asin', 'acos', 'atan', 'atan2', 'rad', 'deg',
   'floor', 'ceil', 'ceiling', 'round', 'clamp', 'sign', 'exp', 'log', 'ln', 'log10', 'fact', 'tetrate', 'perm', 'npr', 'permu', 'permutation',
   'combi', 'ncr', 'combination', 'random', 'noise', 'chance', 'can_see_sky', 'can_see_void', 'count_blocks', 'var', 'nbt', 'has_nbt',
@@ -379,6 +379,7 @@ const DICT = [
     ['batch', ['今のバッチサイズ．量には自動で掛かるので，掛けない', 'Current batch size. Amounts are multiplied by it already; do not multiply again'], 'batch > 1'],
     ['speed_multi', ['速度倍率．duration に書くと 2 回掛かる', 'Speed multiplier. Writing it in duration applies it twice'], '100 * speed_multi'],
     ['energy_multi', ['エネルギー倍率．レシピの energy に書くと効く', 'Energy multiplier. Takes effect when written in a recipe\'s energy'], '100 * energy_multi'],
+    ['slice_count', ['構造体の繰り返す層（repeat）が形成したとき何段だったか．繰り返す層が無ければ 0．完成時の払い出しは開始時の段数', 'How many times the repeating layer (repeat) of the structure stood when it formed; 0 without one. Payouts at completion use the count at the start'], '1 + 0.5 * (slice_count - 1)'],
   ] },
   { cat: ['資源', 'Resources'], note: ['名前は 7 種類（item fluid gas energy mana essentia vis）とも同じ形．K は種類名に読み替える', 'All seven kinds (item fluid gas energy mana essentia vis) share these forms. Read K as the kind'],
     items: [
@@ -1065,7 +1066,7 @@ function trialDefault(name) {
   if (/^tier(\.|$)/.test(name)) return 1;
   if (/^has_nbt|^can_see/.test(name)) return 1;
   if (/^var\('(\w+)'\)$/.test(name)) { const v = /^var\('(\w+)'\)$/.exec(name)[1]; for (const st of allStructures()) if (st.variables && v in st.variables) return st.variables[v]; return 0; }
-  return { day: 1, total_days: 1, time: 6000, temp: 0.8, humidity: 0.4, light: 15, light_sky: 15, batch: 1, speed_multi: 1, energy_multi: 1, progress: 0.5,
+  return { day: 1, total_days: 1, time: 6000, temp: 0.8, humidity: 0.4, light: 15, light_sky: 15, batch: 1, speed_multi: 1, energy_multi: 1, slice_count: 1, progress: 0.5,
     facing: 2, y: 64, moon_phase: 0 }[name] ?? (/_p$|_percent$/.test(name) ? 0.5 : 0);
 }
 // How a field turns the raw result into what the game uses.
