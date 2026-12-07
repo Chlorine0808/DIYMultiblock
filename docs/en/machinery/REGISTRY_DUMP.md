@@ -75,8 +75,9 @@ event are included. This repeats 200 times with Looting 0.
 client: on a dedicated server, or when the sender is not the local player of a single-player world, it only says so.
 It never runs automatically, and only one run can be active at a time.
 
-It draws the same stacks as `items.json` (one per creative-tab variant) off-screen, 32 stacks per client tick, so the
-game keeps running. Progress goes to the chat every 10 % and at the end. A stack that fails to render is skipped
+It draws the same stacks as `items.json` (one per creative-tab variant) off-screen, spending 15 ms per client tick (32 stacks at most),
+and writes `icons.png` on a separate thread, so the game keeps running. About ten thousand stacks take just under a
+minute. A tick that draws a slow item for the first time can still hitch for about 0.3 seconds. Progress goes to the chat every 10 % and at the end. A stack that fails to render is skipped
 and listed in `failed`; it does not stop the run.
 
 | File | Content |
