@@ -2743,8 +2743,25 @@ function flushStep() {
   if (!sameSnapshot(now, HIST.current)) { HIST.history.record(HIST.current); HIST.current = now; }
 }
 function scheduleStep() { clearTimeout(HIST.timer); HIST.timer = setTimeout(flushStep, 600); }
+// The objects of a file snapshot, as JSON strings, to find the one a step changed.
+function snapObjects(snap) { if (!snap) return []; const v = JSON.parse(snap); return (v.kind === 'recipe' ? v.data.recipes : v.data).map(o => JSON.stringify(o)); }
+// Where undo or redo should look: the open object when the step changed it, else the first object the step changed.
+function stepTarget(before, after, keepPath, keepI) {
+  const firstDiff = path => { const a = snapObjects(before.get(path)), b = snapObjects(after.get(path)); for (let k = 0; k < Math.max(a.length, b.length); k++) if (a[k] !== b[k]) return Math.min(k, b.length - 1); return -1; };
+  const changed = [...after.keys()].filter(p => after.get(p) !== before.get(p));
+  if (keepPath && changed.includes(keepPath)) {
+    const a = snapObjects(before.get(keepPath)), b = snapObjects(after.get(keepPath));
+    if (a[keepI] !== b[keepI] || a.length !== b.length) return { path: keepPath, i: keepI };
+    const k = firstDiff(keepPath);
+    return { path: keepPath, i: k >= 0 ? k : keepI };
+  }
+  const path = changed.find(p => snapObjects(after.get(p)).length);
+  return path ? { path, i: Math.max(0, firstDiff(path)) } : { path: keepPath, i: keepI };
+}
 function applySnapshot(m) {
-  const keepPath = curFile() && curFile().path, keepI = S.sel && S.sel.i;
+  const target = stepTarget(HIST.current, m, curFile() && curFile().path, S.sel && S.sel.i);
+  const keepPath = target.path, keepI = target.i;
+  if (keepPath !== (curFile() && curFile().path) || keepI !== (S.sel && S.sel.i)) S.layer = 0;
   const old = new Map(S.files.map(f => [f.path, f]));
   S.files = [...m].map(([path, snap]) => {
     const gone = !old.has(path) && S.removed.get(path);
