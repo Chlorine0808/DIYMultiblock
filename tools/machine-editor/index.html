@@ -712,7 +712,7 @@ const MSG = {
   trialResult: ['結果: {0}', 'Result: {0}'], trialUsed: ['使われる値: {0}', 'Value used: {0}'], trialAssign: ['{0} は {1} になる', '{0} becomes {1}'],
   trialNone: ['この式は変数を使わない', 'This expression uses no variables'], trialNeedExpr: ['式を入れると試算できる', 'Type an expression to try it'],
   tabItems: ['アイテム', 'Items'], tabItemsTip: ['登録表から探して欄やパレットへドラッグする', 'Search the registry and drag into fields or the palette'],
-  itemSearch: ['探す（ID・表示名）', 'Search (ID, display name)'], itemsKind: ['種類', 'Kind'], kItems: ['アイテム', 'items'], kBlocks: ['ブロック', 'blocks'], kFluids: ['液体', 'fluids'], kGases: ['ガス', 'gases'], kAspects: ['相（エッセンチア・ヴィス）', 'aspects (essentia, vis)'],
+  itemSearch: ['探す（ID・表示名）', 'Search (ID, display name)'], itemsKind: ['種類', 'Kind'], kItems: ['アイテム', 'items'], kBlocks: ['ブロック', 'blocks'], kFluids: ['液体', 'fluids'], kGases: ['ガス', 'gases'], kAspects: ['相（エッセンチア・ヴィス）', 'aspects (essentia, vis)'], kOres: ['鉱石辞書', 'ore dictionary'],
   itemsHint: ['ドラッグで欄・パレットへ．押すと最後に選んだ ID の欄へ入る', 'Drag into a field or the palette. Click to put it in the last ID field selected'],
   itemsMore: ['ほか {0} 件（もっと絞る）', '{0} more (narrow the search)'], itemsNoReg: ['登録表が無いので，よく使う ID だけ出す', 'No registry, so only common IDs are listed'],
   paletteDrop: ['ブロックをここへドラッグすると記号が増える', 'Drag a block here to add a symbol'],
@@ -2184,6 +2184,8 @@ function idField(o, k, kind, w = 230) {
   show();
   return h('span', { class: 'row' }, candidates(inp, kind === 'block' ? 'blocks' : 'items'), hint);
 }
+// Every entry of an ore dictionary name with its display name, one per line.
+function oreTip(name) { return ((S.reg && S.reg.ores.get(name)) || []).map(x => `${x}  ${idName(x)}`).join('\n'); }
 function oreField(o, k) {
   const hint = h('span', { class: 'idhint' });
   const show = () => {
@@ -2192,9 +2194,10 @@ function oreField(o, k) {
     const list = r.ores.get(v);
     hint.className = 'idhint' + (list ? '' : ' warn');
     hint.textContent = list ? t('oreEntries', list.length, list.slice(0, 4).map(x => idName(x) || x).join(', ')) : t('oreEmpty');
-    hint.title = list ? list.map(x => `${x}  ${idName(x)}`).join('\n') : '';
+    hint.title = list ? oreTip(v) : '';
   };
   const inp = h('input', { value: o[k] ?? '', style: 'width:160px', oninput: e => { setKey(o, k, e.target.value || undefined); show(); changed(); } });
+  acceptIdDrop(inp);
   show();
   return h('span', { class: 'row' }, candidates(inp, 'ores'), hint);
 }
@@ -2420,7 +2423,7 @@ function panelEntries(kind) {
   else return (S.cands && S.cands[kind]) || [];
   return [...out];
 }
-const PANEL_KINDS = [['items', 'kItems'], ['blocks', 'kBlocks'], ['fluids', 'kFluids'], ['gases', 'kGases'], ['aspects', 'kAspects']];
+const PANEL_KINDS = [['items', 'kItems'], ['blocks', 'kBlocks'], ['fluids', 'kFluids'], ['gases', 'kGases'], ['aspects', 'kAspects'], ['ores', 'kOres']];
 function renderItems() {
   const box = $('#tab-items'), q = (S.itemQ || '').toLowerCase(), kind = S.itemKind || 'items';
   const search = h('input', { class: 'search', placeholder: t('itemSearch'), value: S.itemQ || '',
@@ -2431,7 +2434,7 @@ function renderItems() {
   const LIMIT = 300;
   box.replaceChildren(search, h('div', { class: 'row' }, h('span', { class: 'mute small' }, t('itemsKind')), kindSel),
     h('div', { class: 'small mute' }, S.reg ? t('itemsHint') : t('itemsNoReg')),
-    h('div', { class: 'ilist' }, hits.slice(0, LIMIT).map(([id, nm]) => h('div', { class: 'it', draggable: 'true', title: id + (nm ? '\n' + nm : ''),
+    h('div', { class: 'ilist' }, hits.slice(0, LIMIT).map(([id, nm]) => h('div', { class: 'it', draggable: 'true', title: id + (nm ? '\n' + nm : '') + (kind === 'ores' ? '\n' + oreTip(id) : ''),
       ondragstart: e => { e.dataTransfer.setData('text/plain', id); e.dataTransfer.effectAllowed = 'copy'; },
       onclick: () => putId(id) }, iconEl(id) || h('span', { class: 'icon' }), h('code', null, id), h('span', null, nm)))),
     hits.length > LIMIT ? h('div', { class: 'small mute' }, t('itemsMore', hits.length - LIMIT)) : null);
