@@ -1614,7 +1614,7 @@ function textToWeights(text) {
 function cellMappingsCard(p) {
   const card = h('section', { class: 'card', 'data-sec': 'mappings' }, h('h2', null, t('mappings'), h('span', { class: 'hint' }, t('cellsHint'))));
   for (const [c, m] of Object.entries(p.mappings)) {
-    const mode = cellMode(m), body = h('div');
+    const mode = rawForm(p, c) ? 'raw' : cellMode(m), body = h('div');
     if (mode === 'single') { const holder = { v: m }; const f = idField(holder, 'v', 'block', 300); f.querySelector('input').addEventListener('input', () => { p.mappings[c] = holder.v ?? ''; }); body.append(f); }
     else if (mode === 'cell') body.append(h('div', { class: 'row' }, idField(m, 'block', 'block', 260), h('span', { class: 'mute small' }, 'chance'), exprField(m, 'chance', { w: 160, ph: '1.0', ctx: 'chance' })));
     else if (mode === 'weights') body.append(h('div', { class: 'row' }, h('span', { class: 'mute small' }, 'chance'), exprField(m, 'chance', { w: 160, ph: '1.0', ctx: 'chance' })),
@@ -1624,12 +1624,13 @@ function cellMappingsCard(p) {
     card.append(h('div', { class: 'map' },
       symSwatch(c, p),
       h('select', { onchange: e => {
-        const v = e.target.value, first = typeof m === 'string' ? m : (m && (m.block || Object.keys(m.weights || {})[0])) || '';
+        const v = e.target.value; rawForm(p, c, v === 'raw');
+        const first = typeof m === 'string' ? m : (m && (m.block || Object.keys(m.weights || {})[0])) || '';
         p.mappings[c] = v === 'single' ? first : v === 'cell' ? { block: first, chance: 0.5 } : v === 'weights' ? { weights: first ? { [first]: 1 } : {} } : m;
         changed({ editor: true });
       } }, [['single', t('mSingle')], ['cell', t('mBlockChance')], ['weights', t('mWeights')], ['raw', 'JSON']].map(([v, l]) => h('option', { value: v, selected: v === mode }, l))),
       body,
-      h('button', { class: 'mini del', onclick: () => { delete p.mappings[c]; changed({ editor: true }); } }, '×')));
+      h('button', { class: 'mini del', onclick: () => { delete p.mappings[c]; rawForm(p, c, false); changed({ editor: true }); } }, '×')));
   }
   card.append(h('button', { class: 'mini', onclick: () => { p.mappings[nextSymbol(p)] = ''; changed({ editor: true }); } }, t('addSymbol')));
   return card;
@@ -1685,13 +1686,21 @@ function mappingIndexField(st, c, m) {
     h('input', { value: cur, placeholder: t('portIndexAny'), style: 'width:60px',
       onchange: e => { st.mappings[c] = withMappingIndex(st.mappings[c], numOrStr(e.target.value)); changed({ editor: true }); } }));
 }
+// Symbols whose mapping was switched to JSON, per structure or pattern. A mapping's form is read from its shape,
+// so without this a mapping that fits another form would never show as JSON.
+const rawForms = new WeakMap();
+function rawForm(o, c, on) {
+  const set = rawForms.get(o) || new Set(); rawForms.set(o, set);
+  if (on === undefined) return set.has(c);
+  if (on) set.add(c); else set.delete(c);
+}
 // Candidates dropped by switching a mapping to one block, per structure and symbol, so switching back restores them.
 const droppedCands = new WeakMap();
 function mappingsCard(st) {
   const card = h('section', { class: 'card', 'data-sec': 'mappings' }, h('h2', null, t('mappings'), h('span', { class: 'hint' }, t('mappingsHint'))));
   const used = new Set(); for (const l of st.layers) for (const r of getRows(l)) for (const c of r) used.add(c);
   for (const [c, m] of Object.entries(st.mappings)) {
-    const mode = mappingMode(m);
+    const mode = rawForm(st, c) ? 'raw' : mappingMode(m);
     const body = h('div');
     const kept = (droppedCands.get(st) || {})[c];
     if (mode === 'single' && m && typeof m === 'object') body.append(idField(m, 'block' in m ? 'block' : 'id', 'block', 320));
@@ -1718,6 +1727,7 @@ function mappingsCard(st) {
       symSwatch(c, st, used.has(c) ? '' : t('unusedInShape')),
       h('select', { onchange: e => {
         const to = e.target.value, ids = mappingIds(m), stash = droppedCands.get(st) || {};
+        rawForm(st, c, to === 'raw');
         let from = m;
         if (to === 'single' && ids.length > 1) { stash[c] = ids; droppedCands.set(st, stash); }
         else if (mode === 'single' && kept && kept[0] === ids[0]) { from = { blocks: kept, ...(m && typeof m === 'object' && m.index !== undefined ? { index: m.index } : {}) }; delete stash[c]; }
@@ -1725,7 +1735,7 @@ function mappingsCard(st) {
         changed({ editor: true });
       } }, [['single', t('mSingle')], ['cands', t('mCands')], ['tier', t('mTier')], ['raw', 'JSON']].map(([v, l]) => h('option', { value: v, selected: v === mode }, l))),
       body,
-      h('button', { class: 'mini del', title: t('delSymbolTip'), onclick: () => { delete st.mappings[c]; changed({ editor: true }); } }, '×')));
+      h('button', { class: 'mini del', title: t('delSymbolTip'), onclick: () => { delete st.mappings[c]; rawForm(st, c, false); changed({ editor: true }); } }, '×')));
   }
   return card;
 }
