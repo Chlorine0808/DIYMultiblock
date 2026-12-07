@@ -168,22 +168,21 @@ public class StructureOutput extends AbstractRecipeOutput implements IModularRec
     }
 
     public void apply(IRecipeContext context, int multiplier, ConditionContext condContext) {
-        StructurePattern pattern = StructurePatternLoader.getInstance()
-            .get(patternName);
-        if (pattern == null) return;
-
         World world = context.getWorld();
-        List<StructurePattern.Cell> cells = pattern.cellsFor(machineFacing(context));
-        Map<CellMapping, CellMapping.Resolved> settled = StructurePattern.settle(cells, condContext);
+        String facing = machineFacing(context);
         List<int[]> written = new ArrayList<>();
 
-        for (int[] anchorCell : anchors(
+        for (Placement placement : anchors(
             context,
             Amounts.toInt(getRequiredAmount(condContext) * multiplier),
             condContext)) {
+            int[] anchorCell = placement.cell;
             // An anchor that does not resolve to a block has nowhere to put the pattern.
             int[] anchorPos = context.getCellPosition(anchorCell[0], anchorCell[1], anchorCell[2]);
             if (anchorPos == null) continue;
+
+            List<StructurePattern.Cell> cells = placement.pattern.cellsFor(facing);
+            Map<CellMapping, CellMapping.Resolved> settled = StructurePattern.settle(cells, condContext);
 
             for (StructurePattern.Cell cell : cells) {
                 int[] pos = context
@@ -207,7 +206,21 @@ public class StructureOutput extends AbstractRecipeOutput implements IModularRec
 
     /** The anchor cells this output will write at, up to {@code limit}; visible for tests. */
     List<int[]> chosenAnchors(IRecipeContext context, int limit, ConditionContext condContext) {
-        return anchors(context, limit, condContext);
+        List<int[]> cells = new ArrayList<>();
+        for (Placement placement : anchors(context, limit, condContext)) cells.add(placement.cell);
+        return cells;
+    }
+
+    /** An anchor cell and the pattern to write there, which differs per anchor for alternatives. */
+    private static final class Placement {
+
+        final int[] cell;
+        final StructurePattern pattern;
+
+        Placement(int[] cell, StructurePattern pattern) {
+            this.cell = cell;
+            this.pattern = pattern;
+        }
     }
 
     /**
@@ -216,16 +229,16 @@ public class StructureOutput extends AbstractRecipeOutput implements IModularRec
      * Every usable anchor is gathered before any is chosen, so a random pick draws from all of
      * them rather than from the first few.
      */
-    private List<int[]> anchors(IRecipeContext context, int limit, ConditionContext condContext) {
-        List<int[]> usable = usableAnchors(context);
+    private List<Placement> anchors(IRecipeContext context, int limit, ConditionContext condContext) {
+        List<Placement> usable = usableAnchors(context, condContext);
         if (pick == Pick.RANDOM) {
             return SeededSample.take(usable, limit, condContext != null ? condContext.getEvaluationSeed() : 0L);
         }
         return usable.size() > limit ? new ArrayList<>(usable.subList(0, Math.max(limit, 0))) : usable;
     }
 
-    private List<int[]> usableAnchors(IRecipeContext context) {
-        List<int[]> found = new ArrayList<>();
+    private List<Placement> usableAnchors(IRecipeContext context, ConditionContext condContext) {
+        List<Placement> found = new ArrayList<>();
         List<ChunkCoordinates> positions = context.getSymbolPositions(symbol);
         if (positions == null) return found;
 
@@ -233,14 +246,20 @@ public class StructureOutput extends AbstractRecipeOutput implements IModularRec
             .get(patternName);
         if (pattern == null) return found;
 
-        List<StructurePattern.Cell> cells = pattern.cellsFor(machineFacing(context));
+        String facing = machineFacing(context);
         World world = context.getWorld();
 
         for (ChunkCoordinates pos : positions) {
             if (!indexMatches(world, pos)) continue;
 
             int[] cell = context.getSymbolCell(pos.posX, pos.posY, pos.posZ);
-            if (cell != null && clearOfMachine(context, cells, cell)) found.add(cell);
+            if (cell == null) continue;
+            // Drawn before the fit test, so a candidate that would break the machine makes
+            // this anchor unusable for this run instead of being swapped for a smaller one.
+            StructurePattern chosen = pattern.choose(condContext, pos.posX, pos.posY, pos.posZ);
+            if (chosen != null && clearOfMachine(context, chosen.cellsFor(facing), cell)) {
+                found.add(new Placement(cell, chosen));
+            }
         }
         return found;
     }

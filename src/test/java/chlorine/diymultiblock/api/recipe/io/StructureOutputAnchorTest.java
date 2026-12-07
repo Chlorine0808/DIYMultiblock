@@ -33,6 +33,7 @@ import com.google.gson.JsonParser;
 import chlorine.diymultiblock.api.condition.ConditionContext;
 import chlorine.diymultiblock.api.recipe.context.IRecipeContext;
 import chlorine.diymultiblock.api.structure.core.IStructureEntry;
+import chlorine.diymultiblock.structure.pattern.StructurePattern;
 import chlorine.diymultiblock.structure.pattern.StructurePatternLoader;
 
 /**
@@ -71,12 +72,21 @@ public class StructureOutputAnchorTest {
     private static final String PATTERN = "{ 'name': 'pair', 'anchor': 'X',"
         + " 'mappings': { 'O': 'minecraft:obsidian' }, 'layers': [ ['OX'] ] }";
 
+    /** A long candidate reaching three cells back, and alternatives drawing it or {@code pair}. */
+    private static final String LONG_AND_MIX = "[{ 'name': 'long', 'anchor': 'X',"
+        + " 'mappings': { 'O': 'minecraft:obsidian' }, 'layers': [ ['OOOX'] ] },"
+        + " { 'name': 'mix', 'alternatives': { 'pair': 1, 'long': 1 } }]";
+
     @BeforeEach
     public void setUp() {
         try {
             Files.write(
                 new File(dir, "pair.json").toPath(),
                 PATTERN.replace('\'', '"')
+                    .getBytes(StandardCharsets.UTF_8));
+            Files.write(
+                new File(dir, "mix.json").toPath(),
+                LONG_AND_MIX.replace('\'', '"')
                     .getBytes(StandardCharsets.UTF_8));
         } catch (IOException e) {
             throw new UncheckedIOException(e);
@@ -203,6 +213,29 @@ public class StructureOutputAnchorTest {
         JsonObject plain = new JsonObject();
         output(1).write(plain);
         assertFalse(plain.has("pick"));
+    }
+
+    @Test
+    @DisplayName("alternatives: an anchor is usable only when the candidate it draws stays clear of the machine")
+    public void testAlternativeFootprint() {
+        StubContext context = new StubContext();
+        context.anchor(10, 0, 0);
+        context.machineBlockAt(7, 0, 0); // only 'long' reaches this far back
+        StructureOutput out = new StructureOutput('D', "mix", 1, false);
+        StructurePattern mix = StructurePatternLoader.getInstance()
+            .get("mix");
+
+        Set<String> seen = new HashSet<>();
+        for (long seed = 0; seed < 64; seed++) {
+            String drawn = mix.choose(seeded(seed), 10, 0, 0)
+                .getName();
+            seen.add(drawn);
+            assertEquals(
+                "pair".equals(drawn),
+                out.checkCapacity(context, 1, seeded(seed)),
+                "seed " + seed + " drew " + drawn);
+        }
+        assertEquals(new HashSet<>(Arrays.asList("pair", "long")), seen);
     }
 
     /**
