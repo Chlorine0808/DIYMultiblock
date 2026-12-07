@@ -2160,8 +2160,8 @@ function loadDump(name, json) {
   if (kind === 'load_errors') { S.loadErrors = rows; S.loadErrorsAt = json.generated; return; }
   if (kind === 'icons') { r.iconSize = json.size || 32; r.iconCols = json.columns || 64; r.icons = new Map(rows.map(e => [e.id, [e.x, e.y]])); return; }
   for (const e of rows) {
-    if (kind === 'items') { const it = r.items.get(e.id) || { variants: [] }; it.variants.push({ meta: e.meta || 0, name: e.name || '' }); r.items.set(e.id, it); }
-    else if (kind === 'blocks') r.blocks.set(e.id, { metas: e.metas || [0], name: e.name || '' });
+    if (kind === 'items') { const it = r.items.get(e.id) || { variants: [] }; it.variants.push({ meta: e.meta || 0, name: shownName(e.name) }); r.items.set(e.id, it); }
+    else if (kind === 'blocks') r.blocks.set(e.id, { metas: e.metas || [0], name: shownName(e.name) });
     else if (kind === 'fluids') r.fluids.set(e.name, e.displayName || '');
     else if (kind === 'gases') r.gases.set(e.name, e.displayName || '');
     else if (kind === 'aspects') r.aspects.set(e.tag, e.name || '');
@@ -2173,6 +2173,8 @@ function loadDump(name, json) {
     else if (kind === 'enchantments') r.enchants.set(e.id, { key: e.name || '', name: e.displayName || '', mod: e.mod || '', maxLevel: e.maxLevel || 1 });
   }
 }
+// A display name from the dump, or '' when the game had no translation and wrote its key (tile.null.name).
+function shownName(n) { return typeof n === 'string' && !/^(tile|item)\.\S*\.name$/.test(n) ? n : ''; }
 function regNote() {
   const r = S.reg;
   if (!r || !r.generated.length) return t('regNone');
