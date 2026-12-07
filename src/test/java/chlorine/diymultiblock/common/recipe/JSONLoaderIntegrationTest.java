@@ -78,7 +78,7 @@ public class JSONLoaderIntegrationTest {
             File recipesDir = new File("src/test/resources/recipes");
             if (!recipesDir.exists()) {
                 // IDE実行やサブプロジェクト構成などのためのフォールバック
-                recipesDir = new File("OKModular/src/test/resources/recipes");
+                recipesDir = new File("DIYMultiblock/src/test/resources/recipes");
             }
 
             System.out.println("Loading recipes from: " + recipesDir.getAbsolutePath());
