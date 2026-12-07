@@ -57,6 +57,7 @@ A file may hold a single pattern object, an array of them, or an object with a `
 | `shape` | Object | **Generates** the shape instead of `layers`. [See below](#4-generating-a-shape-shape) |
 | `mappings` | Object | Character → block ID, or [an object describing the cell](#3-writing-a-cell). The list form a structure accepts is not available here |
 | `anchor` | String | Single character marking the cell that lands on the block the recipe names. Defaults to `Q` |
+| `alternatives` | Object | Other patterns' names → weights. One is drawn per place written ([see below](#drawing-one-of-several-alternatives)). Cannot be combined with `layers`, `shape`, `mappings` or `anchor` |
 
 `layers` takes either a bare array of row strings or `{ "rows": [...] }`, the same two forms a
 structure definition takes.
@@ -68,6 +69,28 @@ A shape as simple as a sphere need not be drawn at all - see
 > **Give every layer the same number of rows.** Row order is reversed within each layer, using
 > that layer's own row count, so a layer with fewer rows than the others is shifted against them.
 > Pad with rows of spaces rather than leaving them out.
+
+### Drawing one of several (alternatives)
+
+To draw the shape itself, write the candidates as patterns of their own and bundle them with
+`alternatives`:
+
+```json
+{ "name": "meteor", "alternatives": { "meteor_iron": 6, "meteor_gold": 3, "meteor_diamond": "1 + tier" } }
+```
+
+- a recipe refers to the bundle (`meteor`)
+- the draw is made **per place written**: `amount: 3` draws three times
+- weights are numbers or expressions over the machine (`tier` and the like). A place where they
+  add up to zero gets nothing
+- candidates may differ in shape. A place where the drawn candidate would cut into the machine
+  is unusable for that run
+- an unknown candidate, or a candidate that itself has `alternatives` (one level only), keeps the
+  pattern from loading and is reported in `errors.txt`
+- it cannot be a `structure` input, for the same reason as chance and weights
+
+To choose one shape per run only, a `weighted_random` decorator with `structure` outputs does it
+too ([Decorators](../recipes/DECORATORS.md)). `alternatives` differs in drawing per place.
 
 ### Reserved characters
 
@@ -199,6 +222,33 @@ several characters and draw each layer by hand.
 > saying so is a load error. Coming out differently every time is the point of it, which
 > leaves an input with no arrangement to match against. Left to run, the recipe would simply
 > never fire, which reads as a structure that will not detect.
+
+### A cap on how many (max)
+
+`max` caps how many blocks a mapping puts down in one placement. An entry of a weight table can
+carry a cap of its own.
+
+```json
+"D": {
+  "chance": 0.3,
+  "weights": {
+    "minecraft:stone": 8,
+    "minecraft:diamond_ore": { "weight": 1, "max": 2 }
+  },
+  "max": 10
+}
+```
+
+- the mapping's `max` caps the whole mapping (10 blocks above)
+- an entry written as `{ "weight": w, "max": n }` stops being drawn after n blocks, and the
+  remaining cells draw from the other entries (at most 2 diamond ore above). `weight` defaults to 1
+- the cap counts per place written: `amount: 3` puts down up to three times as many
+- a cell past the cap, or after every entry is used up, is **left alone**, like a cell that lost
+  its `chance`. Add `"_"` to `weights` to clear it instead
+- which cells keep their block is decided by a ticket drawn from the coordinates, not by drawing
+  order, so the cap does not favour the top layer
+- `max` takes an expression; zero or less places nothing
+- a pattern with `max` cannot be a `structure` input
 
 ### How it scatters
 
@@ -371,6 +421,7 @@ machine's own shape resolve normally, so an IO region can sit beside or below th
 | `optional` | Lets the recipe start and finish even when nothing matches |
 | `index` | Restricts to ports with this assigned index |
 | `perTick` | Repeats the check or the write while the recipe runs |
+| `pick` | Output only. Which usable places to write at when there are more than `amount`: `"first"` (default, in the symbol's order) or `"random"` |
 
 ### As an input
 
@@ -415,6 +466,18 @@ only one anchor can hold it.** A pattern spanning the full width of a chamber fi
 the centre block of the floor, because every other anchor would push it into the wall. An input
 and an output drawn to the same footprint therefore always act on the same spot, which is what
 makes "transform this arrangement in place" work.
+
+To land on any usable place at random instead, write `"pick": "random"`:
+
+```json
+{ "type": "structure", "pattern": "meteor", "symbol": "F", "amount": 1, "pick": "random" }
+```
+
+Every usable place (one that does not cut into the machine) is gathered first, and `amount` of
+them are drawn without repeats. The draw comes from the machine's seed, so within one run it
+always names the same places and the next run names others. With fewer usable places than
+`amount` the recipe does not start, as with `"first"`. A `perTick` output picks the same places
+on every tick of one run.
 
 ## 7. Schema Versioning
 

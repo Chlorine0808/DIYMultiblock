@@ -323,6 +323,7 @@
 | `pattern` | パターン名（`config/diymultiblock/structure_io/` のファイルで定義） |
 | `symbol` | パターンの基準にするブロックの記号 |
 | `amount` | 一致・書き込みを要求するアンカーの数。既定は 1 |
+| `pick` | output のみ。使える箇所から `"first"`（既定）か `"random"` で選ぶ |
 | `consume` | input のみ。一致した配置を丸ごと消す |
 | `optional` | 一致しなくてもレシピを開始・完了できる |
 
