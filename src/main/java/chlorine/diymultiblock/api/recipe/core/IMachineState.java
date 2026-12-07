@@ -252,6 +252,13 @@ public interface IMachineState {
     int getTier();
 
     /**
+     * How many times the structure's repeatable layer stood when it formed; 0 without one.
+     */
+    default int getSliceCount() {
+        return 0;
+    }
+
+    /**
      * Get the total time this machine has been placed in the world (in ticks).
      */
     long getTimePlaced();

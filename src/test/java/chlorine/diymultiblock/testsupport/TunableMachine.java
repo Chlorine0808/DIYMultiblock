@@ -26,6 +26,7 @@ import chlorine.diymultiblock.api.structure.core.IStructureEntry;
 public final class TunableMachine implements IRecipeContext, ITieredMachine {
 
     public int tier = 1;
+    public int sliceCount = 0;
     public double speed = 1.0;
     public double energyMultiplier = 1.0;
     public long energy = 0;
@@ -158,6 +159,11 @@ public final class TunableMachine implements IRecipeContext, ITieredMachine {
         @Override
         public int getTier() {
             return tier;
+        }
+
+        @Override
+        public int getSliceCount() {
+            return sliceCount;
         }
 
         @Override

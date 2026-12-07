@@ -22,10 +22,12 @@ public final class MachinePerformance {
     private final double speedMultiplier;
     private final double energyMultiplier;
     private final Map<String, Integer> componentTiers;
+    private final int sliceCount;
 
     private MachinePerformance(int tier, double speedMultiplier, double energyMultiplier,
-        Map<String, Integer> componentTiers) {
+        Map<String, Integer> componentTiers, int sliceCount) {
         this.tier = tier;
+        this.sliceCount = sliceCount;
         this.speedMultiplier = speedMultiplier;
         this.energyMultiplier = energyMultiplier;
         this.componentTiers = Collections.unmodifiableMap(new HashMap<>(componentTiers));
@@ -45,7 +47,8 @@ public final class MachinePerformance {
             state.getTier(),
             state.getSpeedMultiplier(),
             state.getEnergyMultiplier(),
-            components);
+            components,
+            state.getSliceCount());
     }
 
     public int getTier() {
@@ -58,6 +61,10 @@ public final class MachinePerformance {
 
     public double getEnergyMultiplier() {
         return energyMultiplier;
+    }
+
+    public int getSliceCount() {
+        return sliceCount;
     }
 
     public int getComponentTier(String componentName) {
@@ -74,6 +81,7 @@ public final class MachinePerformance {
             components.setInteger(entry.getKey(), entry.getValue());
         }
         nbt.setTag("componentTiers", components);
+        nbt.setInteger("sliceCount", sliceCount);
     }
 
     public static MachinePerformance readFromNBT(NBTTagCompound nbt) {
@@ -86,6 +94,7 @@ public final class MachinePerformance {
             nbt.getInteger("tier"),
             nbt.getDouble("speedMultiplier"),
             nbt.getDouble("energyMultiplier"),
-            components);
+            components,
+            nbt.getInteger("sliceCount"));
     }
 }

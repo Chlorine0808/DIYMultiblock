@@ -207,6 +207,10 @@ public class MachinePropertyExpression implements IExpression {
         register(
             "tier",
             ctx -> new EvaluationValue(started(ctx) != null ? started(ctx).getTier() : machine(ctx).getTier()));
+        register(
+            "slice_count",
+            ctx -> new EvaluationValue(
+                started(ctx) != null ? started(ctx).getSliceCount() : machine(ctx).getSliceCount()));
         // The null check is not decoration. WorldPropertyExpression carried a second, dead
         // copy of this property that guarded getFacing(), and the guard is the only part of
         // it worth keeping: evaluate() proves the recipe context and the machine state are

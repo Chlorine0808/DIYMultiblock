@@ -36,10 +36,12 @@ public class MachinePerformanceTest {
         machine.speed = 1.5;
         machine.energyMultiplier = 2.5;
         machine.components.put("casing", 4);
+        machine.sliceCount = 6;
 
         MachinePerformance taken = MachinePerformance.capture(machine.context());
 
         assertEquals(3, taken.getTier());
+        assertEquals(6, taken.getSliceCount());
         assertEquals(1.5, taken.getSpeedMultiplier());
         assertEquals(2.5, taken.getEnergyMultiplier());
         assertEquals(4, taken.getComponentTier("casing"));
@@ -84,6 +86,7 @@ public class MachinePerformanceTest {
         machine.energyMultiplier = 2.5;
         machine.components.put("casing", 4);
         machine.components.put("coil", 2);
+        machine.sliceCount = 6;
 
         NBTTagCompound tag = new NBTTagCompound();
         MachinePerformance.capture(machine.context())
@@ -95,5 +98,6 @@ public class MachinePerformanceTest {
         assertEquals(2.5, back.getEnergyMultiplier());
         assertEquals(4, back.getComponentTier("casing"));
         assertEquals(2, back.getComponentTier("coil"));
+        assertEquals(6, back.getSliceCount());
     }
 }
