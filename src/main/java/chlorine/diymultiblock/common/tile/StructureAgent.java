@@ -27,6 +27,7 @@ import chlorine.diymultiblock.api.modular.IPortType;
 import chlorine.diymultiblock.api.recipe.visitor.PortRegistrationVisitor;
 import chlorine.diymultiblock.api.structure.core.IStructureEntry;
 import chlorine.diymultiblock.api.structure.core.ISymbolMapping;
+import chlorine.diymultiblock.api.structure.core.LayerRepeat;
 import chlorine.diymultiblock.api.structure.core.TierStructureRef;
 import chlorine.diymultiblock.api.structure.core.TieredBlockMapping;
 import chlorine.diymultiblock.common.network.PacketHandler;
@@ -34,6 +35,7 @@ import chlorine.diymultiblock.common.network.PacketStructureTint;
 import chlorine.diymultiblock.structure.CustomStructureRegistry;
 import chlorine.diymultiblock.structure.StructureCellLocator;
 import chlorine.diymultiblock.structure.StructureManager;
+import chlorine.diymultiblock.structure.StructureSlices;
 import chlorine.diymultiblock.util.LangHelpers;
 import chlorine.diymultiblock.util.Logger;
 
@@ -47,6 +49,8 @@ public class StructureAgent {
     private String customStructureName = null;
     private Integer structureTintColor = null;
     private final Map<String, Integer> componentTiers = new HashMap<>();
+    /** How many times the repeatable layer stood at the last formation; 0 without one. */
+    private int sliceCount = 0;
     private final Set<ChunkCoordinates> structureBlockPositions = new HashSet<>();
     private String lastValidationError = "";
     private boolean isPhysicallyValid = false;
@@ -127,6 +131,7 @@ public class StructureAgent {
     private void clearInternalData() {
         structureBlockPositions.clear();
         componentTiers.clear();
+        sliceCount = 0;
         controller.getPortManager()
             .clear();
         clearSymbolPositions();
@@ -250,12 +255,6 @@ public class StructureAgent {
     public boolean structureCheck(String piece, int ox, int oy, int oz) {
         lastValidationError = "";
 
-        // The scan runs inside this call and reports world coordinates only, so park the offset
-        // where finalizeSymbolPosition can reach it before starting.
-        structureOriginOffset[0] = ox;
-        structureOriginOffset[1] = oy;
-        structureOriginOffset[2] = oz;
-
         Set<ChunkCoordinates> oldPositions = new HashSet<>(structureBlockPositions);
 
         clearInternalData();
@@ -266,18 +265,24 @@ public class StructureAgent {
             return false;
         }
 
-        boolean valid = def.check(
-            controller,
-            piece,
-            controller.getWorldObj(),
-            controller.getExtendedFacing(),
-            controller.xCoord,
-            controller.yCoord,
-            controller.zCoord,
-            ox,
-            oy,
-            oz,
-            false);
+        IStructureEntry entry = customStructureName != null ? StructureManager.getInstance()
+            .getCustomStructure(customStructureName) : null;
+        LayerRepeat repeat = entry != null ? StructureSlices.repeatOf(entry.getLayers()) : null;
+        boolean valid;
+        if (repeat == null) {
+            valid = checkPiece(def, piece, ox, oy, oz);
+        } else {
+            // Each count is its own piece with its own controller offset. A failed count leaves
+            // tracked positions and ports behind, so every attempt starts from a clean slate.
+            int formed = StructureSlices.firstMatch(repeat, count -> {
+                clearInternalData();
+                String countPiece = StructureSlices.pieceName(customStructureName, count);
+                int[] offset = CustomStructureRegistry.getControllerOffset(countPiece);
+                return checkPiece(def, countPiece, offset[0], offset[1], offset[2]);
+            });
+            valid = formed > 0;
+            sliceCount = formed;
+        }
 
         if (valid) {
             // Physical structure matches!
@@ -332,6 +337,26 @@ public class StructureAgent {
         }
 
         return controller.isFormed();
+    }
+
+    private boolean checkPiece(IStructureDefinition<IMachineController> def, String piece, int ox, int oy, int oz) {
+        // The scan runs inside this call and reports world coordinates only, so park the offset
+        // where finalizeSymbolPosition can reach it before starting.
+        structureOriginOffset[0] = ox;
+        structureOriginOffset[1] = oy;
+        structureOriginOffset[2] = oz;
+        return def.check(
+            controller,
+            piece,
+            controller.getWorldObj(),
+            controller.getExtendedFacing(),
+            controller.xCoord,
+            controller.yCoord,
+            controller.zCoord,
+            ox,
+            oy,
+            oz,
+            false);
     }
 
     private String checkStructureDetails(int ox, int oy, int oz) {
@@ -543,6 +568,10 @@ public class StructureAgent {
             false);
     }
 
+    public int getSliceCount() {
+        return sliceCount;
+    }
+
     public int getComponentTier(String componentName) {
         return componentTiers.getOrDefault(componentName, 0);
     }
@@ -702,6 +731,9 @@ public class StructureAgent {
             }
             nbt.setTag("componentTiers", tiersTag);
         }
+        if (sliceCount > 0) {
+            nbt.setInteger("sliceCount", sliceCount);
+        }
 
         NBTTagList list = new NBTTagList();
         for (ChunkCoordinates pos : structureBlockPositions) {
@@ -733,6 +765,8 @@ public class StructureAgent {
                 componentTiers.put(key, tiersTag.getInteger(key));
             }
         }
+
+        sliceCount = nbt.getInteger("sliceCount");
 
         structureBlockPositions.clear();
 

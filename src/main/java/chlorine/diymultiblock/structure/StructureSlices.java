@@ -2,6 +2,7 @@ package chlorine.diymultiblock.structure;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.IntPredicate;
 
 import chlorine.diymultiblock.api.structure.core.IStructureLayer;
 import chlorine.diymultiblock.api.structure.core.LayerRepeat;
@@ -57,6 +58,17 @@ public final class StructureSlices {
         int[] counts = new int[repeat.getMax() - repeat.getMin() + 1];
         for (int i = 0; i < counts.length; i++) counts[i] = repeat.getMax() - i;
         return counts;
+    }
+
+    /**
+     * Tries the counts largest first and returns the first that {@code check} accepts, or 0 when
+     * none does. Smaller counts are not tried once one matches.
+     */
+    public static int firstMatch(LayerRepeat repeat, IntPredicate check) {
+        for (int count : countsToTry(repeat)) {
+            if (check.test(count)) return count;
+        }
+        return 0;
     }
 
     /**

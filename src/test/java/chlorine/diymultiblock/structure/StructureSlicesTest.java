@@ -81,6 +81,25 @@ public class StructureSlicesTest {
     }
 
     @Test
+    @DisplayName("最初に合った回数で止まり，それより小さい回数は試さない")
+    public void test最初に合った回数() {
+        List<Integer> tried = new java.util.ArrayList<>();
+        int formed = StructureSlices.firstMatch(new LayerRepeat(1, 5), n -> {
+            tried.add(n);
+            return n <= 3;
+        });
+
+        assertEquals(3, formed);
+        assertEquals(Arrays.asList(5, 4, 3), tried);
+    }
+
+    @Test
+    @DisplayName("どの回数も合わなければ 0")
+    public void testどれも合わない() {
+        assertEquals(0, StructureSlices.firstMatch(new LayerRepeat(2, 4), n -> false));
+    }
+
+    @Test
     @DisplayName("回数ごとの piece 名は構造名と回数から作る")
     public void testPiece名() {
         assertEquals("tower#3", StructureSlices.pieceName("tower", 3));
