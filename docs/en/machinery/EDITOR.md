@@ -130,6 +130,7 @@ The copy is renamed to `My<Name>`, and each `registryName` to `my_<original name
 | Delete / Backspace | Delete the selected structure, structure IO or recipe (outside text fields) |
 | F2 | Move to the name field of the open structure, structure IO or recipe and select the name (outside text fields) |
 | Alt+↑ / Alt+↓ | Layer above or below |
+| Alt+← / Alt+→, the mouse's back and forward | The structure, structure IO or recipe open before or after (stays on the page) |
 | 1–9 | Pick the mapping symbol to paint, in palette order (outside text fields) |
 
 ## Icons

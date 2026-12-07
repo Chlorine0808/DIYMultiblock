@@ -767,9 +767,9 @@ const MSG = {
   newFromSample: ['お手本から（レシピ付き）', 'From a sample machine (with recipes)'], newCancel: ['やめる', 'Cancel'],
   saveAllTip: ['変更を全部保存（Ctrl+S）', 'Save every change (Ctrl+S)'], keysTip: ['キーボードの操作（?）', 'Keyboard shortcuts (?)'], keysTitle: ['キーボードの操作', 'Keyboard shortcuts'],
   keyList: [[['Ctrl+S', '変更を全部保存（差分を見てから）'], ['Ctrl+Z / Ctrl+Y', '元に戻す・やり直す（入力欄の外）'], ['Ctrl+Shift+F', '全体検索（Ctrl+F はブラウザの検索）'], ['Delete / Backspace', '選んでいる構造体・構造 IO・レシピを消す（入力欄の外）'],
-    ['F2', '開いている物の名前を変える（名前の欄へ移る）'], ['Alt+↑ / Alt+↓', '上の層・下の層へ'], ['1〜9', '塗るマッピングの記号を選ぶ（パレットの左から順．入力欄の外）'], ['?', 'この一覧']],
+    ['F2', '開いている物の名前を変える（名前の欄へ移る）'], ['Alt+↑ / Alt+↓', '上の層・下の層へ'], ['Alt+← / マウスの戻る', '前に開いていた物へ戻る（ページからは出ない）'], ['1〜9', '塗るマッピングの記号を選ぶ（パレットの左から順．入力欄の外）'], ['?', 'この一覧']],
     [['Ctrl+S', 'Save every change (after the diff)'], ['Ctrl+Z / Ctrl+Y', 'Undo and redo (outside text fields)'], ['Ctrl+Shift+F', 'Search across files (Ctrl+F stays with the browser)'], ['Delete / Backspace', 'Delete the selected structure, structure IO or recipe (outside text fields)'],
-    ['F2', 'Rename the open object (moves to its name field)'], ['Alt+↑ / Alt+↓', 'Layer above or below'], ['1–9', 'Pick the mapping symbol to paint (palette order, outside text fields)'], ['?', 'This list']]],
+    ['F2', 'Rename the open object (moves to its name field)'], ['Alt+↑ / Alt+↓', 'Layer above or below'], ['Alt+← / mouse back', 'Back to the object open before (stays on the page)'], ['1–9', 'Pick the mapping symbol to paint (palette order, outside text fields)'], ['?', 'This list']]],
   deletedObj: ['「{0}」を消した（Ctrl+Z で戻せる）', 'Deleted "{0}" (Ctrl+Z brings it back)'],
   delFileTip: ['このファイルを消す（保存したときにディスクから消える．Ctrl+Z で戻せる）', 'Delete this file (removed from disk when you save; Ctrl+Z brings it back)'],
   deletedFile: ['{0} を消した．保存するとディスクからも消える（Ctrl+Z で戻せる）', 'Deleted {0}. Saving removes it from disk (Ctrl+Z brings it back)'],
@@ -3021,7 +3021,24 @@ function renderPreview() {
   $('#pv').innerHTML = !f ? '' : jsonHtml(mode === 'file' ? fileText(f) : JSON.stringify(curObj(), null, 2));
   $('#b-save').disabled = !f || !S.root;
 }
-function renderAll() { scheduleStep(); renderTree(); renderEditor(); renderPreview(); renderProblems(); if (S.tab === 'cook') renderCook(); if (S.tab === 'dict') renderDict(); }
+function renderAll() { scheduleStep(); trackNav(); renderTree(); renderEditor(); renderPreview(); renderProblems(); if (S.tab === 'cook') renderCook(); if (S.tab === 'dict') renderDict(); }
+
+// The browser's back and forward buttons (and the mouse's) step through the objects opened, not off the page.
+const NAV = { list: [], at: -1, quiet: false };
+function trackNav() {
+  const o = S.sel && curObj();
+  if (!o || NAV.quiet || NAV.list[NAV.at] === o) return;
+  NAV.list.splice(NAV.at + 1, Infinity, o); NAV.at = NAV.list.length - 1;
+  try { history.pushState({ dmbNav: NAV.at }, ''); } catch { /* some file: pages refuse it */ }
+}
+window.addEventListener('popstate', e => {
+  const k = e.state && e.state.dmbNav;
+  // Back from the first object would leave the page, so stay on it.
+  if (k == null) { if (NAV.list.length) history.pushState({ dmbNav: NAV.at }, ''); return; }
+  NAV.at = k;
+  NAV.quiet = true;
+  try { if (NAV.list[k]) openObject(NAV.list[k]); } finally { NAV.quiet = false; }
+});
 
 // raw is the text on disk; the diff compares with orig, the same data as the editor writes it.
 function addFile(path, json, handle, raw) {
