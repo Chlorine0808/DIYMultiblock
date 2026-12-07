@@ -353,7 +353,7 @@ public class StructureJsonReader extends AbstractJsonReader<StructureJsonReader.
         // The machine's own conditions and what happens to a running recipe when they stop
         // holding. Both optional, so a definition that says nothing keeps its old meaning.
         if (json.has("conditions")) {
-            for (ICondition condition : MachineConditionsParser.parse(json.get("conditions"))) {
+            for (ICondition condition : MachineConditionsParser.parse(json.get("conditions"), name)) {
                 builder.addCondition(condition);
             }
         }

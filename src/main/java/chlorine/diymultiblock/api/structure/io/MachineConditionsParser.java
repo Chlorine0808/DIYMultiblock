@@ -10,6 +10,8 @@ import chlorine.diymultiblock.api.condition.ConditionParserRegistry;
 import chlorine.diymultiblock.api.condition.ICondition;
 import chlorine.diymultiblock.api.structure.core.ConditionPolicy;
 import chlorine.diymultiblock.json.ParsingContext;
+import chlorine.diymultiblock.structure.StructureErrorCollector;
+import chlorine.diymultiblock.structure.StructureException;
 import chlorine.diymultiblock.util.Logger;
 
 /**
@@ -23,12 +25,12 @@ import chlorine.diymultiblock.util.Logger;
  * {@link ConditionParserRegistry#parse} answers null for a condition it cannot build, and
  * letting that reach the machine would mean either a null check on a path that runs every
  * tick or a crash there. Load time is where a bad line of JSON should be reported, so it is
- * reported here and the condition is left out.
+ * reported here, through the structure error list, and the condition is left out.
  * <p>
  * The cost of that choice is worth saying plainly: a misspelled condition <b>weakens the
  * gate rather than closing it</b>, so a machine can end up running with fewer conditions
- * than its author wrote. The warning names the file, which is what an author needs to find
- * it.
+ * than its author wrote. The error names the file and the structure, which is what an author
+ * needs to find it.
  */
 public final class MachineConditionsParser {
 
@@ -46,37 +48,38 @@ public final class MachineConditionsParser {
      * @param element the value of the <code>conditions</code> key, may be null
      * @return the conditions that could be read, in order; empty rather than null
      */
-    public static List<ICondition> parse(JsonElement element) {
+    public static List<ICondition> parse(JsonElement element, String structureName) {
         if (element == null || element.isJsonNull()) return Collections.emptyList();
 
         List<ICondition> conditions = new ArrayList<>();
         if (element.isJsonArray()) {
             for (JsonElement each : element.getAsJsonArray()) {
-                addIfReadable(conditions, each);
+                addIfReadable(conditions, each, structureName);
             }
         } else {
-            addIfReadable(conditions, element);
+            addIfReadable(conditions, element, structureName);
         }
         return conditions;
     }
 
-    private static void addIfReadable(List<ICondition> into, JsonElement element) {
-        if (element == null || !element.isJsonObject()) {
-            Logger.warn(
-                "Machine condition is not an object in {}, ignoring it: {}",
-                ParsingContext.getCurrentFileName(),
-                element);
-            return;
-        }
+    /** {@link #parse(JsonElement, String)} for a structure without a name. */
+    public static List<ICondition> parse(JsonElement element) {
+        return parse(element, null);
+    }
 
-        ICondition condition = ConditionParserRegistry.parse(element.getAsJsonObject());
+    private static void addIfReadable(List<ICondition> into, JsonElement element, String structureName) {
+        ICondition condition = element != null && element.isJsonObject()
+            ? ConditionParserRegistry.parse(element.getAsJsonObject())
+            : null;
         if (condition == null) {
-            // parse() has already said what it could not identify; this adds where it was,
-            // which is the part an author needs to fix it.
-            Logger.warn(
-                "Dropping a machine condition that could not be read in {}: {}",
-                ParsingContext.getCurrentFileName(),
-                element);
+            // The collector logs it and puts it in errors.txt, load_errors.json and the reload chat.
+            StructureErrorCollector.getInstance()
+                .collect(
+                    new StructureException(
+                        StructureException.ErrorType.INVALID_FORMAT,
+                        ParsingContext.getCurrentFileName(),
+                        structureName,
+                        "Dropping a machine condition that could not be read: " + element).withKey("conditions"));
             return;
         }
         into.add(condition);
