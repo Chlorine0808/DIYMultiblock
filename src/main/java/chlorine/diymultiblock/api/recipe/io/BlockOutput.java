@@ -621,4 +621,8 @@ public class BlockOutput extends AbstractRecipeOutput implements IModularRecipeO
     private boolean matchesBlockId(String blockId, String pattern) {
         return BlockIdMatcher.matches(blockId, pattern);
     }
+
+    public boolean isOptional() {
+        return optional;
+    }
 }

@@ -32,6 +32,7 @@ public class LayoutPartBlock extends LayoutPartItem {
             notes.add(note("diymultiblock.nei.block.becomes", in.getBlock()));
             shown = in.getReplace();
         }
+        if (in.isOptional()) notes.add(note("diymultiblock.nei.optional"));
         return create(shown, in.getAmount(), notes);
     }
 
@@ -39,6 +40,7 @@ public class LayoutPartBlock extends LayoutPartItem {
         List<String> notes = new ArrayList<>();
         notes.add(cellNote(out.getSymbol()));
         if (out.getReplace() != null) notes.add(note("diymultiblock.nei.block.replaces", out.getReplace()));
+        if (out.isOptional()) notes.add(note("diymultiblock.nei.optional"));
         return create(out.getBlock(), out.getAmount(), notes);
     }
 
