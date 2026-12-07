@@ -67,7 +67,7 @@ The game reports only the first error of an object and skips the whole object. S
 - The list on the left has tabs for structures, recipes and structure IO, each with a count. Opening an object of another kind from the search or a check list switches to its tab.
 - The group of a recipe is picked from the groups in the structures' `recipeGroup` and in the recipe files. Each choice also names the machines of that group. For a new group, pick "+ New group…" at the end and type its name.
 - The basics of a recipe show a button for each machine that runs it, which opens that structure. The basics of a structure show a button for each recipe file of its groups, which opens the first recipe there.
-- Structure IO (patterns) open from the "Structure IO" tab in the list on the left. Draw the shape in layers or make it a sphere. Write random mappings as weights.
+- Structure IO (patterns) open from the "Structure IO" tab in the list on the left. Draw the shape in layers or make it a sphere. Write random mappings as weights. In a shape drawn in layers, the anchor (`anchor`, or `Q` when unset) comes first in the palette as "anchor", and its cells in the shape table have a gold frame.
 
 ## Trying an expression
 
