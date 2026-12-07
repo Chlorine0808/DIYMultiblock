@@ -75,6 +75,8 @@ You can choose what happens when the conditions stop holding while a recipe is r
 
 Errors are logged on `/diymultiblock reload`.
 
+**A condition the loader cannot read is dropped, not kept as always-false.** A misspelled condition therefore loosens the gate: the machine runs with fewer conditions than you wrote. Check the log for "Dropping a machine condition". An unknown `conditionPolicy` value falls back to `pause` with a warning.
+
 ### The condition text is worded by the server
 
 The condition shown in the GUI is built in the server's language before being sent to the
