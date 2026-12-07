@@ -715,7 +715,8 @@ const MSG = {
   trialResult: ['結果: {0}', 'Result: {0}'], trialUsed: ['使われる値: {0}', 'Value used: {0}'], trialAssign: ['{0} は {1} になる', '{0} becomes {1}'],
   trialNone: ['この式は変数を使わない', 'This expression uses no variables'], trialNeedExpr: ['式を入れると試算できる', 'Type an expression to try it'],
   tabItems: ['アイテム', 'Items'], tabItemsTip: ['登録表から探して欄やパレットへドラッグする', 'Search the registry and drag into fields or the palette'],
-  itemSearch: ['探す（ID・表示名）', 'Search (ID, display name)'], itemsKind: ['種類', 'Kind'], kItems: ['アイテム', 'items'], kBlocks: ['ブロック', 'blocks'], kFluids: ['液体', 'fluids'], kGases: ['ガス', 'gases'], kAspects: ['相（エッセンチア・ヴィス）', 'aspects (essentia, vis)'], kOres: ['鉱石辞書', 'ore dictionary'],
+  itemSearch: ['探す（ID・表示名）', 'Search (ID, display name)'], itemsKind: ['種類', 'Kind'], kItems: ['アイテム', 'items'], kBlocks: ['ブロック', 'blocks'], kFluids: ['液体', 'fluids'], kGases: ['ガス', 'gases'], kAspects: ['相（エッセンチア・ヴィス）', 'aspects (essentia, vis)'], kOres: ['鉱石辞書', 'ore dictionary'], kEntities: ['エンティティ', 'entities'], kEnchants: ['エンチャント', 'enchantments'],
+  enchMax: ['最大 {0}', 'max {0}'], dropsHead: ['倒したときのドロップ（{0}）', 'Drops when killed ({0})'], dropsRare: ['レア', 'rare'],
   itemsHint: ['ドラッグで欄・パレットへ．押すと最後に選んだ ID の欄へ入る', 'Drag into a field or the palette. Click to put it in the last ID field selected'],
   itemsMore: ['ほか {0} 件（もっと絞る）', '{0} more (narrow the search)'], itemsNoReg: ['登録表が無いので，よく使う ID だけ出す', 'No registry, so only common IDs are listed'],
   paletteDrop: ['ブロックをここへドラッグすると記号が増える', 'Drag a block here to add a symbol'],
@@ -2126,9 +2127,12 @@ function renderProblems() {
 
 // ---------------------------------------------------------------- registry dump (config/diymultiblock/dump, written by the game)
 // S.reg: { items: Map id -> { variants: [{ meta, name }] }, blocks: Map id -> { metas, name }, fluids/gases/aspects: Map name -> label,
-//          ores: Map name -> [entries], biomes: Set, climate: Map name -> { temp, rain }, dims: Map id -> name, generated: [Date] }
+//          ores: Map name -> [entries], biomes: Set, climate: Map name -> { temp, rain }, dims: Map id -> name,
+//          entities: Map name -> { name, mod, monster }, drops: Map name -> { drops, rare: [{ id, meta, chance, min, max }] },
+//          enchants: Map id -> { key, name, mod, maxLevel }, generated: [Date] }
 const CAND_KIND = { fluid: 'fluids', gas: 'gases', aspect: 'aspects' };
-function emptyReg() { return { items: new Map(), blocks: new Map(), fluids: new Map(), gases: new Map(), aspects: new Map(), ores: new Map(), biomes: new Set(), climate: new Map(), dims: new Map(), generated: [] }; }
+function emptyReg() { return { items: new Map(), blocks: new Map(), fluids: new Map(), gases: new Map(), aspects: new Map(), ores: new Map(), biomes: new Set(), climate: new Map(), dims: new Map(),
+  entities: new Map(), drops: new Map(), enchants: new Map(), generated: [] }; }
 function loadDump(name, json) {
   const r = S.reg || (S.reg = emptyReg());
   const rows = (json && json.entries) || [];
@@ -2145,6 +2149,9 @@ function loadDump(name, json) {
     else if (kind === 'oredict') r.ores.set(e.name, e.entries || []);
     else if (kind === 'biomes') { r.biomes.add(e.name); if (typeof e.temperature === 'number') r.climate.set(e.name, { temp: e.temperature, rain: e.rainfall ?? 0 }); }
     else if (kind === 'dimensions') r.dims.set(e.id, e.name || '');
+    else if (kind === 'entities') r.entities.set(e.name, { name: e.displayName || '', mod: e.mod || '', monster: !!e.monster });
+    else if (kind === 'drops') r.drops.set(e.name, { drops: e.drops || [], rare: e.rare || [] });
+    else if (kind === 'enchantments') r.enchants.set(e.id, { key: e.name || '', name: e.displayName || '', mod: e.mod || '', maxLevel: e.maxLevel || 1 });
   }
 }
 function regNote() {
@@ -2189,6 +2196,19 @@ function idField(o, k, kind, w = 230) {
   acceptIdDrop(inp);
   show();
   return h('span', { class: 'row' }, candidates(inp, kind === 'block' ? 'blocks' : 'items'), hint);
+}
+// The tooltip of an item panel entry: the ID and name, then what the dump knows about it.
+function panelTip(kind, id, nm) {
+  const lines = [id, nm];
+  if (kind === 'ores') lines.push(oreTip(id));
+  if (kind === 'entities') lines.push(dropsTip(id));
+  return lines.filter(Boolean).join('\n');
+}
+// An entity's drops from drops.json: chance and count range per item, the rare drops after them.
+function dropsTip(name) {
+  const d = S.reg && S.reg.drops.get(name); if (!d) return '';
+  const line = x => `  ${idLabel(x.meta ? `${x.id}:${x.meta}` : x.id)}  ${Math.round(x.chance * 1000) / 10}%  ×${x.min === x.max ? x.min : x.min + '–' + x.max}`;
+  return [t('dropsHead', d.drops.length), ...d.drops.map(line), ...(d.rare.length ? [t('dropsRare'), ...d.rare.map(line)] : [])].join('\n');
 }
 // Every entry of an ore dictionary name with its display name, one per line.
 function oreTip(name) { return ((S.reg && S.reg.ores.get(name)) || []).map(x => `${x}  ${idName(x)}`).join('\n'); }
@@ -2429,7 +2449,7 @@ function panelEntries(kind) {
   else return (S.cands && S.cands[kind]) || [];
   return [...out];
 }
-const PANEL_KINDS = [['items', 'kItems'], ['blocks', 'kBlocks'], ['fluids', 'kFluids'], ['gases', 'kGases'], ['aspects', 'kAspects'], ['ores', 'kOres']];
+const PANEL_KINDS = [['items', 'kItems'], ['blocks', 'kBlocks'], ['fluids', 'kFluids'], ['gases', 'kGases'], ['aspects', 'kAspects'], ['ores', 'kOres'], ['entities', 'kEntities'], ['enchants', 'kEnchants']];
 function renderItems() {
   const box = $('#tab-items'), q = (S.itemQ || '').toLowerCase(), kind = S.itemKind || 'items';
   const search = h('input', { class: 'search', placeholder: t('itemSearch'), value: S.itemQ || '',
@@ -2440,7 +2460,7 @@ function renderItems() {
   const LIMIT = 300;
   box.replaceChildren(search, h('div', { class: 'row' }, h('span', { class: 'mute small' }, t('itemsKind')), kindSel),
     h('div', { class: 'small mute' }, S.reg ? t('itemsHint') : t('itemsNoReg')),
-    h('div', { class: 'ilist' }, hits.slice(0, LIMIT).map(([id, nm]) => h('div', { class: 'it', draggable: 'true', title: id + (nm ? '\n' + nm : '') + (kind === 'ores' ? '\n' + oreTip(id) : ''),
+    h('div', { class: 'ilist' }, hits.slice(0, LIMIT).map(([id, nm]) => h('div', { class: 'it', draggable: 'true', title: panelTip(kind, id, nm),
       ondragstart: e => { e.dataTransfer.setData('text/plain', id); e.dataTransfer.effectAllowed = 'copy'; },
       onclick: () => putId(id) }, iconEl(id) || h('span', { class: 'icon' }), h('code', null, id), h('span', null, nm)))),
     hits.length > LIMIT ? h('div', { class: 'small mute' }, t('itemsMore', hits.length - LIMIT)) : null);
@@ -2758,6 +2778,8 @@ function refreshLists() {
   S.cands.blocks = sorted(blocks);
   S.cands.fluids = r ? sorted(r.fluids) : []; S.cands.gases = r ? sorted(r.gases) : []; S.cands.aspects = r ? sorted(r.aspects) : [];
   S.cands.ores = r ? sorted([...r.ores].map(([k, v]) => [k, t('oreCount', v.length)])) : [];
+  S.cands.entities = r ? sorted([...r.entities].map(([k, v]) => [k, [v.name, v.mod].filter(Boolean).join(' · ')])) : [];
+  S.cands.enchants = r ? [...r.enchants].sort((a, b) => a[0] - b[0]).map(([id, v]) => [String(id), `${v.name || v.key} (${t('enchMax', v.maxLevel)})${v.mod ? ' · ' + v.mod : ''}`]) : [];
   fill('dl-biomes', r ? [...r.biomes].map(b => [b]) : []); fill('dl-dims', r ? [...r.dims].map(([id, nm]) => [String(id), nm]) : []);
   fill('dl-patterns', [...S.patterns].sort().map(v => [v]));
   fill('dl-structs', allStructures().filter(st => st.name).map(st => [st.name, st.displayName]));
