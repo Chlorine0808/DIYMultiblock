@@ -241,7 +241,7 @@ generating the sphere, without drawing a character of `layers`.
 
 `scale` is how many blocks across one blob is. Larger is smoother and broader; **taken down to 1 it
 is evenly scattered again**, because a lattice spacing of one block leaves nothing to interpolate.
-A literal of 0 or less is a load error; an expression that falls there at run time is treated as 1.
+A literal below 1 is a load error; an expression that falls below 1 at run time is treated as 1.
 
 > [!WARNING]
 > **`noise()` is not uniformly distributed.** Interpolating between lattice corners piles values up
