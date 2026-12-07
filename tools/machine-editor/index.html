@@ -1520,14 +1520,14 @@ function mappingsCard(st) {
     if (mode === 'single') { const holder = { v: m }; const f = idField(holder, 'v', 'block', 320); f.querySelector('input').addEventListener('input', () => { st.mappings[c] = holder.v ?? ''; }); body.append(f); }
     else if (mode === 'cands') {
       const ids = m.blocks.map(b => (typeof b === 'string' ? b : b.id || t('noId')));
-      body.append(h('textarea', { rows: Math.max(2, ids.length), value: ids.join('\n'), placeholder: t('onePerLine'),
+      body.append(h('textarea', { rows: Math.max(2, ids.length), value: ids.join('\n'), placeholder: t('onePerLine'), onfocus: () => followKind('blocks'),
         oninput: e => { m.blocks = e.target.value.split('\n').map(s => s.trim()).filter(Boolean); changed(); } }),
         m.blocks.some(b => typeof b === 'object' && !b.id) ? h('div', { class: 'st err' }, t('candNoId')) : null);
     } else if (mode === 'tier') {
       const tiers = m.tiers || (m.tiers = {});
       body.append(h('div', { class: 'row' }, h('span', { class: 'mute small' }, t('componentName')), textField(m, 'component', { w: 120 })),
         h('textarea', { rows: Math.max(2, Object.keys(tiers).length), value: Object.entries(tiers).map(([id, n]) => `${id} = ${n}`).join('\n'),
-          placeholder: 'minecraft:stained_glass:1 = 1',
+          placeholder: 'minecraft:stained_glass:1 = 1', onfocus: () => followKind('blocks'),
           oninput: e => {
             const o = {};
             for (const line of e.target.value.split('\n')) { const mm = /^\s*(\S+)\s*=\s*(\d+)\s*$/.exec(line); if (mm) o[mm[1]] = +mm[2]; }
