@@ -787,6 +787,11 @@ function h(tag, props, ...kids) {
   for (const c of kids.flat(9)) if (c != null && c !== false) el.append(c instanceof Node ? c : document.createTextNode(String(c)));
   return el;
 }
+// Events for a search box that rebuilds its panel on each input. Rebuilding while an IME composes would
+// cancel the composition, so composing input waits for compositionend.
+function onSearch(fn) {
+  return { oninput: e => { if (!e.isComposing) fn(e.target.value); }, oncompositionend: e => fn(e.target.value) };
+}
 function toast(msg) { const el = $('#toast'); el.textContent = msg; el.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('on'), 1800); }
 function setKey(o, k, v) { if (v === undefined || v === '' || v === null) delete o[k]; else o[k] = v; }
 function numOrStr(v) { const s = String(v).trim(); if (s === '') return undefined; return /^-?\d+(\.\d+)?$/.test(s) ? Number(s) : s; }
@@ -2300,7 +2305,7 @@ function objLabel(fi, i) {
 function renderFind() {
   const box = $('#tab-find'), q = (S.findQ || '').trim();
   const search = h('input', { class: 'search', placeholder: t('findPh'), value: S.findQ || '',
-    oninput: e => { S.findQ = e.target.value; renderFind(); const el = $('#tab-find .search'); el.focus(); el.setSelectionRange(el.value.length, el.value.length); } });
+    ...onSearch(v => { S.findQ = v; renderFind(); const el = $('#tab-find .search'); el.focus(); el.setSelectionRange(el.value.length, el.value.length); }) });
   const exact = h('label', { class: 'small' }, h('input', { type: 'checkbox', checked: !!S.findExact, onchange: e => { S.findExact = e.target.checked; renderFind(); } }), t('findExact'));
   if (q.length < 2) { box.replaceChildren(search, exact); return; }
   const hits = findAll(S.files, q, S.findExact), LIMIT = 300;
@@ -2408,7 +2413,7 @@ function panelEntries(kind) {
 function renderItems() {
   const box = $('#tab-items'), q = (S.itemQ || '').toLowerCase(), kind = S.itemKind || 'items';
   const search = h('input', { class: 'search', placeholder: t('itemSearch'), value: S.itemQ || '',
-    oninput: e => { S.itemQ = e.target.value; renderItems(); const el = $('#tab-items .search'); el.focus(); el.setSelectionRange(el.value.length, el.value.length); } });
+    ...onSearch(v => { S.itemQ = v; renderItems(); const el = $('#tab-items .search'); el.focus(); el.setSelectionRange(el.value.length, el.value.length); }) });
   const kindSel = h('select', { onchange: e => { S.itemKind = e.target.value; renderItems(); } },
     [['items', t('kItems')], ['blocks', t('kBlocks')]].map(([v, l]) => h('option', { value: v, selected: v === kind }, l)));
   const hits = panelEntries(kind).filter(([id, nm]) => !q || id.toLowerCase().includes(q) || (nm || '').toLowerCase().includes(q));
@@ -2940,7 +2945,7 @@ function insertExpr(text, replace) {
 function renderDict() {
   const box = $('#tab-dict'), q = (S.dictQ || '').toLowerCase();
   const search = h('input', { class: 'search', placeholder: t('dictSearch'), value: S.dictQ || '',
-    oninput: e => { S.dictQ = e.target.value; renderDict(); const s = $('#tab-dict .search'); s.focus(); s.setSelectionRange(s.value.length, s.value.length); } });
+    ...onSearch(v => { S.dictQ = v; renderDict(); const s = $('#tab-dict .search'); s.focus(); s.setSelectionRange(s.value.length, s.value.length); }) });
   const info = FIELD_INFO[S.ctx];
   const ctx = info ? h('div', { class: 'ctxbox' },
     h('b', null, t('thisField', tx(info.t))), h('div', null, t('whenEval', tx(info.when))),
@@ -2966,7 +2971,7 @@ function renderCook() {
   const box = $('#tab-cook'), q = (S.cookQ || '').toLowerCase();
   const f = curFile(), kind = f && f.kind;
   const search = h('input', { class: 'search', placeholder: t('cookSearch'), value: S.cookQ || '',
-    oninput: e => { S.cookQ = e.target.value; renderCook(); const s = $('#tab-cook .search'); s.focus(); s.setSelectionRange(s.value.length, s.value.length); } });
+    ...onSearch(v => { S.cookQ = v; renderCook(); const s = $('#tab-cook .search'); s.focus(); s.setSelectionRange(s.value.length, s.value.length); }) });
   const hit = c => !q || (tx(c.cat) + tx(c.t) + tx(c.d) + c.json).toLowerCase().includes(q);
   const cats = [...new Set(COOKBOOK.map(c => c.cat))];
   const sections = ['recipe', 'structure'].map(k => {
