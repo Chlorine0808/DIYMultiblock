@@ -288,7 +288,7 @@ const RESERVED = { Q: ['コントローラ', 'controller'], _: ['空気（必須
 const PORT_TYPES = ['itemInput', 'itemOutput', 'fluidInput', 'fluidOutput', 'energyInput', 'energyOutput',
   'manaInput', 'manaOutput', 'gasInput', 'gasOutput', 'essentiaInput', 'essentiaOutput', 'visInput', 'visOutput', 'redstoneInput', 'redstoneOutput'];
 const IO_TYPES = ['item', 'ore', 'fluid', 'gas', 'energy', 'mana', 'essentia', 'vis', 'symbol', 'structure'];
-const IO_LABEL = { item: ['アイテム', 'Item'], ore: ['鉱石辞書', 'Ore dict'], fluid: ['液体', 'Fluid'], gas: ['ガス', 'Gas'], energy: ['エネルギー', 'Energy'],
+const IO_LABEL = { item: ['アイテム', 'Item'], ore: ['鉱石辞書', 'Ore dict'], fluid: ['液体', 'Fluid'], gas: ['ガス', 'Gas'], energy: ['エネルギー（RF）', 'Energy (RF)'],
   mana: ['マナ', 'Mana'], essentia: ['エッセンシア', 'Essentia'], vis: ['ビス', 'Vis'], symbol: ['ブロック', 'Block'], structure: ['配置', 'Structure'] };
 const DYE = ['white', 'orange', 'magenta', 'light_blue', 'yellow', 'lime', 'pink', 'gray', 'silver', 'cyan', 'purple', 'blue', 'brown', 'green', 'red', 'black'];
 
@@ -618,7 +618,7 @@ const MSG = {
   nbtIgnore: ['見ない', 'ignore'], nbtExact: ['完全一致', 'exact'], nbtNone: ['NBT 無しだけ', 'no NBT only'], weight: ['重み', 'Weight'],
   nbtAssign: ['NBT の代入', 'NBT assignments'], extraKeys: ['フォームに無いキー（そのまま保存）: {0}', 'Keys the form does not show (saved as is): {0}'],
   addOther: ['+ 他の種類…', '+ Other type…'], addOtherTip: ['鉱石辞書・ガス・マナ・エッセンシア・ビス・ブロック・配置などを足す', 'Add an ore dictionary entry, gas, mana, essentia, vis, block, structure and so on'],
-  addItem: ['+ アイテム', '+ Item'], addFluid: ['+ 液体', '+ Fluid'], addEnergy: ['+ エネルギー', '+ Energy'],
+  addItem: ['+ アイテム', '+ Item'], addFluid: ['+ 液体', '+ Fluid'], addEnergy: ['+ エネルギー（RF）', '+ Energy (RF)'],
   // conditions and decorators
   conds: ['条件', 'Conditions'], condsHint: ['すべて満たすと動く．「どれか」「でない」は入れ子にする', 'Runs when all pass. Nest "any" and "not" for other logic'],
   cExpr: ['式', 'Expression'], cWeather: ['天候', 'Weather'], cDim: ['ディメンション', 'Dimension'], cBiome: ['バイオーム', 'Biome'], cBlock: ['ブロック', 'Block'],
