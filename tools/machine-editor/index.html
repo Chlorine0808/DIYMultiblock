@@ -2596,7 +2596,7 @@ function renderFind() {
   box.replaceChildren(search, exact, h('div', { class: 'small mute' }, hits.length ? t('findCount', hits.length) + '．' + t('findHint') : t('findNone')),
     h('div', { class: 'flist' }, hits.slice(0, LIMIT).map(x => h('div', { class: 'fh', onclick: () => jumpTo(x) },
       h('div', { class: 'where' }, `${S.files[x.fi].path} › ${objLabel(x.fi, x.i)} › ${x.path}`), h('code', null, ...mark(x.value))))),
-    hits.length > LIMIT ? h('div', { class: 'small mute' }, t('itemsMore', hits.length - LIMIT)) : null);
+    ...(hits.length > LIMIT ? [h('div', { class: 'small mute' }, t('itemsMore', hits.length - LIMIT))] : []));
 }
 // Opens the object, scrolls to the card the key belongs to and focuses the field that shows the value, if any.
 function jumpTo(x) {
@@ -2728,7 +2728,7 @@ function renderItems() {
   box.replaceChildren(search, h('div', { class: 'row' }, h('span', { class: 'mute small' }, t('itemsKind')), kindSel),
     h('div', { class: 'small mute' }, S.reg ? t('itemsHint') : t('itemsNoReg')),
     h('div', { class: 'ilist' }, rows),
-    hits.length > LIMIT ? h('div', { class: 'small mute' }, t('itemsMore', hits.length - LIMIT)) : null);
+    ...(hits.length > LIMIT ? [h('div', { class: 'small mute' }, t('itemsMore', hits.length - LIMIT))] : []));
 }
 // Puts an ID into the ID field selected last, or copies it.
 function putId(id) {
