@@ -17,6 +17,7 @@ import com.google.gson.JsonObject;
 
 import chlorine.diymultiblock.api.modular.IPortType;
 import chlorine.diymultiblock.common.tile.container.ContainerSlots;
+import chlorine.diymultiblock.common.tile.fluid.AbstractMultiFluidPortTE;
 import chlorine.diymultiblock.core.gas.GasTankInfo;
 import chlorine.diymultiblock.core.gas.IGasHandler;
 import chlorine.diymultiblock.selftest.judge.Observation;
@@ -70,6 +71,18 @@ final class PortProbe {
         stack.stackSize = a.has("count") ? a.get("count")
             .getAsInt() : 1;
         port.setInventorySlotContents(ContainerSlots.IN, stack);
+    }
+
+    /** Picks the multi output port's source tank, {@code tank}, as a click in its GUI does. */
+    static void selectTank(MachineRig rig, JsonObject a) {
+        IInventory port = port(rig, a);
+        int tank = a.get("tank")
+            .getAsInt();
+        if (port instanceof AbstractMultiFluidPortTE fluids) {
+            fluids.setSelectedTank(tank);
+        } else {
+            throw new IllegalStateException(port + " has no tanks to pick from");
+        }
     }
 
     private static void fillTanks(IInventory port, JsonObject a) {

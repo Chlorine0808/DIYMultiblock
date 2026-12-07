@@ -118,6 +118,9 @@ final class WorldActions {
             case "putContainer":
                 PortProbe.putContainer(machine(rig, step), a);
                 break;
+            case "selectTank":
+                PortProbe.selectTank(machine(rig, step), a);
+                break;
             case "recordPort":
                 PortProbe.record(machine(rig, step), a, str(a, "label"), obs);
                 break;

@@ -34,7 +34,8 @@ public final class Step {
             "command",
             "paint",
             "putContainer",
-            "recordPort"));
+            "recordPort",
+            "selectTank"));
 
     public final int at;
     public final String action;
