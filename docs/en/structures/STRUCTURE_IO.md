@@ -328,8 +328,9 @@ The recipe names a symbol from the machine's structure; each block recorded for 
 candidate anchor, and the pattern is laid over it so that the anchor cell sits on that block.
 
 Drawing the anchor inside the pattern is what lets a 3×3×3 arrangement be centred on an altar
-rather than hung off a corner. Omit both `anchor` and `Q`, and the pattern's first cell becomes
-the reference instead.
+rather than hung off a corner. Omit both `anchor` and `Q`, and the corner of the pattern as turned to the machine becomes
+the reference instead. That is not the first cell you wrote: rows are read back to front, so on a
+horizontal machine it is the first cell of the last row of the first layer.
 
 If you write an `anchor` that never appears in `layers`, the file is rejected rather than
 falling back to the corner.
