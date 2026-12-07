@@ -83,7 +83,7 @@ DIY Multiblock! の式パーサー（`ExpressionParser`）で使える変数と�
 - `light_block`: ブロック光源だけの明るさ（0 - 15）
 - `light_sky`: 空の光だけの明るさ（0 - 15）
 - `can_see_sky`: コントローラから空が見えるか（1 か 0）
-- `can_see_void`: コントローラの真下が Y=0 まで空洞か（1 か 0）
+- `can_see_void`: コントローラの真下が Y=0 まで空洞か（1 か 0）。岩盤は空洞として数えます
 
 #### レシピ進行
 - `recipe_tick`: 現在のレシピが開始してからの経過時間（tick）
@@ -242,7 +242,7 @@ fluid_f_out("lava")   item_f_in("minecraft:coal")
 
 - `can_see_sky(filter...)`: 上空が見えるかを判定する。ガラスなどを透過させるには ID を指定する
 - `can_see_void(filter...)`: 真下が奈落かを判定する
-- `count_blocks(distance, filter...)`: 周囲にある特定のブロックを数える
+- `count_blocks(distance, filter...)`: コントローラの周囲の立方体にある特定のブロックを数える（コントローラ自身は数えない）。フィルタを省くと、空気以外のブロックをすべて数える
     - 例: `count_blocks(1, "minecraft:iron_block")`
     - `distance` の上限は 16 です。読み込まれていないチャンクのブロックは数えません。
 

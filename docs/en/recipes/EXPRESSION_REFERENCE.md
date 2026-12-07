@@ -83,7 +83,7 @@ Retrieve information about the world where the machine is located.
 - `light_block`: Raw block light level (0 - 15)
 - `light_sky`: Raw sky light level (0 - 15)
 - `can_see_sky`: Whether the controller can see the sky (1 or 0)
-- `can_see_void`: Whether there's a void directly below the controller to Y=0 (1 or 0)
+- `can_see_void`: Whether there's a void directly below the controller to Y=0 (1 or 0). Bedrock counts as void
 
 #### Recipe Progress
 - `recipe_tick`: Elapsed time since the current recipe started (ticks)
@@ -246,7 +246,7 @@ Performance multipliers provided by the structure definition.
 
 - `can_see_sky(filter...)`: Check sky visibility. Specify IDs to treat blocks like glass as transparent
 - `can_see_void(filter...)`: Check if there is void directly below
-- `count_blocks(distance, filter...)`: Count specific blocks within a range
+- `count_blocks(distance, filter...)`: Count specific blocks in the cube around the controller (the controller itself is not counted). With no filter it counts every non-air block
     - Example: `count_blocks(1, "minecraft:iron_block")`
     - `distance` is capped at 16. Blocks in chunks that are not loaded are not counted.
 
