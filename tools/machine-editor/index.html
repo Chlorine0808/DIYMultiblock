@@ -95,6 +95,9 @@ canvas.iso { background: var(--canvas); border-radius: 6px; border: 1px solid va
 .ac div { padding: 2px 8px; font: 12px Consolas, monospace; cursor: pointer; display: flex; justify-content: space-between; gap: 12px; }
 .ac div.on { background: var(--tealsoft); }
 .ac div span { color: var(--mute); font-family: "Segoe UI", sans-serif; }
+.idwrap { position: relative; }
+.ac.ids div { justify-content: flex-start; align-items: center; gap: 6px; }
+.ac.ids div span { margin-left: auto; max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .help { font-size: 12px; color: var(--mute); background: var(--soft); border-radius: 4px; padding: 6px 8px; margin: 8px 0; }
 .tabs { display: flex; border-bottom: 1px solid var(--line); }
 .tabs button { border: 0; border-radius: 0; background: transparent; padding: 7px 14px; border-bottom: 3px solid transparent; }
@@ -244,13 +247,7 @@ canvas.iso { cursor: crosshair; }
 <input type="file" id="f-json" accept=".json" multiple hidden>
 <input type="file" id="f-dir" webkitdirectory multiple hidden>
 <input type="file" id="f-items" accept=".txt,.json" hidden>
-<datalist id="dl-items"></datalist>
-<datalist id="dl-blocks"></datalist>
 <datalist id="dl-patterns"></datalist>
-<datalist id="dl-fluids"></datalist>
-<datalist id="dl-gases"></datalist>
-<datalist id="dl-aspects"></datalist>
-<datalist id="dl-ores"></datalist>
 <datalist id="dl-biomes"></datalist>
 <datalist id="dl-dims"></datalist>
 <datalist id="dl-structs"></datalist>
@@ -671,7 +668,7 @@ const MSG = {
   // registry dump and global checks
   regLoaded: ['登録表 {0}', 'registry {0}'], regOld: ['登録表が古い（{0}）．ゲームで /dmb dump', 'The registry is old ({0}). Run /dmb dump in game'],
   regNone: ['登録表なし（ゲームを 1 度起動すると dump/ ができる）', 'No registry (start the game once to write dump/)'],
-  unknownId: ['⚠ 登録表に無い', '⚠ not in the registry'], oreEntries: ['{0} 件: {1}', '{0} entries: {1}'], oreEmpty: ['⚠ 鉱石辞書に無い', '⚠ not in the ore dictionary'],
+  unknownId: ['⚠ 登録表に無い', '⚠ not in the registry'], oreEntries: ['{0} 件: {1}', '{0} entries: {1}'], oreEmpty: ['⚠ 鉱石辞書に無い', '⚠ not in the ore dictionary'], oreCount: ['{0} 件', '{0} entries'],
   global: ['全体の確認（{0} 件）', 'Checks across all files ({0})'], globalNone: ['全体の確認：問題なし', 'Checks across all files: no problems'],
   gUnknownItem: ['{0}: ID {1} は登録表に無い', '{0}: ID {1} is not in the registry'], gUnknownFluid: ['{0}: 液体 {1} は登録表に無い', '{0}: fluid {1} is not in the registry'],
   gUnknownGas: ['{0}: ガス {1} は登録表に無い', '{0}: gas {1} is not in the registry'], gUnknownAspect: ['{0}: アスペクト {1} は登録表に無い', '{0}: aspect {1} is not in the registry'],
@@ -1741,7 +1738,7 @@ function ioCard(o, list, j, dir, group, onStructural) {
     if (kind === 'expr') f = exprField(o, k, { w: 130, ctx: ty === 'energy' || ty === 'mana' ? 'energy' : dir === 'in' ? 'amountIn' : 'amountOut' });
     else if (kind === 'item' || kind === 'block') f = idField(o, k, kind);
     else if (kind === 'ore') f = oreField(o, k);
-    else if (DUMP_LISTS[kind]) f = textField(o, k, { w: 140, list: DUMP_LISTS[kind] });
+    else if (CAND_KIND[kind]) f = nameField(o, k, kind);
     else if (kind === 'pattern') f = textField(o, k, { list: 'dl-patterns', w: 140 });
     else if (kind === 'symbol') f = selectField(o, k, symbolsForGroup(group).map(c => [c, c + (RESERVED[c] ? ' ' + tx(RESERVED[c]) : '')]).concat(o[k] && !symbolsForGroup(group).includes(o[k]) ? [[o[k], o[k] + t('notInStructure')]] : []));
     else if (kind === 'pertick') {
@@ -2119,7 +2116,7 @@ function renderProblems() {
 // ---------------------------------------------------------------- registry dump (config/diymultiblock/dump, written by the game)
 // S.reg: { items: Map id -> { variants: [{ meta, name }] }, blocks: Map id -> { metas, name }, fluids/gases/aspects: Map name -> label,
 //          ores: Map name -> [entries], biomes: Set, climate: Map name -> { temp, rain }, dims: Map id -> name, generated: [Date] }
-const DUMP_LISTS = { fluid: 'dl-fluids', gas: 'dl-gases', aspect: 'dl-aspects' };
+const CAND_KIND = { fluid: 'fluids', gas: 'gases', aspect: 'aspects' };
 function emptyReg() { return { items: new Map(), blocks: new Map(), fluids: new Map(), gases: new Map(), aspects: new Map(), ores: new Map(), biomes: new Set(), climate: new Map(), dims: new Map(), generated: [] }; }
 function loadDump(name, json) {
   const r = S.reg || (S.reg = emptyReg());
@@ -2176,11 +2173,11 @@ function idField(o, k, kind, w = 230) {
     hint.title = hint.textContent;
     const ic = known && iconEl(v); if (ic) hint.prepend(ic, ' ');
   };
-  const inp = h('input', { value: o[k] ?? '', list: kind === 'block' ? 'dl-blocks' : 'dl-items', style: `width:${w}px`, placeholder: 'modid:name:meta',
+  const inp = h('input', { value: o[k] ?? '', style: `width:${w}px`, placeholder: 'modid:name:meta',
     oninput: e => { setKey(o, k, e.target.value || undefined); show(); changed(); } });
   acceptIdDrop(inp);
   show();
-  return h('span', { class: 'row' }, inp, hint);
+  return h('span', { class: 'row' }, candidates(inp, kind === 'block' ? 'blocks' : 'items'), hint);
 }
 function oreField(o, k) {
   const hint = h('span', { class: 'idhint' });
@@ -2192,9 +2189,56 @@ function oreField(o, k) {
     hint.textContent = list ? t('oreEntries', list.length, list.slice(0, 4).map(x => idName(x) || x).join(', ')) : t('oreEmpty');
     hint.title = list ? list.map(x => `${x}  ${idName(x)}`).join('\n') : '';
   };
-  const inp = h('input', { value: o[k] ?? '', list: 'dl-ores', style: 'width:160px', oninput: e => { setKey(o, k, e.target.value || undefined); show(); changed(); } });
+  const inp = h('input', { value: o[k] ?? '', style: 'width:160px', oninput: e => { setKey(o, k, e.target.value || undefined); show(); changed(); } });
   show();
-  return h('span', { class: 'row' }, inp, hint);
+  return h('span', { class: 'row' }, candidates(inp, 'ores'), hint);
+}
+// A fluid, gas or aspect name, with candidates from the registry dump.
+function nameField(o, k, kind) {
+  return candidates(textField(o, k, { w: 140 }), CAND_KIND[kind]);
+}
+// A drop-down of registry entries matching the ID or the display name. An IME sends key and input events
+// while it composes (isComposing, keyCode 229); those are left to the IME, and the list follows on compositionend.
+function candidates(inp, kind) {
+  let box = null, list = [], on = 0, composing = false;
+  const close = () => { if (box) box.remove(); box = null; };
+  const pick = id => { inp.value = id; close(); inp.dispatchEvent(new Event('input')); };
+  const show = () => {
+    close();
+    const q = inp.value.trim().toLowerCase();
+    if (!q) return;
+    list = candidateHits(kind, q).slice(0, 40);
+    if (!list.length || (list.length === 1 && list[0][0] === inp.value)) return;
+    on = 0;
+    box = h('div', { class: 'ac ids' }, list.map(([id, nm], j) => h('div', { class: j === 0 ? 'on' : '', title: id + (nm ? '\n' + nm : ''), onmousedown: e => { e.preventDefault(); pick(id); } },
+      iconEl(id), id, nm ? h('span', null, nm) : null)));
+    wrap.append(box);
+  };
+  inp.addEventListener('compositionstart', () => { composing = true; });
+  inp.addEventListener('compositionend', () => { composing = false; show(); });
+  inp.addEventListener('input', e => { if (e.isTrusted && !e.isComposing && !composing) show(); });
+  inp.addEventListener('blur', close);
+  inp.addEventListener('keydown', e => {
+    if (e.isComposing || e.keyCode === 229 || composing || !box) return;
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault(); on = (on + (e.key === 'ArrowDown' ? 1 : list.length - 1)) % list.length;
+      [...box.children].forEach((d, j) => d.classList.toggle('on', j === on));
+      box.children[on].scrollIntoView({ block: 'nearest' });
+    } else if (e.key === 'Enter') { e.preventDefault(); pick(list[on][0]); }
+    else if (e.key === 'Escape') { e.stopPropagation(); close(); }
+  });
+  const wrap = h('span', { class: 'idwrap' }, inp);
+  return wrap;
+}
+// Entries whose ID or name contains q; ones that start with it come first.
+function candidateHits(kind, q) {
+  const starts = [], rest = [];
+  for (const e of (S.cands && S.cands[kind]) || []) {
+    const id = e[0].toLowerCase(), nm = (e[1] || '').toLowerCase();
+    if (id.startsWith(q) || id.includes(':' + q) || nm.startsWith(q)) starts.push(e);
+    else if (id.includes(q) || nm.includes(q)) rest.push(e);
+  }
+  return starts.concat(rest);
 }
 
 // ---------------------------------------------------------------- reordering by drag
@@ -2678,12 +2722,13 @@ function refreshLists() {
   const r = S.reg;
   const items = new Map([...S.items].map(v => [v, '']));
   if (r) for (const [id, e] of r.items) for (const v of e.variants) { items.set(v.meta ? `${id}:${v.meta}` : id, v.name); if (v.meta === 0 && e.variants.length > 1) items.set(id + ':0', v.name); }
-  fill('dl-items', [...items].sort((a, b) => a[0].localeCompare(b[0])));
+  const sorted = m => [...m].sort((a, b) => a[0].localeCompare(b[0]));
+  S.cands = { items: sorted(items) };
   const blocks = new Map(BUILTIN_ITEMS.map(v => [v, '']));
   if (r) for (const [id, e] of r.blocks) { blocks.set(id, e.name); if (e.metas.length > 1) { blocks.set(id + ':*', e.name); for (const m of e.metas) blocks.set(`${id}:${m}`, e.name); } }
-  fill('dl-blocks', [...blocks].sort((a, b) => a[0].localeCompare(b[0])));
-  fill('dl-fluids', r ? [...r.fluids] : []); fill('dl-gases', r ? [...r.gases] : []); fill('dl-aspects', r ? [...r.aspects] : []);
-  fill('dl-ores', r ? [...r.ores.keys()].map(k => [k, String(r.ores.get(k).length)]) : []);
+  S.cands.blocks = sorted(blocks);
+  S.cands.fluids = r ? sorted(r.fluids) : []; S.cands.gases = r ? sorted(r.gases) : []; S.cands.aspects = r ? sorted(r.aspects) : [];
+  S.cands.ores = r ? sorted([...r.ores].map(([k, v]) => [k, t('oreCount', v.length)])) : [];
   fill('dl-biomes', r ? [...r.biomes].map(b => [b]) : []); fill('dl-dims', r ? [...r.dims].map(([id, nm]) => [String(id), nm]) : []);
   fill('dl-patterns', [...S.patterns].sort().map(v => [v]));
   fill('dl-structs', allStructures().filter(st => st.name).map(st => [st.name, st.displayName]));
@@ -3090,6 +3135,7 @@ function showKeys() {
 $('#b-keys').onclick = showKeys;
 // Shortcuts that work everywhere (save, search) and ones that only work outside text fields (layers, palette, help).
 window.addEventListener('keydown', e => {
+  if (e.isComposing || e.keyCode === 229) return;
   const k = e.key.toLowerCase(), mod = e.ctrlKey || e.metaKey, inField = !!e.target.closest('input, textarea, select');
   if (mod && !e.shiftKey && k === 's') { e.preventDefault(); $('#b-saveall').click(); return; }
   if (mod && k === 'f') { e.preventDefault(); showTab('find'); $('#tab-find .search').focus(); $('#tab-find .search').select(); return; }
