@@ -6,7 +6,7 @@
 		"description": "Build your own multiblock machines: define the structure, recipes, and behavior in JSON. Split out of Omoshiroi Kamo.",
 		"version": "${modVersion}",
 		"mcversion": "${minecraftVersion}",
-		"url": "https://github.com/Shigure-Ruiseki/OKModular",
+		"url": "https://github.com/Chlorine0808/DIYMultiblock",
 		"updateUrl": "",
 		"authorList": ["Shiruge Ruiseki"],
 		"credits": "",
