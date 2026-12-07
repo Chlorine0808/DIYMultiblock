@@ -672,6 +672,7 @@ const MSG = {
   regLoaded: ['登録表 {0}', 'registry {0}'], regOld: ['登録表が古い（{0}）．ゲームで /dmb dump', 'The registry is old ({0}). Run /dmb dump in game'],
   regNone: ['登録表なし（ゲームを 1 度起動すると dump/ ができる）', 'No registry (start the game once to write dump/)'],
   unknownId: ['⚠ 登録表に無い', '⚠ not in the registry'], oreEntries: ['{0} 件: {1}', '{0} entries: {1}'], oreEmpty: ['⚠ 鉱石辞書に無い', '⚠ not in the ore dictionary'], oreCount: ['{0} 件', '{0} entries'],
+  discardAsk: ['保存していない変更があります．読み直すと失われます．続けますか？', 'There are unsaved changes. Reading the files again loses them. Go on?'],
   nbtClear: ['NBT の指定を全部消す（行は残る）', 'Clear every NBT setting (the row stays)'], delIo: ['この入出力の行を消す', 'Delete this input or output'],
   global: ['全体の確認（{0} 件）', 'Checks across all files ({0})'], globalNone: ['全体の確認：問題なし', 'Checks across all files: no problems'],
   gUnknownItem: ['{0}: ID {1} は登録表に無い', '{0}: ID {1} is not in the registry'], gUnknownFluid: ['{0}: 液体 {1} は登録表に無い', '{0}: fluid {1} is not in the registry'],
@@ -1216,7 +1217,7 @@ function renderEditor() {
   if (!f) {
     ed.append(h('section', { class: 'card' }, h('h2', null, t('startTitle')),
       h('p', null, t('start1')), h('p', null, t('start2')),
-      h('p', null, h('button', { class: 'pri', onclick: loadSample }, t('trySample')))));
+      h('p', null, h('button', { class: 'pri', onclick: () => { if (mayDiscard()) loadSample(); } }, t('trySample')))));
     return;
   }
   if (f.kind === 'structure') renderStructure(ed, f.data[S.sel.i]);
@@ -2038,6 +2039,8 @@ function deleteFile(fi) {
   refreshLists(); renderAll(); toast(t('deletedFile', f.path));
 }
 // Files removed in the editor that still exist on disk.
+// True when nothing unsaved would be lost by reading files again, or when the user agrees to lose it.
+function mayDiscard() { return !(S.files.some(f => f.dirty) || pendingDeletes().length) || confirm(t('discardAsk')); }
 function pendingDeletes() { const live = new Set(S.files.map(f => f.path)); return [...S.removed.keys()].filter(p => !live.has(p)); }
 async function removeFromDisk(path) {
   const parts = path.split('/'); let d = S.root;
@@ -2816,14 +2819,18 @@ function refreshLists() {
 async function openFolder() {
   if (!CAN_WRITE_FOLDER) { $('#f-dir').click(); return; }
   const remembered = await recallFolder();
-  try { S.dir = await showDirectoryPicker({ mode: 'readwrite', id: 'diymultiblock-config', ...(remembered ? { startIn: remembered } : {}) }); }
+  let dir;
+  try { dir = await showDirectoryPicker({ mode: 'readwrite', id: 'diymultiblock-config', ...(remembered ? { startIn: remembered } : {}) }); }
   catch { return; }
-  await rememberFolder(S.dir);
-  await readFolder();
+  await rememberFolder(dir);
+  await readFolder(dir);
 }
-async function readFolder() {
+// Asked after the folder is picked, since the picker needs the click that a dialog before it would use up.
+async function readFolder(dir = S.dir) {
   if (!CAN_WRITE_FOLDER) { $('#f-dir').click(); return; }
-  if (!S.dir) { toast(t('firstOpen')); return; }
+  if (!dir) { toast(t('firstOpen')); return; }
+  if (!mayDiscard()) return;
+  S.dir = dir;
   let root = S.dir;
   try { root = await S.dir.getDirectoryHandle('diymultiblock'); } catch { /* the user picked diymultiblock itself */ }
   S.root = root; S.readOnlyName = null;
@@ -2878,13 +2885,13 @@ async function restoreFolder() {
   if (!CAN_WRITE_FOLDER) return;
   const handle = await recallFolder();
   if (!handle) return;
-  try { if ((await handle.queryPermission({ mode: 'readwrite' })) === 'granted') { S.dir = handle; await readFolder(); return; } }
+  try { if ((await handle.queryPermission({ mode: 'readwrite' })) === 'granted') { await readFolder(handle); return; } }
   catch { return; }
   const b = $('#b-reopen');
   b.hidden = false; b.dataset.name = handle.name; b.textContent = t('reopen', handle.name); b.title = t('reopenTip');
   b.onclick = async () => {
     try { if ((await handle.requestPermission({ mode: 'readwrite' })) !== 'granted') return; } catch { return; }
-    b.hidden = true; S.dir = handle; await readFolder();
+    b.hidden = true; await readFolder(handle);
   };
 }
 async function saveFile(f) {
@@ -3075,6 +3082,7 @@ function renderCook() {
 // ---------------------------------------------------------------- folders without the File System Access API (Firefox)
 const CAN_WRITE_FOLDER = !!window.showDirectoryPicker;
 async function readFolderFiles(fileList) {
+  if (!mayDiscard()) return;
   S.files = []; S.patterns = new Set(); S.root = null; S.dir = null; S.reg = null; S.loadErrors = [];
   let n = 0, top = ''; const bad = [];
   for (const file of fileList) {
@@ -3239,8 +3247,8 @@ window.addEventListener('keydown', e => {
   if (k === 'z' && !e.shiftKey) { e.preventDefault(); undo(); }
   else if (k === 'y' || (k === 'z' && e.shiftKey)) { e.preventDefault(); redo(); }
 });
-$('#b-reload').onclick = readFolder;
-$('#b-sample').onclick = loadSample;
+$('#b-reload').onclick = () => readFolder();
+$('#b-sample').onclick = () => { if (mayDiscard()) loadSample(); };
 $('#b-files').onclick = () => $('#f-json').click();
 $('#b-items').onclick = () => $('#f-items').click();
 $('#f-json').onchange = async e => {
