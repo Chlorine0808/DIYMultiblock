@@ -119,6 +119,7 @@ The copy is renamed to `My<Name>`, and each `registryName` to `my_<original name
 | Ctrl+Z / Ctrl+Y | Undo and redo (outside text fields) |
 | Ctrl+Shift+F | Search across files (Ctrl+F stays the browser's find) |
 | Delete / Backspace | Delete the selected structure, structure IO or recipe (outside text fields) |
+| F2 | Move to the name field of the open structure, structure IO or recipe and select the name (outside text fields) |
 | Alt+↑ / Alt+↓ | Layer above or below |
 | 1–9 | Pick the mapping symbol to paint, in palette order (outside text fields) |
 

@@ -66,6 +66,7 @@ import chlorine.diymultiblock.core.persist.nbt.NBTPersist;
 import chlorine.diymultiblock.core.tileentity.AbstractTE;
 import chlorine.diymultiblock.core.tileentity.StructureOffsets;
 import chlorine.diymultiblock.integration.waila.IWailaNBTProvider;
+import chlorine.diymultiblock.integration.waila.ProgressLine;
 import chlorine.diymultiblock.structure.StructureManager;
 import chlorine.diymultiblock.util.Logger;
 
@@ -1093,10 +1094,13 @@ public class TEMachineController extends AbstractTE implements IWailaNBTProvider
         }
     }
 
-    /** WAILA reads the variables from the server, where they live. */
+    /** WAILA reads the variables and the recipe progress from the server, where they live. */
     @Override
     public void getData(NBTTagCompound tag) {
         variables.writeToNBT(tag);
+        if (processAgent.isRunning() && !processAgent.isWaitingForOutput()) {
+            ProgressLine.write(tag, processAgent.getProgress(), processAgent.getMaxProgress(), getSpeedMultiplier());
+        }
     }
 
     @Override
