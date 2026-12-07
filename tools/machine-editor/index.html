@@ -44,6 +44,8 @@ main { padding: 12px 16px 60px; }
 #preview { border-left: 1px solid var(--line); background: var(--panel); display: flex; flex-direction: column; }
 .tree h3 { font-size: 12px; color: var(--mute); margin: 12px 0 4px; display: flex; justify-content: space-between; align-items: center; }
 .tree .file { margin: 6px 0 2px; font-size: 12px; color: var(--mute); display: flex; gap: 4px; align-items: center; }
+.treetabs { margin: -8px -8px 4px; position: sticky; top: -8px; background: var(--panel); z-index: 1; }
+.treetabs button { flex: 1; padding: 6px 2px; font-size: 12px; }
 .tree .item { padding: 2px 6px 2px 14px; border-radius: 3px; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .tree .item:hover { background: var(--soft); }
 .tree .item.sel { background: var(--teal); color: #fff; }
@@ -1222,18 +1224,29 @@ function renderTree() {
   const failed = new Map();
   for (const e of S.loadErrors || []) { const at = loadErrorTarget(e); if (at) failed.set(at.fi + ':' + at.i, [...(failed.get(at.fi + ':' + at.i) || []), e.message]); }
   const mark = (fi, i) => failed.has(fi + ':' + i) ? h('span', { class: 'lemark', title: failed.get(fi + ':' + i).join('\n') }, '!') : null;
-  tr.append(h('h3', null, t('structures'), h('button', { class: 'mini', onclick: openNewMenu }, t('newBtn'))));
+  // One tab per kind. A newly opened object (from the search or a check) brings its tab forward; otherwise the chosen tab stays.
+  const open = curObj();
+  if (open && open !== S.treeFollow) S.treeTab = curFile().kind;
+  S.treeFollow = open;
+  const tab = S.treeTab || 'structure';
+  const count = kind => S.files.filter(f => f.kind === kind).reduce((n, f) => n + (kind === 'recipe' ? f.data.recipes : f.data).length, 0);
+  const anyErr = kind => [...failed.keys()].some(k => (S.files[+k.split(':')[0]] || {}).kind === kind);
+  tr.append(h('div', { class: 'tabs treetabs' }, [['structure', 'structures'], ['recipe', 'recipes'], ['pattern', 'patterns']].map(([k, l]) =>
+    h('button', { class: k === tab ? 'on' : '', 'data-tree-tab': k, onclick: () => { S.treeTab = k; renderTree(); } },
+      anyErr(k) ? h('span', { class: 'lemark' }, '!') : null, t(l), ' ', h('span', { class: 'badge' }, count(k))))));
+  if (tab === 'structure') tr.append(h('h3', null, t('structures'), h('button', { class: 'mini', onclick: openNewMenu }, t('newBtn'))));
   S.files.forEach((f, fi) => {
-    if (f.kind !== 'structure') return;
+    if (f.kind !== 'structure' || tab !== 'structure') return;
     tr.append(fileRow(f, fi));
     f.data.forEach((st, i) => tr.append(h('div', { class: 'item' + (isSel(fi, i) ? ' sel' : ''), onclick: pick(fi, i) }, mark(fi, i), st.displayName || st.name || t('noName'))));
   });
-  tr.append(h('h3', null, t('patterns'), h('button', { class: 'mini', onclick: newPattern }, t('newBtn'))));
+  if (tab === 'pattern') tr.append(h('h3', null, t('patterns'), h('button', { class: 'mini', onclick: newPattern }, t('newBtn'))));
   S.files.forEach((f, fi) => {
-    if (f.kind !== 'pattern') return;
+    if (f.kind !== 'pattern' || tab !== 'pattern') return;
     tr.append(fileRow(f, fi));
     f.data.forEach((p, i) => tr.append(h('div', { class: 'item' + (isSel(fi, i) ? ' sel' : ''), onclick: pick(fi, i) }, mark(fi, i), p.name || t('noName'))));
   });
+  if (tab !== 'recipe') return;
   tr.append(h('h3', null, t('recipes'), h('button', { class: 'mini', onclick: () => openRecipeMenu() }, t('newBtn'))));
   S.files.forEach((f, fi) => {
     if (f.kind !== 'recipe') return;

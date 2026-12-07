@@ -55,7 +55,7 @@ Checks for the selected structure or recipe alone are listed below it under "Che
 
 For 15 seconds after a save, the editor rereads `dump/load_errors.json`. Errors written by the game's auto-reload appear in the overall check list as "Load error".
 If the structure or recipe you have open has an error, its card gets a red outline. When the error names a row, as in `inputs[2]`, the outline goes on that row.
-The list on the left puts a red ! before each item with an error. Messages use a monospace font, so the `^` under a bad expression lines up.
+The list on the left puts a red ! before each item with an error and on the tab of its kind. Messages use a monospace font, so the `^` under a bad expression lines up.
 The game reports only the first error of an object and skips the whole object. So for an object with a load error, the editor hides its own red checks (warnings and notes still show).
 
 ## Fields the form can write
@@ -64,7 +64,8 @@ The game reports only the first error of an object and skips the whole object. S
 - An output's `nbtList` is written as the list's path and one operation per line.
 - A structure's `tierStructures` (tier from add-on structures) is written as name, tier, component, counting mode and offsets. A side structure that `tierStructures` names needs no Q and gets no recipe checks.
 - A mapping is written as one block, candidates, tiers or JSON. Every form the game reads (a string, `{ "block" }` or `{ "id" }`, an array, `{ "blocks" }`, `{ "component", "tiers" }`) opens in the form. Switching forms keeps the IDs, the tier numbers and `index`.
-- Structure IO (patterns) open from "Structure IO" in the list on the left. Draw the shape in layers or make it a sphere. Write random mappings as weights.
+- The list on the left has tabs for structures, recipes and structure IO, each with a count. Opening an object of another kind from the search or a check list switches to its tab.
+- Structure IO (patterns) open from the "Structure IO" tab in the list on the left. Draw the shape in layers or make it a sphere. Write random mappings as weights.
 
 ## Trying an expression
 
