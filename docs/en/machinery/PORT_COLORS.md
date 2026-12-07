@@ -32,6 +32,7 @@ For managing several kinds of recipe through one machine.
 
 The Port Painter is crafted from red, green and blue dye over an iron ingot and a stick.
 It also paints other mods' blocks that IC2's Painter or AE2's Color Applicator can paint, such as AE2 and IC2 cables. It cannot paint ProjectRed wires. Washing an IC2 cable makes it plain; IC2 counts black as plain, so painting one black does the same.
+It also paints wool, carpet, stained glass, stained glass panes, stained hardened clay, and Et Futurum's concrete and concrete powder, and dyes plain glass, glass panes and hardened clay. Washing turns stained glass, panes and clay back to plain; carpet, wool and concrete have no plain form and keep their colour.
 
 Holding neither a dye nor a water bucket, right-clicking opens the GUI as before.
 Painting a port the colour it already is consumes no dye.

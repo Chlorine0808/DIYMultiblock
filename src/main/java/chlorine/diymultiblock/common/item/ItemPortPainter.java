@@ -91,6 +91,13 @@ public class ItemPortPainter extends ItemDMB implements IGuiHolder<PlayerInvento
             && AE2Painting.recolour(world.getTileEntity(x, y, z), face, colour, player)) {
             return true;
         }
+        DyedBlockPaint.Result dyed = DyedBlockPaint
+            .repaint(Block.blockRegistry.getNameForObject(block), world.getBlockMetadata(x, y, z), colour);
+        if (dyed != null) {
+            Block target = Block.getBlockFromName(dyed.blockId);
+            if (target != null) world.setBlock(x, y, z, target, dyed.meta, 3);
+            return true;
+        }
         block.recolourBlock(world, x, y, z, face, colour);
         return true;
     }
