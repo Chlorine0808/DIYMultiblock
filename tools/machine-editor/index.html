@@ -626,7 +626,8 @@ const MSG = {
   repeatView: ['3D で見せる回数', 'Times shown in 3D'], repeatMark: ['×{0}〜{1}', '×{0}-{1}'],
   shape: ['形', 'Shape'], shapeHint: ['左クリックで塗る・右クリックで色を拾う．Q はちょうど 1 個', 'Left click paints, right click picks. Exactly one Q'],
   noLayers: ['層がない．「+ 下」で作る', 'No layers. Make one with "+ Below"'],
-  undefinedMap: ['（未定義）', '(undefined)'], emptyMap: ['（未入力）', '(empty)'], tierComp: ['Tier 部品 {0}', 'tier component {0}'], portIndex: ['ポート番号', 'Port index'], portIndexAny: ['全部', 'any'], portIndexAnyCell: ['不問', 'any'], portIndexCellTip: ['セルがポートのブロックのときだけ効く．別の番号のポートのセルを飛ばす．ポートでないブロックには関係しない', 'Matters only where the cells are port blocks: ports of another number are skipped. Other blocks are not affected'], portIndexTip: ['index．同じ種類のポートに番号を振り，レシピの入出力で番号を指定すると，そのポートだけを使う', 'index: numbers ports of a kind; a recipe input or output naming a number uses only those ports'], candN: ['候補 {0} 個', '{0} candidates'],
+  undefinedMap: ['（未定義）', '(undefined)'], emptyMap: ['（未入力）', '(empty)'], tierComp: ['Tier 部品 {0}', 'tier component {0}'], portIndex: ['ポート番号', 'Port index'], nbtPotionHint: ['効果を落とすと Amplifier=0（I）・Duration=3600（tick．3 分．バニラのポーションと同じ）になる．CustomPotionEffects はポーション（飲む・投げる）に対してだけ意味があり，ほかのアイテムに付けても何も起きない', 'A dropped effect gets Amplifier=0 (level I) and Duration=3600 (ticks: 3 minutes, as vanilla potions). CustomPotionEffects means something only on a potion (drunk or thrown); on other items it does nothing'],
+  portIndexAny: ['全部', 'any'], portIndexAnyCell: ['不問', 'any'], portIndexCellTip: ['セルがポートのブロックのときだけ効く．別の番号のポートのセルを飛ばす．ポートでないブロックには関係しない', 'Matters only where the cells are port blocks: ports of another number are skipped. Other blocks are not affected'], portIndexTip: ['index．同じ種類のポートに番号を振り，レシピの入出力で番号を指定すると，そのポートだけを使う', 'index: numbers ports of a kind; a recipe input or output naming a number uses only those ports'], candN: ['候補 {0} 個', '{0} candidates'],
   mappings: ['マッピング', 'Mappings'], mappingsHint: ['記号 → ブロック．ID の :* はメタ問わず', 'Symbol → block. :* in an ID means any meta'],
   noId: ['(id なし)', '(no id)'], onePerLine: ['1 行に 1 つ', 'one per line'], candNoId: ['✕ id の無い候補は黙って消える', '✕ Candidates without an id are dropped silently'],
   componentName: ['部品名', 'Component'], unusedInShape: ['形で使っていない', 'not used in the shape'],
@@ -2071,6 +2072,7 @@ function nbtListField(o, onStructural) {
     ta, names,
     h('div', { class: 'nbtasgex ctxbox exs', style: 'padding:0;margin:0;border:0;background:none' }, h('span', { class: 'mute small' }, t('nbtAssignEx')),
       NBT_OP_EXAMPLES.map(([x, l]) => h('code', { title: tx(l), onmousedown: e => { e.preventDefault(); (nl.ops = nl.ops || []).push(...textToOps(x)); onStructural(); } }, x))),
+    NBT_KIND.potions.paths.includes(nl.path) ? h('div', { class: 'mute small' }, t('nbtPotionHint')) : null,
     h('div', { class: 'mute small' }, t('nbtListHint')), h('div', { class: 'mute small' }, t('nbtDragHint')));
 }
 
