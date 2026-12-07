@@ -170,6 +170,9 @@ table.mats td { padding: 2px 8px; border-bottom: 1px solid var(--line); }
 table.mats td.n { text-align: right; font: 12px Consolas, monospace; }
 table.mats td .sym { display: inline-block; min-width: 14px; text-align: center; border-radius: 2px; font: 600 11px Consolas, monospace; margin-right: 2px; }
 .icon { display: inline-block; width: 16px; height: 16px; flex: none; background-repeat: no-repeat; vertical-align: middle; image-rendering: auto; }
+#zoom { position: fixed; z-index: 50; pointer-events: none; display: flex; align-items: center; gap: 8px; padding: 6px 8px; background: var(--field); border: 1px solid var(--line); border-radius: 4px; box-shadow: 0 2px 8px rgba(0,0,0,.18); font-size: 12px; }
+#zoom[hidden] { display: none; }
+#zoom .icon { width: 64px; height: 64px; image-rendering: pixelated; }
 .ilist .it { grid-template-columns: auto 1fr auto; }
 .palette .sw .icon { margin-bottom: 1px; }
 #tree .file { display: flex; align-items: center; gap: 4px; }
@@ -274,6 +277,7 @@ canvas.iso { cursor: crosshair; }
 <datalist id="dl-dims"></datalist>
 <datalist id="dl-structs"></datalist>
 <div class="toast" id="toast"></div>
+<div id="zoom" hidden></div>
 
 <script>
 'use strict';
@@ -2698,11 +2702,25 @@ function iconCell(id) {
     || (meta === '*' ? [...r.icons].find(([k]) => k.startsWith(base + ':'))?.[1] : null) || null;
 }
 // A 16 px icon for an ID, or null when there is no icon dump or no cell for it.
-function iconEl(id) {
+function iconEl(id, px = 16) {
   const r = S.reg, c = iconCell(id);
   if (!c || !r.iconUrl) return null;
-  const k = 16 / r.iconSize;
-  return h('span', { class: 'icon', style: `background-image:url(${r.iconUrl});background-size:${r.iconCols * r.iconSize * k}px auto;background-position:-${c[0] * k}px -${c[1] * k}px` });
+  const k = px / r.iconSize;
+  return h('span', { class: 'icon', 'data-id': id, style: `background-image:url(${r.iconUrl});background-size:${r.iconCols * r.iconSize * k}px auto;background-position:-${c[0] * k}px -${c[1] * k}px` });
+}
+// Hovering an icon shows it enlarged beside the pointer, with its ID and display name.
+document.addEventListener('mouseover', e => {
+  const zoom = $('#zoom'), ic = e.target.closest && e.target.closest('.icon[data-id]');
+  if (!ic || ic.closest('#zoom')) { zoom.hidden = true; return; }
+  const id = ic.dataset.id, nm = idName(id);
+  zoom.replaceChildren(iconEl(id, 64) || '', h('div', null, nm ? h('div', null, nm) : '', h('code', { class: 'mute' }, id)));
+  zoom.hidden = false; placeZoom(e);
+});
+document.addEventListener('mousemove', e => { if (!$('#zoom').hidden) placeZoom(e); });
+function placeZoom(e) {
+  const zoom = $('#zoom'), w = zoom.offsetWidth, hh = zoom.offsetHeight;
+  zoom.style.left = Math.min(e.clientX + 16, innerWidth - w - 4) + 'px';
+  zoom.style.top = Math.min(e.clientY + 16, innerHeight - hh - 4) + 'px';
 }
 
 // ---------------------------------------------------------------- item panel
