@@ -82,7 +82,7 @@ For an assignment, it shows the variable's value after the assignment.
 
 ## Item list and shape editing
 
-- The "Items" tab on the right searches the registry's items, blocks, fluids, gases, aspects, ore dictionary names, entities, enchantments and potion effects by ID and display name, along with biomes and dimensions. Drag one into a field or the palette. Click one to put it in the last field you selected. Biomes and dimensions go in condition fields, so a click copies them.
+- The "Items" tab on the right searches the registry's items, blocks, fluids, gases, aspects, ore dictionary names, entities, enchantments and potion effects by ID and display name, along with biomes and dimensions. Drag one into a field or the palette. Click one to put it in the last field you selected. A list of one ID per line, such as candidates, tiers or weights, takes it as a new line after the caret's line; a tier list numbers it one above its highest tier. Biomes and dimensions go in condition fields, so a click copies them.
 - "blocks" lists only the registry's blocks and "items" only the items that are not blocks. "everything" lists both. Before there is a registry dump, the few IDs the editor carries are shown.
 - Under "ore dictionary", each name lists the items it holds beneath it. Search finds a name by itself or by the ID or display name of an item in it. Clicking the name puts in the name; clicking an item puts in its ID.
 - The kind follows the last field you selected (blocks for a mapping, everything for an item field, fluids for a fluid field). Hovering an entity shows its drops (`drops.json`).
