@@ -3,6 +3,7 @@ package chlorine.diymultiblock.client.icons;
 import java.awt.image.BufferedImage;
 import java.io.File;
 import java.nio.ByteBuffer;
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import java.util.Map;
@@ -40,7 +41,8 @@ import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 
 /**
- * Renders every item stack's inventory icon into icons.png, a few dozen per client tick.
+ * Renders every item stack's inventory icon, and the icons of fluids, gases and aspects, into icons.png,
+ * a few dozen per client tick.
  * Registers itself on the FML bus only while a dump runs.
  */
 @SideOnly(Side.CLIENT)
@@ -49,19 +51,19 @@ public final class IconDumper {
     private static IconDumper running;
 
     private final Minecraft mc = Minecraft.getMinecraft();
-    private final List<Map.Entry<String, ItemStack>> stacks;
+    private final List<IconTarget> targets;
     private final IconJob job;
     private final BufferedImage atlas;
     private final Framebuffer buffer;
     private final RenderItem renderItem = new RenderItem();
     private final ByteBuffer pixels = BufferUtils.createByteBuffer(IconAtlas.SIZE * IconAtlas.SIZE * 4);
 
-    private IconDumper(List<Map.Entry<String, ItemStack>> stacks) {
-        this.stacks = stacks;
-        this.job = new IconJob(stacks.size());
+    private IconDumper(List<IconTarget> targets) {
+        this.targets = targets;
+        this.job = new IconJob(targets.size());
         this.atlas = new BufferedImage(
             IconAtlas.COLUMNS * IconAtlas.SIZE,
-            Math.max(1, IconAtlas.rows(stacks.size())) * IconAtlas.SIZE,
+            Math.max(1, IconAtlas.rows(targets.size())) * IconAtlas.SIZE,
             BufferedImage.TYPE_INT_ARGB);
         this.buffer = new Framebuffer(IconAtlas.SIZE, IconAtlas.SIZE, true);
     }
@@ -76,7 +78,13 @@ public final class IconDumper {
             say("command.diymultiblock.dump_icons_no_fbo");
             return;
         }
-        running = new IconDumper(ItemBlockDump.allStacks());
+        List<IconTarget> targets = new ArrayList<>();
+        for (Map.Entry<String, ItemStack> e : ItemBlockDump.allStacks()) {
+            final ItemStack stack = e.getValue();
+            targets.add(new IconTarget(IconAtlas.id(e.getKey(), stack.getItemDamage()), () -> running.drawItem(stack)));
+        }
+        targets.addAll(FlatIcons.all());
+        running = new IconDumper(targets);
         say("command.diymultiblock.dump_icons_start", running.job.total());
         FMLCommonHandler.instance()
             .bus()
@@ -103,11 +111,10 @@ public final class IconDumper {
     private void renderBatch() {
         long started = System.nanoTime();
         for (int done = 0; job.wantsMore(done, System.nanoTime() - started); done++) {
-            Map.Entry<String, ItemStack> entry = stacks.get(job.processed());
-            ItemStack stack = entry.getValue();
-            String id = IconAtlas.id(entry.getKey(), stack.getItemDamage());
+            IconTarget target = targets.get(job.processed());
+            String id = target.id;
             try {
-                int[] argb = renderOne(stack);
+                int[] argb = renderOne(target.draw);
                 int cell = job.success(id);
                 atlas.setRGB(
                     IconAtlas.x(cell),
@@ -124,8 +131,8 @@ public final class IconDumper {
         }
     }
 
-    /** Draws one stack into the off-screen buffer and reads it back as straight-alpha ARGB. */
-    private int[] renderOne(ItemStack stack) {
+    /** Draws one icon into the off-screen buffer and reads it back as straight-alpha ARGB. */
+    private int[] renderOne(Runnable draw) {
         buffer.bindFramebuffer(true);
         GL11.glPushAttrib(GL11.GL_ALL_ATTRIB_BITS);
         GL11.glMatrixMode(GL11.GL_PROJECTION);
@@ -148,10 +155,7 @@ public final class IconDumper {
                 .glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA, GL11.GL_ONE, GL11.GL_ONE_MINUS_SRC_ALPHA);
             RenderHelper.enableGUIStandardItemLighting();
             GL11.glEnable(GL12.GL_RESCALE_NORMAL);
-            FontRenderer font = stack.getItem()
-                .getFontRenderer(stack);
-            if (font == null) font = mc.fontRenderer;
-            renderItem.renderItemAndEffectIntoGUI(font, mc.getTextureManager(), stack, 0, 0);
+            draw.run();
             GL11.glFlush();
             pixels.clear();
             GL11.glPixelStorei(GL11.GL_PACK_ALIGNMENT, 1);
@@ -167,6 +171,13 @@ public final class IconDumper {
             mc.getFramebuffer()
                 .bindFramebuffer(true);
         }
+    }
+
+    private void drawItem(ItemStack stack) {
+        FontRenderer font = stack.getItem()
+            .getFontRenderer(stack);
+        if (font == null) font = mc.fontRenderer;
+        renderItem.renderItemAndEffectIntoGUI(font, mc.getTextureManager(), stack, 0, 0);
     }
 
     /** Flips GL's bottom-up rows and undoes the alpha premultiplication of the blend. */
