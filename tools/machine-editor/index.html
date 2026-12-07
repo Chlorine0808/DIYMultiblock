@@ -621,7 +621,7 @@ const MSG = {
   rotate: ['⟳ 回す', '⟳ Rotate'], highlightLayer: ['選んだ層を強調', 'Highlight the selected layer'],
   shape: ['形', 'Shape'], shapeHint: ['左クリックで塗る・右クリックで色を拾う．Q はちょうど 1 個', 'Left click paints, right click picks. Exactly one Q'],
   noLayers: ['層がない．「+ 下」で作る', 'No layers. Make one with "+ Below"'],
-  undefinedMap: ['（未定義）', '(undefined)'], emptyMap: ['（未入力）', '(empty)'], tierComp: ['Tier 部品 {0}', 'tier component {0}'], portIndex: ['ポート番号', 'Port index'], portIndexAny: ['全部', 'any'], portIndexTip: ['index．同じ種類のポートに番号を振り，レシピの入出力で番号を指定すると，そのポートだけを使う', 'index: numbers ports of a kind; a recipe input or output naming a number uses only those ports'], candN: ['候補 {0} 個', '{0} candidates'],
+  undefinedMap: ['（未定義）', '(undefined)'], emptyMap: ['（未入力）', '(empty)'], tierComp: ['Tier 部品 {0}', 'tier component {0}'], portIndex: ['ポート番号', 'Port index'], portIndexAny: ['全部', 'any'], portIndexCellTip: ['セルがポートのブロックのときだけ効く．別の番号のポートのセルを飛ばす．ポートでないブロックには関係しない', 'Matters only where the cells are port blocks: ports of another number are skipped. Other blocks are not affected'], portIndexTip: ['index．同じ種類のポートに番号を振り，レシピの入出力で番号を指定すると，そのポートだけを使う', 'index: numbers ports of a kind; a recipe input or output naming a number uses only those ports'], candN: ['候補 {0} 個', '{0} candidates'],
   mappings: ['マッピング', 'Mappings'], mappingsHint: ['記号 → ブロック．ID の :* はメタ問わず', 'Symbol → block. :* in an ID means any meta'],
   noId: ['(id なし)', '(no id)'], onePerLine: ['1 行に 1 つ', 'one per line'], candNoId: ['✕ id の無い候補は黙って消える', '✕ Candidates without an id are dropped silently'],
   componentName: ['部品名', 'Component'], unusedInShape: ['形で使っていない', 'not used in the shape'],
@@ -2041,7 +2041,9 @@ function ioCard(o, list, j, dir, group, onStructural) {
   if (ty === 'item') card.append(h('span', { class: 'f' }, h('span', null, 'NBT'), selectField(o, 'nbtMatch',
     [['', t('nbtIgnore')], ['exact', t('nbtExact')], ...(dir === 'in' ? [['none', t('nbtNone')]] : [])], { editor: true }),
     o.nbtMatch || o.nbt || o.nbtList ? h('button', { class: 'mini del', title: t('nbtClear'), onclick: () => { delete o.nbtMatch; delete o.nbt; delete o.nbtList; onStructural(); } }, '×') : null));
-  if (IO_INDEXED(ty, dir)) card.append(h('span', { class: 'f', title: t('portIndexTip') }, h('span', null, t('portIndex')), textField(o, 'index', { num: true, w: 50, ph: t('portIndexAny') })));
+  // Block and structure IO read an index only off cells that are ports, so the field shows only once one is written.
+  const cellIo = ty === 'symbol' || ty === 'structure';
+  if (IO_INDEXED(ty, dir) && (!cellIo || o.index !== undefined)) card.append(h('span', { class: 'f', title: t(cellIo ? 'portIndexCellTip' : 'portIndexTip') }, h('span', null, t('portIndex')), textField(o, 'index', { num: true, w: 50, ph: t('portIndexAny') })));
   if (o.weight !== undefined) card.append(h('span', { class: 'f' }, h('span', null, t('weight')), textField(o, 'weight', { num: true, w: 50 })));
   card.append(h('div', { class: 'tail' },
     h('button', { class: 'mini', title: t('dup'), onclick: () => { list.splice(j + 1, 0, JSON.parse(JSON.stringify(o))); onStructural(); } }, '⧉'),
