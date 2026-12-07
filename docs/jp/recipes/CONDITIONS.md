@@ -39,12 +39,17 @@
 
 - `dimension`: `ids`（数値の配列）
 - `biome`: `biomes`（名前の配列）/ `tags`（Forge BiomeDictionary タグの配列）/
-  `minTemp` `maxTemp`（気温の範囲）/ `minHumid` `maxHumid`（湿度の範囲）
+  `minTemp` `maxTemp`（気温の範囲）/ `minHumid` `maxHumid`（湿度の範囲）。
+  名前は大文字小文字を区別せず、文字列で書いたバイオーム ID も一致します。複数を書いたときは、**すべて**を満たす必要があります。
+  存在しないタグ名は無視されるので、そうしたタグだけを書いた条件は決して成り立ちません
 - `offset`: `dx` `dy` `dz`（相対座標）/ `condition`（実行する条件オブジェクト）。
   `condition` の代わりに `expression`（文字列の式）も書けます
 - `block_below`: `block`（`name` と、必要なら `data` を持つオブジェクト）。キーから型を推論できないので、
   `"type": "block_below"` を書いてください。新しく書くレシピでは、`"dy": -1` の `offset` に `block` 条件を入れる形を勧めます
-- `pattern`: `pattern`（文字列の配列）/ `keys`（パターン文字と条件オブジェクトのマッピング）
+- `pattern`: `pattern`（文字列の配列）/ `keys`（パターン文字と条件オブジェクトのマッピング）。
+  中央の行・中央の列（端数は切り捨て）が機械自身の位置に重なります。列は X 方向、行は Z 方向に進み、パターンは機械の向きに合わせて回転しません。
+  空白と、`keys` にない文字は判定されません
+- `comparison`: `operator` は `==` `!=` `>` `>=` `<` `<=` のいずれかです。それ以外の値は決して成り立ちません
 
 ```json
 "conditions": [

@@ -41,13 +41,18 @@ Additional properties:
 
 - `dimension` — `ids`: an array of numbers
 - `biome` — `biomes`: an array of names / `tags`: an array of Forge BiomeDictionary tags /
-  `minTemp` `maxTemp`: temperature range / `minHumid` `maxHumid`: humidity range
+  `minTemp` `maxTemp`: temperature range / `minHumid` `maxHumid`: humidity range.
+  A name matches regardless of case, and a biome ID written as a string also matches. When several of these are written, **all** of them must hold.
+  A tag name that does not exist is ignored, so a condition holding only such tags never holds
 - `offset` — `dx` `dy` `dz`: relative position / `condition`: the condition object to evaluate,
   or `expression`: a string expression to evaluate instead
 - `block_below` — `block`: an object with `name` (and optionally `data`). It cannot be inferred
   from its keys, so write `"type": "block_below"`. For new recipes, prefer `offset` with
   `"dy": -1` and a `block` condition
-- `pattern` — `pattern`: an array of strings / `keys`: a mapping from pattern character to condition object
+- `pattern` — `pattern`: an array of strings / `keys`: a mapping from pattern character to condition object.
+  The middle row and middle column (rounded down) sit over the machine itself. Columns run along X and rows along Z, and the pattern does not turn with the machine.
+  A space, or a character missing from `keys`, is not checked
+- `comparison` — `operator` is one of `==` `!=` `>` `>=` `<` `<=`. Any other value never holds
 
 ```json
 "conditions": [
