@@ -281,6 +281,11 @@ public final class StubMachineContext {
         }
 
         @Override
+        public int getSliceCount() {
+            return 2;
+        }
+
+        @Override
         public long getTimePlaced() {
             return 1000L;
         }

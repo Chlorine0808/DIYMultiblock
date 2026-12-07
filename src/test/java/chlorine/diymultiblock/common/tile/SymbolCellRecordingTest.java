@@ -69,10 +69,14 @@ public class SymbolCellRecordingTest {
     @DisplayName("structureCheck が走査前にコントローラオフセットを控えている")
     public void testオフセットを控えている() {
         String source = read(AGENT);
-        String body = methodBody(source, "public boolean structureCheck(");
+        String check = methodBody(source, "public boolean structureCheck(");
+        // A repeating structure checks one piece per count, each with its own offset, so the
+        // parking lives in the per-piece check that structureCheck runs every scan through.
+        String body = methodBody(source, "private boolean checkPiece(");
 
+        assertTrue(check.contains("checkPiece("), "structureCheck が checkPiece を通さずに走査している");
         assertTrue(
-            body.contains("structureOriginOffset"),
+            body.contains("structureOriginOffset") && body.indexOf("structureOriginOffset") < body.indexOf(".check("),
             "structureCheck がコントローラオフセットを控えていない。" + "ここが唯一オフセットを受け取る場所で、走査中に読めるようにしておかないと"
                 + "finalizeSymbolPosition の時点で値が無い");
     }

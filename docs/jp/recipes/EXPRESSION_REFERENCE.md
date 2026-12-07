@@ -183,6 +183,7 @@ fluid_f_out("lava")   item_f_in("minecraft:coal")
 - `batch`: 現在のバッチサイズ
 - `speed_multi`: 速度倍率
 - `energy_multi`: エネルギー倍率
+- `slice_count`: 構造の繰り返す層が、形成したときに何回並んでいたか。繰り返す層の無い構造では 0（[繰り返す層](../structures/JSON_FORMAT.md#10-繰り返す層repeat)）
 
 > [!NOTE]
 > **バッチサイズは量に自動で掛かります。** `"amount": "2 + tier"` のように式で書いた量も、バッチ 3 で稼働すれば 3 倍になります。
@@ -365,7 +366,7 @@ long のサフィックスは大文字だけです（小文字の `l` は `1` �
 
 > [!NOTE]
 > **完成時の払い出しは、レシピを始めたときの機械の性能で決まります。**
-> ここでいう性能は、`tier`・`tier.<部品>`・`speed_multi`・`energy_multi` の 4 つです。
+> ここでいう性能は、`tier`・`tier.<部品>`・`speed_multi`・`energy_multi`・`slice_count` の 5 つです。
 > 稼働中に構造体を組み替えて Tier を上げても、そのレシピは始めたときの Tier で払い出します。
 > 入力は開始時に消費されているので、完成時の性能を読むと、低 Tier で始めて高 Tier で終わらせる使い方が成立してしまいます。
 >

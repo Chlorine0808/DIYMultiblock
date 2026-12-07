@@ -14,10 +14,22 @@ public class StructureLayer implements IStructureLayer {
 
     private final String name;
     private final List<String> rows;
+    private final LayerRepeat repeat;
 
     public StructureLayer(String name, List<String> rows) {
+        this(name, rows, null);
+    }
+
+    /** @param repeat how many times the layer may stand in a row, or null for exactly once */
+    public StructureLayer(String name, List<String> rows, LayerRepeat repeat) {
         this.name = name;
         this.rows = new ArrayList<>(rows);
+        this.repeat = repeat;
+    }
+
+    @Override
+    public LayerRepeat getRepeat() {
+        return repeat;
     }
 
     @Override
@@ -55,6 +67,9 @@ public class StructureLayer implements IStructureLayer {
             rowsArray.add(new JsonPrimitive(row));
         }
         json.add("rows", rowsArray);
+        if (repeat != null) {
+            json.add("repeat", repeat.serialize());
+        }
         return json;
     }
 }

@@ -85,6 +85,16 @@ class ScenarioParserTest {
     }
 
     @Test
+    void slicesDefaultToTheShortestFormAndAreNeverNegative() {
+        Scenario plain = parse("[" + scen("a", ",\"machine\":{\"structure\":\"x\"}") + "]").get(0);
+        assertEquals(0, plain.machine.slices);
+        Scenario three = parse("[" + scen("a", ",\"machine\":{\"structure\":\"x\",\"slices\":3}") + "]").get(0);
+        assertEquals(3, three.machine.slices);
+        Scenario bad = parse("[" + scen("a", ",\"machine\":{\"structure\":\"x\",\"slices\":-1}") + "]").get(0);
+        assertNotNull(bad.parseError);
+    }
+
+    @Test
     void survivalBuildReadsStandingBlocksAndWhatThePlayerCarries() {
         Scenario plain = parse("[" + scen("a", ",\"machine\":{\"structure\":\"x\"}") + "]").get(0);
         assertFalse(plain.machine.survival);

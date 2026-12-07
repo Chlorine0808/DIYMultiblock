@@ -35,7 +35,8 @@ public final class DefaultConfigWriter {
                 "pressurized_crusher.json",
                 "ore_transformer.json",
                 "phased_alloy_forge.json",
-                "spatial_shifter.json"));
+                "spatial_shifter.json",
+                "tall_smelter.json"));
         manifest.put(
             RECIPES,
             Arrays.asList(
@@ -44,7 +45,8 @@ public final class DefaultConfigWriter {
                 "pressurized_crusher.json",
                 "ore_transformer.json",
                 "phased_alloy_forge.json",
-                "spatial_shifter.json"));
+                "spatial_shifter.json",
+                "tall_smelter.json"));
         manifest.put(STRUCTURE_IO, Arrays.asList("spatial_shifter.json"));
         MANIFEST = Collections.unmodifiableMap(manifest);
     }

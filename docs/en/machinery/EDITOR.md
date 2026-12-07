@@ -160,3 +160,16 @@ At the top of a structure or recipe, "Getting started" lists what it still needs
 
 Settings most machines and recipes do not need are folded under "Advanced settings". For a structure these are colour, tier, facing, speed and power multipliers, batch size and duration evaluation, plus add-ons, variables, redstone outputs and machine conditions. For a recipe they are registryName, priority, parent and abstract, plus conditions, decorators, required tiers and variable assignments.
 The fold's title names what is already set, and the browser remembers whether it was open. Jumping there from the search or a load error opens it.
+
+## Repeating layers
+
+Select a layer in the structure's shape editor and a "Repeat (times)" min and max appear under the
+layer name. Filling them gives the layer `repeat`, and the layer list shows ×min-max. Clearing both
+removes `repeat`. See [§10 of the structure JSON](../structures/JSON_FORMAT.md#10-repeating-layers-repeat)
+for how it works.
+
+- The check panel shows the same three load errors as the game: more than one repeating layer, a
+  repeating layer that holds Q, and a range outside 1 <= min <= max <= 64.
+- The 3D view draws the min form. With a repeating layer, a "Times shown in 3D" box changes the count
+  within min to max. Painting any copy of the repeated layer in 3D changes the one layer it came from.
+- The material list counts the min form, the shape the blueprint builds.

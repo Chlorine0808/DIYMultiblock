@@ -25,6 +25,7 @@ import chlorine.diymultiblock.api.structure.core.BlockMapping;
 import chlorine.diymultiblock.api.structure.core.IStructureEntry;
 import chlorine.diymultiblock.api.structure.core.IStructureLayer;
 import chlorine.diymultiblock.api.structure.core.ISymbolMapping;
+import chlorine.diymultiblock.api.structure.core.LayerRepeat;
 import chlorine.diymultiblock.api.structure.core.StructureSymbols;
 import chlorine.diymultiblock.api.structure.core.TieredBlockMapping;
 import chlorine.diymultiblock.util.Logger;
@@ -78,25 +79,23 @@ public class CustomStructureRegistry {
         }
 
         try {
-            // Convert layers to shape array [Layer][Row]
-            List<IStructureLayer> layers = entry.getLayers();
-            String[][] shape = new String[layers.size()][];
-            for (int i = 0; i < layers.size(); i++) {
-                shape[i] = layers.get(i)
-                    .getRows()
-                    .toArray(new String[0]);
-            }
-
-            // Orientation lives in StructureShape so structure IO patterns, which reuse this
-            // same layers/rows vocabulary, land the same way up.
-            String[][] processedShape = StructureShape.process(shape, entry.getDefaultFacing());
-
-            // {col, layer, row} -> {A, B, C} of the PROCESSED shape
-            int[] offset = StructureShape.findControllerOffset(processedShape);
-            controllerOffsets.put(entry.getName(), offset);
-
             StructureDefinition.Builder<IMachineController> builder = StructureDefinition.builder();
-            builder.addShape(entry.getName(), transpose(processedShape));
+            List<IStructureLayer> layers = entry.getLayers();
+            LayerRepeat repeat = StructureSlices.repeatOf(layers);
+            if (repeat == null) {
+                addPiece(builder, entry, entry.getName(), StructureSlices.expand(layers, 1));
+            } else {
+                // The plain name keeps the shortest form, so the hologram, the auto-build, NEI and
+                // sub-structure checks, which all look the structure up by name, show the minimum.
+                addPiece(builder, entry, entry.getName(), StructureSlices.expand(layers, repeat.getMin()));
+                for (int count : StructureSlices.countsToTry(repeat)) {
+                    addPiece(
+                        builder,
+                        entry,
+                        StructureSlices.pieceName(entry.getName(), count),
+                        StructureSlices.expand(layers, count));
+                }
+            }
 
             if (controllerBlock == null) {
                 Logger.warn(
@@ -146,6 +145,17 @@ public class CustomStructureRegistry {
         } catch (Exception e) {
             Logger.error("CustomStructureRegistry: Failed to register structure '" + entry.getName() + "'", e);
         }
+    }
+
+    private static void addPiece(StructureDefinition.Builder<IMachineController> builder, IStructureEntry entry,
+        String piece, String[][] shape) {
+        // Orientation lives in StructureShape so structure IO patterns, which reuse this
+        // same layers/rows vocabulary, land the same way up.
+        String[][] processedShape = StructureShape.process(shape, entry.getDefaultFacing());
+
+        // {col, layer, row} -> {A, B, C} of the PROCESSED shape
+        controllerOffsets.put(piece, StructureShape.findControllerOffset(processedShape));
+        builder.addShape(piece, transpose(processedShape));
     }
 
     public static IStructureDefinition<IMachineController> getDefinition(String name) {

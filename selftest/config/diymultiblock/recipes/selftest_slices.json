@@ -1,0 +1,16 @@
+{
+  "group": "SelftestSlices",
+  "recipes": [
+    {
+      "registryName": "selftest_slices_cobble",
+      "name": "Selftest Slices: one stone per slice",
+      "duration": 20,
+      "inputs": [
+        { "item": "minecraft:cobblestone", "amount": 1 }
+      ],
+      "outputs": [
+        { "item": "minecraft:stone", "amount": "slice_count" }
+      ]
+    }
+  ]
+}

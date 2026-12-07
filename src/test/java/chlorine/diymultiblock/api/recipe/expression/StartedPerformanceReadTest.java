@@ -31,6 +31,7 @@ public class StartedPerformanceReadTest {
     public void setUp() {
         machine = new TunableMachine();
         machine.tier = 1;
+        machine.sliceCount = 2;
         machine.speed = 1.0;
         machine.energyMultiplier = 1.0;
         machine.energy = 100;
@@ -39,6 +40,7 @@ public class StartedPerformanceReadTest {
         MachinePerformance taken = MachinePerformance.capture(machine.context());
 
         machine.tier = 5;
+        machine.sliceCount = 7;
         machine.speed = 3.0;
         machine.energyMultiplier = 4.0;
         machine.energy = 900;
@@ -65,6 +67,18 @@ public class StartedPerformanceReadTest {
     @DisplayName("部品 Tier は開始時の値")
     public void test部品Tier() {
         assertEquals(1, eval("tier.casing", started));
+    }
+
+    @Test
+    @DisplayName("slice_count は開始時の値")
+    public void testSliceCount() {
+        assertEquals(2, eval("slice_count", started));
+    }
+
+    @Test
+    @DisplayName("写しの無い文脈の slice_count は今の値")
+    public void testSliceCountLive() {
+        assertEquals(7, eval("slice_count", machine.context()));
     }
 
     @Test

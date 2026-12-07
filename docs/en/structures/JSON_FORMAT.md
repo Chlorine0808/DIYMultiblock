@@ -418,3 +418,52 @@ there instead of pointing at it. `redstone_input` reads the strongest signal the
 `redstone_signal`, which is what reaches the controller itself, it reads the ports wherever they
 sit in the structure. A structure can require the port with the `redstoneInput` requirement.
 A recipe's `redstone` input reads these ports too.
+
+## 10. Repeating Layers (`repeat`)
+
+A layer with `repeat` may stand anywhere from `min` to `max` times in a row, and the machine forms
+at any of those lengths. A chimney or a furnace body that performs better the taller it is fits in
+one definition.
+
+```json
+{
+  "name": "tall_furnace",
+  "layers": [
+    { "name": "cap",  "rows": ["CCC", "CCC", "CCC"] },
+    { "name": "body", "rows": ["CCC", "C_C", "CCC"], "repeat": { "min": 1, "max": 8 } },
+    { "name": "base", "rows": ["CIC", "OQE", "CCC"] }
+  ],
+  "speedMultiplier": "1 + 0.5 * (slice_count - 1)"
+}
+```
+
+| Key | Type | Description |
+| :--- | :--- | :--- |
+| `repeat.min` | Integer | The fewest times (at least 1; 1 when left out) |
+| `repeat.max` | Integer | The most times (from `min` up to 64; equal to `min` when left out) |
+
+- The layer repeats along the order of `layers`: up and down for a horizontal machine, front to
+  back for a machine whose `defaultFacing` is `UP` or `DOWN`.
+- The layers before and after move with the count. With three body layers built in the example,
+  the cap sits right above the third.
+- When the built length lies within `min` to `max`, the machine forms at the longest count that
+  matches.
+- `slice_count` reads the count the machine formed at
+  ([expression reference](../recipes/EXPRESSION_REFERENCE.md)). It is 0 for a structure without a
+  repeating layer.
+- These are load errors:
+  - more than one layer has `repeat`
+  - the layer with `repeat` holds the controller `Q`
+  - `min` below 1, `max` below `min`, or `max` above 64
+
+> [!NOTE]
+> **The hologram, the auto-build and the NEI structure view show the `min` form.**
+> To build it longer, add the same layer by hand after the auto-build. The blueprint stack count
+> still picks the part tier, as before. The NEI and hologram descriptions carry a
+> "Repeats: body x1-8" line.
+
+> [!NOTE]
+> **When structure IO or anything else points at a cell by coordinates, point before the
+> repeating layer.** Cell coordinates follow the shape the machine formed at, so cells after the
+> repeating layer move with the count. Pointing by symbol works at any count. A sub-structure in
+> `tierStructures` is checked in its `min` form even if it has `repeat`.

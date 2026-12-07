@@ -164,6 +164,8 @@ public final class ScenarioParser {
         if (blueprintCount < 1 || blueprintCount > 64) {
             throw new ScenarioParseException("blueprintCount must be 1 to 64, not " + blueprintCount);
         }
+        int slices = intOr(m, "slices", 0);
+        if (slices < 0) throw new ScenarioParseException("slices must not be negative, not " + slices);
         boolean survival = m.has("survival");
         Map<String, String> standing = new LinkedHashMap<String, String>();
         List<InputSpec> carry = new ArrayList<InputSpec>();
@@ -196,7 +198,8 @@ public final class ScenarioParser {
             blueprintCount,
             survival,
             standing,
-            carry);
+            carry,
+            slices);
     }
 
     /** The "inputs" array of an insert step's args, read exactly like a scenario's own inputs. */

@@ -10,6 +10,7 @@ import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
 
 import chlorine.diymultiblock.api.modular.IMachineController;
+import chlorine.diymultiblock.structure.StructureSlices;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 
@@ -74,7 +75,7 @@ public class CustomStructureConstructable implements ISurvivalConstructable {
     @Override
     @SideOnly(Side.CLIENT)
     public String[] getStructureDescription(ItemStack stackSize) {
-        return new String[] { "Structure: " + structureName };
+        return StructureSlices.withRepeatLine(new String[] { "Structure: " + structureName }, structureName);
     }
 
     @Override

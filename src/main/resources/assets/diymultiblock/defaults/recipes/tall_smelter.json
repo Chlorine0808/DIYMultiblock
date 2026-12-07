@@ -1,0 +1,47 @@
+{
+  "group": "TallSmelter",
+  "recipes": [
+    {
+      "registryName": "tall_smelter_iron",
+      "name": "Smelt Iron Ore",
+      "duration": 100,
+      "inputs": [
+        {
+          "ore": "oreIron",
+          "amount": 1
+        },
+        {
+          "energy": 16,
+          "perTick": true
+        }
+      ],
+      "outputs": [
+        {
+          "item": "minecraft:iron_ingot",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "registryName": "tall_smelter_gold",
+      "name": "Smelt Gold Ore",
+      "duration": 100,
+      "inputs": [
+        {
+          "ore": "oreGold",
+          "amount": 1
+        },
+        {
+          "energy": 16,
+          "perTick": true
+        }
+      ],
+      "outputs": [
+        {
+          "item": "minecraft:gold_ingot",
+          "amount": 1
+        }
+      ]
+    }
+  ]
+}

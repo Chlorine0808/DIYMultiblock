@@ -20,6 +20,13 @@ public interface IStructureLayer extends IStructureSerializable {
     List<String> getRows();
 
     /**
+     * How many times this layer may stand in a row, or null when it stands exactly once.
+     */
+    default LayerRepeat getRepeat() {
+        return null;
+    }
+
+    /**
      * Converts this layer into the format expected by StructureLib (XY plane).
      * If the internal representation is XZ (horizontal), this should perform
      * transposition.

@@ -1,0 +1,77 @@
+[
+  {
+    "name": "TallSmelter",
+    "displayName": "Tall Smelter",
+    "recipeGroup": [
+      "TallSmelter"
+    ],
+    "tintColor": "#B8632E",
+    "layers": [
+      {
+        "name": "cap",
+        "rows": [
+          "CCC",
+          "CCC",
+          "CCC"
+        ]
+      },
+      {
+        "name": "body",
+        "rows": [
+          "CGC",
+          "G G",
+          "CGC"
+        ],
+        "repeat": {
+          "min": 1,
+          "max": 6
+        }
+      },
+      {
+        "name": "base",
+        "rows": [
+          "PPP",
+          "PPP",
+          "PQP"
+        ]
+      }
+    ],
+    "mappings": {
+      "C": {
+        "component": "casing",
+        "tiers": {
+          "diymultiblock:casing_plain:0": 1,
+          "diymultiblock:casing_plain:1": 2,
+          "diymultiblock:casing_plain:2": 3,
+          "diymultiblock:casing_plain:3": 4,
+          "diymultiblock:casing_plain:4": 5,
+          "diymultiblock:casing_plain:5": 6
+        }
+      },
+      "G": "minecraft:glass",
+      "P": {
+        "blocks": [
+          "diymultiblock:casing_plain:*",
+          "diymultiblock:item_input:*",
+          "diymultiblock:item_output:*",
+          "diymultiblock:energy_input:*"
+        ]
+      }
+    },
+    "requirements": [
+      {
+        "type": "itemInput",
+        "min": 1
+      },
+      {
+        "type": "itemOutput",
+        "min": 1
+      },
+      {
+        "type": "energyInput",
+        "min": 1
+      }
+    ],
+    "speedMultiplier": "1 + 0.5 * (slice_count - 1)"
+  }
+]

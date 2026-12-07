@@ -1,0 +1,67 @@
+[
+  {
+    "id": "sSL-min",
+    "section": "SL",
+    "title": "The blueprint builds the shortest form, which forms with slice_count 1",
+    "source": "docs/jp/structures/JSON_FORMAT.md 繰り返す層 (repeat); selftest/config/diymultiblock/structures/selftest_slices.json",
+    "machine": { "structure": "selftest_slices" },
+    "inputs": [ { "item": "minecraft:cobblestone", "amount": 1 } ],
+    "ticks": 60,
+    "expect": [
+      { "kind": "formed", "value": true },
+      { "kind": "outputCount", "item": "minecraft:stone", "min": 1, "max": 1 }
+    ]
+  },
+  {
+    "id": "sSL-count-2",
+    "section": "SL",
+    "title": "Two slices form, and the recipe reads slice_count 2",
+    "source": "docs/jp/structures/JSON_FORMAT.md 繰り返す層 (repeat); docs/jp/recipes/EXPRESSION_REFERENCE.md slice_count; selftest/config/diymultiblock/recipes/selftest_slices.json",
+    "machine": { "structure": "selftest_slices", "slices": 2 },
+    "inputs": [ { "item": "minecraft:cobblestone", "amount": 1 } ],
+    "ticks": 60,
+    "expect": [
+      { "kind": "formed", "value": true },
+      { "kind": "outputCount", "item": "minecraft:stone", "min": 2, "max": 2 }
+    ]
+  },
+  {
+    "id": "sSL-count-max",
+    "section": "SL",
+    "title": "The most slices the structure allows form, and slice_count reads 4",
+    "source": "docs/jp/structures/JSON_FORMAT.md 繰り返す層 (repeat の max); selftest/config/diymultiblock/structures/selftest_slices.json (max 4)",
+    "machine": { "structure": "selftest_slices", "slices": 4 },
+    "inputs": [ { "item": "minecraft:cobblestone", "amount": 1 } ],
+    "ticks": 60,
+    "expect": [
+      { "kind": "formed", "value": true },
+      { "kind": "outputCount", "item": "minecraft:stone", "min": 4, "max": 4 }
+    ]
+  },
+  {
+    "id": "sSL-count-3",
+    "section": "SL",
+    "title": "Three slices form before anything is broken (the baseline of sSL-break-cap)",
+    "source": "docs/jp/structures/JSON_FORMAT.md 繰り返す層 (repeat); selftest/config/diymultiblock/structures/selftest_slices.json",
+    "machine": { "structure": "selftest_slices", "slices": 3 },
+    "ticks": 20,
+    "expect": [
+      { "kind": "formed", "value": true }
+    ]
+  },
+  {
+    "id": "sSL-break-cap",
+    "section": "SL",
+    "title": "Breaking the cap above three slices unforms the machine",
+    "source": "docs/jp/structures/JSON_FORMAT.md 繰り返す層 (前後の層も回数に合わせて揃う); selftest/config/diymultiblock/structures/selftest_slices.json",
+    "machine": { "structure": "selftest_slices", "slices": 3 },
+    "steps": [
+      { "at": 5, "action": "setBlock", "pos": [0, 4, 0], "block": "minecraft:air" },
+      { "at": 5, "action": "setBlock", "pos": [0, -4, 0], "block": "minecraft:air" }
+    ],
+    "ticks": 20,
+    "expect": [
+      { "kind": "formed", "value": false }
+    ]
+  }
+]
