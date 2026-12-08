@@ -45,6 +45,15 @@ public final class StructurePreviewPlan {
                 StructureSlices.repeatOf(entry.getLayers())
                     .getMax());
         }
+        for (Map.Entry<String, Integer> e : sideMaxima(entry).entrySet()) {
+            out.put(componentChannel(entry, e.getKey()), e.getValue());
+        }
+        return out;
+    }
+
+    /** Side-structure component to the highest value it can take; components that never rise are left out. */
+    static Map<String, Integer> sideMaxima(IStructureEntry entry) {
+        Map<String, Integer> out = new LinkedHashMap<>();
         for (Map.Entry<String, List<TierStructureRef>> e : byComponent(entry).entrySet()) {
             int max = 0;
             boolean count = isCountMode(e.getValue());
@@ -53,7 +62,7 @@ public final class StructurePreviewPlan {
                     .size();
                 else if (!ref.isCountMode()) max = Math.max(max, ref.getTier());
             }
-            if (max > 0) out.put(componentChannel(entry, e.getKey()), max);
+            if (max > 0) out.put(e.getKey(), max);
         }
         return out;
     }
@@ -187,7 +196,7 @@ public final class StructurePreviewPlan {
         return false;
     }
 
-    private static String repeatChannel(IStructureEntry entry) {
+    static String repeatChannel(IStructureEntry entry) {
         List<IStructureLayer> layers = entry.getLayers();
         int i = StructureSlices.repeatIndex(layers);
         if (i < 0) return null;
@@ -196,7 +205,7 @@ public final class StructurePreviewPlan {
         return channelName(name != null && !name.isEmpty() ? name : "layer " + i);
     }
 
-    private static String componentChannel(IStructureEntry entry, String component) {
+    static String componentChannel(IStructureEntry entry, String component) {
         String name = channelName(component);
         return name.equals(repeatChannel(entry)) ? name + "_tier" : name;
     }
