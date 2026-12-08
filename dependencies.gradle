@@ -51,12 +51,16 @@ dependencies {
     devOnlyNonPublishable("com.github.GTNewHorizons:Applied-Energistics-2-Unofficial:rv3-beta-981-GTNH:dev") { transitive = false }
     devOnlyNonPublishable("com.github.GTNewHorizons:ThaumicEnergistics:1.7.14-GTNH:dev") { transitive = false }
     devOnlyNonPublishable("com.github.GTNewHorizons:ForgeMultipart:1.7.10:dev") { transitive = false }
-    devOnlyNonPublishable("com.github.GTNewHorizons:Botania:1.13.25-GTNH:dev") { transitive = false }
+    // Botania stays off the client while the release checks run without it;
+    // switch back to devOnlyNonPublishable afterwards.
+    compileOnly("com.github.GTNewHorizons:Botania:1.13.25-GTNH:dev") { transitive = false }
 
     runtimeOnlyNonPublishable(rfg.deobf("curse.maven:cofh-core-69162:2388750"))
     runtimeOnlyNonPublishable("com.github.GTNewHorizons:Hodgepodge:2.7.161:dev") { transitive = false }
     runtimeOnlyNonPublishable("com.github.GTNewHorizons:BetterCrashes:1.4.5-GTNH:dev")
     runtimeOnlyNonPublishable("com.github.GTNewHorizons:ProjectRed:4.13.5-GTNH:dev")
+    // Concrete for the FR3 in-game check.
+    runtimeOnlyNonPublishable("ganymedes01.etfuturum:Et-Futurum-Requiem:2.7.8-GTNH:dev") { transitive = false }
 
     compileOnly('curse.maven:cofh-lib-220333:2388748')
     compileOnly("com.github.GTNewHorizons:ModularUI:1.3.4:dev")
@@ -80,6 +84,8 @@ dependencies {
     testRuntimeOnly("com.github.GTNewHorizons:ModularUI:1.3.4:dev")
     // Mekanism: the canister's gas side is tested against the real GasStack.
     testImplementation(rfg.deobf("com.github.Thorfusion:Mekanism-Community-Edition:9.10.46:DEV"))
+    // Botania: the mana input and mana port tests read its tile entities.
+    testRuntimeOnly("com.github.GTNewHorizons:Botania:1.13.25-GTNH:dev") { transitive = false }
 
     // Versions kept in sync with OmoshiroiKamo's dependencies.gradle.
     testImplementation 'org.junit.jupiter:junit-jupiter-api:5.10.2'
