@@ -2,6 +2,9 @@ package chlorine.diymultiblock.client.nei;
 
 import static blockrenderer6343.client.utils.BRUtil.FAKE_PLAYER;
 
+import java.util.HashMap;
+import java.util.Map;
+
 import net.minecraft.block.Block;
 import net.minecraft.item.ItemStack;
 import net.minecraft.tileentity.TileEntity;
@@ -10,6 +13,7 @@ import net.minecraft.util.ChatComponentText;
 import org.jetbrains.annotations.NotNull;
 
 import com.gtnewhorizon.gtnhlib.util.CoordinatePacker;
+import com.gtnewhorizon.structurelib.alignment.constructable.ChannelDataAccessor;
 import com.gtnewhorizon.structurelib.alignment.constructable.IConstructable;
 import com.gtnewhorizon.structurelib.alignment.enumerable.ExtendedFacing;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
@@ -26,6 +30,7 @@ import chlorine.diymultiblock.common.tile.StructureTintCache;
 import chlorine.diymultiblock.common.tile.TEMachineController;
 import chlorine.diymultiblock.structure.CustomStructureRegistry;
 import chlorine.diymultiblock.structure.StructureManager;
+import chlorine.diymultiblock.structure.StructurePreviewPlan;
 import chlorine.diymultiblock.util.Logger;
 
 // For debugging
@@ -148,6 +153,11 @@ public class ModularMachineGuiHandler extends GuiMultiblockHandler {
         // Force controller facing to match defaultFacing
         controller.setExtendedFacing(facing);
 
+        // The sliders pick the repeat count, which is its own piece with its own offset.
+        Map<String, Integer> sliders = entry != null ? sliderValues(entry) : new HashMap<>();
+        String piece = entry != null ? StructurePreviewPlan.piece(entry, sliders) : structureName;
+        if (!piece.equals(structureName)) offset = CustomStructureRegistry.getControllerOffset(piece);
+
         // Build the structure using the definition
         FAKE_PLAYER.setWorld(renderer.world);
 
@@ -156,7 +166,7 @@ public class ModularMachineGuiHandler extends GuiMultiblockHandler {
             result = def.survivalBuild(
                 controller,
                 getBuildTriggerStack(),
-                structureName,
+                piece,
                 renderer.world,
                 facing,
                 MB_PLACE_POS.x,
@@ -196,7 +206,7 @@ public class ModularMachineGuiHandler extends GuiMultiblockHandler {
             def.buildOrHints(
                 controller,
                 getBuildTriggerStack(),
-                structureName,
+                piece,
                 renderer.world,
                 facing,
                 MB_PLACE_POS.x,
@@ -207,6 +217,8 @@ public class ModularMachineGuiHandler extends GuiMultiblockHandler {
                 offset[2],
                 false);
         }
+
+        if (entry != null) buildSideStructures(controller, entry, sliders, facing);
 
         // Store tint color for use in beforeRender callback
         if (entry != null && entry.getTintColor() != null) {
@@ -223,6 +235,41 @@ public class ModularMachineGuiHandler extends GuiMultiblockHandler {
 
         // Update entities for proper rendering
         renderer.world.updateEntitiesForNEI();
+    }
+
+    /** The slider values for the page's StructurePreviewPlan channels; unset ones are left out. */
+    private Map<String, Integer> sliderValues(IStructureEntry entry) {
+        Map<String, Integer> values = new HashMap<>();
+        ItemStack trigger = getBuildTriggerStack();
+        for (String channel : StructurePreviewPlan.channels(entry)
+            .keySet()) {
+            if (ChannelDataAccessor.hasSubChannel(trigger, channel)) {
+                values.put(channel, ChannelDataAccessor.getChannelData(trigger, channel));
+            }
+        }
+        return values;
+    }
+
+    /** Stands the side structures the sliders ask for, where the machine checks for them. */
+    private void buildSideStructures(TEMachineController controller, IStructureEntry entry,
+        Map<String, Integer> sliders, ExtendedFacing facing) {
+        for (StructurePreviewPlan.Placement p : StructurePreviewPlan.sidePlacements(entry, sliders)) {
+            IStructureDefinition<IMachineController> side = CustomStructureRegistry.getDefinition(p.structure);
+            if (side == null) continue;
+            side.buildOrHints(
+                controller,
+                getBuildTriggerStack(),
+                p.structure,
+                renderer.world,
+                facing,
+                MB_PLACE_POS.x,
+                MB_PLACE_POS.y,
+                MB_PLACE_POS.z,
+                p.baseOffset[0],
+                p.baseOffset[1],
+                p.baseOffset[2],
+                false);
+        }
     }
 
     @Override

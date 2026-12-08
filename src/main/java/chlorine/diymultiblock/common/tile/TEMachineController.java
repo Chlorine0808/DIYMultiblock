@@ -67,6 +67,7 @@ import chlorine.diymultiblock.core.tileentity.AbstractTE;
 import chlorine.diymultiblock.core.tileentity.StructureOffsets;
 import chlorine.diymultiblock.integration.waila.IWailaNBTProvider;
 import chlorine.diymultiblock.integration.waila.ProgressLine;
+import chlorine.diymultiblock.integration.waila.TierLine;
 import chlorine.diymultiblock.structure.StructureManager;
 import chlorine.diymultiblock.util.Logger;
 
@@ -1103,6 +1104,7 @@ public class TEMachineController extends AbstractTE implements IWailaNBTProvider
     @Override
     public void getData(NBTTagCompound tag) {
         variables.writeToNBT(tag);
+        if (isFormed) TierLine.write(tag, structureAgent.getComponentTiers(), structureAgent.getSliceCount());
         if (processAgent.isRunning() && !processAgent.isWaitingForOutput()) {
             ProgressLine.write(tag, processAgent.getProgress(), processAgent.getMaxProgress(), getSpeedMultiplier());
         }

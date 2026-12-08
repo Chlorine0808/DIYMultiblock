@@ -320,6 +320,16 @@ An `offsets` entry may be written two ways.
 
 Either form with fewer than three entries is **skipped silently, that entry only**.
 
+How side structures show:
+
+- WAILA on a formed machine lists the component tiers (for example `Tiers: booster 2, casing 3`)
+- A side structure without a `Q` has no NEI page of its own. The machine's page has a slider named
+  after the component; it stands the side structure that gives the chosen tier at the first of its
+  `offsets`. With `mode: "count"` it fills that many `offsets` in order
+- The top of the machine's page and the hologram description carry a
+  "Tier: booster 2 if … stands at 1 of 2 spots" line. Looking up the usage of a side structure's
+  block (for example glowstone) leads to the machine's page
+
 ## 8. Commands
 
 Every command also works under the short form `/dmb` (for example `/dmb reload`).
@@ -458,10 +468,12 @@ one definition.
   - `min` below 0, `max` below `min`, `max` below 1, or `max` above 256
 
 > [!NOTE]
-> **The hologram, the auto-build and the NEI structure view show the `min` form.**
+> **The hologram and the auto-build show the `min` form.**
 > To build it longer, add the same layer by hand after the auto-build. The blueprint stack count
-> still picks the part tier, as before. The NEI and hologram descriptions carry a
-> "Repeats: body x1-8" line.
+> still picks the part tier, as before. The NEI structure page has a slider named after the layer
+> (for example `Body`) that shows any count from `min` to `max` (unset means `min`).
+> The top of the NEI page and the hologram description carry a "Repeats: body x1-8" line, and
+> WAILA on a formed machine shows the count it formed with.
 
 > [!NOTE]
 > **When structure IO or anything else points at a cell by coordinates, point before the

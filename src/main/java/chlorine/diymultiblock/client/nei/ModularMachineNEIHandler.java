@@ -6,6 +6,8 @@ import java.util.Map;
 import java.util.Set;
 
 import net.minecraft.block.Block;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.FontRenderer;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemBlock;
 import net.minecraft.item.ItemStack;
@@ -15,16 +17,22 @@ import org.jetbrains.annotations.NotNull;
 import com.gtnewhorizon.structurelib.alignment.constructable.IConstructable;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 
+import blockrenderer6343.client.utils.ConstructableData;
 import blockrenderer6343.integration.nei.MultiblockHandler;
 import chlorine.diymultiblock.api.modular.IMachineController;
 import chlorine.diymultiblock.api.structure.core.BlockMapping;
 import chlorine.diymultiblock.api.structure.core.IStructureEntry;
 import chlorine.diymultiblock.api.structure.core.ISymbolMapping;
+import chlorine.diymultiblock.api.structure.core.TierStructureRef;
 import chlorine.diymultiblock.common.init.MachineryBlocks;
 import chlorine.diymultiblock.common.item.ItemMachineBlueprint;
 import chlorine.diymultiblock.structure.CustomStructureRegistry;
 import chlorine.diymultiblock.structure.StructureManager;
+import chlorine.diymultiblock.structure.StructurePreviewPlan;
+import codechicken.lib.gui.GuiDraw;
 import codechicken.nei.recipe.TemplateRecipeHandler;
+import it.unimi.dsi.fastutil.objects.Object2ObjectMap;
+import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet;
 import it.unimi.dsi.fastutil.objects.ObjectSet;
 import it.unimi.dsi.fastutil.objects.ObjectSets;
@@ -68,11 +76,30 @@ public class ModularMachineNEIHandler extends MultiblockHandler {
 
         this.constructable = new CustomStructureConstructable(structureName, def, offset);
         this.guiHandler.setCurrentStructure(this.constructable);
+        if (entry != null) registerSliders(constructable, entry);
 
         // Component blocks will be lazily initialized on first access
         this.componentBlocks = null;
 
         INSTANCES.put(structureName, this);
+    }
+
+    /**
+     * Gives the page a blueprint-tier slider sized to the tiered blocks and one slider per
+     * StructurePreviewPlan channel (repeat count, side-structure tiers).
+     */
+    private static void registerSliders(CustomStructureConstructable constructable, IStructureEntry entry) {
+        ConstructableData data = new ConstructableData();
+        int blockTiers = StructurePreviewPlan.maxBlockTier(entry);
+        if (blockTiers > 1) data.setMaxTier(blockTiers, "");
+        for (Map.Entry<String, Integer> channel : StructurePreviewPlan.channels(entry)
+            .entrySet()) {
+            data.setMaxTier(channel.getValue(), channel.getKey());
+        }
+        if (!data.hasData()) return;
+        Object2ObjectMap<IConstructable, ConstructableData> map = new Object2ObjectOpenHashMap<>();
+        map.put(constructable, data);
+        ConstructableData.addConstructableData(map);
     }
 
     public static ModularMachineNEIHandler getInstance(String structureName) {
@@ -107,6 +134,18 @@ public class ModularMachineNEIHandler extends MultiblockHandler {
             for (ISymbolMapping value : entry.getMappings()
                 .values()) {
                 extractBlocksFromMapping(value, blocks);
+            }
+        }
+        // Side structures have no page of their own, so their blocks lead here.
+        if (entry != null && entry.getTierStructures() != null) {
+            for (TierStructureRef ref : entry.getTierStructures()) {
+                IStructureEntry side = StructureManager.getInstance()
+                    .getCustomStructure(ref.getStructureName());
+                if (side == null || side.getMappings() == null) continue;
+                for (ISymbolMapping value : side.getMappings()
+                    .values()) {
+                    extractBlocksFromMapping(value, blocks);
+                }
             }
         }
         // Always include the controller block
@@ -247,6 +286,26 @@ public class ModularMachineNEIHandler extends MultiblockHandler {
             oldRecipe = -1;
         }
         super.drawBackground(recipe);
+    }
+
+    /** Width the lines wrap at, clear of the candidate slots on the right. */
+    private static final int LINE_WIDTH = 145;
+
+    /** The repeat range and the side-structure tiers, written over the top of the preview. */
+    @Override
+    public void drawExtras(int recipe) {
+        super.drawExtras(recipe);
+        IStructureEntry entry = StructureManager.getInstance()
+            .getCustomStructure(structureName);
+        if (entry == null) return;
+        FontRenderer font = Minecraft.getMinecraft().fontRenderer;
+        int y = 2;
+        for (String line : StructurePreviewPlan.lines(entry)) {
+            for (Object wrapped : font.listFormattedStringToWidth(line, LINE_WIDTH)) {
+                GuiDraw.drawString((String) wrapped, 2, y, 0xFFFFFF, true);
+                y += font.FONT_HEIGHT;
+            }
+        }
     }
 
     @Override

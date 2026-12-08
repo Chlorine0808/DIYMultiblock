@@ -426,6 +426,8 @@ waila.me.no_channel=No ME channel
 waila.diymultiblock.progress=Processing: %d%% (%s s)
 waila.diymultiblock.variables=Variables:
 waila.diymultiblock.variables_sneak=§7Sneak to see the variables
+waila.diymultiblock.tiers=Tiers: %s
+waila.diymultiblock.slices=Repeats: %d
 waila.me.offline=ME network offline
 
 # --- /diymultiblock recipe ---

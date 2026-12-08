@@ -117,6 +117,14 @@ class ExpectationJudgeTest {
         assertFalse(judge("{\"kind\":\"componentTier\",\"component\":\"fluid\",\"value\":2}", o).passed);
     }
 
+    @Test
+    void componentTierZeroMeansTheComponentHasNoTier() {
+        Observation o = obs();
+        o.componentTiers.put("energy", 3);
+        assertTrue(judge("{\"kind\":\"componentTier\",\"component\":\"booster\",\"value\":0}", o).passed);
+        assertFalse(judge("{\"kind\":\"componentTier\",\"component\":\"energy\",\"value\":0}", o).passed);
+    }
+
     private static Observation startedAt50() {
         Observation o = obs();
         for (int t = 0; t <= 60; t++) o.samples.add(new MachineSample(t, true, t >= 50 ? "r" : null, 0, false));
