@@ -62,6 +62,26 @@ public enum EnumFluidMaterial {
     ETHANOL("ethanol", 0xAA6600, 790, 300, false, 700, 8, 0.40f),
     MAGICAL_LIQUID("magical_liquid", 0x44FFFF, 500, 300, false, 800, 6, 0.25f),
 
+    // -------------------------------------------------------------------------
+    // Dyes: the port painter stores these (PainterDye). Colours follow PortColor.
+    // -------------------------------------------------------------------------
+    DYE_WHITE("dye_white", 0xF0F0F0, 1000, 300, false, 1000, 8, 0.30f),
+    DYE_ORANGE("dye_orange", 0xEB8844, 1000, 300, false, 1000, 8, 0.30f),
+    DYE_MAGENTA("dye_magenta", 0xC354CD, 1000, 300, false, 1000, 8, 0.30f),
+    DYE_LIGHT_BLUE("dye_light_blue", 0x6689D3, 1000, 300, false, 1000, 8, 0.30f),
+    DYE_YELLOW("dye_yellow", 0xDECF2A, 1000, 300, false, 1000, 8, 0.30f),
+    DYE_LIME("dye_lime", 0x41CD34, 1000, 300, false, 1000, 8, 0.30f),
+    DYE_PINK("dye_pink", 0xD88198, 1000, 300, false, 1000, 8, 0.30f),
+    DYE_GRAY("dye_gray", 0x434343, 1000, 300, false, 1000, 8, 0.30f),
+    DYE_LIGHT_GRAY("dye_light_gray", 0xABABAB, 1000, 300, false, 1000, 8, 0.30f),
+    DYE_CYAN("dye_cyan", 0x287697, 1000, 300, false, 1000, 8, 0.30f),
+    DYE_PURPLE("dye_purple", 0x7B2FBE, 1000, 300, false, 1000, 8, 0.30f),
+    DYE_BLUE("dye_blue", 0x253192, 1000, 300, false, 1000, 8, 0.30f),
+    DYE_BROWN("dye_brown", 0x51301A, 1000, 300, false, 1000, 8, 0.30f),
+    DYE_GREEN("dye_green", 0x3B511A, 1000, 300, false, 1000, 8, 0.30f),
+    DYE_RED("dye_red", 0xB3312C, 1000, 300, false, 1000, 8, 0.30f),
+    DYE_BLACK("dye_black", 0x1E1B1B, 1000, 300, false, 1000, 8, 0.30f),
+
     ;
 
     @Getter
