@@ -178,11 +178,15 @@ A part of the machine can carry a tier that depends on the material it was built
 When a recipe asks for `"tier": { "glass": 2 }`, the settings above make it valid only on
 structures built with `minecraft:stained_glass:1`.
 
-The machine blueprint picks the tier it shows and builds from its stack size: one blueprint
-shows and builds the lowest tier of every tiered part, N blueprints the N-th lowest, and more
-blueprints than a part has tiers its highest. Tiers are counted in the order of their numbers,
-so in the example above three blueprints build `minecraft:stained_glass:1` and
-`diymultiblock:casing_reinforced:2`. The blueprint is not used up. A survival build keeps a block of
+Right-clicking the machine blueprint in the air opens a screen that chooses the form to build.
+Each tiered part gets a tier from its own < > buttons, and the hologram and the build use it. A part
+with no choice uses its lowest tier. Tiers are counted in the order of their numbers, so in the
+example above the second glass tier builds `minecraft:stained_glass:1`. The stack size no longer
+matters. The blueprint keeps the choices and lists them in its tooltip; they stay after the screen
+closes and are dropped when the blueprint is given another structure. The screen also shows the
+chosen form in 3D (drag to turn, scroll to zoom, the buttons below hide layers from the top) and the
+materials it needs next to what the player carries.
+The blueprint is not used up. A survival build keeps a block of
 another tier that already stands in place. A structure built from any tier
 still forms the machine.
 
@@ -329,6 +333,9 @@ How side structures show:
 - The top of the machine's page and the hologram description carry a
   "Tier: booster 2 if … stands at 1 of 2 spots" line. Looking up the usage of a side structure's
   block (for example glowstone) leads to the machine's page
+- The blueprint's screen has a row named after the component too. The hologram and the build stand
+  the side structure that gives the chosen tier where NEI does (0 stands none). A survival build
+  stands the side structures once the machine is complete
 
 ## 8. Commands
 
@@ -468,9 +475,8 @@ one definition.
   - `min` below 0, `max` below `min`, `max` below 1, or `max` above 256
 
 > [!NOTE]
-> **The hologram and the auto-build show the `min` form.**
-> To build it longer, add the same layer by hand after the auto-build. The blueprint stack count
-> still picks the part tier, as before. The NEI structure page has a slider named after the layer
+> **The hologram and the auto-build show the count chosen on the blueprint (`min` when unset).**
+> Right-click the blueprint in the air and set the count on the row named after the layer. The NEI structure page has a slider named after the layer
 > (for example `Body`) that shows any count from `min` to `max` (unset means `min`).
 > The top of the NEI page and the hologram description carry a "Repeats: body x1-8" line, and
 > WAILA on a formed machine shows the count it formed with.
