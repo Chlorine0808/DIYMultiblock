@@ -641,7 +641,7 @@ const MSG = {
   repeatView: ['3D で見せる回数', 'Times shown in 3D'], repeatMark: ['×{0}〜{1}', '×{0}-{1}'],
   shape: ['形', 'Shape'], shapeHint: ['左クリックで塗る・右クリックで色を拾う．Q はちょうど 1 個', 'Left click paints, right click picks. Exactly one Q'],
   noLayers: ['層がない．「+ 下」で作る', 'No layers. Make one with "+ Below"'],
-  undefinedMap: ['（未定義）', '(undefined)'], emptyMap: ['（未入力）', '(empty)'], tierComp: ['Tier 部品 {0}', 'tier component {0}'], portIndex: ['ポート番号', 'Port index'], nbtPotionHint: ['効果を落とすと Amplifier=0（I）・Duration=3600（tick．3 分．バニラのポーションと同じ）になる．CustomPotionEffects はポーション（飲む・投げる）に対してだけ意味があり，ほかのアイテムに付けても何も起きない', 'A dropped effect gets Amplifier=0 (level I) and Duration=3600 (ticks: 3 minutes, as vanilla potions). CustomPotionEffects means something only on a potion (drunk or thrown); on other items it does nothing'],
+  undefinedMap: ['（未定義）', '(undefined)'], emptyMap: ['（未入力）', '(empty)'], tierComp: ['Tier 部品 {0}', 'tier component {0}'], portIndex: ['ポート番号', 'Port index'], nbtPotionHint: ['効果を落とすと Amplifier=0（I）になる．Duration（tick）は，即時回復・即時ダメージ・満腹度回復が 1，ほかはバニラのポーションと同じ長さ（多くは 3600 で 3 分．鈍化・弱体化は 1800，再生・毒は 900）になる．CustomPotionEffects はポーション（飲む・投げる）に対してだけ意味があり，ほかのアイテムに付けても何も起きない', 'A dropped effect gets Amplifier=0 (level I). Duration (ticks) is 1 for instant health, instant damage and saturation, and otherwise the length of the vanilla potion (mostly 3600, 3 minutes; 1800 for slowness and weakness, 900 for regeneration and poison). CustomPotionEffects means something only on a potion (drunk or thrown); on other items it does nothing'],
   portIndexAny: ['不問', 'any'], portIndexAnyCell: ['不問', 'any'], portIndexCellTip: ['セルがポートのブロックのときだけ効く．別の番号のポートのセルを飛ばす．ポートでないブロックには関係しない', 'Matters only where the cells are port blocks: ports of another number are skipped. Other blocks are not affected'], portIndexTip: ['index．同じ種類のポートに番号を振り，レシピの入出力で番号を指定すると，そのポートだけを使う', 'index: numbers ports of a kind; a recipe input or output naming a number uses only those ports'], candN: ['候補 {0} 個', '{0} candidates'],
   mappings: ['マッピング', 'Mappings'], mappingsHint: ['記号 → ブロック．ID の :* はメタ問わず', 'Symbol → block. :* in an ID means any meta'],
   noId: ['(id なし)', '(no id)'], onePerLine: ['1 行に 1 つ', 'one per line'], candNoId: ['✕ id の無い候補は黙って消える', '✕ Candidates without an id are dropped silently'],
@@ -2072,7 +2072,7 @@ const POTIONS = [[1, ['移動速度上昇', 'Speed']], [2, ['移動速度低下'
 // What an enchantment or a potion from the panel becomes in nbtList: the list it lives in and one element.
 const NBT_KIND = {
   enchants: { path: 'ench', paths: ['ench', 'StoredEnchantments'], op: id => ({ id: Number(id), lvl: 1 }) },
-  potions: { path: 'CustomPotionEffects', paths: ['CustomPotionEffects'], op: id => ({ Id: Number(id), Amplifier: 0, Duration: 3600 }) },
+  potions: { path: 'CustomPotionEffects', paths: ['CustomPotionEffects'], op: id => ({ Id: Number(id), Amplifier: 0, Duration: potionTicks(Number(id)) }) },
 };
 const NBT_PATH_EXAMPLES = [['ench', ['エンチャント', 'enchantments']], ['StoredEnchantments', ['エンチャントの本', 'enchanted book']],
   ['CustomPotionEffects', ['ポーション効果', 'potion effects']], ['Items', ['中のアイテム', 'items inside']]];
@@ -2082,6 +2082,9 @@ const NBT_OP_EXAMPLES = [['id=16, lvl=>=5', ['条件: ダメージ増加が 5 �
   ['Id=1, Amplifier=0, Duration=3600', ['移動速度上昇 I を 3 分', 'Speed I for 3 minutes']], ['Slot=0, Count=+1', ['スロット 0 の数を 1 増やす', 'one more in slot 0']]];
 const NBT_ASSIGN_EXAMPLES = ["nbt('display.Name') = 'Ticket'", "nbt('RepairCost') = 0", "nbt('Unbreakable') = 1", "nbt('display.color') = 16711680"];
 // Appends an element for an enchantment or potion; an empty list of another kind takes the path of this one.
+// A new effect's length in ticks: 1 for the instant ones, a vanilla potion's for the brewed ones, else 3 minutes.
+const POTION_TICKS = { 6: 1, 7: 1, 23: 1, 2: 1800, 10: 900, 18: 1800, 19: 900 };
+function potionTicks(id) { return POTION_TICKS[id] ?? 3600; }
 function addNbtOp(nl, kind, id) {
   const k = NBT_KIND[kind];
   if (!(nl.ops || []).length && !k.paths.includes(nl.path)) nl.path = k.path;
