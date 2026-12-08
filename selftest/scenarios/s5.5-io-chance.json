@@ -604,7 +604,7 @@
     "expect": [
       {
         "kind": "logContains",
-        "text": "Patterns using 'chance' are output-only"
+        "text": "Patterns using 'chance', 'weights', 'max' or 'alternatives' are output-only"
       },
       {
         "kind": "fileContains",
