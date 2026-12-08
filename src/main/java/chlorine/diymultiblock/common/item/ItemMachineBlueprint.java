@@ -14,11 +14,20 @@ import net.minecraft.world.World;
 
 import org.jetbrains.annotations.Nullable;
 
+import com.cleanroommc.modularui.api.IGuiHolder;
+import com.cleanroommc.modularui.factory.GuiFactories;
+import com.cleanroommc.modularui.factory.PlayerInventoryGuiData;
+import com.cleanroommc.modularui.screen.ModularPanel;
+import com.cleanroommc.modularui.screen.ModularScreen;
+import com.cleanroommc.modularui.screen.UISettings;
+import com.cleanroommc.modularui.value.sync.PanelSyncManager;
 import com.gtnewhorizon.structurelib.alignment.constructable.ConstructableUtility;
 
+import chlorine.diymultiblock.Reference;
 import chlorine.diymultiblock.api.structure.core.IStructureEntry;
 import chlorine.diymultiblock.common.tile.TEMachineController;
 import chlorine.diymultiblock.core.item.ItemDMB;
+import chlorine.diymultiblock.structure.BuildSettings;
 import chlorine.diymultiblock.structure.CustomStructureRegistry;
 import chlorine.diymultiblock.structure.StructureManager;
 import chlorine.diymultiblock.util.LangHelpers;
@@ -31,13 +40,12 @@ import cpw.mods.fml.relauncher.SideOnly;
  * Each registered CustomStructure generates a corresponding blueprint in the
  * creative tab.
  */
-public class ItemMachineBlueprint extends ItemDMB {
+public class ItemMachineBlueprint extends ItemDMB implements IGuiHolder<PlayerInventoryGuiData> {
 
     public static final String STRUCTURE_NBT_KEY = "customStructure";
 
     public ItemMachineBlueprint() {
         super("machine_blueprint");
-        // Stackable: the stack size picks the tier of tiered parts
         setTextureName("modular/machineBlueprint");
     }
 
@@ -62,8 +70,27 @@ public class ItemMachineBlueprint extends ItemDMB {
         if (stack.getTagCompound() == null) {
             stack.setTagCompound(new NBTTagCompound());
         }
+        NBTTagCompound tag = stack.getTagCompound();
+        // The choices belong to the old structure's parts.
+        if (!name.equals(tag.getString(STRUCTURE_NBT_KEY))) tag.removeTag(BuildSettings.NBT_KEY);
+        tag.setString(STRUCTURE_NBT_KEY, name);
+    }
+
+    /** The form chosen in the blueprint's GUI; empty settings build the shortest, lowest form. */
+    public static BuildSettings getBuildSettings(ItemStack stack) {
+        if (stack == null || !stack.hasTagCompound()) return BuildSettings.fromNbt(null);
+        return BuildSettings.fromNbt(
+            stack.getTagCompound()
+                .getCompoundTag(BuildSettings.NBT_KEY));
+    }
+
+    public static void setBuildSettings(ItemStack stack, BuildSettings settings) {
+        if (stack == null) return;
+        if (stack.getTagCompound() == null) {
+            stack.setTagCompound(new NBTTagCompound());
+        }
         stack.getTagCompound()
-            .setString(STRUCTURE_NBT_KEY, name);
+            .setTag(BuildSettings.NBT_KEY, settings.toNbt());
     }
 
     /**
@@ -122,9 +149,19 @@ public class ItemMachineBlueprint extends ItemDMB {
             tooltip.add(EnumChatFormatting.GRAY + LangHelpers.localize("tooltip.machine_blueprint.null"));
         }
 
+        if (structureName != null) {
+            IStructureEntry entry = StructureManager.getInstance()
+                .getCustomStructure(structureName);
+            if (entry != null) {
+                for (String line : BlueprintGui.summary(entry, getBuildSettings(stack))) {
+                    tooltip.add(EnumChatFormatting.AQUA + line);
+                }
+            }
+        }
+
         tooltip.add(EnumChatFormatting.DARK_GRAY + LangHelpers.localize("tooltip.machine_blueprint.show"));
         tooltip.add(EnumChatFormatting.DARK_GRAY + LangHelpers.localize("tooltip.machine_blueprint.build"));
-        tooltip.add(EnumChatFormatting.DARK_GRAY + LangHelpers.localize("tooltip.machine_blueprint.tier"));
+        tooltip.add(EnumChatFormatting.DARK_GRAY + LangHelpers.localize("tooltip.machine_blueprint.gui"));
     }
 
     @Override
@@ -153,6 +190,33 @@ public class ItemMachineBlueprint extends ItemDMB {
 
         // Trigger StructureLib hologram display / survival build
         return ConstructableUtility.handle(stack, player, world, x, y, z, side);
+    }
+
+    /** Opens the build GUI (C6 P1); a click on a controller is taken by {@link #onItemUseFirst} first. */
+    @Override
+    public ItemStack onItemRightClick(ItemStack stack, World world, EntityPlayer player) {
+        if (world.isRemote) return stack;
+        String name = getStructureName(stack);
+        if (name == null || StructureManager.getInstance()
+            .getCustomStructure(name) == null) {
+            player.addChatComponentMessage(
+                new ChatComponentText(
+                    EnumChatFormatting.YELLOW + LangHelpers.localize("message.machine_blueprint.empty")));
+            return stack;
+        }
+        GuiFactories.playerInventory()
+            .openFromMainHand(player);
+        return stack;
+    }
+
+    @Override
+    public ModularScreen createScreen(PlayerInventoryGuiData data, ModularPanel mainPanel) {
+        return new ModularScreen(Reference.MOD_ID, mainPanel);
+    }
+
+    @Override
+    public ModularPanel buildUI(PlayerInventoryGuiData data, PanelSyncManager syncManager, UISettings settings) {
+        return BlueprintGui.build(data, syncManager);
     }
 
 }
