@@ -2109,10 +2109,12 @@ function ioCard(o, list, j, dir, group, onStructural) {
     for (const k of Object.keys(o)) delete o[k];
     Object.assign(o, ioDefault(e.target.value, group, amount));
     onStructural();
-  } }, IO_TYPES.map(k => h('option', { value: k, selected: k === ty }, tx(IO_LABEL[k])))));
+  } }, [...IO_TYPES.map(k => h('option', { value: k, selected: k === ty }, tx(IO_LABEL[k]))),
+    // A type the editor does not know keeps its name, so the card shows it instead of claiming another.
+    ...(IO_FIELDS[ty] ? [] : [h('option', { value: ty, selected: true }, ty)])]));
   const D = dir === 'in' ? 'In' : 'Out';
   const amountCtx = ty === 'energy' || ty === 'mana' ? 'energy' : ty === 'redstone' ? 'redstone' + D : ty === 'symbol' ? 'block' + D : ty === 'structure' ? 'struct' + D : 'amount' + D;
-  for (const [k, label0, kind] of IO_FIELDS[ty]) {
+  for (const [k, label0, kind] of IO_FIELDS[ty] || []) {
     const label = label0 && MSG[label0 + D] ? label0 + D : label0;
     let f;
     if (kind === 'expr') f = exprField(o, k, { w: 130, ctx: amountCtx });
