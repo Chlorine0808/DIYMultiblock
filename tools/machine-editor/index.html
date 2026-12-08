@@ -594,6 +594,7 @@ const MSG = {
   copy: ['コピー', 'Copy'], download: ['ダウンロード', 'Download'], save: ['保存', 'Save'], pvObj: ['選んだ物だけ', 'Selected only'], pvFile: ['ファイル全体', 'Whole file'],
   pvEdit: ['編集', 'Edit'], pvEditDone: ['編集を終える', 'Done'], pvEditTip: ['この JSON をその場で書き換える．正しい JSON になった時点でフォームへ反映する', 'Rewrite this JSON here; it reaches the form as soon as it is valid JSON'],
   pvApplied: ['反映した', 'Applied'],
+  goPatternTip: ['この構造 IO を開く', 'Open this structure IO'], patUsedBy: ['使う機械とレシピ', 'Used by'], patUnused: ['まだどのレシピも使っていない', 'No recipe uses it yet'],
   moveRecipe: ['別のファイルへ移す…', 'Move to another file…'], moveRecipeNew: ['＋ 新しいファイル…', '+ New file…'],
   moveRecipeTip: ['このレシピを別のレシピファイルへ移す．動く機械は変わらない（移し先のグループが違えば，レシピに group を書く）', 'Move this recipe to another recipe file. It runs on the same machine (it gets its own group where the target file names another)'],
   moveRecipeAsk: ['移し先のファイル（recipes/ からのパス）', 'Target file (path under recipes/)'],
@@ -1716,6 +1717,7 @@ function renderPattern(ed, p) {
   ed.append(problemsCard());
   ed.append(h('section', { class: 'card', 'data-sec': 'basics' }, h('h2', null, t('basics')), h('div', { class: 'grid2' },
     h('label', null, 'name'), textField(p, 'name', { ph: t('patternIdPh') }),
+    ...patternUserLinks(p),
     h('label', null, t('anchor')), h('span', { class: 'row' }, textField(p, 'anchor', { w: 40, ph: 'Q' }), h('span', { class: 'mute small' }, t('anchorHint'))),
     h('label', null, t('shapeHow')), h('select', { onchange: e => {
       delete p.alternatives;
@@ -2142,7 +2144,8 @@ function ioCard(o, list, j, dir, group, onStructural) {
     else if (kind === 'item' || kind === 'block') f = idField(o, k, kind);
     else if (kind === 'ore') f = oreField(o, k);
     else if (CAND_KIND[kind]) f = nameField(o, k, kind);
-    else if (kind === 'pattern') f = textField(o, k, { list: 'dl-patterns', w: 140 });
+    else if (kind === 'pattern') f = h('span', { class: 'row' }, textField(o, k, { list: 'dl-patterns', w: 140 }),
+      ...patternNames(o[k]).filter(findPattern).map(n => h('button', { class: 'mini gopattern', title: t('goPatternTip'), onclick: () => openObject(findPattern(n)) }, '→ ' + n)));
     else if (kind === 'symbol') f = selectField(o, k, symbolsForGroup(group).map(c => [c, c + (RESERVED[c] ? ' ' + tx(RESERVED[c]) : '')]).concat(o[k] && !symbolsForGroup(group).includes(o[k]) ? [[o[k], o[k] + t('notInStructure')]] : []));
     else if (kind === 'pertick') {
       // The Mod reads a missing perTick as every tick for energy only, so "once" there has to be written out.
@@ -2467,6 +2470,22 @@ function safeName(g) { const s = String(g).replace(/[^A-Za-z0-9_.-]/g, '_'); ret
 
 // Moves a recipe to another recipe file, or to a new one at a path. The recipe keeps the group it ran on:
 // where the target's header names another group, the recipe gets its own group.
+function patternNames(v) { return (Array.isArray(v) ? v : [v]).filter(n => typeof n === 'string' && n); }
+function findPattern(name) { return S.files.filter(x => x.kind === 'pattern').flatMap(x => x.data).find(p => p.name === name); }
+// The recipes naming a structure IO, as [file, recipe], decorator outputs included.
+function patternUsers(name) {
+  const uses = o => o && patternNames(o.pattern).includes(name);
+  return S.files.filter(f => f.kind === 'recipe').flatMap(f => f.data.recipes.filter(r => [...(r.inputs || []), ...(r.outputs || []),
+    ...(r.decorators || []).flatMap(d => (d.bonus || d).outputs || [])].some(uses)).map(r => [f, r]));
+}
+function patternUserLinks(p) {
+  const users = p.name ? patternUsers(p.name) : [];
+  if (!users.length) return [h('label', null, t('patUsedBy')), h('span', { class: 'mute small' }, t('patUnused'))];
+  const machines = [...new Set(users.flatMap(([f, r]) => structuresForGroup(recipeGroupOf(f, r))))];
+  return [h('label', null, t('patUsedBy')), h('span', { class: 'row' },
+    machines.map(s => h('button', { class: 'mini gomachine', title: t('goMachineTip'), onclick: () => openObject(s) }, '→ ' + (s.displayName || s.name))),
+    users.map(([, r], k) => h('button', { class: 'mini gorecipe', onclick: () => openObject(r) }, '→ ' + (r.name || r.registryName || '#' + (k + 1)))))];
+}
 function moveRecipe(f, r, to) {
   const group = recipeGroupOf(f, r);
   let target = typeof to === 'string' ? S.files.find(x => x.path === to) : to;
