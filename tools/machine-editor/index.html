@@ -308,7 +308,7 @@ const VAR_DESC = {
   light: ['明るさ 0-15', 'light level 0-15'], light_block: ['ブロック光', 'block light'], light_sky: ['空の光', 'sky light'],
   can_see_sky: ['空が見えるか', 'whether the sky is visible'], can_see_void: ['真下が奈落か', 'whether the void is below'],
   recipe_tick: ['レシピ開始からの tick', 'ticks since the recipe started'], progress_tick: ['進捗の生 tick', 'raw progress ticks'],
-  redstone_signal: ['受けている赤石強度', 'redstone signal received'], random_seed: ['評価シード', 'evaluation seed'], world_seed: ['ワールドシード', 'world seed'],
+  redstone_signal: ['受けている赤石強度', 'redstone signal received'], seed: ['random_seed の別名', 'alias of random_seed'], random_seed: ['評価シード', 'evaluation seed'], world_seed: ['ワールドシード', 'world seed'],
   facing: ['向き 0-5', 'facing 0-5'], pi: ['π', 'π'], e: ['ネイピア数', "Euler's number"],
   tier: ['機械の Tier', 'machine tier'], is_running: ['稼働中なら 1', '1 while running'], is_waiting: ['出力待ちなら 1', '1 while waiting for output room'],
   redstone: ['出している赤石強度の最大', 'highest redstone signal emitted'], redstone_input: ['赤石入力ポートが受けている強度の最大', 'highest signal the redstone input ports receive'], timeplaced: ['設置からの tick', 'ticks since placed'],
@@ -320,7 +320,7 @@ const VAR_DESC = {
 };
 const VARS = new Set(['day', 'total_days', 'time', 'tick', 'moon', 'moon_phase', 'x', 'y', 'z', 'cell_x', 'cell_y', 'cell_z', 'dimension',
   'is_day', 'is_night', 'is_raining', 'is_thundering', 'temp', 'humidity', 'light', 'light_block', 'light_sky', 'can_see_sky', 'can_see_void',
-  'recipe_tick', 'progress_tick', 'redstone_signal', 'random_seed', 'world_seed', 'facing', 'pi', 'e',
+  'recipe_tick', 'progress_tick', 'redstone_signal', 'seed', 'random_seed', 'world_seed', 'facing', 'pi', 'e',
   'power', 'power_p', 'energy_per_tick', 'recipe_count', 'count_recipe', 'recipe_types_count', 'count_recipe_type', 'progress', 'progress_percent',
   'tier', 'is_running', 'is_waiting', 'redstone', 'redstone_input', 'timeplaced', 'timecontinue', 'batch', 'speed_multi', 'energy_multi', 'slice_count',
   // Aliases the Mod also reads (MachinePropertyExpression).
@@ -333,7 +333,7 @@ const FUNCS = new Set(['abs', 'sqrt', 'cbrt', 'pow', 'min', 'max', 'sin', 'cos',
 for (const k of ['item', 'fluid', 'gas', 'energy', 'mana', 'essentia', 'vis']) {
   for (const s of ['', '_stored', '_total', '_max', '_capacity', '_f', '_free', '_space', '_p', '_percent']) VARS.add(k + s);
   VARS.add('total_' + k); VARS.add('total_' + k + '_max'); VARS.add('total_' + k + '_capacity');
-  if (['item', 'fluid', 'gas'].includes(k)) for (const s of ['', '_in', '_out', '_f_in', '_f_out', '_f']) { VARS.add(k + s); FUNCS.add(k + s); }
+  if (['item', 'fluid', 'gas'].includes(k)) for (const s of ['', '_in', '_out', '_f_in', '_f_out', '_f']) { VARS.add(k + s); if (s !== '_f' || k === 'item') FUNCS.add(k + s); }
 }
 // The dictionary tab. Entry: [shown name, meaning, example, text to insert (default: the name when it is one token)]
 const DICT = [
