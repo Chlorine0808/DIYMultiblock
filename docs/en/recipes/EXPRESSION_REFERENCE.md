@@ -186,7 +186,8 @@ Performance multipliers provided by the structure definition.
 - `batch`: Current batch size
 - `speed_multi`: Speed multiplier
 - `energy_multi`: Energy multiplier
-- `slice_count`: How many times the structure's repeating layer stood when the machine formed; 0 without one ([repeating layers](../structures/JSON_FORMAT.md#10-repeating-layers-repeat))
+- `slice_count`: How many times the structure's repeating layer stood when the machine formed; with several repeats, the total of all; 0 without one ([repeating layers](../structures/JSON_FORMAT.md#10-repeating-layers-repeat))
+- `slice_count('body')`: How many times the named repeat (a layer or a set) stood when the machine formed; 0 for a name the structure does not have
 
 > [!NOTE]
 > **The batch size is applied to amounts for you.** An amount written as an expression, such as `"amount": "2 + tier"`, is tripled when the machine runs a batch of three. Do not multiply by `batch` inside the expression — that applies it twice.
@@ -383,7 +384,7 @@ Long is uppercase only — a lowercase `l` reads too easily as a `1`.
 
 > [!NOTE]
 > **What a recipe pays out is decided by the machine's performance when the recipe started.**
-> Performance means `tier`, `tier.<component>`, `speed_multi`, `energy_multi` and `slice_count`.
+> Performance means `tier`, `tier.<component>`, `speed_multi`, `energy_multi` and `slice_count` (including `slice_count('name')`).
 > Rebuild the structure to a higher tier mid-run and the recipe still pays out at the tier it
 > began with. Its inputs were taken at the start, so reading the performance at completion
 > would let you begin at a low tier and finish at a high one.

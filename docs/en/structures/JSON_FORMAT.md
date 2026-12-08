@@ -473,16 +473,53 @@ one definition.
   ([expression reference](../recipes/EXPRESSION_REFERENCE.md)). It is 0 for a structure without a
   repeating layer.
 - These are load errors:
-  - more than one layer has `repeat`
   - the layer with `repeat` holds the controller `Q`
   - `min` below 0, `max` below `min`, or `max` below 1
 
+### Several repeats, and sets of layers that repeat together
+
+A structure may have any number of layers with `repeat`. To repeat several layers together, write
+a set with `name`, `repeat` and `layers` inside `layers`. The set stands its layers, in order,
+`min` to `max` times in a row.
+
+```json
+"layers": [
+  { "name": "cap",  "rows": ["CCC", "CCC", "CCC"] },
+  { "name": "body", "rows": ["CCC", "C_C", "CCC"], "repeat": { "min": 1, "max": 4 } },
+  { "name": "coil", "repeat": { "min": 0, "max": 3 }, "layers": [
+    { "rows": ["GGG", "G_G", "GGG"] },
+    { "rows": ["CCC", "C_C", "CCC"] }
+  ] },
+  { "name": "base", "rows": ["CIC", "OQE", "CCC"] }
+]
+```
+
+- Repeating layers and sets are both called repeats, told apart by name. An unnamed repeat is
+  `layer <index>`, the index counting layers from 0.
+- `slice_count('body')` reads one repeat's count; the bare `slice_count` is the total of all
+  repeats.
+- Counts are taken greedily from the front: the first repeat is tried from its `max` down, and
+  for each of its counts the later repeats from theirs. The first combination that matches forms.
+- An unformed machine checks every combination of counts. When there are more than 1024 (the
+  product of each repeat's `max - min + 1`), loading writes a warning to `errors.txt`; the
+  structure still registers.
+- Loading also warns when neighbouring repeats can read as the same shape. A repeat with the same
+  rows right after `body` makes "body twice, the next once" look like "body once, the next twice",
+  and the front repeat takes the longer count. Put a different layer between them to avoid it.
+- These are load errors:
+  - two repeats share a name
+  - a set without `repeat`, an empty set, or a set inside a set
+  - a layer inside a set that has its own `repeat`
+  - a set that holds the controller `Q`
+- `layers[index]` in an error counts layers with the sets flattened.
+
 > [!NOTE]
 > **The hologram and the auto-build show the count chosen on the blueprint (`min` when unset).**
-> Right-click the blueprint in the air and set the count on the row named after the layer. The NEI structure page has a slider named after the layer
-> (for example `Body`) that shows any count from `min` to `max` (unset means `min`).
-> The top of the NEI page and the hologram description carry a "Repeats: body x1-8" line, and
-> WAILA on a formed machine shows the count it formed with.
+> Right-click the blueprint in the air and set the count on the row named after the repeat. The NEI structure page has a slider per repeat, named after it
+> (for example `Body`), that shows any count from `min` to `max` (unset means `min`).
+> The top of the NEI page and the hologram description carry a "Repeats: body x1-8" line
+> ("Repeats: body x1-4, coil x0-3" with several), and WAILA on a formed machine shows the count it
+> formed with, or "body ×3, coil ×2" with several repeats.
 
 > [!NOTE]
 > **When structure IO or anything else points at a cell by coordinates, point before the
