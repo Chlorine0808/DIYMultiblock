@@ -25,7 +25,6 @@ import chlorine.diymultiblock.api.structure.core.BlockMapping;
 import chlorine.diymultiblock.api.structure.core.IStructureEntry;
 import chlorine.diymultiblock.api.structure.core.IStructureLayer;
 import chlorine.diymultiblock.api.structure.core.ISymbolMapping;
-import chlorine.diymultiblock.api.structure.core.LayerRepeat;
 import chlorine.diymultiblock.api.structure.core.StructureSymbols;
 import chlorine.diymultiblock.api.structure.core.TieredBlockMapping;
 import chlorine.diymultiblock.util.Logger;
@@ -75,19 +74,17 @@ public class CustomStructureRegistry {
         try {
             StructureDefinition.Builder<IMachineController> builder = StructureDefinition.builder();
             List<IStructureLayer> layers = entry.getLayers();
-            LayerRepeat repeat = StructureSlices.repeatOf(layers);
-            if (repeat == null) {
-                addPiece(builder, entry, entry.getName(), StructureSlices.expand(layers, 1));
-            } else {
-                // The plain name keeps the shortest form, so the hologram, the auto-build, NEI and
-                // sub-structure checks, which all look the structure up by name, show the minimum.
-                addPiece(builder, entry, entry.getName(), StructureSlices.expand(layers, repeat.getMin()));
-                for (int count : StructureSlices.countsToTry(repeat)) {
+            List<StructureSlices.Slice> slices = StructureSlices.slices(layers);
+            // The plain name keeps the shortest form, so the hologram, the auto-build, NEI and
+            // sub-structure checks, which all look the structure up by name, show the minimum.
+            addPiece(builder, entry, entry.getName(), StructureSlices.expand(layers, StructureSlices.mins(slices)));
+            if (!slices.isEmpty()) {
+                for (int[] counts : StructureSlices.combinationsToTry(slices)) {
                     addPiece(
                         builder,
                         entry,
-                        StructureSlices.pieceName(entry.getName(), count),
-                        StructureSlices.expand(layers, count));
+                        StructureSlices.pieceName(entry.getName(), counts),
+                        StructureSlices.expand(layers, counts));
                 }
             }
 

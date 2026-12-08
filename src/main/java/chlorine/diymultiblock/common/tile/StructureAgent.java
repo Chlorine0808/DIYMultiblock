@@ -5,6 +5,7 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -27,7 +28,6 @@ import chlorine.diymultiblock.api.modular.IPortType;
 import chlorine.diymultiblock.api.recipe.visitor.PortRegistrationVisitor;
 import chlorine.diymultiblock.api.structure.core.IStructureEntry;
 import chlorine.diymultiblock.api.structure.core.ISymbolMapping;
-import chlorine.diymultiblock.api.structure.core.LayerRepeat;
 import chlorine.diymultiblock.api.structure.core.TierStructureRef;
 import chlorine.diymultiblock.api.structure.core.TieredBlockMapping;
 import chlorine.diymultiblock.common.network.PacketHandler;
@@ -49,8 +49,10 @@ public class StructureAgent {
     private String customStructureName = null;
     private Integer structureTintColor = null;
     private final Map<String, Integer> componentTiers = new HashMap<>();
-    /** How many times the repeatable layer stood at the last formation; 0 without one. */
+    /** How many times the repeats stood at the last formation, all slices together; 0 without one. */
     private int sliceCount = 0;
+    /** Slice name to how many times it stood at the last formation, in slice order. */
+    private final Map<String, Integer> sliceCounts = new LinkedHashMap<>();
     private final Set<ChunkCoordinates> structureBlockPositions = new HashSet<>();
     private String lastValidationError = "";
     private boolean isPhysicallyValid = false;
@@ -132,6 +134,7 @@ public class StructureAgent {
         structureBlockPositions.clear();
         componentTiers.clear();
         sliceCount = 0;
+        sliceCounts.clear();
         controller.getPortManager()
             .clear();
         clearSymbolPositions();
@@ -267,21 +270,25 @@ public class StructureAgent {
 
         IStructureEntry entry = customStructureName != null ? StructureManager.getInstance()
             .getCustomStructure(customStructureName) : null;
-        LayerRepeat repeat = entry != null ? StructureSlices.repeatOf(entry.getLayers()) : null;
+        List<StructureSlices.Slice> slices = entry != null ? StructureSlices.slices(entry.getLayers())
+            : Collections.emptyList();
         boolean valid;
-        if (repeat == null) {
+        if (slices.isEmpty()) {
             valid = checkPiece(def, piece, ox, oy, oz);
         } else {
-            // Each count is its own piece with its own controller offset. A failed count leaves
-            // tracked positions and ports behind, so every attempt starts from a clean slate.
-            int formed = StructureSlices.firstMatch(repeat, count -> {
+            // Each combination of counts is its own piece with its own controller offset. A failed
+            // one leaves tracked positions and ports behind, so every attempt starts from a clean slate.
+            int[] formed = StructureSlices.firstMatch(slices, counts -> {
                 clearInternalData();
-                String countPiece = StructureSlices.pieceName(customStructureName, count);
+                String countPiece = StructureSlices.pieceName(customStructureName, counts);
                 int[] offset = CustomStructureRegistry.getControllerOffset(countPiece);
                 return checkPiece(def, countPiece, offset[0], offset[1], offset[2]);
             });
-            valid = formed >= 0;
-            sliceCount = Math.max(formed, 0);
+            valid = formed != null;
+            if (valid) {
+                sliceCounts.putAll(StructureSlices.named(slices, formed));
+                for (int c : formed) sliceCount += c;
+            }
         }
 
         if (valid) {
@@ -572,6 +579,11 @@ public class StructureAgent {
         return sliceCount;
     }
 
+    /** Slice name to its formed count; empty when unformed or without repeats. */
+    public Map<String, Integer> getSliceCounts() {
+        return Collections.unmodifiableMap(sliceCounts);
+    }
+
     public int getComponentTier(String componentName) {
         return componentTiers.getOrDefault(componentName, 0);
     }
@@ -734,6 +746,11 @@ public class StructureAgent {
         if (sliceCount > 0) {
             nbt.setInteger("sliceCount", sliceCount);
         }
+        if (!sliceCounts.isEmpty()) {
+            NBTTagCompound countsTag = new NBTTagCompound();
+            sliceCounts.forEach(countsTag::setInteger);
+            nbt.setTag("sliceCounts", countsTag);
+        }
 
         NBTTagList list = new NBTTagList();
         for (ChunkCoordinates pos : structureBlockPositions) {
@@ -767,6 +784,11 @@ public class StructureAgent {
         }
 
         sliceCount = nbt.getInteger("sliceCount");
+        sliceCounts.clear();
+        NBTTagCompound countsTag = nbt.getCompoundTag("sliceCounts");
+        for (Object key : countsTag.func_150296_c()) {
+            sliceCounts.put((String) key, countsTag.getInteger((String) key));
+        }
 
         structureBlockPositions.clear();
 
