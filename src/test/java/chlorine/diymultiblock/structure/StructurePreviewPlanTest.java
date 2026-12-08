@@ -145,7 +145,7 @@ public class StructurePreviewPlanTest {
     }
 
     @Test
-    @DisplayName("tier モード：スライダーが 0 なら副構造を建てず，Tier に届けば最初の場所に 1 つ建てる")
+    @DisplayName("tier モード：スライダーが 0 なら副構造を建てず，Tier に届けばすべての場所に建てる")
     public void testSideTierPlacements() {
         assertTrue(
             StructurePreviewPlan.sidePlacements(sample9(), values())
@@ -155,9 +155,11 @@ public class StructurePreviewPlanTest {
                 .isEmpty());
 
         List<StructurePreviewPlan.Placement> two = StructurePreviewPlan.sidePlacements(sample9(), values("booster", 2));
-        assertEquals(1, two.size());
+        assertEquals(2, two.size());
         assertEquals("TierStructureDemoBooster", two.get(0).structure);
         assertArrayEquals(new int[] { 2, 0, 0 }, two.get(0).baseOffset);
+        assertEquals("TierStructureDemoBooster", two.get(1).structure);
+        assertArrayEquals(new int[] { -2, 0, 0 }, two.get(1).baseOffset);
     }
 
     @Test

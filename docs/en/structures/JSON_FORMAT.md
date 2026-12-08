@@ -328,7 +328,7 @@ How side structures show:
 
 - WAILA on a formed machine lists the component tiers (for example `Tiers: booster 2, casing 3`)
 - A side structure without a `Q` has no NEI page of its own. The machine's page has a slider named
-  after the component; it stands the side structure that gives the chosen tier at the first of its
+  after the component; it stands the side structure that gives the chosen tier at every one of its
   `offsets`. With `mode: "count"` it fills that many `offsets` in order
 - The top of the machine's page and the hologram description carry a
   "Tier: booster 2 if … stands at 1 of 2 spots" line. Looking up the usage of a side structure's

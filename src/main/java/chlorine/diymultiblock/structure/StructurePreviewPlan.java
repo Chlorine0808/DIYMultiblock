@@ -84,7 +84,7 @@ public final class StructurePreviewPlan {
 
     /**
      * The side structures that give each component the slider's tier. A tier component builds
-     * the highest reached ref once, at its first spot; a count component fills spots in order.
+     * the highest reached ref at all its spots; a count component fills spots in order.
      */
     public static List<Placement> sidePlacements(IStructureEntry entry, Map<String, Integer> values) {
         List<Placement> out = new ArrayList<>();
@@ -108,12 +108,11 @@ public final class StructurePreviewPlan {
                         continue;
                     if (best == null || ref.getTier() > best.getTier()) best = ref;
                 }
-                if (best != null) out.add(
-                    new Placement(
-                        best.getStructureName(),
-                        baseOffset(
-                            best.getOffsetPairs()
-                                .get(0))));
+                if (best != null) {
+                    for (OffsetPair pair : best.getOffsetPairs()) {
+                        out.add(new Placement(best.getStructureName(), baseOffset(pair)));
+                    }
+                }
             }
         }
         return out;
