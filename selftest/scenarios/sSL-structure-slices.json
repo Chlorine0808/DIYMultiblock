@@ -89,5 +89,18 @@
       { "kind": "formed", "value": true },
       { "kind": "outputCount", "item": "minecraft:stone", "min": 3, "max": 3 }
     ]
+  },
+  {
+    "id": "sSL-wide",
+    "section": "SL",
+    "title": "A repeat max above 256 loads, and the machine forms at the count built",
+    "source": "docs/jp/structures/JSON_FORMAT.md 繰り返す層 (max に上限なし); selftest/config/diymultiblock/structures/selftest_slices_wide.json",
+    "machine": { "structure": "selftest_slices_wide", "slices": 3 },
+    "inputs": [ { "item": "minecraft:cobblestone", "amount": 1 } ],
+    "ticks": 60,
+    "expect": [
+      { "kind": "formed", "value": true },
+      { "kind": "outputCount", "item": "minecraft:stone", "min": 3, "max": 3 }
+    ]
   }
 ]
