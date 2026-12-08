@@ -86,7 +86,7 @@ public final class BlueprintPreview {
             .toString();
     }
 
-    /** Puts the chosen form into the schema: layers bottom up, rows along z. Returns the layer count. */
+    /** Puts the chosen form into the schema: the first layer on top, rows along z. Returns the layer count. */
     private static int fill(ReplaceableSchema schema, ItemStack stack) {
         Map<BlockPos, BlockInfo> blocks = new LinkedHashMap<>();
         String name = ItemMachineBlueprint.getStructureName(stack);
@@ -100,9 +100,10 @@ public final class BlueprintPreview {
         BuildSettings settings = ItemMachineBlueprint.getBuildSettings(stack)
             .clampTo(entry);
         String[][] shape = BlueprintPlan.shape(entry, settings);
-        for (int y = 0; y < shape.length; y++) {
-            for (int z = 0; z < shape[y].length; z++) {
-                String row = shape[y][z];
+        for (int layer = 0; layer < shape.length; layer++) {
+            int y = shape.length - 1 - layer; // layers are written top first
+            for (int z = 0; z < shape[layer].length; z++) {
+                String row = shape[layer][z];
                 for (int x = 0; x < row.length(); x++) {
                     BlockInfo info = infoFor(entry, settings, row.charAt(x));
                     if (info != null) blocks.put(new BlockPos(x, y, z), info);
