@@ -51,7 +51,8 @@ Checks for the selected structure or recipe alone are listed below it under "Che
 
 - The browser remembers the folder you opened. Next time a "Reopen" button appears. When you press it, the browser asks again for permission to read and write.
 - Before saving, the editor shows a diff for each file. New files, files that only get reformatted and files with recipes moved from a capture are marked. The diff counts only changes in content. A file with the same content is marked "no change" or "same content (only reformatted)". A file laid out differently on disk (indents, line breaks) is marked "also reformatted". "Changes as zip" shows the same diff.
-- Saving refuses a file that changed on disk after the editor read it, such as a comment added by hand or a recipe a capture appended. Overwriting would drop that change. Read the folder again and redo the edit.
+- The editor looks at the open folder every 2 seconds and when the browser comes back to the front. A file the game wrote with a capture or `/dmb recipe save`, a new file and a removed file show up at once, unless the file has edits in the editor.
+- A file that changed on disk while it also has edits in the editor is not read again. The editor names it, and saving refuses it, since overwriting would drop the change on disk (a comment added by hand, a recipe a capture appended). Discard the edits or read the folder again, then redo the edit.
 - ↶ and ↷, or Ctrl+Z and Ctrl+Y outside a text field, undo and redo. Edits made less than 0.6 seconds apart undo as one step. Inside a text field the browser's own undo applies. When the step undone or redone changes another structure or recipe, that one opens.
 
 ## Load error marks

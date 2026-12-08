@@ -593,7 +593,9 @@ const MSG = {
   tabCook: ['やりたいこと', 'How do I'], tabCookTip: ['やりたいことから書き方を探す', 'Find how to write what you want'],
   copy: ['コピー', 'Copy'], download: ['ダウンロード', 'Download'], save: ['保存', 'Save'], pvObj: ['選んだ物だけ', 'Selected only'], pvFile: ['ファイル全体', 'Whole file'],
   pvEdit: ['編集', 'Edit'], pvEditDone: ['編集を終える', 'Done'], pvEditTip: ['この JSON をその場で書き換える．正しい JSON になった時点でフォームへ反映する', 'Rewrite this JSON here; it reaches the form as soon as it is valid JSON'],
-  pvApplied: ['反映した', 'Applied'], pvBadJson: ['JSON の誤り（反映しない）: {0} 行 {1} 文字目', 'Invalid JSON (not applied): line {0}, column {1}'], pvBadJsonAt: ['JSON の誤り（反映しない）', 'Invalid JSON (not applied)'],
+  pvApplied: ['反映した', 'Applied'],
+  diskReloaded: ['ゲームなどが書き換えたファイルを読み直した: {0}', 'Read again, changed outside the editor: {0}'],
+  diskKept: ['ディスク側でも変わったが，編集中なので読み直さない: {0}', 'Changed on disk too, but not read again while edited here: {0}'], pvBadJson: ['JSON の誤り（反映しない）: {0} 行 {1} 文字目', 'Invalid JSON (not applied): line {0}, column {1}'], pvBadJsonAt: ['JSON の誤り（反映しない）', 'Invalid JSON (not applied)'],
   pvNeedObj: ['{ … } の形のオブジェクトを書く（反映しない）', 'Write an object in { … } (not applied)'],
   noFolder: ['フォルダ未選択', 'No folder'], function: ['関数', 'function'],
   // expression check
@@ -876,7 +878,7 @@ const MSG = {
 
 // ---------------------------------------------------------------- state
 // file: { path, kind: 'structure'|'recipe', data, single?, handle?, dirty, captured }
-const S = { files: [], sel: null, dir: null, root: null, items: new Set(BUILTIN_ITEMS), patterns: new Set(), rot: 0, layer: 0, brush: 'C', painting: false, removed: new Map() };
+const S = { files: [], sel: null, dir: null, root: null, items: new Set(BUILTIN_ITEMS), patterns: new Set(), rot: 0, layer: 0, brush: 'C', painting: false, removed: new Map(), mtimes: new Map() };
 window.addEventListener('mouseup', () => { S.painting = false; if (S.rect) { S.rect = null; document.querySelectorAll('td.rect').forEach(td => td.classList.remove('rect')); } });
 
 // ---------------------------------------------------------------- dom helpers
@@ -3434,14 +3436,14 @@ async function readFolder(dir = S.dir) {
   try { root = await S.dir.getDirectoryHandle('diymultiblock'); } catch { /* the user picked diymultiblock itself */ }
   S.root = root; S.readOnlyName = null;
   const keepSel = S.sel && curFile() ? { path: curFile().path, i: S.sel.i } : null;
-  S.files = []; S.patterns = new Set();
+  S.files = []; S.patterns = new Set(); S.mtimes = new Map();
   let n = 0; const bad = [];
   const walk = async (dir, prefix) => {
     for await (const [name, hd] of dir.entries()) {
       const p = prefix + name;
       if (hd.kind === 'directory') { if (prefix || ['structures', 'recipes', 'structure_io'].includes(name)) await walk(hd, p + '/'); continue; }
       if (!name.endsWith('.json') || !prefix) continue;
-      try { const text = await (await hd.getFile()).text(); addFile(p, JSON.parse(text), hd, text); n++; }
+      try { const file = await hd.getFile(), text = await file.text(); addFile(p, JSON.parse(text), hd, text); S.mtimes.set(p, file.lastModified); n++; }
       catch (e) { bad.push(p); }
     }
   };
@@ -3503,6 +3505,50 @@ async function changedOnDisk(files) {
   }
   return out;
 }
+// Files the game writes (capture, /dmb recipe save) or another program changes reach the open folder.
+// A file with edits here is left alone and named, since saving it would be refused anyway.
+async function syncFromDisk() {
+  if (!S.root || syncFromDisk.busy) return;
+  syncFromDisk.busy = true;
+  try {
+    const seen = new Set(), changedPaths = [], kept = [];
+    const walk = async (dir, prefix) => {
+      for await (const [name, hd] of dir.entries()) {
+        const p = prefix + name;
+        if (hd.kind === 'directory') { if (prefix || ['structures', 'recipes', 'structure_io'].includes(name)) await walk(hd, p + '/'); continue; }
+        if (!name.endsWith('.json') || !prefix) continue;
+        seen.add(p);
+        const f = S.files.find(x => x.path === p);
+        if (!f && S.removed.has(p)) continue;
+        let file; try { file = await hd.getFile(); } catch { continue; }
+        if (f && S.mtimes.get(p) === file.lastModified) continue;
+        const text = await file.text(); S.mtimes.set(p, file.lastModified);
+        if (f && text === f.raw) continue;
+        if (f && f.dirty) { kept.push(p); continue; }
+        let json; try { json = JSON.parse(text); } catch { continue; }
+        const open = S.sel && curFile() ? { path: curFile().path, i: S.sel.i } : null;
+        addFile(p, json, hd, text); changedPaths.push(p);
+        if (open) S.sel = { fi: S.files.findIndex(x => x.path === open.path), i: open.i };
+      }
+    };
+    await walk(S.root, '');
+    // Gone from disk and not edited here: drop it, as a reload would.
+    const open = S.sel && curFile();
+    const gone = S.files.filter(f => f.handle && !f.dirty && !seen.has(f.path)).map(f => f.path);
+    if (gone.length) { S.files = S.files.filter(f => !gone.includes(f.path)); changedPaths.push(...gone); }
+    if (changedPaths.length) {
+      S.files.sort((a, b) => a.path.localeCompare(b.path));
+      const sp = open && open.path, si = S.sel && S.sel.i;
+      const fi = sp ? S.files.findIndex(x => x.path === sp) : -1;
+      S.sel = fi >= 0 ? { fi, i: Math.min(si, Math.max(0, (S.files[fi].kind === 'recipe' ? S.files[fi].data.recipes : S.files[fi].data).length - 1)) } : null;
+      clearTimeout(HIST.timer); HIST.current = takeSnapshot();
+      // The form is rebuilt only when its own file changed, so typing elsewhere keeps its caret.
+      refreshLists();
+      if (!sp || changedPaths.includes(sp)) renderAll(); else { renderTree(); renderProblems(); renderPreview(); }
+    }
+    if (changedPaths.length || kept.length) toast([changedPaths.length ? t('diskReloaded', changedPaths.join(', ')) : '', kept.length ? t('diskKept', kept.join(', ')) : ''].filter(Boolean).join('　'));
+  } finally { syncFromDisk.busy = false; }
+}
 async function saveFile(f) {
   if (!S.root) return false;
   if (!f.handle) {
@@ -3512,7 +3558,9 @@ async function saveFile(f) {
   }
   const text = fileText(f);
   const w = await f.handle.createWritable(); await w.write(text); await w.close();
-  f.dirty = false; f.orig = f.raw = text; f.movedIn = false; return true;
+  f.dirty = false; f.orig = f.raw = text; f.movedIn = false;
+  try { S.mtimes.set(f.path, (await f.handle.getFile()).lastModified); } catch { /* read again on the next sync */ }
+  return true;
 }
 
 // Starting points copied from assets/diymultiblock/defaults (the A-1 sample machines).
@@ -3912,6 +3960,9 @@ $('#b-saveall').onclick = async () => {
   catch (e) { toast(t('cannotSave', e.message)); }
 };
 document.querySelectorAll('input[name=pvmode]').forEach(r => (r.onchange = renderPreview));
+// Every 2 s while the page is shown, and when it comes back to the front.
+setInterval(() => { if (!document.hidden) syncFromDisk(); }, 2000);
+window.addEventListener('focus', () => syncFromDisk());
 $('#b-edit').onclick = () => { S.pvEdit = !S.pvEdit; renderPreview(); if (S.pvEdit) $('#pv-ed').focus(); };
 $('#pv-ed').oninput = () => { clearTimeout(S.pvTimer); S.pvTimer = setTimeout(applyPreviewEdit, 350); };
 window.addEventListener('beforeunload', e => { if (S.files.some(f => f.dirty) && (S.root || S.readOnlyName)) { e.preventDefault(); e.returnValue = ''; } });
