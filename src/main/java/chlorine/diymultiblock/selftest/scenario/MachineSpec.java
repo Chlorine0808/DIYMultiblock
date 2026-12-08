@@ -12,7 +12,9 @@ public final class MachineSpec {
     public final String flip;
     /** Authored cell key ("C*" or "P#0") to "modid:name:meta". */
     public final Map<String, String> cells;
-    /** How many blueprints are stacked when the machine is built; the count picks the tier of tiered parts. */
+    /**
+     * The tier the blueprint chooses for every tiered part (its GUI's choice); the name dates from stack-size tiers.
+     */
     public final int blueprintCount;
     /** Built the way a player does in survival, from carried items, instead of placed outright. */
     public final boolean survival;

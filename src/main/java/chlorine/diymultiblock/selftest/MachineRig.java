@@ -41,6 +41,7 @@ import chlorine.diymultiblock.common.tile.item.AbstractItemIOPortTE;
 import chlorine.diymultiblock.common.tile.mana.AbstractManaPortTE;
 import chlorine.diymultiblock.selftest.scenario.InputSpec;
 import chlorine.diymultiblock.selftest.scenario.MachineSpec;
+import chlorine.diymultiblock.structure.BuildSettings;
 import chlorine.diymultiblock.structure.CustomStructureRegistry;
 import chlorine.diymultiblock.structure.StructureCellLocator;
 import chlorine.diymultiblock.structure.StructureManager;
@@ -85,7 +86,7 @@ final class MachineRig {
         te.getInventory()
             .setStackInSlot(TEMachineController.BLUEPRINT_SLOT, blueprint);
         ItemStack trigger = blueprint.copy();
-        trigger.stackSize = spec.blueprintCount;
+        chooseTierEverywhere(trigger, entry, spec.blueprintCount);
         if (spec.slices > 0) {
             buildSlices(te, trigger, spec);
         } else if (spec.survival) {
@@ -102,6 +103,19 @@ final class MachineRig {
         MachineRig rig = new MachineRig(site, spec, te);
         rig.rememberPorts();
         return rig;
+    }
+
+    /** Chooses {@code tier} for every tiered component in the blueprint's build NBT, as its GUI would. */
+    private static void chooseTierEverywhere(ItemStack blueprint, IStructureEntry entry, int tier) {
+        BuildSettings settings = BuildSettings.fromNbt(null);
+        for (String component : BuildSettings.ranges(entry).tiers.keySet()) {
+            settings.setTier(component, tier);
+        }
+        blueprint.getTagCompound()
+            .setTag(
+                BuildSettings.NBT_KEY,
+                settings.clampTo(entry)
+                    .toNbt());
     }
 
     /**
