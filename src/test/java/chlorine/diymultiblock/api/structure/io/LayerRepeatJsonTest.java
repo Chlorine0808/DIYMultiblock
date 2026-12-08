@@ -3,6 +3,8 @@ package chlorine.diymultiblock.api.structure.io;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.ByteArrayInputStream;
 import java.nio.charset.StandardCharsets;
@@ -10,10 +12,13 @@ import java.util.Arrays;
 
 import org.junit.jupiter.api.Test;
 
+import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 
 import chlorine.diymultiblock.api.structure.core.IStructureEntry;
+import chlorine.diymultiblock.api.structure.core.LayerGroup;
 import chlorine.diymultiblock.api.structure.core.LayerRepeat;
+import chlorine.diymultiblock.api.structure.core.StructureEntry;
 import chlorine.diymultiblock.api.structure.visitor.StructureValidationVisitor;
 
 // layers[].repeat is optional: a file without it reads, validates and writes back as before.
@@ -93,6 +98,89 @@ class LayerRepeatJsonTest {
         entry.accept(visitor);
 
         assertEquals(Arrays.asList("layers[0].repeat"), visitor.getErrorKeys());
+    }
+
+    @Test
+    void aSetIsFlattenedWithEveryMemberSharingItsGroup() throws Exception {
+        IStructureEntry entry = read(
+            "{\"rows\":[\"QC\"]},{\"name\":\"coil\",\"repeat\":{\"min\":0,\"max\":3},\"layers\":[{\"rows\":[\"CC\"]},{\"name\":\"gap\",\"rows\":[\"C_\"]}]},{\"rows\":[\"CC\"]}");
+
+        assertEquals(
+            4,
+            entry.getLayers()
+                .size());
+        LayerGroup group = entry.getLayers()
+            .get(1)
+            .getGroup();
+        assertEquals("coil", group.getName());
+        assertEquals(
+            3,
+            group.getRepeat()
+                .getMax());
+        assertSame(
+            group,
+            entry.getLayers()
+                .get(2)
+                .getGroup());
+        assertNull(
+            entry.getLayers()
+                .get(3)
+                .getGroup());
+        assertEquals(
+            "gap",
+            entry.getLayers()
+                .get(2)
+                .getName());
+    }
+
+    @Test
+    void aSetIsWrittenBackNested() throws Exception {
+        IStructureEntry entry = read(
+            "{\"rows\":[\"QC\"]},{\"name\":\"coil\",\"repeat\":{\"min\":0,\"max\":3},\"layers\":[{\"rows\":[\"CC\"]},{\"rows\":[\"C_\"]}]},{\"rows\":[\"CC\"]}");
+
+        JsonArray layers = ((StructureEntry) entry).serialize()
+            .getAsJsonArray("layers");
+
+        assertEquals(3, layers.size());
+        JsonObject set = layers.get(1)
+            .getAsJsonObject();
+        assertEquals(
+            "coil",
+            set.get("name")
+                .getAsString());
+        assertEquals(
+            3,
+            set.getAsJsonObject("repeat")
+                .get("max")
+                .getAsInt());
+        assertEquals(
+            2,
+            set.getAsJsonArray("layers")
+                .size());
+        assertFalse(set.has("rows"));
+    }
+
+    @Test
+    void aSetInsideASetIsMarkedNested() throws Exception {
+        IStructureEntry entry = read(
+            "{\"rows\":[\"QC\"]},{\"name\":\"a\",\"repeat\":{\"max\":2},\"layers\":[{\"rows\":[\"CC\"]},{\"name\":\"b\",\"layers\":[{\"rows\":[\"C_\"]}]}]}");
+
+        assertTrue(
+            entry.getLayers()
+                .get(2)
+                .getGroup()
+                .isNested());
+    }
+
+    @Test
+    void anEmptySetStandsAsALayerWithoutRows() throws Exception {
+        IStructureEntry entry = read("{\"rows\":[\"QC\"]},{\"name\":\"a\",\"repeat\":{\"max\":2},\"layers\":[]}");
+
+        assertTrue(
+            entry.getLayers()
+                .get(1)
+                .getRows()
+                .isEmpty());
     }
 
     @Test

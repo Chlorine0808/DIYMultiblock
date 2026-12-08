@@ -15,6 +15,7 @@ public class StructureLayer implements IStructureLayer {
     private final String name;
     private final List<String> rows;
     private final LayerRepeat repeat;
+    private final LayerGroup group;
 
     public StructureLayer(String name, List<String> rows) {
         this(name, rows, null);
@@ -22,14 +23,25 @@ public class StructureLayer implements IStructureLayer {
 
     /** @param repeat how many times the layer may stand in a row, or null for exactly once */
     public StructureLayer(String name, List<String> rows, LayerRepeat repeat) {
+        this(name, rows, repeat, null);
+    }
+
+    /** @param group the set the layer stands in, or null outside a set */
+    public StructureLayer(String name, List<String> rows, LayerRepeat repeat, LayerGroup group) {
         this.name = name;
         this.rows = new ArrayList<>(rows);
         this.repeat = repeat;
+        this.group = group;
     }
 
     @Override
     public LayerRepeat getRepeat() {
         return repeat;
+    }
+
+    @Override
+    public LayerGroup getGroup() {
+        return group;
     }
 
     @Override

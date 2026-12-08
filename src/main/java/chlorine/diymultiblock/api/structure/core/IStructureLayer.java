@@ -27,6 +27,13 @@ public interface IStructureLayer extends IStructureSerializable {
     }
 
     /**
+     * The set this layer stands in, shared by every member, or null outside a set.
+     */
+    default LayerGroup getGroup() {
+        return null;
+    }
+
+    /**
      * Converts this layer into the format expected by StructureLib (XY plane).
      * If the internal representation is XZ (horizontal), this should perform
      * transposition.

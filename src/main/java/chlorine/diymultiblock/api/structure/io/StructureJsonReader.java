@@ -26,6 +26,7 @@ import chlorine.diymultiblock.api.structure.core.ConditionPolicy;
 import chlorine.diymultiblock.api.structure.core.IStructureEntry;
 import chlorine.diymultiblock.api.structure.core.IStructureLayer;
 import chlorine.diymultiblock.api.structure.core.ISymbolMapping;
+import chlorine.diymultiblock.api.structure.core.LayerGroup;
 import chlorine.diymultiblock.api.structure.core.LayerRepeat;
 import chlorine.diymultiblock.api.structure.core.MachineLogic;
 import chlorine.diymultiblock.api.structure.core.StructureEntryBuilder;
@@ -318,8 +319,9 @@ public class StructureJsonReader extends AbstractJsonReader<StructureJsonReader.
             for (int i = 0; i < layersArray.size(); i++) {
                 JsonElement layerEl = layersArray.get(i);
                 if (layerEl.isJsonObject()) {
-                    IStructureLayer layer = parseLayer(layerEl.getAsJsonObject());
-                    if (layer != null) builder.addLayer(layer);
+                    for (IStructureLayer layer : parseLayers(layerEl.getAsJsonObject(), null)) {
+                        builder.addLayer(layer);
+                    }
                 } else if (layerEl.isJsonArray()) {
                     JsonArray rowsArray = layerEl.getAsJsonArray();
                     List<String> rows = new ArrayList<>();
@@ -626,15 +628,33 @@ public class StructureJsonReader extends AbstractJsonReader<StructureJsonReader.
         return null;
     }
 
-    private static IStructureLayer parseLayer(JsonObject obj) {
+    /**
+     * One layer, or a set's members flattened. A set inside a set joins the outer one, which is
+     * marked nested so validation refuses it; an empty set stands as one layer without rows.
+     */
+    private static List<IStructureLayer> parseLayers(JsonObject obj, LayerGroup outer) {
         String name = obj.has("name") ? obj.get("name")
             .getAsString() : null;
-        JsonArray rowsArray = obj.getAsJsonArray("rows");
-        List<String> rows = new ArrayList<>();
-        for (JsonElement rowEl : rowsArray) {
-            rows.add(rowEl.getAsString());
-        }
         LayerRepeat repeat = obj.has("repeat") ? LayerRepeat.fromJson(obj.getAsJsonObject("repeat")) : null;
-        return new StructureLayer(name, rows, repeat);
+        List<IStructureLayer> out = new ArrayList<>();
+        if (obj.has("layers") && obj.get("layers")
+            .isJsonArray()) {
+            LayerGroup group = outer;
+            if (outer != null) outer.markNested();
+            else group = new LayerGroup(name, repeat);
+            for (JsonElement member : obj.getAsJsonArray("layers")) {
+                if (member.isJsonObject()) out.addAll(parseLayers(member.getAsJsonObject(), group));
+            }
+            if (out.isEmpty()) out.add(new StructureLayer(name, new ArrayList<>(), null, group));
+            return out;
+        }
+        List<String> rows = new ArrayList<>();
+        if (obj.has("rows")) {
+            for (JsonElement rowEl : obj.getAsJsonArray("rows")) {
+                rows.add(rowEl.getAsString());
+            }
+        }
+        out.add(new StructureLayer(name, rows, repeat, outer));
+        return out;
     }
 }

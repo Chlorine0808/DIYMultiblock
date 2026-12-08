@@ -308,11 +308,7 @@ public class StructureEntry implements IStructureEntry {
             json.addProperty("tier", tier);
         }
 
-        JsonArray layersArray = new JsonArray();
-        for (IStructureLayer layer : layers) {
-            layersArray.add(layer.serialize());
-        }
-        json.add("layers", layersArray);
+        json.add("layers", serializeLayers(layers));
 
         JsonObject mappingsObj = new JsonObject();
         for (Map.Entry<Character, ISymbolMapping> entry : mappings.entrySet()) {
@@ -388,5 +384,36 @@ public class StructureEntry implements IStructureEntry {
         } else {
             json.addProperty(key, expr.toString());
         }
+    }
+
+    /** The layers as written: consecutive members of one set go back inside the set. */
+    static JsonArray serializeLayers(List<IStructureLayer> layers) {
+        JsonArray out = new JsonArray();
+        LayerGroup open = null;
+        JsonArray members = null;
+        for (IStructureLayer layer : layers) {
+            LayerGroup group = layer.getGroup();
+            if (group == null) {
+                open = null;
+                out.add(layer.serialize());
+                continue;
+            }
+            if (group != open) {
+                open = group;
+                members = new JsonArray();
+                JsonObject set = new JsonObject();
+                if (group.getName() != null && !group.getName()
+                    .isEmpty()) set.addProperty("name", group.getName());
+                if (group.getRepeat() != null) set.add(
+                    "repeat",
+                    group.getRepeat()
+                        .serialize());
+                set.add("layers", members);
+                out.add(set);
+            }
+            if (!layer.getRows()
+                .isEmpty()) members.add(layer.serialize());
+        }
+        return out;
     }
 }
