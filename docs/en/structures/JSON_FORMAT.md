@@ -179,7 +179,8 @@ A part of the machine can carry a tier that depends on the material it was built
 When a recipe asks for `"tier": { "glass": 2 }`, the settings above make it valid only on
 structures built with `minecraft:stained_glass:1`.
 
-Right-clicking the machine blueprint in the air opens a screen that chooses the form to build.
+Right-clicking the machine blueprint in the air opens a screen that chooses the form to build. It does
+not open while sneaking (sneak-right-clicking a controller builds).
 Each tiered part gets a tier from its own < > buttons, and the hologram and the build use it. A part
 with no choice uses its lowest tier. Tiers are counted in the order of their numbers, so in the
 example above the second glass tier builds `minecraft:stained_glass:1`. The stack size no longer

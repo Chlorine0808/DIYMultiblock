@@ -208,10 +208,13 @@ public class ItemMachineBlueprint extends ItemDMB implements IGuiHolder<PlayerIn
         return handled;
     }
 
-    /** Opens the build GUI (C6 P1); a click on a controller is taken by {@link #onItemUseFirst} first. */
+    /**
+     * Opens the build GUI (C6 P1); a click on a controller is taken by {@link #onItemUseFirst} first.
+     * Sneaking is the survival build, which must not open it.
+     */
     @Override
     public ItemStack onItemRightClick(ItemStack stack, World world, EntityPlayer player) {
-        if (world.isRemote) return stack;
+        if (world.isRemote || player.isSneaking()) return stack;
         String name = getStructureName(stack);
         if (name == null || StructureManager.getInstance()
             .getCustomStructure(name) == null) {
