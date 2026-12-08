@@ -164,8 +164,18 @@ public final class ScenarioParser {
         if (blueprintCount < 1 || blueprintCount > 64) {
             throw new ScenarioParseException("blueprintCount must be 1 to 64, not " + blueprintCount);
         }
-        int slices = intOr(m, "slices", 0);
-        if (slices < 0) throw new ScenarioParseException("slices must not be negative, not " + slices);
+        // One count, or one per repeat in slice order.
+        int[] slices = new int[0];
+        if (m.has("slices")) {
+            JsonElement given = m.get("slices");
+            JsonArray counts = given.isJsonArray() ? given.getAsJsonArray() : null;
+            slices = new int[counts != null ? counts.size() : 1];
+            for (int i = 0; i < slices.length; i++) {
+                slices[i] = (counts != null ? counts.get(i) : given).getAsInt();
+                if (slices[i] < 0) throw new ScenarioParseException("slices must not be negative, not " + slices[i]);
+            }
+            if (slices.length == 1 && slices[0] == 0) slices = new int[0];
+        }
         boolean survival = m.has("survival");
         Map<String, String> standing = new LinkedHashMap<String, String>();
         List<InputSpec> carry = new ArrayList<InputSpec>();

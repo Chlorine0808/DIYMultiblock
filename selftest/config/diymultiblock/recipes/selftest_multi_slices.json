@@ -1,0 +1,18 @@
+{
+  "group": "SelftestMultiSlices",
+  "recipes": [
+    {
+      "registryName": "selftest_multi_slices_cobble",
+      "name": "Selftest Multi Slices: stone per body, dirt per coil plus one, sand per slice",
+      "duration": 20,
+      "inputs": [
+        { "item": "minecraft:cobblestone", "amount": 1 }
+      ],
+      "outputs": [
+        { "item": "minecraft:stone", "amount": "slice_count('body')" },
+        { "item": "minecraft:dirt", "amount": "slice_count('coil') + 1" },
+        { "item": "minecraft:sand", "amount": "slice_count" }
+      ]
+    }
+  ]
+}

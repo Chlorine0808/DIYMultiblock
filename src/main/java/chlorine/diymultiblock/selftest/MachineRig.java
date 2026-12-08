@@ -27,7 +27,6 @@ import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
 import chlorine.diymultiblock.api.modular.IModularPort;
 import chlorine.diymultiblock.api.modular.IPortType;
 import chlorine.diymultiblock.api.structure.core.IStructureEntry;
-import chlorine.diymultiblock.api.structure.core.LayerRepeat;
 import chlorine.diymultiblock.common.init.MachineryBlocks;
 import chlorine.diymultiblock.common.init.MachineryItems;
 import chlorine.diymultiblock.common.integration.structurelib.MachineControllerInfoContainer;
@@ -87,7 +86,7 @@ final class MachineRig {
             .setStackInSlot(TEMachineController.BLUEPRINT_SLOT, blueprint);
         ItemStack trigger = blueprint.copy();
         chooseTierEverywhere(trigger, entry, spec.blueprintCount);
-        if (spec.slices > 0) {
+        if (spec.slices.length > 0) {
             buildSlices(te, trigger, spec);
         } else if (spec.survival) {
             placeCells(site, spec, entry, facing, spec.standing);
@@ -119,7 +118,7 @@ final class MachineRig {
     }
 
     /**
-     * Builds the piece with the repeatable layer standing {@code spec.slices} times; the blueprint builds the shortest.
+     * Builds the piece with each repeat standing its {@code spec.slices} count; the blueprint builds the shortest.
      */
     private static void buildSlices(TEMachineController te, ItemStack trigger, MachineSpec spec) {
         String piece = StructureSlices.pieceName(spec.structure, spec.slices);
@@ -142,10 +141,8 @@ final class MachineRig {
 
     private static void placeCells(TestSites.Site site, MachineSpec spec, IStructureEntry entry, ExtendedFacing facing,
         Map<String, String> cells) {
-        String piece = spec.slices > 0 ? StructureSlices.pieceName(spec.structure, spec.slices) : spec.structure;
-        LayerRepeat repeat = StructureSlices.repeatOf(entry.getLayers());
-        int count = spec.slices > 0 ? spec.slices : repeat != null ? repeat.getMin() : 1;
-        String[][] shape = StructureSlices.expand(entry.getLayers(), count);
+        String piece = spec.slices.length > 0 ? StructureSlices.pieceName(spec.structure, spec.slices) : spec.structure;
+        String[][] shape = StructureSlices.expand(entry.getLayers(), spec.slices);
         int[] offset = CustomStructureRegistry.getControllerOffset(piece);
         for (Map.Entry<String, String> cell : cells.entrySet()) {
             BlockId id = BlockId.parse(cell.getValue());

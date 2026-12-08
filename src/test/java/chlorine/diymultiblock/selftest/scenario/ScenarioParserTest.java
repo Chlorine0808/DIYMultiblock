@@ -87,9 +87,11 @@ class ScenarioParserTest {
     @Test
     void slicesDefaultToTheShortestFormAndAreNeverNegative() {
         Scenario plain = parse("[" + scen("a", ",\"machine\":{\"structure\":\"x\"}") + "]").get(0);
-        assertEquals(0, plain.machine.slices);
+        assertEquals(0, plain.machine.slices.length);
         Scenario three = parse("[" + scen("a", ",\"machine\":{\"structure\":\"x\",\"slices\":3}") + "]").get(0);
-        assertEquals(3, three.machine.slices);
+        assertArrayEquals(new int[] { 3 }, three.machine.slices);
+        Scenario two = parse("[" + scen("a", ",\"machine\":{\"structure\":\"x\",\"slices\":[2,0]}") + "]").get(0);
+        assertArrayEquals(new int[] { 2, 0 }, two.machine.slices);
         Scenario bad = parse("[" + scen("a", ",\"machine\":{\"structure\":\"x\",\"slices\":-1}") + "]").get(0);
         assertNotNull(bad.parseError);
     }

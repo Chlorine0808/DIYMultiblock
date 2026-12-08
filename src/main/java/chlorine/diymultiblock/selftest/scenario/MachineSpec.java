@@ -22,11 +22,11 @@ public final class MachineSpec {
     public final Map<String, String> standing;
     /** Survival only: the items the building player carries. */
     public final List<InputSpec> carry;
-    /** How many times the repeatable layer is built; 0 builds the shortest form, as the blueprint does. */
-    public final int slices;
+    /** How many times each repeat is built, in slice order; empty builds the shortest form, as the blueprint does. */
+    public final int[] slices;
 
     public MachineSpec(String structure, String facing, String rotation, String flip, Map<String, String> cells,
-        int blueprintCount, boolean survival, Map<String, String> standing, List<InputSpec> carry, int slices) {
+        int blueprintCount, boolean survival, Map<String, String> standing, List<InputSpec> carry, int[] slices) {
         this.structure = structure;
         this.facing = facing;
         this.rotation = rotation;
