@@ -3,7 +3,11 @@ package chlorine.diymultiblock.structure;
 import java.util.List;
 import java.util.function.Consumer;
 
+import net.minecraft.block.Block;
+import net.minecraft.entity.item.EntityItem;
+import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.EntityPlayerMP;
+import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.IChatComponent;
 import net.minecraft.world.World;
@@ -23,7 +27,15 @@ public class TierByTriggerElement<T> implements IStructureElementChain<T> {
     /** The NBT key that marks a machine blueprint; ItemMachineBlueprint writes it. */
     private static final String BLUEPRINT_KEY = "customStructure";
 
+    /** Takes a block out of the world for the one the blueprint chose (C6 P11). */
+    @FunctionalInterface
+    interface Remover {
+
+        void remove(World world, int x, int y, int z, EntityPlayer actor);
+    }
+
     private final String component;
+    private final Remover remover;
     private final IStructureElement<T> checker;
     private final IStructureElement<T>[] tiers;
 
@@ -32,30 +44,41 @@ public class TierByTriggerElement<T> implements IStructureElementChain<T> {
      * @param checker        the element that decides whether a built block is valid
      * @param tiersAscending one placeable element per tier, lowest first, whose check has no side effects
      */
-    @SuppressWarnings("unchecked")
     public TierByTriggerElement(String component, IStructureElement<T> checker,
         List<IStructureElement<T>> tiersAscending) {
+        this(component, checker, tiersAscending, TierByTriggerElement::giveToActor);
+    }
+
+    @SuppressWarnings("unchecked")
+    TierByTriggerElement(String component, IStructureElement<T> checker, List<IStructureElement<T>> tiersAscending,
+        Remover remover) {
         if (tiersAscending.isEmpty()) {
             throw new IllegalArgumentException("a tiered part needs at least one tier");
         }
         this.component = component;
+        this.remover = remover;
         this.checker = checker;
         this.tiers = tiersAscending.toArray(new IStructureElement[0]);
+    }
+
+    private static boolean isBlueprint(ItemStack trigger) {
+        return trigger != null && trigger.hasTagCompound()
+            && trigger.getTagCompound()
+                .hasKey(BLUEPRINT_KEY);
     }
 
     private IStructureElement<T> pick(ItemStack trigger) {
         int tier;
         if (trigger == null) {
             tier = 1;
-        } else if (trigger.hasTagCompound() && trigger.getTagCompound()
-            .hasKey(BLUEPRINT_KEY)) {
-                tier = BuildSettings.fromNbt(
-                    trigger.getTagCompound()
-                        .getCompoundTag(BuildSettings.NBT_KEY))
-                    .tier(component);
-            } else {
-                tier = trigger.stackSize;
-            }
+        } else if (isBlueprint(trigger)) {
+            tier = BuildSettings.fromNbt(
+                trigger.getTagCompound()
+                    .getCompoundTag(BuildSettings.NBT_KEY))
+                .tier(component);
+        } else {
+            tier = trigger.stackSize;
+        }
         return tiers[Math.min(Math.max(tier, 1), tiers.length) - 1];
     }
 
@@ -118,12 +141,38 @@ public class TierByTriggerElement<T> implements IStructureElementChain<T> {
         return pick(trigger).survivalPlaceBlock(t, world, x, y, z, trigger, s, actor, chatter);
     }
 
+    /**
+     * A blueprint swaps a block of another tier for the chosen one, but only when the chosen one is
+     * carried, so nothing is taken away that cannot be put back. Other triggers keep it.
+     */
     @Override
     public PlaceResult survivalPlaceBlock(T t, World world, int x, int y, int z, ItemStack trigger,
         AutoPlaceEnvironment env) {
+        IStructureElement<T> picked = pick(trigger);
         if (anyTierStands(t, world, x, y, z)) {
-            return PlaceResult.SKIP;
+            if (!isBlueprint(trigger) || env == null || picked.check(t, world, x, y, z)) {
+                return PlaceResult.SKIP;
+            }
+            BlocksToPlace need = picked.getBlocksToPlace(t, world, x, y, z, trigger, env);
+            if (need == null || need.getPredicate() == null
+                || env.getSource()
+                    .takeOne(need.getPredicate(), true) == null) {
+                return PlaceResult.SKIP;
+            }
+            remover.remove(world, x, y, z, env.getActor());
         }
-        return pick(trigger).survivalPlaceBlock(t, world, x, y, z, trigger, env);
+        return picked.survivalPlaceBlock(t, world, x, y, z, trigger, env);
+    }
+
+    /** Puts the removed block into the actor's inventory, or drops it where it stood. */
+    private static void giveToActor(World world, int x, int y, int z, EntityPlayer actor) {
+        Block block = world.getBlock(x, y, z);
+        Item item = Item.getItemFromBlock(block);
+        ItemStack removed = item == null ? null
+            : new ItemStack(item, 1, block.damageDropped(world.getBlockMetadata(x, y, z)));
+        world.setBlockToAir(x, y, z);
+        if (removed == null) return;
+        if (actor != null && actor.inventory.addItemStackToInventory(removed)) return;
+        world.spawnEntityInWorld(new EntityItem(world, x + 0.5, y + 0.5, z + 0.5, removed));
     }
 }

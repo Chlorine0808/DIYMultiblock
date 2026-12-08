@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 
 import net.minecraft.item.Item;
@@ -16,6 +17,7 @@ import net.minecraft.world.World;
 import org.junit.jupiter.api.Test;
 
 import com.gtnewhorizon.structurelib.structure.AutoPlaceEnvironment;
+import com.gtnewhorizon.structurelib.structure.IItemSource;
 import com.gtnewhorizon.structurelib.structure.IStructureElement;
 import com.gtnewhorizon.structurelib.structure.IStructureElement.PlaceResult;
 
@@ -55,6 +57,12 @@ class TierByTriggerElementTest {
             AutoPlaceEnvironment env) {
             log.add("survival " + name);
             return PlaceResult.REJECT;
+        }
+
+        @Override
+        public BlocksToPlace getBlocksToPlace(Object t, World world, int x, int y, int z, ItemStack trigger,
+            AutoPlaceEnvironment env) {
+            return BlocksToPlace.create(stack -> true);
         }
 
         @Override
@@ -173,7 +181,7 @@ class TierByTriggerElementTest {
     }
 
     @Test
-    void survivalBuildSkipsABlockOfAnotherTier() {
+    void survivalBuildWithoutAnEnvironmentSkipsABlockOfAnotherTier() {
         List<String> log = new ArrayList<>();
         TierByTriggerElement<Object> element = new TierByTriggerElement<>(
             "casing",
@@ -188,6 +196,57 @@ class TierByTriggerElementTest {
         List<String> log = new ArrayList<>();
         element(log, false).survivalPlaceBlock(null, null, 0, 0, 0, blueprints(2), null);
         assertEquals(Arrays.asList("survival t2"), log);
+    }
+
+    /** An inventory that either has the block to place or has nothing. */
+    private static AutoPlaceEnvironment carrying(boolean hasBlock) {
+        IItemSource source = (predicate, simulate, count) -> hasBlock
+            ? Collections.singletonMap(new ItemStack((Item) null, 1, 0), count)
+            : Collections.emptyMap();
+        return AutoPlaceEnvironment.fromLegacy(source, null, chat -> {});
+    }
+
+    /** t1 picked by the blueprint, t2 standing in its place. */
+    private static TierByTriggerElement<Object> overT2(List<String> log) {
+        return new TierByTriggerElement<>(
+            "casing",
+            new FixedCheck(true),
+            Arrays.asList(new Candidate("t1", log), new Candidate("t2", log, true)),
+            (world, x, y, z, actor) -> log.add("remove"));
+    }
+
+    @Test
+    void aBlueprintSwapsABlockOfAnotherTierForTheChosenOne() {
+        List<String> log = new ArrayList<>();
+        overT2(log).survivalPlaceBlock(null, null, 0, 0, 0, blueprint(1, "casing", 1), carrying(true));
+        assertEquals(Arrays.asList("remove", "survival t1"), log);
+    }
+
+    @Test
+    void noBlockIsTakenAwayWhenTheChosenOneIsNotCarried() {
+        List<String> log = new ArrayList<>();
+        assertEquals(
+            PlaceResult.SKIP,
+            overT2(log).survivalPlaceBlock(null, null, 0, 0, 0, blueprint(1, "casing", 1), carrying(false)));
+        assertEquals(Arrays.asList(), log);
+    }
+
+    @Test
+    void theChosenTierStandingIsLeftAlone() {
+        List<String> log = new ArrayList<>();
+        assertEquals(
+            PlaceResult.SKIP,
+            overT2(log).survivalPlaceBlock(null, null, 0, 0, 0, blueprint(1, "casing", 2), carrying(true)));
+        assertEquals(Arrays.asList(), log);
+    }
+
+    @Test
+    void anotherTriggerKeepsABlockOfAnotherTier() {
+        List<String> log = new ArrayList<>();
+        assertEquals(
+            PlaceResult.SKIP,
+            overT2(log).survivalPlaceBlock(null, null, 0, 0, 0, blueprints(1), carrying(true)));
+        assertEquals(Arrays.asList(), log);
     }
 
     @Test
