@@ -458,21 +458,22 @@ one definition.
 | Key | Type | Description |
 | :--- | :--- | :--- |
 | `repeat.min` | Integer | The fewest times (0 or more; 1 when left out). With 0 the machine also forms without the layer |
-| `repeat.max` | Integer | The most times (at least `min` and at least 1, up to 256; equal to `min` when left out) |
+| `repeat.max` | Integer | The most times (at least `min` and at least 1, with no upper limit; equal to `min` when left out) |
 
 - The layer repeats along the order of `layers`: up and down for a horizontal machine, front to
   back for a machine whose `defaultFacing` is `UP` or `DOWN`.
 - The layers before and after move with the count. With three body layers built in the example,
   the cap sits right above the third.
 - When the built length lies within `min` to `max`, the machine forms at the longest count that
-  matches. Every count is checked while the machine is unformed, so a wide range costs more checks.
+  matches. Every count is its own shape and is checked while the machine is unformed, so a wide
+  range costs more loading and more checks.
 - `slice_count` reads the count the machine formed at
   ([expression reference](../recipes/EXPRESSION_REFERENCE.md)). It is 0 for a structure without a
   repeating layer.
 - These are load errors:
   - more than one layer has `repeat`
   - the layer with `repeat` holds the controller `Q`
-  - `min` below 0, `max` below `min`, `max` below 1, or `max` above 256
+  - `min` below 0, `max` below `min`, or `max` below 1
 
 > [!NOTE]
 > **The hologram and the auto-build show the count chosen on the blueprint (`min` when unset).**

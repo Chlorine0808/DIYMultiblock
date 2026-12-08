@@ -146,11 +146,6 @@ public final class StructureSlices {
                     .add(new Problem(key, "Layer " + i + " repeat max " + r.getMax() + " is below min " + r.getMin()));
             } else if (r.getMax() < 1) {
                 problems.add(new Problem(key, "Layer " + i + " repeat max must be at least 1, not " + r.getMax()));
-            } else if (r.getMax() > LayerRepeat.MAX_LIMIT) {
-                problems.add(
-                    new Problem(
-                        key,
-                        "Layer " + i + " repeat max must be at most " + LayerRepeat.MAX_LIMIT + ", not " + r.getMax()));
             }
             if (holdsController(layer)) {
                 problems.add(new Problem(key, "Layer " + i + " holds the controller 'Q' and cannot repeat"));

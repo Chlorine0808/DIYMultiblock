@@ -196,8 +196,7 @@ public class StructureSlicesTest {
         assertEquals(1, problemsFor(new LayerRepeat(3, 2)).size(), "max < min");
         assertEquals(1, problemsFor(new LayerRepeat(0, 0)).size(), "max 0");
         assertTrue(problemsFor(new LayerRepeat(1, 65)).isEmpty(), "max 65");
-        assertEquals(1, problemsFor(new LayerRepeat(1, LayerRepeat.MAX_LIMIT + 1)).size(), "max > 上限");
-        assertTrue(problemsFor(new LayerRepeat(1, LayerRepeat.MAX_LIMIT)).isEmpty(), "上限ちょうど");
+        assertTrue(problemsFor(new LayerRepeat(1, 1000)).isEmpty(), "max に上限は無い");
     }
 
     @Test
