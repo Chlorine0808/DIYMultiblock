@@ -450,6 +450,8 @@ tooltip.diymultiblock.side_io=§7This side: §b%s
 # --- Wrench tooltip --
 tooltip.diymultiblock.wrench_unlinked=§eNot linked §8- sneak + right-click a controller
 tooltip.diymultiblock.port_painter_usage=§8Right-click a port to paint, sneak to wash; right-click the air to choose a colour
+chat.diymultiblock.port_painter_no_dye=Not enough %s dye: carry a dye or fill the painter with dye fluid
+tooltip.diymultiblock.port_painter_dye=§7Dye: %s / %s mB
 tooltip.diymultiblock.wrench_linked=§7Linked controller: §a%d, %d, %d §8(dim %d)
 
 # --- Machine status (ErrorReason) ---

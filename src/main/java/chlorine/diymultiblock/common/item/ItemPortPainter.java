@@ -7,9 +7,13 @@ import net.minecraft.client.renderer.texture.IIconRegister;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.util.ChatComponentTranslation;
 import net.minecraft.util.IIcon;
 import net.minecraft.world.World;
 import net.minecraftforge.common.util.ForgeDirection;
+import net.minecraftforge.fluids.FluidRegistry;
+import net.minecraftforge.fluids.FluidStack;
+import net.minecraftforge.fluids.IFluidContainerItem;
 
 import com.cleanroommc.modularui.api.IGuiHolder;
 import com.cleanroommc.modularui.api.drawable.IKey;
@@ -33,10 +37,10 @@ import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 
 /**
- * Paints ports without spending dye: right-click a block to paint it, sneak to wash it. Right-click the air to pick a
- * colour (or washing) from a grid.
+ * Paints ports with stored dye: right-click a block to paint it, sneak to wash it. Right-click the air to pick a colour
+ * (or washing) from a grid. Dye comes from dye items in the inventory or from dye fluid.
  */
-public class ItemPortPainter extends ItemDMB implements IGuiHolder<PlayerInventoryGuiData> {
+public class ItemPortPainter extends ItemDMB implements IGuiHolder<PlayerInventoryGuiData>, IFluidContainerItem {
 
     private static final String COLOR = "color";
     private static final int DYES = 16;
@@ -86,6 +90,21 @@ public class ItemPortPainter extends ItemDMB implements IGuiHolder<PlayerInvento
         ForgeDirection face = ForgeDirection.getOrientation(side);
         Block block = world.getBlock(x, y, z);
         int colour = paintIndex(stack, player.isSneaking(), Block.blockRegistry.getNameForObject(block));
+        PortColor paid = player.capabilities.isCreativeMode || player.isSneaking() ? PortColor.NONE : colorOf(stack);
+        if (paid.isColored() && !PainterDye.ready(stack, paid, () -> pullDyeItem(player, paid))) {
+            player.addChatMessage(
+                new ChatComponentTranslation(
+                    "chat.diymultiblock.port_painter_no_dye",
+                    new ChatComponentTranslation(paid.getUnlocalizedName())));
+            return true;
+        }
+        if (paint(world, x, y, z, face, block, colour, player) && paid.isColored()) PainterDye.spend(stack, paid);
+        return true;
+    }
+
+    /** Paints the block; answers whether anything changed. */
+    private static boolean paint(World world, int x, int y, int z, ForgeDirection face, Block block, int colour,
+        EntityPlayer player) {
         // AE2's Color Applicator also asks the tile first and the block second.
         if (Mods.AppliedEnergistics2.isLoaded()
             && AE2Painting.recolour(world.getTileEntity(x, y, z), face, colour, player)) {
@@ -95,11 +114,20 @@ public class ItemPortPainter extends ItemDMB implements IGuiHolder<PlayerInvento
             .repaint(Block.blockRegistry.getNameForObject(block), world.getBlockMetadata(x, y, z), colour);
         if (dyed != null) {
             Block target = Block.getBlockFromName(dyed.blockId);
-            if (target != null) world.setBlock(x, y, z, target, dyed.meta, 3);
+            return target != null && world.setBlock(x, y, z, target, dyed.meta, 3);
+        }
+        return block.recolourBlock(world, x, y, z, face, colour);
+    }
+
+    /** Takes one dye item of this colour from the player's inventory. */
+    private static boolean pullDyeItem(EntityPlayer player, PortColor color) {
+        ItemStack[] inventory = player.inventory.mainInventory;
+        for (int i = 0; i < inventory.length; i++) {
+            if (PortColor.fromDye(inventory[i]) != color) continue;
+            player.inventory.decrStackSize(i, 1);
             return true;
         }
-        block.recolourBlock(world, x, y, z, face, colour);
-        return true;
+        return false;
     }
 
     /**
@@ -110,6 +138,39 @@ public class ItemPortPainter extends ItemDMB implements IGuiHolder<PlayerInvento
     public boolean onItemUse(ItemStack stack, EntityPlayer player, World world, int x, int y, int z, int side,
         float hitX, float hitY, float hitZ) {
         return true;
+    }
+
+    /** The dye of the picked colour; washing holds none. */
+    @Override
+    public FluidStack getFluid(ItemStack container) {
+        PortColor color = colorOf(container);
+        int amount = PainterDye.amount(container, color);
+        if (amount <= 0) return null;
+        return FluidRegistry.getFluidStack(PainterDye.fluidName(color), amount);
+    }
+
+    @Override
+    public int getCapacity(ItemStack container) {
+        return PainterDye.CAPACITY;
+    }
+
+    /** Takes dye fluid of any colour into that colour's store. */
+    @Override
+    public int fill(ItemStack container, FluidStack resource, boolean doFill) {
+        if (resource == null || resource.getFluid() == null) return 0;
+        PortColor color = PainterDye.colourOfFluid(
+            resource.getFluid()
+                .getName());
+        return color == null ? 0 : PainterDye.fill(container, color, resource.amount, doFill);
+    }
+
+    @Override
+    public FluidStack drain(ItemStack container, int maxDrain, boolean doDrain) {
+        PortColor color = colorOf(container);
+        String name = PainterDye.fluidName(color);
+        if (name == null || !FluidRegistry.isFluidRegistered(name)) return null;
+        int drained = PainterDye.drain(container, color, maxDrain, doDrain);
+        return drained <= 0 ? null : FluidRegistry.getFluidStack(name, drained);
     }
 
     @Override
@@ -151,7 +212,16 @@ public class ItemPortPainter extends ItemDMB implements IGuiHolder<PlayerInvento
                 .overlay(
                     color.isColored() ? new Rectangle().color(argb, argb, argb, argb)
                         : IKey.lang("gui.diymultiblock.port_painter_wash"))
-                .tooltipStatic(t -> t.addLine(IKey.lang(color.getUnlocalizedName())))
+                .tooltipDynamic(t -> {
+                    t.addLine(IKey.lang(color.getUnlocalizedName()));
+                    if (color.isColored()) {
+                        t.addLine(
+                            IKey.lang(
+                                "tooltip.diymultiblock.port_painter_dye",
+                                PainterDye.amount(data.getUsedItemStack(), color),
+                                PainterDye.CAPACITY));
+                    }
+                })
                 .onMousePressed(mouse -> {
                     picked.setValue(i);
                     panel.closeIfOpen();
@@ -169,6 +239,13 @@ public class ItemPortPainter extends ItemDMB implements IGuiHolder<PlayerInvento
             LangHelpers.localize(
                 "tooltip.diymultiblock.port_color",
                 LangHelpers.localize(colorOf(stack).getUnlocalizedName())));
+        if (colorOf(stack).isColored()) {
+            list.add(
+                LangHelpers.localize(
+                    "tooltip.diymultiblock.port_painter_dye",
+                    PainterDye.amount(stack, colorOf(stack)),
+                    PainterDye.CAPACITY));
+        }
         list.add(LangHelpers.localize("tooltip.diymultiblock.port_painter_usage"));
     }
 

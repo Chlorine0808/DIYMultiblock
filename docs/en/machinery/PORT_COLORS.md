@@ -27,10 +27,13 @@ For managing several kinds of recipe through one machine.
 | **Right-click with a bucket of water** | Washes the colour off (the water is not used up) |
 | **Shift + Right-click with AE2's Color Applicator** | Paints |
 | **Right-click with IC2's Painter** | Paints |
-| **Right-click with the Port Painter** | Paints with the painter's colour (no dye used), or washes when the painter holds washing; sneak to wash |
+| **Right-click with the Port Painter** | Paints with the painter's colour, spending its stored dye, or washes when the painter holds washing; sneak to wash |
 | **Right-click the air with the Port Painter** | Opens a grid of the sixteen colours and washing; a click picks one |
 
 The Port Painter is crafted from red, green and blue dye over an iron ingot and a stick.
+
+The painter stores up to 1000 mB of dye for each of the sixteen colours and spends 25 mB of the colour per paint. When it runs short, it takes one dye of that colour from your inventory and adds 200 mB, so one dye paints eight times. It also takes dye fluid (sixteen fluids, `dye_white` to `dye_black`): fill it from a machine or tank that fills fluid containers, and the fluid goes into its colour's store. Washing, painting a block that already has the colour, and creative mode spend nothing. The colour grid's tooltips show what each colour has left.
+
 It also paints other mods' blocks that IC2's Painter or AE2's Color Applicator can paint, such as AE2 and IC2 cables. It cannot paint ProjectRed wires. Washing an IC2 cable makes it plain; IC2 counts black as plain, so painting one black does the same.
 It also paints wool, carpet, stained glass, stained glass panes, stained hardened clay, and Et Futurum's concrete and concrete powder, and dyes plain glass, glass panes and hardened clay. Washing turns stained glass, panes and clay back to plain; carpet, wool and concrete have no plain form and keep their colour.
 
