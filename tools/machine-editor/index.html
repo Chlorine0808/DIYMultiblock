@@ -711,7 +711,8 @@ const MSG = {
   pNoName: ['name が空', 'name is empty'], pDupName: ['name「{0}」が重複', 'name "{0}" is used twice'], pRowLen: ['層 {0} の行の長さがそろっていない', 'Rows of layer {0} differ in length'],
   pRepeatTwo: ['層 {0} も repeat を持つ．繰り返せる層は 1 つだけ（ロードエラー）', 'Layer {0} also repeats; only one layer may (load error)'],
   pRepeatQ: ['層 {0} は Q を含むので繰り返せない（ロードエラー）', 'Layer {0} holds Q and cannot repeat (load error)'],
-  pRepeatRange: ['層 {0} の repeat は 0 ≦ min ≦ max，1 ≦ max ≦ 256（ロードエラー）', 'Layer {0} repeat needs 0 <= min <= max and 1 <= max <= 256 (load error)'],
+  pRepeatRange: ['層 {0} の repeat は 0 ≦ min ≦ max かつ 1 ≦ max にする（ロードエラー）', 'Layer {0} repeat needs 0 <= min <= max and 1 <= max (load error)'],
+  repeatBad: ['min は 0 以上，max は 1 以上で min 以上にする', 'min must be 0 or more, and max 1 or more and at least min'],
   pNoQ: ['コントローラ Q が無い', 'No controller Q'], pManyQ: ['Q が {0} 個（1 個だけ）', '{0} Qs (exactly one)'], pNoMapping: ['記号 {0} にマッピングが無い', 'Symbol {0} has no mapping'],
   pUnusedSym: ['記号 {0} は形で使っていない', 'Symbol {0} is not used in the shape'], pEmptyBlock: ['記号 {0} のブロックが空', 'Symbol {0} has no block'],
   pNoComponent: ['記号 {0}: Tier 部品に component が無い', 'Symbol {0}: tier component without component'], pNoRecipes: ['グループ {0} のレシピがまだ無い', 'No recipes for group {0} yet'],
@@ -1236,9 +1237,8 @@ function expandedLayers(st, count) {
   (st.layers || []).forEach((l, li) => { const times = rep && rep.li === li ? Math.max(0, count) : 1; for (let k = 0; k < times; k++) out.push({ rows: getRows(l), li }); });
   return out;
 }
-// The most times a layer may repeat (LayerRepeat.MAX_LIMIT).
-const REPEAT_MAX = 256;
 // What the game refuses about the repeats, as [layer index, message key].
+function repeatRangeOk(min, max) { return min >= 0 && max >= min && max >= 1; }
 function repeatProblems(st) {
   const out = []; let seen = -1;
   (st.layers || []).forEach((l, li) => {
@@ -1246,7 +1246,7 @@ function repeatProblems(st) {
     if (seen >= 0) { out.push([li, 'pRepeatTwo']); return; }
     seen = li;
     const min = l.repeat.min ?? 1, max = l.repeat.max ?? min;
-    if (!(min >= 0 && max >= min && max >= 1 && max <= REPEAT_MAX)) out.push([li, 'pRepeatRange']);
+    if (!repeatRangeOk(min, max)) out.push([li, 'pRepeatRange']);
     if (getRows(l).some(r => r.includes('Q'))) out.push([li, 'pRepeatQ']);
   });
   return out;
@@ -1541,8 +1541,10 @@ function repeatInputs(layer, redraw) {
     if (Object.keys(next).length) layer.repeat = next; else delete layer.repeat;
     redraw();
   };
-  const box = (key) => h('input', { type: 'number', min: 0, max: REPEAT_MAX, value: r[key] ?? '', placeholder: key, style: 'width:44px', onchange: e => set(key, e.target.value) });
-  return h('div', { title: t('repeatTip') }, h('span', { class: 'small mute' }, t('repeatLayer')), h('br'), box('min'), '〜', box('max'));
+  const box = (key) => h('input', { type: 'number', min: 0, value: r[key] ?? '', placeholder: key, style: 'width:56px', onchange: e => set(key, e.target.value) });
+  const bad = layer.repeat && !repeatRangeOk(r.min ?? 1, r.max ?? r.min ?? 1);
+  return h('div', { title: t('repeatTip') }, h('span', { class: 'small mute' }, t('repeatLayer')), h('br'), box('min'), '〜', box('max'),
+    bad ? h('div', { class: 'small reperr', style: 'color:var(--err, #c0392b)' }, t('repeatBad')) : null);
 }
 
 function renderShape(card, st) {
