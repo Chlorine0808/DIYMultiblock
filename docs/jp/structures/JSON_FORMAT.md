@@ -187,7 +187,9 @@
 ## 5. 要件 (Requirements)
 要件は、マシンが備えていなければならない内部コンポーネント（ポート）を定義します。
 
-利用可能なタイプ: `itemInput`, `itemOutput`, `fluidInput`, `fluidOutput`, `energyInput`, `energyOutput`, `manaInput`, `manaOutput`, `gasInput`, `gasOutput`, `essentiaInput`, `essentiaOutput`, `visInput`, `visOutput`, `redstoneOutput`, `redstoneInput`。これ以外のタイプは無視され、`latest.log` に警告が出ます。
+利用可能なタイプ: `itemInput`, `itemOutput`, `fluidInput`, `fluidOutput`, `energyInput`, `energyOutput`, `manaInput`, `manaOutput`, `gasInput`, `gasOutput`, `essentiaInput`, `essentiaOutput`, `visInput`, `visOutput`, `redstoneOutput`, `redstoneInput`
+
+これ以外のタイプは無視され、`latest.log` に警告が出ます。
 
 ### 配列形式
 ```json

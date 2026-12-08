@@ -195,7 +195,9 @@ still forms the machine.
 ## 5. Requirements
 Requirements define the internal components (ports) the machine must have.
 
-Available types: `itemInput`, `itemOutput`, `fluidInput`, `fluidOutput`, `energyInput`, `energyOutput`, `manaInput`, `manaOutput`, `gasInput`, `gasOutput`, `essentiaInput`, `essentiaOutput`, `visInput`, `visOutput`, `redstoneOutput`, `redstoneInput`. Any other type is ignored with a warning in `latest.log`.
+Available types: `itemInput`, `itemOutput`, `fluidInput`, `fluidOutput`, `energyInput`, `energyOutput`, `manaInput`, `manaOutput`, `gasInput`, `gasOutput`, `essentiaInput`, `essentiaOutput`, `visInput`, `visOutput`, `redstoneOutput`, `redstoneInput`.
+
+Any other type is ignored with a warning in `latest.log`.
 
 ### Array Format
 ```json
