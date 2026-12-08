@@ -63,10 +63,11 @@ class PatternLocalCellTest {
         assertEquals("0,1,0", offsets.get('T'), "the cell drawn one layer above the anchor");
     }
 
-    /** Both readers hand the expression the cell's own offsets, not a world difference. */
+    /** Both readers (the output through PlacementDraw) hand the expression the cell's own offsets. */
     @Test
     void ioPassesTheCellOffsets() {
-        for (String file : new String[] { "api/recipe/io/StructureOutput.java", "api/recipe/io/StructureInput.java" }) {
+        for (String file : new String[] { "structure/pattern/PlacementDraw.java",
+            "api/recipe/io/StructureInput.java" }) {
             String source = JavaSource.stripComments(JavaSource.read(JavaSource.MAIN.resolve(file)));
             assertTrue(
                 source.contains("cell.cellX, cell.cellY, cell.cellZ"),

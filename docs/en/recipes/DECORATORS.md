@@ -171,6 +171,9 @@ To pick **one block per run** instead of per cell, put block outputs in the `out
 Red or blue is picked at 3 to 1, and the chosen block output is placed like any other output.
 When it cannot be placed (no cell matches its `replace`, say), nothing is placed and there is no redraw.
 
+`structure` outputs go in the same way, to choose one structure IO pattern per run. To draw a
+different pattern per place written, use `alternatives` on the pattern side ([Structure IO](../structures/STRUCTURE_IO.md)).
+
 ## 5. `harvest_block` — mine the blocks that are about to disappear
 
 Blocks a structure IO recipe removes come back as drops rather than simply vanishing. Both

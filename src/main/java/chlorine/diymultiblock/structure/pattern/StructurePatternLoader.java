@@ -10,6 +10,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -51,6 +52,9 @@ public final class StructurePatternLoader {
     private final Map<String, StructurePattern> patterns = new LinkedHashMap<>();
 
     private final List<StructureException> errors = new ArrayList<>();
+
+    /** Which file each loaded pattern came from, for errors found after every file is read. */
+    private final Map<String, String> sources = new HashMap<>();
 
     private StructurePatternLoader() {}
 
@@ -101,6 +105,7 @@ public final class StructurePatternLoader {
     public void loadFrom(File dir) {
         patterns.clear();
         errors.clear();
+        sources.clear();
 
         if (!dir.exists()) {
             dir.mkdirs();
@@ -133,11 +138,45 @@ public final class StructurePatternLoader {
                             + "); none is loaded"));
             }
         }
+        dropBrokenAlternatives();
         int loaded = patterns.size();
 
         if (loaded > 0) {
             Logger.info("Loaded {} structure IO pattern(s) from {}", loaded, dir.getName());
         }
+    }
+
+    /**
+     * Drops every {@code alternatives} pattern that names a missing pattern or another
+     * {@code alternatives} pattern. Only possible once every file is read.
+     *
+     * @return how many were dropped
+     */
+    private int dropBrokenAlternatives() {
+        List<String> broken = new ArrayList<>();
+        for (StructurePattern pattern : patterns.values()) {
+            if (!pattern.hasAlternatives()) continue;
+            for (String candidate : pattern.alternatives()
+                .keySet()) {
+                StructurePattern target = patterns.get(candidate);
+                String problem = target == null ? "names the unknown pattern '" + candidate + "'"
+                    : target.hasAlternatives()
+                        ? "names '" + candidate + "', which is itself 'alternatives'; only one level is allowed"
+                        : null;
+                if (problem != null) {
+                    errors.add(
+                        new StructureException(
+                            StructureException.ErrorType.VALIDATION_ERROR,
+                            sources.getOrDefault(pattern.getName(), "?"),
+                            pattern.getName(),
+                            "'alternatives' " + problem).withKey("alternatives"));
+                    broken.add(pattern.getName());
+                    break;
+                }
+            }
+        }
+        for (String name : broken) patterns.remove(name);
+        return broken.size();
     }
 
     public StructurePattern get(String name) {
@@ -156,6 +195,7 @@ public final class StructurePatternLoader {
     public void clear() {
         patterns.clear();
         errors.clear();
+        sources.clear();
     }
 
     /** Reads the file's patterns, noting each name against the file it came from. */
@@ -180,6 +220,7 @@ public final class StructurePatternLoader {
                 patterns.put(pattern.getName(), pattern);
                 filesByName.computeIfAbsent(pattern.getName(), k -> new ArrayList<>())
                     .add(file.getName());
+                sources.put(pattern.getName(), file.getName());
             } catch (StructureException e) {
                 errors.add(e);
             } catch (Exception e) {

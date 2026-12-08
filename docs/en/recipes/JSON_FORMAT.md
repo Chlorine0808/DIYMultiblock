@@ -326,6 +326,7 @@ written once as a named pattern and matched or placed as a unit.
 | `pattern` | The pattern's name, from a file in `config/diymultiblock/structure_io/` |
 | `symbol` | The structure symbol whose blocks the pattern is anchored to |
 | `amount` | How many anchors must match / are written to. Default 1 |
+| `pick` | Output only. Choose the usable places `"first"` (default) or `"random"` |
 | `consume` | Input only. Clears the whole matched arrangement on start |
 | `optional` | Lets the recipe start and finish even when nothing matches |
 

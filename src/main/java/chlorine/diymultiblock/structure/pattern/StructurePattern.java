@@ -12,6 +12,8 @@ import java.util.Set;
 import com.gtnewhorizon.structurelib.alignment.enumerable.ExtendedFacing;
 
 import chlorine.diymultiblock.api.condition.ConditionContext;
+import chlorine.diymultiblock.api.recipe.expression.IExpression;
+import chlorine.diymultiblock.api.recipe.expression.SeedMixer;
 import chlorine.diymultiblock.structure.StructureCellLocator;
 import chlorine.diymultiblock.structure.StructureShape;
 
@@ -95,6 +97,20 @@ public final class StructurePattern {
      */
     private final int[] declaredOrigin;
 
+    /** Candidate pattern names and their weights, or null for a drawn pattern. */
+    private final Map<String, IExpression> alternatives;
+
+    /** A pattern that draws one of {@code alternatives} per anchor instead of holding cells. */
+    StructurePattern(String name, Map<String, IExpression> alternatives) {
+        this.name = name;
+        this.anchor = 'Q';
+        this.shape = new String[0][];
+        this.mappings = Collections.emptyMap();
+        this.declaredOrigin = null;
+        this.alternatives = Collections.unmodifiableMap(alternatives);
+        this.deterministic = false;
+    }
+
     StructurePattern(String name, char anchor, String[][] shape, Map<Character, CellMapping> mappings) {
         this(name, anchor, shape, mappings, null);
     }
@@ -106,11 +122,60 @@ public final class StructurePattern {
         this.shape = shape;
         this.mappings = mappings;
         this.declaredOrigin = declaredOrigin;
+        this.alternatives = null;
         this.deterministic = allCellsSettled(shape, mappings);
     }
 
     public String getName() {
         return name;
+    }
+
+    public boolean hasAlternatives() {
+        return alternatives != null;
+    }
+
+    /** Candidate names to weights as written, or null for a drawn pattern. */
+    public Map<String, IExpression> alternatives() {
+        return alternatives;
+    }
+
+    /**
+     * The pattern to write at one anchor: this one, or for {@code alternatives} the candidate
+     * drawn from the machine's seed and the anchor's position.
+     *
+     * @return null when the weights add up to nothing or the candidate is gone
+     */
+    public StructurePattern choose(ConditionContext machine, int anchorX, int anchorY, int anchorZ) {
+        if (alternatives == null) return this;
+
+        String[] names = alternatives.keySet()
+            .toArray(new String[0]);
+        double[] weights = new double[names.length];
+        double total = 0;
+        for (int i = 0; i < names.length; i++) {
+            weights[i] = Math.max(
+                0,
+                alternatives.get(names[i])
+                    .evaluateDouble(machine));
+            total += weights[i];
+        }
+        if (total <= 0) return null;
+
+        long seed = machine != null ? machine.getEvaluationSeed() : 0L;
+        double roll = SeedMixer
+            .toUnitInterval(SeedMixer.forPosition(seed, anchorX, anchorY, anchorZ), SeedMixer.PATTERN_ALTERNATIVE)
+            * total;
+        int chosen = names.length - 1;
+        double passed = 0;
+        for (int i = 0; i < names.length; i++) {
+            passed += weights[i];
+            if (roll < passed) {
+                chosen = i;
+                break;
+            }
+        }
+        return StructurePatternLoader.getInstance()
+            .get(names[chosen]);
     }
 
     /**
@@ -127,6 +192,14 @@ public final class StructurePattern {
     /** Every block a drawn cell may receive, air excluded. NEI looks a structure output up by these. */
     public Set<String> placedBlocks() {
         Set<String> blocks = new LinkedHashSet<>();
+        if (alternatives != null) {
+            for (String candidate : alternatives.keySet()) {
+                StructurePattern pattern = StructurePatternLoader.getInstance()
+                    .get(candidate);
+                if (pattern != null && !pattern.hasAlternatives()) blocks.addAll(pattern.placedBlocks());
+            }
+            return blocks;
+        }
         for (String[] layer : shape) {
             for (String row : layer) {
                 for (int col = 0; col < row.length(); col++) {
@@ -177,6 +250,7 @@ public final class StructurePattern {
     }
 
     public List<Cell> cellsFor(String machineDefaultFacing) {
+        if (alternatives != null) return Collections.emptyList();
         String key = machineDefaultFacing == null ? "" : machineDefaultFacing.toUpperCase();
         List<Cell> cached = resolved.get(key);
         if (cached == null) {

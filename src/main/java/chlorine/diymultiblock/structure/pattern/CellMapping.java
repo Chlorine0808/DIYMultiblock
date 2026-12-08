@@ -52,6 +52,12 @@ public final class CellMapping {
     private final IExpression[] weights;
     private final IExpression chance;
 
+    /** How many blocks one placement may put down, or null for no cap. */
+    private final IExpression max;
+
+    /** Per-entry caps parallel to {@link #choices}; null, or null entries, for no cap. */
+    private final IExpression[] entryMax;
+
     /**
      * Whether every number here is written down, so it can be settled once for a placement.
      * <p>
@@ -69,14 +75,34 @@ public final class CellMapping {
     }
 
     CellMapping(String blockId, IExpression chance) {
-        this(new String[] { blockId }, new IExpression[] { new ConstantExpression(1.0) }, chance);
+        this(blockId, chance, null);
+    }
+
+    CellMapping(String blockId, IExpression chance, IExpression max) {
+        this(new String[] { blockId }, new IExpression[] { new ConstantExpression(1.0) }, chance, max, null);
     }
 
     CellMapping(String[] choices, IExpression[] weights, IExpression chance) {
+        this(choices, weights, chance, null, null);
+    }
+
+    CellMapping(String[] choices, IExpression[] weights, IExpression chance, IExpression max, IExpression[] entryMax) {
         this.choices = choices;
         this.weights = weights;
         this.chance = chance;
+        this.max = max;
+        this.entryMax = entryMax;
         this.settled = written(chance) && allWritten(weights);
+    }
+
+    /** Whether a placement has to count what this mapping puts down; see {@link PlacementDraw}. */
+    public boolean isCapped() {
+        if (max != null) return true;
+        if (entryMax == null) return false;
+        for (IExpression cap : entryMax) {
+            if (cap != null) return true;
+        }
+        return false;
     }
 
     private static boolean written(IExpression expression) {
@@ -102,7 +128,9 @@ public final class CellMapping {
      * question to run time, where the answer is a recipe that silently fails to match.
      */
     public boolean isDeterministic() {
-        return choices.length == 1 && chance instanceof ConstantExpression && chance.evaluateDouble(null) >= ALWAYS;
+        return choices.length == 1 && !isCapped()
+            && chance instanceof ConstantExpression
+            && chance.evaluateDouble(null) >= ALWAYS;
     }
 
     /** What may go here, as written. A null entry means "leave the cell alone". */
@@ -150,12 +178,41 @@ public final class CellMapping {
         private final double totalWeight;
         private final double chance;
 
+        /** Settled once per placement: caps count blocks per placement, not per cell. */
+        private final int totalCap;
+        private final int[] entryCaps;
+
         Resolved(CellMapping mapping, ConditionContext machine, double[] weights, double totalWeight, double chance) {
             this.mapping = mapping;
             this.machine = machine;
             this.weights = weights;
             this.totalWeight = totalWeight;
             this.chance = chance;
+            this.totalCap = cap(mapping.max, machine);
+            this.entryCaps = new int[mapping.choices.length];
+            for (int i = 0; i < entryCaps.length; i++) {
+                entryCaps[i] = cap(mapping.entryMax == null ? null : mapping.entryMax[i], machine);
+            }
+        }
+
+        private static int cap(IExpression expression, ConditionContext machine) {
+            if (expression == null) return Integer.MAX_VALUE;
+            return (int) Math.max(0, Math.floor(expression.evaluateDouble(machine)));
+        }
+
+        /** The cap on the whole mapping for this placement; {@code Integer.MAX_VALUE} when none. */
+        public int totalCap() {
+            return totalCap;
+        }
+
+        /** The cap on each entry for this placement; {@code Integer.MAX_VALUE} where none. */
+        public int[] entryCaps() {
+            return entryCaps.clone();
+        }
+
+        /** The block of entry {@code index}; null means "leave the cell alone". */
+        public String choiceAt(int index) {
+            return mapping.choices[index];
         }
 
         /**
@@ -172,18 +229,30 @@ public final class CellMapping {
          *         instead, give it {@code _}.
          */
         public String blockFor(int worldX, int worldY, int worldZ, int cellX, int cellY, int cellZ) {
+            int index = drawIndex(worldX, worldY, worldZ, cellX, cellY, cellZ, null);
+            return index < 0 ? null : mapping.choices[index];
+        }
+
+        /**
+         * Which entry this cell draws, as {@link #blockFor} does, with the entries marked in
+         * {@code exhausted} taken out of the table.
+         *
+         * @param exhausted null, or one flag per entry
+         * @return the entry index, or -1 when the cell is left alone
+         */
+        public int drawIndex(int worldX, int worldY, int worldZ, int cellX, int cellY, int cellZ, boolean[] exhausted) {
             long seed = machine != null ? machine.getEvaluationSeed() : 0L;
 
             if (weights != null) {
-                if (!passes(seed, worldX, worldY, worldZ, chance)) return null;
-                return pick(seed, worldX, worldY, worldZ, weights, totalWeight);
+                if (!passes(seed, worldX, worldY, worldZ, chance)) return -1;
+                return pick(seed, worldX, worldY, worldZ, weights, totalWeight, exhausted);
             }
 
             ConditionContext here = ConditionContext.forCell(machine, worldX, worldY, worldZ, cellX, cellY, cellZ);
 
             // The gate first. A cell that loses it never evaluates the table, so a chance of 0.3
             // over a sphere costs the weights three tenths of what asking in the other order would.
-            if (!passes(seed, worldX, worldY, worldZ, mapping.chance.evaluateDouble(here))) return null;
+            if (!passes(seed, worldX, worldY, worldZ, mapping.chance.evaluateDouble(here))) return -1;
 
             double[] numbers = new double[mapping.weights.length];
             double total = 0;
@@ -191,7 +260,7 @@ public final class CellMapping {
                 numbers[i] = mapping.weights[i].evaluateDouble(here);
                 total += numbers[i];
             }
-            return pick(seed, worldX, worldY, worldZ, numbers, total);
+            return pick(seed, worldX, worldY, worldZ, numbers, total, exhausted);
         }
 
         /** Whether this cell is written at all. A chance at or above one skips the draw. */
@@ -213,9 +282,18 @@ public final class CellMapping {
          * means an expression brought it to zero. Nothing is placed rather than the first
          * entry being handed out for free.
          */
-        private String pick(long seed, int x, int y, int z, double[] weights, double total) {
-            if (weights.length == 1) return mapping.choices[0];
-            if (total <= 0) return null;
+        private int pick(long seed, int x, int y, int z, double[] weights, double total, boolean[] exhausted) {
+            if (exhausted != null) {
+                weights = weights.clone();
+                total = 0;
+                for (int i = 0; i < weights.length; i++) {
+                    if (exhausted[i]) weights[i] = 0;
+                    total += weights[i];
+                }
+                if (weights.length == 1) return exhausted[0] ? -1 : 0;
+            }
+            if (weights.length == 1) return 0;
+            if (total <= 0) return -1;
 
             long cell = SeedMixer.forPosition(seed, x, y, z);
             double roll = SeedMixer.toUnitInterval(cell, SeedMixer.PATTERN_CELL_WEIGHT) * total;
@@ -223,10 +301,13 @@ public final class CellMapping {
             double passed = 0;
             for (int i = 0; i < weights.length; i++) {
                 passed += weights[i];
-                if (roll < passed) return mapping.choices[i];
+                if (roll < passed) return i;
             }
             // The roll is below the total by construction; this only catches floating-point drift.
-            return mapping.choices[weights.length - 1];
+            for (int i = weights.length - 1; i >= 0; i--) {
+                if (weights[i] > 0) return i;
+            }
+            return -1;
         }
     }
 }

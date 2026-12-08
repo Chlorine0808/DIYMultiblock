@@ -2,6 +2,7 @@ package chlorine.diymultiblock.structure.pattern;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -50,6 +51,7 @@ public final class StructurePatternParser {
      */
     public static StructurePattern parse(JsonObject json, String fileName) {
         String name = readName(json, fileName);
+        if (json.has("alternatives")) return readAlternatives(json, fileName, name);
         String[][] shape = readShape(json, fileName, name);
 
         boolean generated = json.has("shape");
@@ -96,6 +98,50 @@ public final class StructurePatternParser {
             shape,
             mappings,
             generated ? originOf(shape, json.getAsJsonObject("shape"), fileName, name) : null);
+    }
+
+    /**
+     * A pattern that names other patterns and draws one per anchor. Whether the names exist is
+     * checked by the loader once every file is read.
+     */
+    private static StructurePattern readAlternatives(JsonObject json, String fileName, String name) {
+        for (String drawnKey : new String[] { "layers", "shape", "mappings", "anchor" }) {
+            if (json.has(drawnKey)) {
+                throw new StructureException(
+                    StructureException.ErrorType.INVALID_FORMAT,
+                    fileName,
+                    name,
+                    "has both 'alternatives' and '" + drawnKey
+                        + "'; a pattern either draws its cells or picks another pattern that does")
+                            .withKey("alternatives");
+            }
+        }
+        JsonElement value = json.get("alternatives");
+        if (!value.isJsonObject() || value.getAsJsonObject()
+            .entrySet()
+            .isEmpty()) {
+            throw new StructureException(
+                StructureException.ErrorType.INVALID_FORMAT,
+                fileName,
+                name,
+                "'alternatives' must be an object of pattern name to weight with at least one entry")
+                    .withKey("alternatives");
+        }
+
+        Map<String, IExpression> alternatives = new LinkedHashMap<>();
+        for (Map.Entry<String, JsonElement> entry : value.getAsJsonObject()
+            .entrySet()) {
+            IExpression weight = ExpressionsParser.parse(entry.getValue());
+            if (weight instanceof ConstantExpression && weight.evaluateDouble(null) < 0) {
+                throw new StructureException(
+                    StructureException.ErrorType.INVALID_FORMAT,
+                    fileName,
+                    name,
+                    "'alternatives' gives \"" + entry.getKey() + "\" a negative weight").withKey("alternatives");
+            }
+            alternatives.put(entry.getKey(), weight);
+        }
+        return new StructurePattern(name, alternatives);
     }
 
     /**
@@ -291,6 +337,8 @@ public final class StructurePatternParser {
         // machine. It is settled once per placement -- see CellMapping.
         IExpression chance = mapping.has("chance") ? ExpressionsParser.parse(mapping.get("chance"))
             : new ConstantExpression(1.0);
+        // How many blocks one placement of this mapping may put down; see PlacementDraw.
+        IExpression max = mapping.has("max") ? ExpressionsParser.parse(mapping.get("max")) : null;
 
         if (mapping.has("block") && mapping.has("weights")) {
             throw new StructureException(
@@ -306,11 +354,12 @@ public final class StructurePatternParser {
             return new CellMapping(
                 mapping.get("block")
                     .getAsString(),
-                chance);
+                chance,
+                max);
         }
 
         if (mapping.has("weights")) {
-            return readWeights(mapping.getAsJsonObject("weights"), chance, key, fileName, name);
+            return readWeights(mapping.getAsJsonObject("weights"), chance, max, key, fileName, name);
         }
 
         throw new StructureException(
@@ -333,8 +382,8 @@ public final class StructurePatternParser {
      * and matching is exactly what this is not for - there is no such block to place. Left in,
      * it would be a table entry that silently does nothing when drawn.
      */
-    private static CellMapping readWeights(JsonObject table, IExpression chance, String key, String fileName,
-        String name) {
+    private static CellMapping readWeights(JsonObject table, IExpression chance, IExpression max, String key,
+        String fileName, String name) {
         if (table.entrySet()
             .isEmpty()) {
             throw new StructureException(
@@ -347,6 +396,7 @@ public final class StructurePatternParser {
 
         List<String> choices = new ArrayList<>();
         List<IExpression> weights = new ArrayList<>();
+        List<IExpression> entryMax = new ArrayList<>();
         // Only what is written down can be checked here. A weight written as an expression is
         // whatever the machine makes it, so the "adds up to zero" guard below only sees the
         // constants -- an expression that reaches zero at run time places nothing, which
@@ -356,7 +406,33 @@ public final class StructurePatternParser {
 
         for (Map.Entry<String, JsonElement> entry : table.entrySet()) {
             String blockId = entry.getKey();
-            IExpression weight = ExpressionsParser.parse(entry.getValue());
+            IExpression weight;
+            IExpression cap = null;
+            if (entry.getValue()
+                .isJsonObject()) {
+                // { "weight": w, "max": n }: an entry that stops being drawn after n blocks.
+                JsonObject detail = entry.getValue()
+                    .getAsJsonObject();
+                for (Map.Entry<String, JsonElement> field : detail.entrySet()) {
+                    if (!"weight".equals(field.getKey()) && !"max".equals(field.getKey())) {
+                        throw new StructureException(
+                            StructureException.ErrorType.INVALID_FORMAT,
+                            fileName,
+                            name,
+                            "mapping '" + key
+                                + "' gives \""
+                                + blockId
+                                + "\" the unknown key '"
+                                + field.getKey()
+                                + "'; an entry object takes 'weight' and 'max'").withKey("mappings." + key);
+                    }
+                }
+                weight = detail.has("weight") ? ExpressionsParser.parse(detail.get("weight"))
+                    : new ConstantExpression(1.0);
+                if (detail.has("max")) cap = ExpressionsParser.parse(detail.get("max"));
+            } else {
+                weight = ExpressionsParser.parse(entry.getValue());
+            }
 
             if (weight instanceof ConstantExpression) {
                 double value = weight.evaluateDouble(null);
@@ -387,6 +463,7 @@ public final class StructurePatternParser {
 
             choices.add(resolveChoice(blockId));
             weights.add(weight);
+            entryMax.add(cap);
         }
 
         if (allConstant && constantTotal <= 0) {
@@ -398,7 +475,12 @@ public final class StructurePatternParser {
                     .withKey("mappings." + key);
         }
 
-        return new CellMapping(choices.toArray(new String[0]), weights.toArray(new IExpression[0]), chance);
+        return new CellMapping(
+            choices.toArray(new String[0]),
+            weights.toArray(new IExpression[0]),
+            chance,
+            max,
+            entryMax.toArray(new IExpression[0]));
     }
 
     /** {@code _} is air and a space is "leave it alone", as in {@code layers}. */

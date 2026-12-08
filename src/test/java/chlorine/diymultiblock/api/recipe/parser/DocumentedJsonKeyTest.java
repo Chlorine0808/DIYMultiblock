@@ -69,11 +69,24 @@ public class DocumentedJsonKeyTest {
      * `NBTPattern` はキーを列挙せず、来たものをそのまま読む。
      *
      * Machine variable names under `variables` (`heat`, `stage`, ...) are named by the author too.
+     * So are the candidate pattern names under a pattern's `alternatives` (`meteor_iron`, ...).
      *
      * 1 文字の大文字は記号として機械で除くが、それ以外はここに書く。
      */
-    private static final List<String> AUTHOR_NAMED = Arrays
-        .asList("casing", "glass", "energyInput", "fluidInput", "itemOutput", "id", "lvl", "heat", "stage", "runs");
+    private static final List<String> AUTHOR_NAMED = Arrays.asList(
+        "casing",
+        "glass",
+        "energyInput",
+        "fluidInput",
+        "itemOutput",
+        "id",
+        "lvl",
+        "heat",
+        "stage",
+        "runs",
+        "meteor_iron",
+        "meteor_gold",
+        "meteor_diamond");
 
     /**
      * パーサが読むのに docs に一言も無いキー。**今は 2 つだけで、どちらも書く必要が無い。**
