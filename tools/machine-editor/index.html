@@ -1470,7 +1470,7 @@ function refreshGuide() {
 // The recipe group as a choice among the groups machines and recipe files name, with a last entry to type a new one.
 function groupSelect(f) {
   const names = new Map();
-  for (const st of allStructures()) if (st.name !== 'default') for (const g of groupsOf(st).length ? groupsOf(st) : [st.name]) names.set(g, [...(names.get(g) || []), st.displayName || st.name]);
+  for (const st of allStructures()) if (st.name !== 'default') for (const g of (groupsOf(st).length ? groupsOf(st) : [st.name]).filter(g => typeof g === 'string')) names.set(g, [...(names.get(g) || []), st.displayName || st.name]);
   for (const x of S.files) if (x.kind === 'recipe' && !names.has(x.data.group || '')) names.set(x.data.group || '', []);
   const cur = f.data.group || '';
   if (!names.has(cur)) names.set(cur, []);
