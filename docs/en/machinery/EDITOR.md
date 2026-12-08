@@ -174,9 +174,16 @@ layer name. Filling them gives the layer `repeat`, and the layer list shows ×mi
 removes `repeat`. See [§10 of the structure JSON](../structures/JSON_FORMAT.md#10-repeating-layers-repeat)
 for how it works.
 
-- The check panel shows the same three load errors as the game: more than one repeating layer, a
-  repeating layer that holds Q, and a range outside 0 <= min <= max with 1 <= max.
-  max has no upper bound. A range outside this also shows why under the repeat boxes.
-- The 3D view draws the min form. With a repeating layer, a "Times shown in 3D" box changes the count
-  within min to max. Painting any copy of the repeated layer in 3D changes the one layer it came from.
-- The material list counts the repeating layer as many times as "Times shown in 3D" (min by default, the shape the blueprint builds), so it gives what a longer build needs. It counts again as soon as the number in the box changes.
+- Any number of layers may repeat. Write a name in a layer's "Set" box and neighbouring layers with
+  that set name repeat together as one set. The set's count is the "Set repeat (times)" of its first
+  layer; later layers of the set show no repeat boxes. The layer list shows ⊂ and the set name.
+- Saving writes a set back as `{ "name", "repeat", "layers": [...] }`; loading opens it into layers.
+- The check panel shows the same load errors as the game: a repeating layer or set that holds Q, a
+  range outside 0 <= min <= max with 1 <= max, two repeats with one name, a set without repeat, a
+  layer in a set repeating on its own, and a set inside a set. max has no upper bound. A range
+  outside this also shows why under the repeat boxes.
+- It also shows the game's warnings: more than 1024 count combinations, and two combinations that
+  make the same shape.
+- The 3D view draws the min form. With repeats, a "Times shown in 3D" box per repeat changes the
+  count within min to max. Painting any copy of a repeated layer in 3D changes the one layer it came from.
+- The material list counts each repeat as many times as "Times shown in 3D" (min by default, the shape the blueprint builds), so it gives what a longer build needs. It counts again as soon as the number in a box changes.

@@ -318,7 +318,7 @@ const VAR_DESC = {
   tier: ['機械の Tier', 'machine tier'], is_running: ['稼働中なら 1', '1 while running'], is_waiting: ['出力待ちなら 1', '1 while waiting for output room'],
   redstone: ['出している赤石強度の最大', 'highest redstone signal emitted'], redstone_input: ['赤石入力ポートが受けている強度の最大', 'highest signal the redstone input ports receive'], timeplaced: ['設置からの tick', 'ticks since placed'],
   timecontinue: ['連続稼働 tick', 'ticks running without a break'], batch: ['バッチサイズ', 'batch size'], speed_multi: ['速度倍率', 'speed multiplier'],
-  energy_multi: ['エネルギー倍率', 'energy multiplier'], slice_count: ['繰り返す層の段数', 'times the repeating layer stands'], progress: ['進行度 0-1', 'progress 0-1'], recipe_count: ['処理したレシピ数', 'recipes processed'],
+  energy_multi: ['エネルギー倍率', 'energy multiplier'], slice_count: ['繰り返しの段数（複数なら合計）', 'times the repeats stand (all together)'], progress: ['進行度 0-1', 'progress 0-1'], recipe_count: ['処理したレシピ数', 'recipes processed'],
   recipe_types_count: ['処理したレシピの種類数', 'kinds of recipe processed'], energy_per_tick: ['1 tick の消費', 'use per tick'],
   energy_p: ['エネルギー充填率', 'energy fill ratio'], fluid_p: ['液体充填率', 'fluid fill ratio'], mana_p: ['マナ充填率', 'mana fill ratio'],
   power: ['energy の別名', 'alias of energy'], power_p: ['energy_p の別名', 'alias of energy_p'],
@@ -333,7 +333,7 @@ const VARS = new Set(['day', 'total_days', 'time', 'tick', 'moon', 'moon_phase',
   'recipeprocessed', 'recipeprocessedtype', 'count_recipe_types']);
 const FUNCS = new Set(['abs', 'sqrt', 'cbrt', 'pow', 'min', 'max', 'sin', 'cos', 'tan', 'asin', 'acos', 'atan', 'atan2', 'rad', 'deg',
   'floor', 'ceil', 'ceiling', 'round', 'clamp', 'sign', 'exp', 'log', 'ln', 'log10', 'fact', 'tetrate', 'perm', 'npr', 'permu', 'permutation',
-  'combi', 'ncr', 'combination', 'random', 'noise', 'chance', 'can_see_sky', 'can_see_void', 'count_blocks', 'var', 'nbt', 'has_nbt',
+  'combi', 'ncr', 'combination', 'random', 'noise', 'chance', 'can_see_sky', 'can_see_void', 'count_blocks', 'var', 'nbt', 'has_nbt', 'slice_count',
   'item_slot', 'item_slot_in', 'item_slot_out', 'item_slot_empty', 'essentia', 'vis']);
 for (const k of ['item', 'fluid', 'gas', 'energy', 'mana', 'essentia', 'vis']) {
   for (const s of ['', '_stored', '_total', '_max', '_capacity', '_f', '_free', '_space', '_p', '_percent']) VARS.add(k + s);
@@ -387,7 +387,8 @@ const DICT = [
     ['batch', ['今のバッチサイズ．量には自動で掛かるので，掛けない', 'Current batch size. Amounts are multiplied by it already; do not multiply again'], 'batch > 1'],
     ['speed_multi', ['速度倍率．duration に書くと 2 回掛かる', 'Speed multiplier. Writing it in duration applies it twice'], '100 * speed_multi'],
     ['energy_multi', ['エネルギー倍率．レシピの energy に書くと効く', 'Energy multiplier. Takes effect when written in a recipe\'s energy'], '100 * energy_multi'],
-    ['slice_count', ['構造体の繰り返す層（repeat）が形成したとき何段だったか．繰り返す層が無ければ 0．完成時の払い出しは開始時の段数', 'How many times the repeating layer (repeat) of the structure stood when it formed; 0 without one. Payouts at completion use the count at the start'], '1 + 0.5 * (slice_count - 1)'],
+    ['slice_count', ['構造体の繰り返す層（repeat）が形成したとき何段だったか．繰り返しが複数なら合計．繰り返す層が無ければ 0．完成時の払い出しは開始時の段数', 'How many times the repeating layer (repeat) of the structure stood when it formed; the total with several; 0 without one. Payouts at completion use the count at the start'], '1 + 0.5 * (slice_count - 1)'],
+    [["slice_count('名前')", "slice_count('name')"], ['名前で指した繰り返し（層かセット）の段数．無い名前は 0', 'How many times the named repeat (a layer or a set) stood; 0 for an unknown name'], "slice_count('coil') * 2", "slice_count('"],
   ] },
   { cat: ['資源', 'Resources'], note: ['名前は 7 種類（item fluid gas energy mana essentia vis）とも同じ形．K は種類名に読み替える', 'All seven kinds (item fluid gas energy mana essentia vis) share these forms. Read K as the kind'],
     items: [
@@ -637,7 +638,8 @@ const MSG = {
   addAbove: ['+ 上', '+ Above'], addAboveTip: ['選んだ層の上に追加', 'Add above the selected layer'], addBelow: ['+ 下', '+ Below'], addBelowTip: ['選んだ層の下に追加', 'Add below the selected layer'],
   layerName: ['層の名前', 'Layer name'], size: ['広さ（横 × 奥）', 'Size (width × depth)'], addSymbol: ['+ 記号', '+ Symbol'],
   rotate: ['⟳ 回す', '⟳ Rotate'], highlightLayer: ['選んだ層を強調', 'Highlight the selected layer'],
-  repeatLayer: ['繰り返し（回）', 'Repeat (times)'], repeatTip: ['この層を min〜max 回続けて並べた形のどれでも形成する．min を 0 にすると，この層の無い形でも形成する．空なら 1 回だけ．繰り返せる層は 1 つだけで，Q のある層は繰り返せない', 'The machine forms with this layer standing min to max times in a row. With min 0 it also forms without the layer. Empty means once. Only one layer may repeat, and not the one holding Q'],
+  repeatLayer: ['繰り返し（回）', 'Repeat (times)'], repeatSet: ['セットの繰り返し（回）', 'Set repeat (times)'], repeatTip: ['この層（セットならセットの層の並び）を min〜max 回続けて並べた形のどれでも形成する．min を 0 にすると，無い形でも形成する．空なら 1 回だけ．繰り返しはいくつでも置けるが，Q のある層は繰り返せない', 'The machine forms with this layer (or the set\'s run of layers) standing min to max times in a row. With min 0 it also forms without it. Empty means once. Any number of repeats may stand, but not over Q'],
+  layerSet: ['セット', 'Set'], layerSetTip: ['同じセット名を持つ隣り合う層は，まとめて 1 つの繰り返しになる．セットの回数は最初の層の繰り返しの欄で決める．空ならセットに入らない', 'Neighbouring layers with one set name repeat together. The set\'s count is the repeat of its first layer. Empty keeps the layer out of any set'],
   repeatView: ['3D で見せる回数', 'Times shown in 3D'], repeatMark: ['×{0}〜{1}', '×{0}-{1}'],
   shape: ['形', 'Shape'], shapeHint: ['左クリックで塗る・右クリックで色を拾う．Q はちょうど 1 個', 'Left click paints, right click picks. Exactly one Q'],
   noLayers: ['層がない．「+ 下」で作る', 'No layers. Make one with "+ Below"'],
@@ -723,7 +725,13 @@ const MSG = {
   movedTo: ['{0} へ移した（両方のファイルを保存する）', 'Moved to {0} (save both files)'],
   // problems
   pNoName: ['name が空', 'name is empty'], pDupName: ['name「{0}」が重複', 'name "{0}" is used twice'], pRowLen: ['層 {0} の行の長さがそろっていない', 'Rows of layer {0} differ in length'],
-  pRepeatTwo: ['層 {0} も repeat を持つ．繰り返せる層は 1 つだけ（ロードエラー）', 'Layer {0} also repeats; only one layer may (load error)'],
+  pRepeatName: ['層 {0}：繰り返しの名前「{1}」が重複（ロードエラー）', 'Layer {0}: the repeat name "{1}" is used twice (load error)'],
+  pSetNoRepeat: ['層 {0}：セット {1} に繰り返しが無い．最初の層の繰り返しの欄で決める（ロードエラー）', 'Layer {0}: set {1} has no repeat; set it on its first layer (load error)'],
+  pSetNested: ['層 {0}：セット {1} の中にセットがある（ロードエラー．保存すると外のセットにまとまる）', 'Layer {0}: set {1} holds another set (load error; saving merges it into the outer set)'],
+  pSetInnerRepeat: ['層 {0}：セット {1} の中の層は自分で繰り返せない（ロードエラー）', 'Layer {0}: a layer in set {1} cannot repeat on its own (load error)'],
+  pSetQ: ['層 {0}：セット {1} は Q を含むので繰り返せない（ロードエラー）', 'Layer {0}: set {1} holds Q and cannot repeat (load error)'],
+  pRepeatMany: ['繰り返しの回数の組が {0} 通り．未形成の機械はすべて調べるので重い（警告）', 'The repeats make {0} combinations; an unformed machine checks them all (warning)'],
+  pRepeatSame: ['繰り返しの「{0}」と「{1}」が同じ形になる．前の繰り返しが長く取られる．間に別の層を挟む（警告）', 'The repeats "{0}" and "{1}" make the same shape; the front repeat takes the longer count. Put a different layer between them (warning)'],
   pRepeatQ: ['層 {0} は Q を含むので繰り返せない（ロードエラー）', 'Layer {0} holds Q and cannot repeat (load error)'],
   pRepeatRange: ['層 {0} の repeat は 0 ≦ min ≦ max かつ 1 ≦ max にする（ロードエラー）', 'Layer {0} repeat needs 0 <= min <= max and 1 <= max (load error)'],
   repeatBad: ['min は 0 以上，max は 1 以上で min 以上にする', 'min must be 0 or more, and max 1 or more and at least min'],
@@ -835,7 +843,7 @@ const MSG = {
   biomeTag: ['タグ', 'Tag'], scatterBtn: ['気温×湿度で選ぶ', 'Pick by temperature × humidity'], scatterClear: ['範囲を消す', 'Clear the range'],
   scatterHint: ['ドラッグで囲むと気温と湿度の範囲が入る．横が気温，縦が湿度', 'Drag a box to set the temperature and humidity range. Across is temperature, up is humidity'],
   scatterIn: ['範囲に入るバイオーム {0} 個: {1}', '{0} biomes in the range: {1}'], scatterNoReg: ['登録表が無いので点は出ない（範囲は囲める）', 'No registry, so no points (you can still draw a range)'],
-  matsRepeat: ['繰り返す層は「3D で見せる回数」の {0} 回で数える', 'The repeating layer counts {0} times, as "Times shown in 3D"'],
+  matsRepeat: ['繰り返しは「3D で見せる回数」で数える（{0}）', 'Repeats count as "Times shown in 3D" ({0})'],
   mats: ['材料表', 'Materials'], matsHint: ['建てるのに要るブロックの数．Q はコントローラ，空気と「任意」は数えない', 'Blocks needed to build it. Q is the controller; air and "any" are not counted'],
   matsBlueprints: ['設計図の枚数', 'Blueprints stacked'], matsTierNote: ['部品の Tier は設計図と同じ選び方（1 枚なら最も低い Tier，N 枚なら低いほうから N 番目）', 'Component tiers are picked as the blueprint does (1: the lowest tier, N: the Nth lowest)'],
   matsFirstCand: ['候補の 1 つ目', 'first candidate'], matsUnknown: ['（割り当てが無い）', '(no mapping)'], matsStacks: ['{0} スタック + {1}', '{0} stacks + {1}'], matsTotal: ['合計 {0} 個', '{0} blocks in all'],
@@ -1051,7 +1059,7 @@ function evalExpr(src, mode, env) {
     if (name === 'random' || name === 'noise') return env.get('random()');
     if (name === 'chance') return env.get('random()') < num(args[0]) ? 1 : 0;
     if (name === 'has_nbt') return env.get(`has_nbt('${args[0]}')`);
-    if (name === 'var' || name === 'nbt' || name === 'count_blocks' || /^(item|fluid|gas|essentia|vis)/.test(name) || name.startsWith('can_see'))
+    if (name === 'var' || name === 'nbt' || name === 'count_blocks' || name === 'slice_count' || /^(item|fluid|gas|essentia|vis)/.test(name) || name.startsWith('can_see'))
       return env.get(`${name}(${args.map(a => (typeof a === 'string' ? `'${a}'` : a)).join(', ')})`);
     return env.get(name + '()');
   }
@@ -1095,7 +1103,7 @@ function evalExpr(src, mode, env) {
 function trialDefault(name) {
   if (name === 'random()') return 0.5;
   if (/^tier(\.|$)/.test(name)) return 1;
-  if (/^has_nbt|^can_see/.test(name)) return 1;
+  if (/^has_nbt|^can_see|^slice_count\(/.test(name)) return 1;
   if (/^var\('(\w+)'\)$/.test(name)) { const v = /^var\('(\w+)'\)$/.exec(name)[1]; for (const st of allStructures()) if (st.variables && v in st.variables) return st.variables[v]; return 0; }
   return { day: 1, total_days: 1, time: 6000, temp: 0.8, humidity: 0.4, light: 15, light_sky: 15, batch: 1, speed_multi: 1, energy_multi: 1, slice_count: 1, progress: 0.5,
     facing: 2, y: 64, moon_phase: 0 }[name] ?? (/_p$|_percent$/.test(name) ? 0.5 : 0);
@@ -1236,34 +1244,124 @@ function rawJsonField(get, set, rows = 4) {
 
 // ---------------------------------------------------------------- structure helpers
 function getRows(layer) { return Array.isArray(layer) ? layer : (layer && layer.rows) || []; }
-// The repeating layer, as the game reads it: the first layer with repeat, or null when none does.
-function repeatAt(st) {
-  const li = (st.layers || []).findIndex(l => l && !Array.isArray(l) && l.repeat);
-  if (li < 0) return null;
-  const r = st.layers[li].repeat, min = r.min ?? 1;
-  return { li, min, max: r.max ?? min };
+// A set ({ name, repeat, layers }) is flattened on load: each member gets set: <name> and the first one holds the
+// set's repeat. Saving nests the run of members again, so the file reads as the Mod expects.
+let SET_SEQ = 0;
+function flattenSets(st) {
+  if (!st || !Array.isArray(st.layers) || !st.layers.some(l => l && !Array.isArray(l) && Array.isArray(l.layers))) return st;
+  const out = [];
+  const take = (l, key, outer) => {
+    const members = l.layers.filter(m => m && typeof m === 'object');
+    const start = out.length;
+    for (const m of members) {
+      if (!Array.isArray(m) && Array.isArray(m.layers)) { take(m, key, true); continue; }
+      out.push({ ...(Array.isArray(m) ? { rows: m } : m), set: key });
+    }
+    if (out.length === start) out.push({ rows: [], set: key });
+    if (outer) out[start].setNested = true;
+    return start;
+  };
+  for (const l of st.layers) {
+    if (!l || Array.isArray(l) || !Array.isArray(l.layers)) { out.push(l); continue; }
+    const key = l.name || '\u0000' + (++SET_SEQ);
+    const start = take(l, key, false);
+    if (l.repeat) out[start].repeat = l.repeat; else delete out[start].repeat;
+  }
+  st.layers = out;
+  return st;
 }
-// How many times the 3D view and the materials stand the repeating layer: "Times shown in 3D", kept within min to max.
-function sliceViewCount(st) { const rep = repeatAt(st); return rep ? Math.min(Math.max(S.sliceView ?? rep.min, rep.min), rep.max) : 1; }
-// The layers with the repeating one standing count times; each entry keeps the index of the layer it came from.
-function expandedLayers(st, count) {
-  const rep = repeatAt(st), out = [];
-  (st.layers || []).forEach((l, li) => { const times = rep && rep.li === li ? Math.max(0, count) : 1; for (let k = 0; k < times; k++) out.push({ rows: getRows(l), li }); });
+function nestSets(st) {
+  if (!st || !Array.isArray(st.layers) || !st.layers.some(l => l && !Array.isArray(l) && l.set != null)) return st;
+  const layers = []; let open = null, key = null;
+  for (const l of st.layers) {
+    if (!l || Array.isArray(l) || l.set == null) { open = null; key = null; layers.push(l); continue; }
+    const { set, repeat, setNested, ...member } = l;
+    if (!open || set !== key) {
+      open = { ...(set.startsWith('\u0000') ? {} : { name: set }), ...(repeat ? { repeat } : {}), layers: [] };
+      key = set; layers.push(open);
+    } else if (repeat) member.repeat = repeat;
+    if (getRows(member).length || member.name) open.layers.push(member);
+  }
+  return { ...st, layers };
+}
+function setLabel(set, li) { return set && !set.startsWith('\u0000') ? set : 'layer ' + li; }
+// The repeats as the game reads them, in layer order: a layer with repeat, or a set whose first layer holds the repeat.
+function slicesOf(st) {
+  const L = st.layers || [], out = [];
+  for (let i = 0; i < L.length; i++) {
+    const l = L[i];
+    if (!l || Array.isArray(l)) continue;
+    if (l.set != null) {
+      let end = i + 1;
+      while (end < L.length && L[end] && L[end].set === l.set) end++;
+      if (l.repeat) { const min = l.repeat.min ?? 1; out.push({ name: setLabel(l.set, i), li: i, to: end, min, max: l.repeat.max ?? min, set: true }); }
+      i = end - 1;
+    } else if (l.repeat) {
+      const min = l.repeat.min ?? 1;
+      out.push({ name: l.name || 'layer ' + i, li: i, to: i + 1, min, max: l.repeat.max ?? min });
+    }
+  }
   return out;
 }
-// What the game refuses about the repeats, as [layer index, message key].
+// How many times the 3D view and the materials stand a repeat: "Times shown in 3D", kept within min to max.
+function sliceViewCount(rep) { const v = (S.sliceViews || {})[rep.name]; return Math.min(Math.max(v ?? rep.min, rep.min), rep.max); }
+// The layers with each repeat standing its view count (or the given counts); each entry keeps the index of the layer it came from.
+function expandedLayers(st, counts) {
+  const L = st.layers || [], reps = slicesOf(st), out = [];
+  for (let i = 0; i < L.length;) {
+    const k = reps.findIndex(r => r.li === i);
+    if (k < 0) { out.push({ rows: getRows(L[i]), li: i }); i++; continue; }
+    const r = reps[k], times = Math.max(0, counts ? counts[k] ?? r.min : sliceViewCount(r));
+    for (let t = 0; t < times; t++) for (let j = r.li; j < r.to; j++) out.push({ rows: getRows(L[j]), li: j });
+    i = r.to;
+  }
+  return out;
+}
+// What the game refuses about the repeats, as [layer index, message key, argument].
 function repeatRangeOk(min, max) { return min >= 0 && max >= min && max >= 1; }
 function repeatProblems(st) {
-  const out = []; let seen = -1;
-  (st.layers || []).forEach((l, li) => {
-    if (!l || Array.isArray(l) || !l.repeat) return;
-    if (seen >= 0) { out.push([li, 'pRepeatTwo']); return; }
-    seen = li;
-    const min = l.repeat.min ?? 1, max = l.repeat.max ?? min;
-    if (!repeatRangeOk(min, max)) out.push([li, 'pRepeatRange']);
-    if (getRows(l).some(r => r.includes('Q'))) out.push([li, 'pRepeatQ']);
-  });
+  const out = [], names = new Set(), L = st.layers || [];
+  const range = (li, r) => { const min = r.min ?? 1, max = r.max ?? min; if (!repeatRangeOk(min, max)) out.push([li, 'pRepeatRange']); };
+  const named = (li, name) => { if (names.has(name)) out.push([li, 'pRepeatName', name]); names.add(name); };
+  for (let i = 0; i < L.length; i++) {
+    const l = L[i];
+    if (!l || Array.isArray(l)) continue;
+    if (l.set != null) {
+      let end = i + 1;
+      while (end < L.length && L[end] && L[end].set === l.set) end++;
+      const name = setLabel(l.set, i);
+      if (l.setNested) out.push([i, 'pSetNested', name]);
+      if (!l.repeat) out.push([i, 'pSetNoRepeat', name]); else { range(i, l.repeat); named(i, name); }
+      for (let j = i; j < end; j++) {
+        if (j > i && L[j].repeat) out.push([j, 'pSetInnerRepeat', name]);
+        if (getRows(L[j]).some(r => r.includes('Q'))) out.push([j, 'pSetQ', name]);
+      }
+      i = end - 1;
+    } else if (l.repeat) {
+      range(i, l.repeat);
+      if (getRows(l).some(r => r.includes('Q'))) out.push([i, 'pRepeatQ']);
+      named(i, l.name || 'layer ' + i);
+    }
+  }
   return out;
+}
+// Warnings the game writes for repeats that load: too many combinations, or two combinations with one shape.
+function repeatNotes(st) {
+  const reps = slicesOf(st);
+  if (reps.length < 2 || repeatProblems(st).length) return [];
+  const n = reps.reduce((a, r) => a * (r.max - r.min + 1), 1);
+  if (n > 1024) return [['pRepeatMany', n]];
+  const seen = new Map(), counts = reps.map(r => r.max);
+  for (;;) {
+    const key = JSON.stringify(expandedLayers(st, counts).map(l => l.rows));
+    const label = reps.map((r, k) => `${r.name} ×${counts[k]}`).join(', ');
+    if (seen.has(key)) return [['pRepeatSame', seen.get(key), label]];
+    seen.set(key, label);
+    let k = reps.length - 1;
+    while (k >= 0 && counts[k] === reps[k].min) { counts[k] = reps[k].max; k--; }
+    if (k < 0) return [];
+    counts[k]--;
+  }
 }
 function setRows(st, li, rows) { const l = st.layers[li]; if (Array.isArray(l)) st.layers[li] = rows; else l.rows = rows; }
 function dims(st) {
@@ -1298,8 +1396,7 @@ function componentsForGroup(group) {
 // ---------------------------------------------------------------- iso preview
 function drawIso(cv, st, rot, hi) {
   const ctx = cv.getContext('2d');
-  const rep = repeatAt(st);
-  const layers = expandedLayers(st, sliceViewCount(st)), n = layers.length;
+  const layers = expandedLayers(st), n = layers.length;
   const [W, D] = dims(st);
   const cells = [];
   layers.forEach(({ rows, li }, k) => rows.forEach((row, z) => [...row].forEach((c, x) => { if (c !== ' ') cells.push({ x, y: n - 1 - k, z, c, li }); })));
@@ -1547,7 +1644,17 @@ function renderStructure(ed, st) {
 }
 
 // min and max of a layer's repeat; both empty removes repeat, so the layer stands once.
-function repeatInputs(layer, redraw) {
+// The set a layer stands in, by name: layers next to each other with one set name repeat together.
+function setInput(st, li, redraw) {
+  const l = st.layers[li];
+  return h('div', { title: t('layerSetTip') }, h('span', { class: 'small mute' }, t('layerSet')), h('br'),
+    h('input', { value: l.set != null && !l.set.startsWith('\u0000') ? l.set : '', style: 'width:110px', onchange: e => {
+      const v = e.target.value.trim();
+      if (v) l.set = v; else { delete l.set; delete l.setNested; }
+      redraw();
+    } }));
+}
+function repeatInputs(layer, redraw, ofSet) {
   const r = layer.repeat || {};
   const set = (key, v) => {
     const next = { ...(layer.repeat || {}) };
@@ -1557,7 +1664,7 @@ function repeatInputs(layer, redraw) {
   };
   const box = (key) => h('input', { type: 'number', min: 0, value: r[key] ?? '', placeholder: key, style: 'width:56px', onchange: e => set(key, e.target.value) });
   const bad = layer.repeat && !repeatRangeOk(r.min ?? 1, r.max ?? r.min ?? 1);
-  return h('div', { title: t('repeatTip') }, h('span', { class: 'small mute' }, t('repeatLayer')), h('br'), box('min'), '〜', box('max'),
+  return h('div', { title: t('repeatTip') }, h('span', { class: 'small mute' }, t(ofSet ? 'repeatSet' : 'repeatLayer')), h('br'), box('min'), '〜', box('max'),
     bad ? h('div', { class: 'small reperr', style: 'color:var(--err, #c0392b)' }, t('repeatBad')) : null);
 }
 
@@ -1591,14 +1698,19 @@ function renderShape(card, st) {
   const layerList = h('div', { class: 'layers' },
     h('div', { class: 'small mute' }, t('layersTopDown')),
     st.layers.map((l, li) => h('div', { class: 'ly' + (li === S.layer ? ' sel' : ''), onclick: () => { S.layer = li; renderShape(card, st); } },
-      h('span', null, (l && l.name) || t('layerN', li + 1)), h('span', { class: 'mute small' }, l && !Array.isArray(l) && l.repeat ? t('repeatMark', l.repeat.min ?? 1, l.repeat.max ?? l.repeat.min ?? 1) : li === 0 ? t('top') : li === n - 1 ? t('bottom') : ''))),
+      h('span', null, (l && l.name) || t('layerN', li + 1)), h('span', { class: 'mute small' },
+        l && !Array.isArray(l) && l.set != null ? '⊂' + setLabel(l.set, li) + ' ' : '',
+        l && !Array.isArray(l) && l.repeat ? t('repeatMark', l.repeat.min ?? 1, l.repeat.max ?? l.repeat.min ?? 1) : li === 0 ? t('top') : li === n - 1 ? t('bottom') : ''))),
     h('div', { class: 'row' }, h('button', { class: 'mini', onclick: () => addLayer(S.layer, false), title: t('addAboveTip') }, t('addAbove')),
       h('button', { class: 'mini', onclick: () => addLayer(n ? S.layer + 1 : 0, false), title: t('addBelowTip') }, t('addBelow'))),
     h('div', { class: 'row' }, h('button', { class: 'mini', onclick: () => addLayer(S.layer + 1, true) }, t('dup')),
       h('button', { class: 'mini del', onclick: () => { if (n) { st.layers.splice(S.layer, 1); redraw(); } } }, t('del'))),
     n && !Array.isArray(st.layers[S.layer]) ? h('div', null, h('span', { class: 'small mute' }, t('layerName')), h('br'),
       h('input', { value: st.layers[S.layer].name || '', style: 'width:110px', oninput: e => { st.layers[S.layer].name = e.target.value; changed(); } })) : null,
-    n && !Array.isArray(st.layers[S.layer]) && curFile() && curFile().kind === 'structure' ? repeatInputs(st.layers[S.layer], redraw) : null,
+    n && !Array.isArray(st.layers[S.layer]) && curFile() && curFile().kind === 'structure' ? setInput(st, S.layer, redraw) : null,
+    n && !Array.isArray(st.layers[S.layer]) && curFile() && curFile().kind === 'structure'
+      && !(S.layer > 0 && st.layers[S.layer].set != null && st.layers[S.layer - 1] && st.layers[S.layer - 1].set === st.layers[S.layer].set)
+      ? repeatInputs(st.layers[S.layer], redraw, st.layers[S.layer].set != null) : null,
     h('div', { class: 'row', style: 'margin-top:6px' }, h('button', { class: 'mini', onclick: () => { if (n) { S.layerClip = [...getRows(st.layers[S.layer])]; toast(t('layerCopied')); } } }, t('copyLayer')),
       h('button', { class: 'mini', disabled: !S.layerClip || !n, onclick: () => { setRows(st, S.layer, S.layerClip.map(r => r.padEnd(W, ' ').slice(0, Math.max(W, r.length)))); redraw(); } }, t('pasteLayer'))),
     h('div', { class: 'row' }, h('button', { class: 'mini', onclick: () => flip(true) }, t('flipH')), h('button', { class: 'mini', onclick: () => flip(false) }, t('flipV'))),
@@ -1695,17 +1807,17 @@ function renderShape(card, st) {
     const hit = isoHit(iso, [e.offsetX * iso.width / (iso.clientWidth || iso.width), e.offsetY * iso.height / (iso.clientHeight || iso.height)]);
     if (hit) { S.layer = hit.li; setCell(hit.li, hit.x, hit.z, S.brush); redraw(); }
   });
-  const rep = repeatAt(st);
+  const reps = slicesOf(st);
   const isoBox = h('div', null, iso, h('div', { class: 'row' },
     h('button', { class: 'mini', onclick: () => { S.rot = (S.rot + 1) & 3; drawIso(iso, st, S.rot, S.hi ? S.layer : -1); } }, t('rotate')),
     h('label', { class: 'small' }, h('input', { type: 'checkbox', checked: !!S.hi, onchange: e => { S.hi = e.target.checked; drawIso(iso, st, S.rot, S.hi ? S.layer : -1); } }), t('highlightLayer'))),
-    rep ? h('div', { class: 'row small' }, t('repeatView'), ' ',
-      h('input', { type: 'number', min: rep.min, max: rep.max, value: sliceViewCount(st), style: 'width:48px',
+    reps.length ? h('div', { class: 'row small' }, t('repeatView'), ' ', reps.map(rep => h('span', null, reps.length > 1 ? rep.name + ' ' : '',
+      h('input', { type: 'number', min: rep.min, max: rep.max, value: sliceViewCount(rep), style: 'width:48px',
         oninput: e => {
           if (e.target.value === '') return;
-          S.sliceView = +e.target.value; drawIso(iso, st, S.rot, S.hi ? S.layer : -1);
+          S.sliceViews = { ...(S.sliceViews || {}), [rep.name]: +e.target.value }; drawIso(iso, st, S.rot, S.hi ? S.layer : -1);
           const mc = $('#editor [data-sec="materials"]'); if (mc) mc.replaceWith(materialsCard(st));
-        } })) : null);
+        } }), ' '))) : null);
 
   card.append(h('h2', null, t('shape'), h('span', { class: 'hint' }, t('shapeHint2'))),
     h('div', { class: 'shape' }, layerList, h('div', null, palette,
@@ -1909,10 +2021,10 @@ function blockForSymbol(m, n) {
   return { id: ids[0] || '', note: ids.length > 1 ? t('matsFirstCand') : undefined };
 }
 // Counts every symbol in the layers and merges symbols that stand for the same block.
-// A repeating layer counts as many times as the 3D view shows it.
+// Each repeat counts as many times as the 3D view shows it.
 function materialList(st, n) {
   const count = new Map();
-  for (const l of expandedLayers(st, sliceViewCount(st))) for (const row of l.rows) for (const c of row) if (c !== ' ' && c !== '_') count.set(c, (count.get(c) || 0) + 1);
+  for (const l of expandedLayers(st)) for (const row of l.rows) for (const c of row) if (c !== ' ' && c !== '_') count.set(c, (count.get(c) || 0) + 1);
   const out = new Map();
   for (const [c, k] of count) {
     const b = c === 'Q' ? { id: 'Q' } : blockForSymbol((st.mappings || {})[c], n);
@@ -1928,9 +2040,9 @@ function materialsCard(st) {
   const n = Math.min(S.matsN || 1, maxN);
   const list = materialList(st, n), total = list.reduce((a, e) => a + e.count, 0);
   const stacks = k => (k >= 64 ? t('matsStacks', Math.floor(k / 64), k % 64) : '');
-  const rep = repeatAt(st);
+  const reps = slicesOf(st);
   card.append(h('h2', null, t('mats'), h('span', { class: 'hint' }, t('matsHint'))),
-    rep ? h('div', { class: 'small mute' }, t('matsRepeat', sliceViewCount(st))) : '',
+    reps.length ? h('div', { class: 'small mute' }, t('matsRepeat', reps.map(r => `${r.name} ×${sliceViewCount(r)}`).join(', '))) : '',
     maxN > 1 ? h('div', { class: 'row' }, h('span', { class: 'small mute' }, t('matsBlueprints')),
       h('input', { type: 'number', min: 1, max: maxN, value: n, style: 'width:50px', onchange: e => { S.matsN = Math.max(1, +e.target.value || 1); card.replaceWith(materialsCard(st)); } }),
       h('span', { class: 'small mute' }, t('matsTierNote'))) : '',
@@ -2567,7 +2679,8 @@ function renderProblems() {
       if (new Set(rows.map(r => r.length)).size > 1) add('warn', t('pRowLen', li + 1));
       for (const r of rows) for (const c of r) { if (c === 'Q') q++; used.add(c); }
     });
-    for (const [li, key] of repeatProblems(o)) add('err', t(key, li + 1));
+    for (const [li, key, arg] of repeatProblems(o)) add('err', t(key, li + 1, arg));
+    for (const [key, a, b] of repeatNotes(o)) add('warn', t(key, a, b));
     if (o.name !== 'default') {
       if (q === 0 && !isSideStructure(o)) add('err', t('pNoQ'));
       if (q > 1) add('err', t('pManyQ', q));
@@ -2580,7 +2693,7 @@ function renderProblems() {
       if (m && m.tiers && !m.component) add('warn', t('pNoComponent', c));
     }
     if (isSideStructure(o)) add('info', t('pSideStructure'));
-    if (isSideStructure(o) && repeatAt(o)) add('warn', t('pSideRepeat', repeatAt(o).li + 1, repeatAt(o).min));
+    if (isSideStructure(o) && slicesOf(o).length) add('warn', t('pSideRepeat', slicesOf(o)[0].li + 1, slicesOf(o)[0].min));
     for (const g of groupsOf(o)) if (!recipesOfGroups([g]).length) add('info', t('pNoRecipes', g));
     (o.tierStructures || []).forEach((ts, k) => {
       if (!ts.name) add('warn', t('pNoTsName', k + 1));
@@ -3337,7 +3450,8 @@ function confirmSave(files, zip, gone = []) {
 // ---------------------------------------------------------------- preview / io
 function fileText(f) {
   const data = f.kind === 'pattern' ? (f.form === 'wrapped' ? { ...f.wrapper, patterns: f.data } : f.form === 'single' && f.data.length === 1 ? f.data[0] : f.data)
-    : f.kind === 'structure' && f.single && f.data.length === 1 ? f.data[0]
+    : f.kind === 'structure' && f.single && f.data.length === 1 ? nestSets(f.data[0])
+    : f.kind === 'structure' ? f.data.map(nestSets)
     : f.kind === 'recipe' && !f.data.group && Object.keys(f.data).length === 2 && f.form === 'array' ? f.data.recipes
     : f.kind === 'recipe' && !f.data.group && Object.keys(f.data).length === 2 && f.form === 'single' && f.data.recipes.length === 1 ? f.data.recipes[0] : f.data;
   return JSON.stringify(data, null, 2) + '\n';
@@ -3361,7 +3475,8 @@ function jsonHtml(text) {
 }
 function previewText() {
   const f = curFile(); if (!f) return '';
-  return document.querySelector('input[name=pvmode]:checked').value === 'file' ? fileText(f) : JSON.stringify(curObj(), null, 2);
+  return document.querySelector('input[name=pvmode]:checked').value === 'file' ? fileText(f)
+    : JSON.stringify(f.kind === 'structure' ? nestSets(curObj()) : curObj(), null, 2);
 }
 function renderPreview() {
   const f = curFile(), ed = !!(S.pvEdit && f);
@@ -3393,7 +3508,7 @@ function applyPreviewEdit() {
     if (S.sel.i >= n) S.sel.i = Math.max(0, n - 1);
   } else {
     if (v === null || typeof v !== 'object' || Array.isArray(v) || !curObj()) return bad(t('pvNeedObj'));
-    (f.kind === 'recipe' ? f.data.recipes : f.data)[S.sel.i] = v;
+    (f.kind === 'recipe' ? f.data.recipes : f.data)[S.sel.i] = f.kind === 'structure' ? flattenSets(v) : v;
     if (f.kind === 'pattern' && v.name) S.patterns.add(v.name);
   }
   msg.textContent = t('pvApplied'); msg.className = 'small good';
@@ -3439,6 +3554,7 @@ function fileModel(path, json) {
     f = { kind: 'pattern', data, form, wrapper };
   } else {
     f = { kind: 'structure', data: Array.isArray(json) ? json : [json], single: !Array.isArray(json) };
+    f.data.forEach(flattenSets);
   }
   return f;
 }
