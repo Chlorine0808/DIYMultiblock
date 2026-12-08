@@ -536,3 +536,15 @@ command.diymultiblock.recipe_ore_names=鉱石辞書:
 command.diymultiblock.recipe_kind_unavailable=%s は使えません。対応する Mod が入っていません。
 command.diymultiblock.recipe_unknown_name=%s の名前 "%s" が見つかりません。
 command.diymultiblock.recipe_unknown_ore=鉱石辞書名 "%s" に登録されたアイテムがありません。
+# 構造の読み込みエラー（errors.txt とエディタのエラー一覧）
+diymultiblock.structure.error.requirement_negative_min=要件 %s の min が負です
+diymultiblock.structure.error.requirement_max_below_min=要件 %s の max が min より小さいです
+diymultiblock.structure.error.no_layers=層がありません
+diymultiblock.structure.error.layer_no_rows=層 %s に行がありません
+diymultiblock.structure.error.layer_row_count=層 %s の行は %s 行です（%s 行のはず）
+diymultiblock.structure.error.row_length=層 %s の %s 行目の長さは %s です（%s のはず）
+diymultiblock.structure.error.unknown_symbol=未定義の記号 '%s'（層 %s の %s 行目、%s 列目）
+diymultiblock.structure.error.no_controller=コントローラ 'Q' がありません
+diymultiblock.structure.error.many_controllers=コントローラ 'Q' が %s 個あります（1 個だけにしてください）
+diymultiblock.structure.error.invalid_block=記号 '%s' のブロック ID が見つかりません: %s
+diymultiblock.structure.error.duplicate_name=構造の名前 '%s' が複数のファイルで使われています（%s）。どれも登録しません

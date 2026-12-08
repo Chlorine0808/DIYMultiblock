@@ -20,6 +20,7 @@ import chlorine.diymultiblock.api.structure.core.ISymbolMapping;
 import chlorine.diymultiblock.api.structure.core.TierStructureRef;
 import chlorine.diymultiblock.api.structure.io.IStructureRequirement;
 import chlorine.diymultiblock.structure.StructureSlices;
+import chlorine.diymultiblock.util.LangHelpers;
 import cpw.mods.fml.common.registry.GameRegistry;
 
 /**
@@ -71,6 +72,10 @@ public class StructureValidationVisitor implements IStructureVisitor {
         addError(null, message);
     }
 
+    private static String msg(String key, String english, Object... args) {
+        return LangHelpers.localizeOr("diymultiblock.structure.error." + key, english, args);
+    }
+
     private void addError(String key, String message) {
         String prefix = currentEntry != null ? "[" + currentEntry.getName() + "] " : "";
         errors.add(prefix + message);
@@ -87,17 +92,21 @@ public class StructureValidationVisitor implements IStructureVisitor {
     public void visit(IStructureRequirement requirement) {
         // Validation for requirements can be added here if needed
         if (requirement.getMinCount() < 0) {
-            addError("Requirement " + requirement.getType() + " has negative min count");
+            addError(msg("requirement_negative_min", "Requirement %s has negative min count", requirement.getType()));
         }
         if (requirement.getMaxCount() < requirement.getMinCount()) {
-            addError("Requirement " + requirement.getType() + " has max count less than min count");
+            addError(
+                msg(
+                    "requirement_max_below_min",
+                    "Requirement %s has max count less than min count",
+                    requirement.getType()));
         }
     }
 
     private void validateShape(IStructureEntry entry) {
         List<IStructureLayer> layers = entry.getLayers();
         if (layers == null || layers.isEmpty()) {
-            addError("layers", "No layers defined");
+            addError("layers", msg("no_layers", "No layers defined"));
             return;
         }
 
@@ -105,7 +114,7 @@ public class StructureValidationVisitor implements IStructureVisitor {
         IStructureLayer firstLayer = layers.get(0);
         if (firstLayer.getRows() == null || firstLayer.getRows()
             .isEmpty()) {
-            addError("layers[0]", "Layer 0 has no rows");
+            addError("layers[0]", msg("layer_no_rows", "Layer %s has no rows", 0));
             return;
         }
 
@@ -122,14 +131,14 @@ public class StructureValidationVisitor implements IStructureVisitor {
             List<String> rows = layer.getRows();
 
             if (rows == null || rows.isEmpty()) {
-                addError("layers[" + l + "]", "Layer " + l + " has no rows");
+                addError("layers[" + l + "]", msg("layer_no_rows", "Layer %s has no rows", l));
                 continue;
             }
 
             if (rows.size() != expectedDepth) {
                 addError(
                     "layers[" + l + "]",
-                    "Layer " + l + " has " + rows.size() + " rows, expected " + expectedDepth);
+                    msg("layer_row_count", "Layer %s has %s rows, expected %s", l, rows.size(), expectedDepth));
             }
 
             for (int r = 0; r < rows.size(); r++) {
@@ -137,7 +146,13 @@ public class StructureValidationVisitor implements IStructureVisitor {
                 if (row.length() != expectedWidth) {
                     addError(
                         "layers[" + l + "]",
-                        "Layer " + l + " row " + r + " has length " + row.length() + ", expected " + expectedWidth);
+                        msg(
+                            "row_length",
+                            "Layer %s row %s has length %s, expected %s",
+                            l,
+                            r,
+                            row.length(),
+                            expectedWidth));
                 }
 
                 for (int c = 0; c < row.length(); c++) {
@@ -155,7 +170,7 @@ public class StructureValidationVisitor implements IStructureVisitor {
                     if (!hasMapping && symbol != '_' && symbol != 'Q') {
                         addError(
                             "layers[" + l + "]",
-                            "Unknown symbol '" + symbol + "' at Layer " + l + " row " + r + " col " + c);
+                            msg("unknown_symbol", "Unknown symbol '%s' at Layer %s row %s col %s", symbol, l, r, c));
                     }
                 }
             }
@@ -166,9 +181,11 @@ public class StructureValidationVisitor implements IStructureVisitor {
         }
 
         if (qCount == 0 && !sideStructures.contains(entry.getName())) {
-            addError("layers", "No controller 'Q' found");
+            addError("layers", msg("no_controller", "No controller 'Q' found"));
         } else if (qCount > 1) {
-            addError("layers", "Multiple controllers 'Q' found (" + qCount + "), must be exactly 1");
+            addError(
+                "layers",
+                msg("many_controllers", "Multiple controllers 'Q' found (%s), must be exactly 1", qCount));
         }
     }
 

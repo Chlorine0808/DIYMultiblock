@@ -533,3 +533,15 @@ command.diymultiblock.recipe_ore_names=Ore names:
 command.diymultiblock.recipe_kind_unavailable=%s is not available: its mod is not installed.
 command.diymultiblock.recipe_unknown_name=Unknown %s: "%s"
 command.diymultiblock.recipe_unknown_ore=No item is registered under the ore name "%s".
+# Structure load errors (errors.txt and the editor's error list)
+diymultiblock.structure.error.requirement_negative_min=Requirement %s has negative min count
+diymultiblock.structure.error.requirement_max_below_min=Requirement %s has max count less than min count
+diymultiblock.structure.error.no_layers=No layers defined
+diymultiblock.structure.error.layer_no_rows=Layer %s has no rows
+diymultiblock.structure.error.layer_row_count=Layer %s has %s rows, expected %s
+diymultiblock.structure.error.row_length=Layer %s row %s has length %s, expected %s
+diymultiblock.structure.error.unknown_symbol=Unknown symbol '%s' at Layer %s row %s col %s
+diymultiblock.structure.error.no_controller=No controller 'Q' found
+diymultiblock.structure.error.many_controllers=Multiple controllers 'Q' found (%s), must be exactly 1
+diymultiblock.structure.error.invalid_block=Invalid block ID for symbol '%s': %s
+diymultiblock.structure.error.duplicate_name=Structure name '%s' is used more than once (%s); none is registered

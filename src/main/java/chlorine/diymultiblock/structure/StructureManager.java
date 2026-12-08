@@ -16,6 +16,7 @@ import chlorine.diymultiblock.api.structure.core.ISymbolMapping;
 import chlorine.diymultiblock.api.structure.io.StructureJsonReader;
 import chlorine.diymultiblock.api.structure.io.StructureJsonWriter;
 import chlorine.diymultiblock.api.structure.visitor.StructureValidationVisitor;
+import chlorine.diymultiblock.util.LangHelpers;
 import chlorine.diymultiblock.util.Logger;
 
 /**
@@ -280,10 +281,11 @@ public class StructureManager {
                     new StructureException(
                         StructureException.ErrorType.VALIDATION_ERROR,
                         "custom:" + e.getKey(),
-                        "Structure name '" + e.getKey()
-                            + "' is used more than once ("
-                            + e.getValue()
-                            + "); none is registered").at(STRUCTURES_DIR_NAME + "/" + fileName, e.getKey(), "name"));
+                        LangHelpers.localizeOr(
+                            "diymultiblock.structure.error.duplicate_name",
+                            "Structure name '%s' is used more than once (%s); none is registered",
+                            e.getKey(),
+                            e.getValue())).at(STRUCTURES_DIR_NAME + "/" + fileName, e.getKey(), "name"));
             }
         }
 

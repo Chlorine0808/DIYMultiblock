@@ -8,6 +8,7 @@ import chlorine.diymultiblock.api.structure.core.BlockMapping;
 import chlorine.diymultiblock.api.structure.core.IStructureEntry;
 import chlorine.diymultiblock.api.structure.core.ISymbolMapping;
 import chlorine.diymultiblock.api.structure.visitor.StructureValidationVisitor;
+import chlorine.diymultiblock.util.LangHelpers;
 
 /**
  * Validation logic for structure definitions.
@@ -58,20 +59,27 @@ public class StructureValidator {
         return hasErrors;
     }
 
+    private static String invalidBlock(char symbol, String id) {
+        return LangHelpers.localizeOr(
+            "diymultiblock.structure.error.invalid_block",
+            "Invalid block ID for symbol '%s': %s",
+            symbol,
+            id);
+    }
+
     private boolean validateSymbolMapping(String structureName, char symbol, ISymbolMapping mapping) {
         if (mapping instanceof BlockMapping) {
             BlockMapping bm = (BlockMapping) mapping;
             if (bm.getBlockId() != null) {
                 if (BlockResolver.resolve(bm.getBlockId()) == null && !"air".equalsIgnoreCase(bm.getBlockId())) {
-                    errors.add(
-                        "[" + structureName + "] Invalid block ID for symbol '" + symbol + "': " + bm.getBlockId());
+                    errors.add("[" + structureName + "] " + invalidBlock(symbol, bm.getBlockId()));
                     return false;
                 }
             }
             if (bm.getBlockIds() != null) {
                 for (String id : bm.getBlockIds()) {
                     if (BlockResolver.resolve(id) == null && !"air".equalsIgnoreCase(id)) {
-                        errors.add("[" + structureName + "] Invalid block ID for symbol '" + symbol + "': " + id);
+                        errors.add("[" + structureName + "] " + invalidBlock(symbol, id));
                         return false;
                     }
                 }
