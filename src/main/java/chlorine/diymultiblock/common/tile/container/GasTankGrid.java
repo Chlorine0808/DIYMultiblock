@@ -27,6 +27,8 @@ public final class GasTankGrid {
     /** {@code selected} is null on an input port. */
     public static void add(ModularPanel panel, PanelSyncManager syncManager, int count, IntFunction<SmartGasTank> tanks,
         IntSyncValue selected) {
+        // The buttons write the pick from the client, so the grid opts the value in.
+        if (selected != null) selected.allowC2S();
         for (int i = 0; i < count; i++) {
             final int index = i;
             SmartGasTank tank = tanks.apply(i);

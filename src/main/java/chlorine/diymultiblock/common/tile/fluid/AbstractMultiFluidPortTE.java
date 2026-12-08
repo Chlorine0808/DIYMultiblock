@@ -320,7 +320,6 @@ public abstract class AbstractMultiFluidPortTE extends AbstractFluidPortTE {
         IntSyncValue selected = null;
         if (getPortDirection() == Direction.OUTPUT) {
             selected = new IntSyncValue(this::getSelectedTank, this::setSelectedTank);
-            selected.allowC2S();
             syncManager.syncValue("selectedTank", selected);
         }
         TankGrid.addFluidTanks(panel, tanks.size(), i -> SyncHandlers.fluidSlot(tanks.get(i)), selected);

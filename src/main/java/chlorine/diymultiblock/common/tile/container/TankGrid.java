@@ -38,6 +38,8 @@ public final class TankGrid {
     /** {@code selected} is null on an input port. */
     public static void addFluidTanks(ModularPanel panel, int count, IntFunction<FluidSlotSyncHandler> handlers,
         IntSyncValue selected) {
+        // The slots write the pick from the client, so the grid opts the value in.
+        if (selected != null) selected.allowC2S();
         for (int i = 0; i < count; i++) {
             panel.child(
                 new SelectableFluidSlot(i, selected).syncHandler(handlers.apply(i))

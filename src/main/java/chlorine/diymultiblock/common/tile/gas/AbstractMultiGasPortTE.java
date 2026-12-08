@@ -301,7 +301,6 @@ public abstract class AbstractMultiGasPortTE extends AbstractGasPortTE implement
         IntSyncValue selected = null;
         if (getPortDirection() == Direction.OUTPUT) {
             selected = new IntSyncValue(this::getSelectedTank, this::setSelectedTank);
-            selected.allowC2S();
             syncManager.syncValue("selectedTank", selected);
         }
         GasTankGrid.add(panel, syncManager, tanks.size(), tanks::get, selected);
