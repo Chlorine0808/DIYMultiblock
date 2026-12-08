@@ -8,7 +8,6 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.function.IntPredicate;
 import java.util.function.Predicate;
 
 import chlorine.diymultiblock.api.structure.core.IStructureLayer;
@@ -142,21 +141,6 @@ public final class StructureSlices {
         return null;
     }
 
-    /** Counts to check for one repeat, largest first. */
-    public static int[] countsToTry(LayerRepeat repeat) {
-        int[] counts = new int[repeat.getMax() - repeat.getMin() + 1];
-        for (int i = 0; i < counts.length; i++) counts[i] = repeat.getMax() - i;
-        return counts;
-    }
-
-    /** {@link #firstMatch(List, Predicate)} for one repeat: the count, or -1 when none matches. */
-    public static int firstMatch(LayerRepeat repeat, IntPredicate check) {
-        for (int count : countsToTry(repeat)) {
-            if (check.test(count)) return count;
-        }
-        return -1;
-    }
-
     /**
      * The authored {@code [layer][row]} shape with each slice standing its count of times, in slice
      * order; a slice without a count stands its min. Without slices this is the layers as written.
@@ -209,18 +193,6 @@ public final class StructureSlices {
                 .append(s.repeat.getMax());
         }
         return sb.toString();
-    }
-
-    /** The first slice's first layer, or -1 when there is none or the layers are refused. */
-    public static int repeatIndex(List<? extends IStructureLayer> layers) {
-        List<Slice> slices = slices(layers);
-        return slices.isEmpty() ? -1 : slices.get(0).from;
-    }
-
-    /** The first slice's repeat, or null when there is none or the layers are refused. */
-    public static LayerRepeat repeatOf(List<? extends IStructureLayer> layers) {
-        List<Slice> slices = slices(layers);
-        return slices.isEmpty() ? null : slices.get(0).repeat;
     }
 
     /**

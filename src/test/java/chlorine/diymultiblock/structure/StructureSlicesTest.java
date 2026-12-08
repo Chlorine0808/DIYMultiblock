@@ -3,7 +3,6 @@ package chlorine.diymultiblock.structure;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.Arrays;
@@ -40,15 +39,20 @@ public class StructureSlicesTest {
     @DisplayName("繰り返し層の無い構造には繰り返し層が無い")
     public void test無し() {
         List<IStructureLayer> plain = Arrays.asList(layer("a", null, "PQ"), layer("b", null, "PP"));
-        assertEquals(-1, StructureSlices.repeatIndex(plain));
-        assertNull(StructureSlices.repeatOf(plain));
+        assertTrue(
+            StructureSlices.slices(plain)
+                .isEmpty());
     }
 
     @Test
     @DisplayName("繰り返し層の位置と範囲を返す")
     public void test位置() {
-        assertEquals(1, StructureSlices.repeatIndex(TOWER));
-        LayerRepeat r = StructureSlices.repeatOf(TOWER);
+        assertEquals(
+            1,
+            StructureSlices.slices(TOWER)
+                .get(0).from);
+        LayerRepeat r = StructureSlices.slices(TOWER)
+            .get(0).repeat;
         assertEquals(1, r.getMin());
         assertEquals(3, r.getMax());
     }
@@ -78,33 +82,35 @@ public class StructureSlicesTest {
     @Test
     @DisplayName("大きい回数から試す")
     public void test試す順() {
-        assertArrayEquals(new int[] { 3, 2, 1 }, StructureSlices.countsToTry(new LayerRepeat(1, 3)));
-        assertArrayEquals(new int[] { 4 }, StructureSlices.countsToTry(new LayerRepeat(4, 4)));
+        assertArrayEquals(
+            new int[] { 3, 2, 1 },
+            firsts(StructureSlices.combinationsToTry(single(new LayerRepeat(1, 3)))));
+        assertArrayEquals(new int[] { 4 }, firsts(StructureSlices.combinationsToTry(single(new LayerRepeat(4, 4)))));
     }
 
     @Test
     @DisplayName("最初に合った回数で止まり，それより小さい回数は試さない")
     public void test最初に合った回数() {
         List<Integer> tried = new java.util.ArrayList<>();
-        int formed = StructureSlices.firstMatch(new LayerRepeat(1, 5), n -> {
-            tried.add(n);
-            return n <= 3;
+        int[] formed = StructureSlices.firstMatch(single(new LayerRepeat(1, 5)), c -> {
+            tried.add(c[0]);
+            return c[0] <= 3;
         });
 
-        assertEquals(3, formed);
+        assertArrayEquals(new int[] { 3 }, formed);
         assertEquals(Arrays.asList(5, 4, 3), tried);
     }
 
     @Test
     @DisplayName("どの回数も合わなければ -1")
     public void testどれも合わない() {
-        assertEquals(-1, StructureSlices.firstMatch(new LayerRepeat(2, 4), n -> false));
+        assertNull(StructureSlices.firstMatch(single(new LayerRepeat(2, 4)), c -> false));
     }
 
     @Test
     @DisplayName("0 回で合えば 0 を返し，合わないときの -1 と区別できる")
     public void test0回で合う() {
-        assertEquals(0, StructureSlices.firstMatch(new LayerRepeat(0, 2), n -> n == 0));
+        assertArrayEquals(new int[] { 0 }, StructureSlices.firstMatch(single(new LayerRepeat(0, 2)), c -> c[0] == 0));
     }
 
     @Test
@@ -322,8 +328,9 @@ public class StructureSlicesTest {
     @DisplayName("断った構造からは繰り返し層を取り出さない")
     public void test断った構造() {
         List<IStructureLayer> bad = Arrays.asList(layer("a", new LayerRepeat(1, 2), "PQ"), layer("b", null, "PP"));
-        assertNull(StructureSlices.repeatOf(bad));
-        assertSame(-1, StructureSlices.repeatIndex(bad));
+        assertTrue(
+            StructureSlices.slices(bad)
+                .isEmpty());
     }
 
     @Test
@@ -340,6 +347,16 @@ public class StructureSlicesTest {
         assertNull(StructureSlices.sideRepeatNote("tower", TOWER, Collections.emptySet()));
         List<IStructureLayer> plain = Arrays.asList(layer("a", null, "PQ"));
         assertNull(StructureSlices.sideRepeatNote("plain", plain, Collections.singleton("plain")));
+    }
+
+    private static List<StructureSlices.Slice> single(LayerRepeat r) {
+        return StructureSlices.slices(Arrays.asList(layer("q", null, "QP"), layer("b", r, "PP")));
+    }
+
+    private static int[] firsts(List<int[]> combinations) {
+        int[] out = new int[combinations.size()];
+        for (int i = 0; i < out.length; i++) out[i] = combinations.get(i)[0];
+        return out;
     }
 
     private static List<StructureSlices.Problem> problemsFor(LayerRepeat r) {
