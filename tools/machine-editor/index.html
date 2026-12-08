@@ -92,6 +92,8 @@ canvas.iso { background: var(--canvas); border-radius: 6px; border: 1px solid va
 .probs pre.lemsg { margin: 2px 0 4px; font: 12px/1.4 Consolas, monospace; white-space: pre; overflow-x: auto; }
 .probs li.err { color: var(--err); } .probs li.warn { color: var(--warn); } .probs li.info { color: var(--mute); }
 #preview .bar { display: flex; gap: 6px; padding: 8px; border-bottom: 1px solid var(--line); align-items: center; flex-wrap: wrap; }
+#pv-ed { flex: 1; margin: 0; padding: 8px 10px; font: 12px/1.45 Consolas, monospace; white-space: pre; border: 0; resize: none; background: var(--panel); color: var(--ink); outline: none; }
+#pv-msg { padding: 4px 10px; border-top: 1px solid var(--line); } #pv-msg.bad { color: var(--err); } #pv-msg.good { color: var(--ok); }
 #preview pre { margin: 0; padding: 8px 10px; font: 12px/1.45 Consolas, monospace; white-space: pre; flex: 1; overflow: auto; }
 #pv .ind { box-shadow: inset 1px 0 0 var(--line); }
 #pv .br { font-weight: 700; } #pv .b0 { color: #b7791f; } #pv .b1 { color: #8e44ad; } #pv .b2 { color: #1f7a74; }
@@ -252,6 +254,7 @@ canvas.iso { cursor: crosshair; }
       <div class="bar">
         <b id="pv-title">JSON</b>
         <span class="sp" style="flex:1"></span>
+        <button id="b-edit" data-t-title="pvEditTip"></button>
         <button id="b-copy" data-t="copy"></button>
         <button id="b-dl" data-t="download"></button>
         <button id="b-save" class="pri" data-t="save"></button>
@@ -261,6 +264,8 @@ canvas.iso { cursor: crosshair; }
         <label><input type="radio" name="pvmode" value="file"> <span data-t="pvFile"></span></label>
       </div>
       <pre id="pv"></pre>
+      <textarea id="pv-ed" spellcheck="false" hidden></textarea>
+      <div id="pv-msg" class="small" hidden></div>
     </div>
     <div class="tab ref" id="tab-dict" hidden></div>
     <div class="tab ref" id="tab-cook" hidden></div>
@@ -587,6 +592,9 @@ const MSG = {
   tabDict: ['辞典', 'Dictionary'], tabDictTip: ['式で使える名前・関数・演算子の一覧', 'Names, functions and operators for expressions'],
   tabCook: ['やりたいこと', 'How do I'], tabCookTip: ['やりたいことから書き方を探す', 'Find how to write what you want'],
   copy: ['コピー', 'Copy'], download: ['ダウンロード', 'Download'], save: ['保存', 'Save'], pvObj: ['選んだ物だけ', 'Selected only'], pvFile: ['ファイル全体', 'Whole file'],
+  pvEdit: ['編集', 'Edit'], pvEditDone: ['編集を終える', 'Done'], pvEditTip: ['この JSON をその場で書き換える．正しい JSON になった時点でフォームへ反映する', 'Rewrite this JSON here; it reaches the form as soon as it is valid JSON'],
+  pvApplied: ['反映した', 'Applied'], pvBadJson: ['JSON の誤り（反映しない）: {0} 行 {1} 文字目', 'Invalid JSON (not applied): line {0}, column {1}'], pvBadJsonAt: ['JSON の誤り（反映しない）', 'Invalid JSON (not applied)'],
+  pvNeedObj: ['{ … } の形のオブジェクトを書く（反映しない）', 'Write an object in { … } (not applied)'],
   noFolder: ['フォルダ未選択', 'No folder'], function: ['関数', 'function'],
   // expression check
   exUnclosed: ['文字列が閉じていない', 'Unclosed string'], exBadChar: ['使えない文字「{0}」', 'Character "{0}" is not allowed'],
@@ -3294,12 +3302,45 @@ function jsonHtml(text) {
     return out;
   }).join('\n');
 }
+function previewText() {
+  const f = curFile(); if (!f) return '';
+  return document.querySelector('input[name=pvmode]:checked').value === 'file' ? fileText(f) : JSON.stringify(curObj(), null, 2);
+}
 function renderPreview() {
-  const f = curFile();
-  const mode = document.querySelector('input[name=pvmode]:checked').value;
+  const f = curFile(), ed = !!(S.pvEdit && f);
   $('#pv-title').textContent = f ? f.path : 'JSON';
-  $('#pv').innerHTML = !f ? '' : jsonHtml(mode === 'file' ? fileText(f) : JSON.stringify(curObj(), null, 2));
+  $('#pv').hidden = ed; $('#pv-ed').hidden = !ed; $('#pv-msg').hidden = !ed;
+  $('#b-edit').textContent = t(ed ? 'pvEditDone' : 'pvEdit'); $('#b-edit').disabled = !f;
+  // While typing, the text stays as typed; the form follows it, not the other way round.
+  if (ed && document.activeElement !== $('#pv-ed')) { $('#pv-ed').value = previewText(); $('#pv-msg').textContent = ''; $('#pv-msg').className = 'small'; }
+  if (!ed) $('#pv').innerHTML = jsonHtml(previewText());
   $('#b-save').disabled = !f || !S.root;
+}
+// Applies the edited JSON when it parses; otherwise says where it breaks and leaves the data alone.
+function applyPreviewEdit() {
+  const f = curFile(), msg = $('#pv-msg'); if (!f) return;
+  const text = $('#pv-ed').value;
+  const bad = m => { msg.textContent = m; msg.className = 'small bad'; };
+  let v;
+  try { v = JSON.parse(text); }
+  catch (e) {
+    const p = /position (\d+)/.exec(e.message);
+    if (!p) return bad(t('pvBadJsonAt'));
+    const before = text.slice(0, +p[1]).split('\n');
+    return bad(t('pvBadJson', before.length, before[before.length - 1].length + 1));
+  }
+  if (document.querySelector('input[name=pvmode]:checked').value === 'file') {
+    if (v === null || typeof v !== 'object') return bad(t('pvNeedObj'));
+    Object.assign(f, fileModel(f.path, v));
+    const n = (f.kind === 'recipe' ? f.data.recipes : f.data).length;
+    if (S.sel.i >= n) S.sel.i = Math.max(0, n - 1);
+  } else {
+    if (v === null || typeof v !== 'object' || Array.isArray(v) || !curObj()) return bad(t('pvNeedObj'));
+    (f.kind === 'recipe' ? f.data.recipes : f.data)[S.sel.i] = v;
+    if (f.kind === 'pattern' && v.name) S.patterns.add(v.name);
+  }
+  msg.textContent = t('pvApplied'); msg.className = 'small good';
+  f.dirty = true; scheduleStep(); renderTree(); renderEditor();
 }
 function renderAll() { scheduleStep(); trackNav(); renderTree(); renderEditor(); renderPreview(); if (S.tab === 'cook') renderCook(); if (S.tab === 'dict') renderDict(); }
 
@@ -3321,7 +3362,8 @@ window.addEventListener('popstate', e => {
 });
 
 // raw is the text on disk; the diff compares with orig, the same data as the editor writes it.
-function addFile(path, json, handle, raw) {
+// What a file's JSON becomes in the editor: kind, data and the form to write it back in.
+function fileModel(path, json) {
   const captured = /(^|\/)captured\//.test(path);
   let f;
   if (/(^|\/)recipes\//.test(path) || (json && !Array.isArray(json) && Array.isArray(json.recipes))) {
@@ -3330,17 +3372,21 @@ function addFile(path, json, handle, raw) {
     if (form === 'array') json = { group: '', recipes: json };
     else if (form === 'single') json = { group: '', recipes: [json] };
     if (!json.group && json.machine) { json.group = json.machine; delete json.machine; }
-    f = { path, kind: 'recipe', data: json, form, handle, dirty: false, captured };
+    f = { kind: 'recipe', data: json, form, captured };
   } else if (/(^|\/)structure_io\//.test(path)) {
     // A file holds one pattern, an array of them, or an object with a patterns array.
     const form = Array.isArray(json) ? 'array' : json && Array.isArray(json.patterns) ? 'wrapped' : 'single';
     const data = form === 'array' ? json : form === 'wrapped' ? json.patterns : [json];
     const wrapper = form === 'wrapped' ? Object.fromEntries(Object.entries(json).filter(([k]) => k !== 'patterns')) : null;
     for (const p of data) if (p && p.name) S.patterns.add(p.name);
-    f = { path, kind: 'pattern', data, form, wrapper, handle, dirty: false };
+    f = { kind: 'pattern', data, form, wrapper };
   } else {
-    f = { path, kind: 'structure', data: Array.isArray(json) ? json : [json], single: !Array.isArray(json), handle, dirty: false };
+    f = { kind: 'structure', data: Array.isArray(json) ? json : [json], single: !Array.isArray(json) };
   }
+  return f;
+}
+function addFile(path, json, handle, raw) {
+  const f = { path, ...fileModel(path, json), handle, dirty: false };
   f.orig = fileText(f); f.raw = raw ?? f.orig;
   const old = S.files.findIndex(x => x.path === path);
   if (old >= 0) S.files[old] = f; else S.files.push(f);
@@ -3866,6 +3912,8 @@ $('#b-saveall').onclick = async () => {
   catch (e) { toast(t('cannotSave', e.message)); }
 };
 document.querySelectorAll('input[name=pvmode]').forEach(r => (r.onchange = renderPreview));
+$('#b-edit').onclick = () => { S.pvEdit = !S.pvEdit; renderPreview(); if (S.pvEdit) $('#pv-ed').focus(); };
+$('#pv-ed').oninput = () => { clearTimeout(S.pvTimer); S.pvTimer = setTimeout(applyPreviewEdit, 350); };
 window.addEventListener('beforeunload', e => { if (S.files.some(f => f.dirty) && (S.root || S.readOnlyName)) { e.preventDefault(); e.returnValue = ''; } });
 
 applyLang();

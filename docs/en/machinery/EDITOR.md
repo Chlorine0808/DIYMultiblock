@@ -16,6 +16,7 @@ It needs no server; open it in a browser.
 - The language menu at the top right switches between Japanese and English, including the dictionary and the "How do I" tab.
 - ◐ switches between the light and dark themes.
 - The JSON tab on the right colours brackets in three colours by depth and draws a vertical line for each indent step. Keys, strings, and numbers and booleans have their own colours too. What gets copied stays the same.
+- "Edit" on the JSON tab rewrites the shown JSON in place. It reaches the form as soon as it is valid JSON. Invalid JSON is not applied, and the line and column of the mistake are shown. "Selected only" takes an object in `{ … }` and nothing else.
 - Both choices are remembered by the browser. The first time, the editor follows the browser language and the system colour scheme.
 
 ## Completion and checks from the registry
