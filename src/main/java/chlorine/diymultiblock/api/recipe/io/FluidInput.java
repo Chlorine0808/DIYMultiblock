@@ -59,15 +59,19 @@ public class FluidInput extends AbstractModularRecipeInput {
     @Override
     protected long consume(IModularPort port, long remaining, boolean simulate, ConditionContext context) {
         IFluidHandler fluidPort = (IFluidHandler) port;
-        FluidStack stored = null;
-
+        // A multi port keeps each fluid in its own tank, so count the required fluid over every tank.
+        long stored = 0;
         FluidTankInfo[] infos = fluidPort.getTankInfo(ForgeDirection.UNKNOWN);
-        if (infos != null && infos.length > 0) {
-            stored = infos[0].fluid;
+        if (infos != null) {
+            for (FluidTankInfo info : infos) {
+                if (info != null && info.fluid != null && info.fluid.isFluidEqual(required)) {
+                    stored += info.fluid.amount;
+                }
+            }
         }
 
-        if (stored != null && stored.isFluidEqual(required)) {
-            int drainAmount = (int) Math.min(stored.amount, remaining);
+        if (stored > 0) {
+            int drainAmount = Amounts.toInt(Math.min(stored, remaining));
             FluidStack drained = fluidPort
                 .drain(ForgeDirection.UNKNOWN, new FluidStack(required, drainAmount), !simulate);
             return drained != null ? drained.amount : 0;
