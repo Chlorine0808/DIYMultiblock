@@ -179,4 +179,4 @@ for how it works.
   max has no upper bound. A range outside this also shows why under the repeat boxes.
 - The 3D view draws the min form. With a repeating layer, a "Times shown in 3D" box changes the count
   within min to max. Painting any copy of the repeated layer in 3D changes the one layer it came from.
-- The material list counts the repeating layer as many times as "Times shown in 3D" (min by default, the shape the blueprint builds), so it gives what a longer build needs.
+- The material list counts the repeating layer as many times as "Times shown in 3D" (min by default, the shape the blueprint builds), so it gives what a longer build needs. It counts again as soon as the number in the box changes.

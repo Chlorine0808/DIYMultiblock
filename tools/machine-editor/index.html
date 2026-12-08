@@ -1701,7 +1701,8 @@ function renderShape(card, st) {
     h('label', { class: 'small' }, h('input', { type: 'checkbox', checked: !!S.hi, onchange: e => { S.hi = e.target.checked; drawIso(iso, st, S.rot, S.hi ? S.layer : -1); } }), t('highlightLayer'))),
     rep ? h('div', { class: 'row small' }, t('repeatView'), ' ',
       h('input', { type: 'number', min: rep.min, max: rep.max, value: sliceViewCount(st), style: 'width:48px',
-        onchange: e => {
+        oninput: e => {
+          if (e.target.value === '') return;
           S.sliceView = +e.target.value; drawIso(iso, st, S.rot, S.hi ? S.layer : -1);
           const mc = $('#editor [data-sec="materials"]'); if (mc) mc.replaceWith(materialsCard(st));
         } })) : null);
