@@ -217,7 +217,7 @@ public class CustomStructureRegistry {
             }
         } else if (mapping instanceof TieredBlockMapping) {
             TieredBlockMapping tm = (TieredBlockMapping) mapping;
-            return BlockResolver.createTieredElementWithTileAdder(tm.getTiers());
+            return BlockResolver.createTieredElementWithTileAdder(tm.getComponentName(), tm.getTiers());
         }
         return null;
     }

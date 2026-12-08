@@ -10,6 +10,7 @@ import java.util.List;
 
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.world.World;
 
 import org.junit.jupiter.api.Test;
@@ -19,10 +20,10 @@ import com.gtnewhorizon.structurelib.structure.IStructureElement;
 import com.gtnewhorizon.structurelib.structure.IStructureElement.PlaceResult;
 
 /**
- * A tiered part places the candidate picked by the blueprint's stack size (P23).
- *
- * One blueprint builds the lowest tier, n blueprints the n-th lowest, and anything past the last
- * candidate the highest, as StructureLib's ofBlocksTiered does. Checking a built structure is left
+ * A tiered part places the tier chosen for its component in the blueprint's GUI (C6 P8). Other
+ * triggers, such as the NEI page's, pick by stack size (P23): one for the lowest tier, n for the
+ * n-th lowest, and anything past the last candidate the highest, as StructureLib's ofBlocksTiered does. Checking a
+ * built structure is left
  * to the old chain, so every tier still forms the machine.
  */
 class TierByTriggerElementTest {
@@ -97,8 +98,23 @@ class TierByTriggerElementTest {
         return new ItemStack((Item) null, count, 0);
     }
 
+    /** A machine blueprint: it names a structure, and maybe the tier chosen in its GUI (C6). */
+    private static ItemStack blueprint(int count, String component, int tier) {
+        ItemStack stack = blueprints(count);
+        NBTTagCompound tag = new NBTTagCompound();
+        tag.setString("customStructure", "Tall");
+        if (component != null) {
+            BuildSettings settings = BuildSettings.fromNbt(null);
+            settings.setTier(component, tier);
+            tag.setTag(BuildSettings.NBT_KEY, settings.toNbt());
+        }
+        stack.setTagCompound(tag);
+        return stack;
+    }
+
     private static TierByTriggerElement<Object> element(List<String> log, boolean checkResult) {
         return new TierByTriggerElement<>(
+            "casing",
             new FixedCheck(checkResult),
             Arrays.asList(new Candidate("t1", log), new Candidate("t2", log), new Candidate("t3", log)));
     }
@@ -127,6 +143,29 @@ class TierByTriggerElementTest {
     }
 
     @Test
+    void aBlueprintPlacesTheTierChosenForItsComponent() {
+        List<String> log = new ArrayList<>();
+        TierByTriggerElement<Object> element = element(log, false);
+        element.placeBlock(null, null, 0, 0, 0, blueprint(1, "casing", 3));
+        element.spawnHint(null, null, 0, 0, 0, blueprint(1, "casing", 2));
+        assertEquals(Arrays.asList("place t3", "hint t2"), log);
+    }
+
+    @Test
+    void aBlueprintIgnoresItsStackSize() {
+        List<String> log = new ArrayList<>();
+        element(log, false).placeBlock(null, null, 0, 0, 0, blueprint(3, null, 0));
+        assertEquals(Arrays.asList("place t1"), log);
+    }
+
+    @Test
+    void aChoiceForAnotherComponentLeavesTheLowestTier() {
+        List<String> log = new ArrayList<>();
+        element(log, false).placeBlock(null, null, 0, 0, 0, blueprint(1, "glass", 3));
+        assertEquals(Arrays.asList("place t1"), log);
+    }
+
+    @Test
     void noTriggerPlacesTheLowestTier() {
         List<String> log = new ArrayList<>();
         element(log, false).placeBlock(null, null, 0, 0, 0, null);
@@ -137,6 +176,7 @@ class TierByTriggerElementTest {
     void survivalBuildSkipsABlockOfAnotherTier() {
         List<String> log = new ArrayList<>();
         TierByTriggerElement<Object> element = new TierByTriggerElement<>(
+            "casing",
             new FixedCheck(true),
             Arrays.asList(new Candidate("t1", log), new Candidate("t2", log, true)));
         assertEquals(PlaceResult.SKIP, element.survivalPlaceBlock(null, null, 0, 0, 0, blueprints(1), null));

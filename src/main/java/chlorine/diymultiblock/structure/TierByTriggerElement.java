@@ -14,30 +14,49 @@ import com.gtnewhorizon.structurelib.structure.IStructureElement;
 import com.gtnewhorizon.structurelib.structure.IStructureElementChain;
 
 /**
- * A tiered part that checks against every tier but hints and places the one picked by the
- * trigger's stack size: one for the lowest tier, n for the n-th, the highest past the end.
+ * A tiered part that checks against every tier but hints and places one: on a machine blueprint the
+ * tier chosen for its component (lowest when none is), on any other trigger the one picked by stack
+ * size (one for the lowest, n for the n-th, the highest past the end).
  */
 public class TierByTriggerElement<T> implements IStructureElementChain<T> {
 
+    /** The NBT key that marks a machine blueprint; ItemMachineBlueprint writes it. */
+    private static final String BLUEPRINT_KEY = "customStructure";
+
+    private final String component;
     private final IStructureElement<T> checker;
     private final IStructureElement<T>[] tiers;
 
     /**
+     * @param component      the component whose chosen tier the blueprint holds
      * @param checker        the element that decides whether a built block is valid
      * @param tiersAscending one placeable element per tier, lowest first, whose check has no side effects
      */
     @SuppressWarnings("unchecked")
-    public TierByTriggerElement(IStructureElement<T> checker, List<IStructureElement<T>> tiersAscending) {
+    public TierByTriggerElement(String component, IStructureElement<T> checker,
+        List<IStructureElement<T>> tiersAscending) {
         if (tiersAscending.isEmpty()) {
             throw new IllegalArgumentException("a tiered part needs at least one tier");
         }
+        this.component = component;
         this.checker = checker;
         this.tiers = tiersAscending.toArray(new IStructureElement[0]);
     }
 
     private IStructureElement<T> pick(ItemStack trigger) {
-        int count = trigger == null ? 1 : trigger.stackSize;
-        return tiers[Math.min(Math.max(count, 1), tiers.length) - 1];
+        int tier;
+        if (trigger == null) {
+            tier = 1;
+        } else if (trigger.hasTagCompound() && trigger.getTagCompound()
+            .hasKey(BLUEPRINT_KEY)) {
+                tier = BuildSettings.fromNbt(
+                    trigger.getTagCompound()
+                        .getCompoundTag(BuildSettings.NBT_KEY))
+                    .tier(component);
+            } else {
+                tier = trigger.stackSize;
+            }
+        return tiers[Math.min(Math.max(tier, 1), tiers.length) - 1];
     }
 
     @Override

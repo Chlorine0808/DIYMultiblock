@@ -253,13 +253,14 @@ public class BlockResolver {
 
     /**
      * Create the element of a tiered part: it checks like
-     * {@link #createChainElementWithTileAdder(List)}, but hints and places the tier picked by the
-     * trigger's stack size.
+     * {@link #createChainElementWithTileAdder(List)}, but hints and places the tier the trigger picks
+     * (see {@link TierByTriggerElement}).
      *
-     * @param tiers block string to tier
+     * @param component the part's component name
+     * @param tiers     block string to tier
      * @return the element, or null if no block resolves
      */
-    public static <T extends IMachineController> IStructureElement<T> createTieredElementWithTileAdder(
+    public static <T extends IMachineController> IStructureElement<T> createTieredElementWithTileAdder(String component,
         Map<String, Integer> tiers) {
         List<String> ordered = orderByTier(tiers);
         IStructureElement<T> checker = createChainElementWithTileAdder(ordered);
@@ -274,7 +275,7 @@ public class BlockResolver {
                 placeable.add(element);
             }
         }
-        return new TierByTriggerElement<>(checker, placeable);
+        return new TierByTriggerElement<>(component, checker, placeable);
     }
 
     /**
