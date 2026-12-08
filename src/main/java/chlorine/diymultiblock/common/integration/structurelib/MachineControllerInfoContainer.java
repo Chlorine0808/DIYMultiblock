@@ -1,6 +1,11 @@
 package chlorine.diymultiblock.common.integration.structurelib;
 
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.Map;
 import java.util.NoSuchElementException;
+import java.util.function.IntSupplier;
 
 import net.minecraft.item.ItemStack;
 
@@ -13,9 +18,11 @@ import chlorine.diymultiblock.api.modular.IMachineController;
 import chlorine.diymultiblock.api.structure.core.IStructureEntry;
 import chlorine.diymultiblock.common.item.ItemMachineBlueprint;
 import chlorine.diymultiblock.common.tile.TEMachineController;
+import chlorine.diymultiblock.structure.BuildSettings;
 import chlorine.diymultiblock.structure.CustomStructureRegistry;
 import chlorine.diymultiblock.structure.StructureManager;
 import chlorine.diymultiblock.structure.StructurePreviewPlan;
+import chlorine.diymultiblock.structure.SurvivalSteps;
 import chlorine.diymultiblock.util.Logger;
 
 /**
@@ -35,26 +42,41 @@ public class MachineControllerInfoContainer implements IMultiblockInfoContainer<
             return;
         }
 
-        int[] offset = getOffset(structureName, ctx);
-        String pieceName = structureName != null ? structureName : ctx.getStructurePieceName();
-
+        Plan plan = plan(triggerStack, structureName, ctx);
         try {
-            // Use controller's facing for rotation support
             def.buildOrHints(
                 ctx,
                 triggerStack,
-                pieceName,
+                plan.piece,
                 ctx.getWorldObj(),
                 ctx.getExtendedFacing(),
                 ctx.xCoord,
                 ctx.yCoord,
                 ctx.zCoord,
-                offset[0],
-                offset[1],
-                offset[2],
+                plan.offset[0],
+                plan.offset[1],
+                plan.offset[2],
                 hintsOnly);
         } catch (NoSuchElementException e) {
-            notifyStructureNotFound(ctx, pieceName);
+            notifyStructureNotFound(ctx, plan.piece);
+            return;
+        }
+        for (StructurePreviewPlan.Placement side : plan.sides) {
+            IStructureDefinition<IMachineController> sideDef = CustomStructureRegistry.getDefinition(side.structure);
+            if (sideDef == null) continue;
+            sideDef.buildOrHints(
+                ctx,
+                triggerStack,
+                side.structure,
+                ctx.getWorldObj(),
+                ctx.getExtendedFacing(),
+                ctx.xCoord,
+                ctx.yCoord,
+                ctx.zCoord,
+                side.baseOffset[0],
+                side.baseOffset[1],
+                side.baseOffset[2],
+                hintsOnly);
         }
     }
 
@@ -69,30 +91,87 @@ public class MachineControllerInfoContainer implements IMultiblockInfoContainer<
             return 0;
         }
 
-        int[] offset = getOffset(structureName, ctx);
-        String pieceName = structureName != null ? structureName : ctx.getStructurePieceName();
-
+        Plan plan = plan(triggerStack, structureName, ctx);
+        int machine;
         try {
-            // Use controller's facing for rotation support
-            return def.survivalBuild(
+            machine = def.survivalBuild(
                 ctx,
                 triggerStack,
-                pieceName,
+                plan.piece,
                 ctx.getWorldObj(),
                 ctx.getExtendedFacing(),
                 ctx.xCoord,
                 ctx.yCoord,
                 ctx.zCoord,
-                offset[0],
-                offset[1],
-                offset[2],
+                plan.offset[0],
+                plan.offset[1],
+                plan.offset[2],
                 elementBudget,
                 env,
                 false);
         } catch (NoSuchElementException e) {
-            notifyStructureNotFound(ctx, pieceName);
+            notifyStructureNotFound(ctx, plan.piece);
             return 0;
         }
+        List<IntSupplier> sides = new ArrayList<>();
+        for (StructurePreviewPlan.Placement side : plan.sides) {
+            IStructureDefinition<IMachineController> sideDef = CustomStructureRegistry.getDefinition(side.structure);
+            if (sideDef == null) continue;
+            sides.add(
+                () -> sideDef.survivalBuild(
+                    ctx,
+                    triggerStack,
+                    side.structure,
+                    ctx.getWorldObj(),
+                    ctx.getExtendedFacing(),
+                    ctx.xCoord,
+                    ctx.yCoord,
+                    ctx.zCoord,
+                    side.baseOffset[0],
+                    side.baseOffset[1],
+                    side.baseOffset[2],
+                    elementBudget,
+                    env,
+                    false));
+        }
+        return SurvivalSteps.combine(machine, sides);
+    }
+
+    /** The piece, offset and side structures a trigger builds. */
+    private static final class Plan {
+
+        final String piece;
+        final int[] offset;
+        final List<StructurePreviewPlan.Placement> sides;
+
+        Plan(String piece, int[] offset, List<StructurePreviewPlan.Placement> sides) {
+            this.piece = piece;
+            this.offset = offset;
+            this.sides = sides;
+        }
+    }
+
+    /** What the blueprint's build settings ask for; the shortest form without sides for other triggers. */
+    private Plan plan(ItemStack triggerStack, String structureName, TEMachineController ctx) {
+        String name = structureName != null ? structureName : ctx.getStructurePieceName();
+        IStructureEntry entry = StructureManager.getInstance()
+            .getCustomStructure(name);
+        if (entry == null) return new Plan(name, getOffset(structureName, ctx), Collections.emptyList());
+        Map<String, Integer> values = settingsOf(triggerStack).clampTo(entry)
+            .planValues(entry);
+        String piece = StructurePreviewPlan.piece(entry, values);
+        int[] offset = piece.equals(name) ? getOffset(structureName, ctx)
+            : CustomStructureRegistry.getControllerOffset(piece);
+        return new Plan(piece, offset, StructurePreviewPlan.sidePlacements(entry, values));
+    }
+
+    private static BuildSettings settingsOf(ItemStack trigger) {
+        if (trigger == null || !(trigger.getItem() instanceof ItemMachineBlueprint) || !trigger.hasTagCompound()) {
+            return BuildSettings.fromNbt(null);
+        }
+        return BuildSettings.fromNbt(
+            trigger.getTagCompound()
+                .getCompoundTag(BuildSettings.NBT_KEY));
     }
 
     /**
