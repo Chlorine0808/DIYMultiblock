@@ -1,6 +1,8 @@
 package chlorine.diymultiblock.common.item;
 
+import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 
 import net.minecraft.creativetab.CreativeTabs;
 import net.minecraft.entity.player.EntityPlayer;
@@ -27,6 +29,7 @@ import chlorine.diymultiblock.Reference;
 import chlorine.diymultiblock.api.structure.core.IStructureEntry;
 import chlorine.diymultiblock.common.tile.TEMachineController;
 import chlorine.diymultiblock.core.item.ItemDMB;
+import chlorine.diymultiblock.structure.BlueprintPlan;
 import chlorine.diymultiblock.structure.BuildSettings;
 import chlorine.diymultiblock.structure.CustomStructureRegistry;
 import chlorine.diymultiblock.structure.StructureManager;
@@ -189,7 +192,20 @@ public class ItemMachineBlueprint extends ItemDMB implements IGuiHolder<PlayerIn
         }
 
         // Trigger StructureLib hologram display / survival build
-        return ConstructableUtility.handle(stack, player, world, x, y, z, side);
+        Map<String, Integer> missing = Collections.emptyMap();
+        boolean survivalBuild = !world.isRemote && player.isSneaking() && !player.capabilities.isCreativeMode;
+        if (survivalBuild) {
+            Map<String, Integer> required = BlueprintMaterials.required(stack);
+            missing = BlueprintPlan.missing(required, BlueprintMaterials.carried(required, player.inventory));
+        }
+        boolean handled = ConstructableUtility.handle(stack, player, world, x, y, z, side);
+        if (survivalBuild && !missing.isEmpty()) {
+            player.addChatComponentMessage(
+                new ChatComponentText(
+                    EnumChatFormatting.YELLOW + LangHelpers
+                        .localize("message.machine_blueprint.missing", BlueprintMaterials.describe(missing))));
+        }
+        return handled;
     }
 
     /** Opens the build GUI (C6 P1); a click on a controller is taken by {@link #onItemUseFirst} first. */
