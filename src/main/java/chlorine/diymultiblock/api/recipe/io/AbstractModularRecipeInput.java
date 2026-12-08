@@ -5,6 +5,7 @@ import java.util.List;
 import chlorine.diymultiblock.api.condition.ConditionContext;
 import chlorine.diymultiblock.api.modular.IModularPort;
 import chlorine.diymultiblock.api.modular.IPortType;
+import chlorine.diymultiblock.api.recipe.expression.ConstantExpression;
 import chlorine.diymultiblock.api.recipe.expression.IExpression;
 
 /**
@@ -71,7 +72,8 @@ public abstract class AbstractModularRecipeInput extends AbstractRecipeInput imp
      * @return The evaluated amount (always >= 0)
      */
     protected long evaluateAmount(ConditionContext context) {
-        if (amountExpr != null && context != null) {
+        // A constant needs no machine; a capture writes a sum past the int range as one.
+        if (amountExpr != null && (context != null || amountExpr instanceof ConstantExpression)) {
             double evaluated = amountExpr.evaluateDouble(context);
             return (long) Math.max(0, evaluated);
         }

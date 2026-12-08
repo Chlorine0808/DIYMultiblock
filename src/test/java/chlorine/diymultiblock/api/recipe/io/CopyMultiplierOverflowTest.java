@@ -55,12 +55,13 @@ public class CopyMultiplierOverflowTest {
             Integer.MAX_VALUE,
             new EnergyOutput(BIG).copy(2)
                 .getRequiredAmount());
+        // Mana keeps its amount as a constant expression, which counts in long.
         assertEquals(
-            Integer.MAX_VALUE,
+            2L * BIG,
             new ManaInput(BIG).copy(2)
                 .getRequiredAmount());
         assertEquals(
-            Integer.MAX_VALUE,
+            2L * BIG,
             new ManaOutput(BIG).copy(2)
                 .getRequiredAmount());
     }
