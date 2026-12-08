@@ -93,6 +93,8 @@ The type is decided by which key is present in the object.
 
 Writing `consume: false` leaves the input unconsumed (a catalyst).
 
+A number written as an amount or a time goes up to 2147483647. A recipe with a larger number is not loaded, and its error names the key. For a larger amount, write it as an expression such as `"amount": "3000 * 1000000"`. The machine counts an expression in long, so an input can pass the limit; an output such as a fluid still gives at most 2147483647 at a time.
+
 ### `perTick` - drawn for as long as the recipe runs
 
 Drawn all the way through the recipe rather than once at the start. A boolean turns it on; a

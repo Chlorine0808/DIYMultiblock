@@ -149,6 +149,12 @@ public class MachineryRecipeLoader {
             // Set default recipeGroup (required by builder)
             builder.recipeGroup("default");
 
+            currentKey = IntRangeCheck.firstOverflow(json);
+            if (currentKey != null) {
+                throw new IllegalArgumentException(
+                    currentKey + " is past the largest number a recipe can hold, " + Integer.MAX_VALUE);
+            }
+
             // Use registry to parse all properties
             for (Map.Entry<String, JsonElement> entry : json.entrySet()) {
                 currentKey = entry.getKey();
