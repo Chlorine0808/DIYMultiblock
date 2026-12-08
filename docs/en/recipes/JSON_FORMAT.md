@@ -24,6 +24,10 @@ machine's ports, see [Recipe Capture](./RECIPE_CAPTURE.md).
 }
 ```
 
+A file may hold `//` and `/* */` comments, which loading skips. Editors such as VS Code flag them as
+standard JSON errors; ignore those. A file under `captured/` with comments is refused by
+`/dmb recipe save`, though (see [Recipe Capture](./RECIPE_CAPTURE.md)).
+
 ## 2. Recipe properties
 
 | Key | Type | Meaning |
