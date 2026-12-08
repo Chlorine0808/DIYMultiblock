@@ -519,7 +519,7 @@ const COOKBOOK = [
   { cat: C_COND, kind: 'recipe', t: ['雨か雷雨なら動く（または）', 'Run in rain or thunder (or)'], d: ['条件を並べると「かつ」．「または」は or で囲む．', 'Listed conditions mean "and". Wrap them in or for "or".'], json: '{ "or": [ { "weather": "rain" }, { "weather": "thunder" } ] }',
     apply: r => pushTo(r, 'conditions', { or: [{ weather: 'rain' }, { weather: 'thunder' }] }) },
   { cat: C_COND, kind: 'recipe', t: ['高 Tier の部品でだけ動く', 'Run only with high-tier components'], d: ['部品ごとの Tier を要求する．部品は構造体のマッピングで決める．', 'Requires a tier per component. Components come from the structure\'s mappings.'], json: '"tiers": { "casing": 2 }',
-    apply: (r, f) => { const c = componentsForGroup(f.data.group)[0]; if (!c) throw new Error(t('cookNoComponent')); (r.tiers = r.tiers || {})[c] = 2; } },
+    apply: (r, f) => { const c = componentsForGroup(recipeGroupOf(f, r))[0]; if (!c) throw new Error(t('cookNoComponent')); (r.tiers = r.tiers || {})[c] = 2; } },
   { cat: C_CHANCE, kind: 'recipe', t: ['10 % でおまけを出す', 'A bonus 10 % of the time'], d: ['おまけは出力ごとに別々に抽選する．', 'Each bonus output is rolled separately.'], json: '{ "bonus": { "chance": 0.1, "outputs": [ … ] } }',
     apply: r => pushTo(r, 'decorators', { bonus: { chance: 0.1, outputs: [{ item: '', amount: 1 }] } }) },
   { cat: C_CHANCE, kind: 'recipe', t: ['ときどき失敗する', 'Fail now and then'], d: ['外れると出力が何も出ない．材料は消費済み．', 'On a miss nothing comes out. The ingredients are already used.'], json: '{ "chance": 0.8 }', apply: r => pushTo(r, 'decorators', { chance: 0.8 }) },
@@ -532,7 +532,7 @@ const COOKBOOK = [
   { cat: C_INPUT, kind: 'recipe', t: ['名前付きの紙だけ受け付ける', 'Accept only named paper'], d: ['NBT の照合を「完全一致」にして，タグを代入式で書く．', 'Set NBT matching to exact and write the tag as assignments.'], json: '{ "item": "minecraft:paper", "nbtMatch": "exact", "nbt": [ "nbt(\'display.Name\') = \'Ticket\'" ] }',
     apply: r => pushTo(r, 'inputs', { item: 'minecraft:paper', nbtMatch: 'exact', nbt: ["nbt('display.Name') = 'Ticket'"], consume: false }) },
   { cat: C_BLOCK, kind: 'recipe', t: ['完成したら記号の位置にブロックを置く', 'Place a block at a symbol on completion'], d: ['_（空気）に置くと機械が崩れる．', 'Placing on _ (air) breaks the machine.'], json: '{ "symbol": "D", "block": "minecraft:stone" }',
-    apply: (r, f) => { const c = symbolsForGroup(f.data.group).find(x => x !== 'Q' && x !== '_'); if (!c) throw new Error(t('cookNoSymbol')); pushTo(r, 'outputs', { symbol: c, block: 'minecraft:stone', optional: true }); } },
+    apply: (r, f) => { const c = symbolsForGroup(recipeGroupOf(f, r)).find(x => x !== 'Q' && x !== '_'); if (!c) throw new Error(t('cookNoSymbol')); pushTo(r, 'outputs', { symbol: c, block: 'minecraft:stone', optional: true }); } },
   { cat: C_VAR, kind: 'recipe', t: ['動くたびに熱を溜める', 'Build up heat on every run'], d: ['構造体で heat を宣言しておく（構造体側の「熱を持つ機械」）．', 'Declare heat in the structure first (see "A machine that holds heat").'], json: '"onStart": "var(\'heat\') += 10"',
     apply: r => pushTo(r, 'onStart', "var('heat') += 10") },
   { cat: C_SPEED, kind: 'structure', t: ['Tier が高いほど速い', 'Faster at higher tiers'], d: ['速度倍率は稼働中に毎 tick 計算する．', 'The speed multiplier is worked out every tick while running.'], json: '"speedMultiplier": "1 + tier * 0.25"', apply: s => { s.speedMultiplier = '1 + tier * 0.25'; } },
@@ -1263,6 +1263,9 @@ function defaultMappings() { const d = allStructures().find(s => s.name === 'def
 // so it needs no Q of its own and runs no recipes.
 function isSideStructure(st) { return !!st.name && allStructures().some(x => (x.tierStructures || []).some(ts => ts.name === st.name)); }
 function groupsOf(st) { const g = st.recipeGroup; return g == null ? [] : Array.isArray(g) ? g : [g]; }
+// A recipe's own group wins over its file's header group, as the Mod reads it.
+function recipeGroupOf(f, r) { return (r && (r.group ?? r.machine)) ?? f.data.group ?? ''; }
+function recipesOfGroups(groups) { return S.files.filter(f => f.kind === 'recipe').flatMap(f => f.data.recipes.filter(r => groups.includes(recipeGroupOf(f, r))).map(r => [f, r])); }
 function structuresForGroup(group) { return allStructures().filter(s => groupsOf(s).includes(group)); }
 function symbolsForGroup(group) {
   const set = new Set(['Q', '_']);
@@ -1429,7 +1432,7 @@ function structureSteps(st) {
   const used = [...new Set(cells)].filter(c => c !== ' ' && c !== '_' && c !== 'Q');
   const missing = used.filter(c => !mappingIds((st.mappings || {})[c]).length && !mappingIds(defaultMappings()[c]).length);
   const groups = groupsOf(st).length ? groupsOf(st) : [st.name];
-  const recipes = S.files.filter(f => f.kind === 'recipe' && groups.includes(f.data.group)).flatMap(f => f.data.recipes);
+  const recipes = recipesOfGroups(groups).map(([, r]) => r);
   const need = new Set();
   for (const r of recipes) for (const [list, dir] of [[r.inputs, 'in'], [r.outputs, 'out']]) for (const o of list || []) { const k = PORT_OF[ioType(o)]; if (k && !structureHasPort(st, k, dir)) need.add(k + (dir === 'in' ? 'Input' : 'Output')); }
   const anyPort = Object.values({ ...defaultMappings(), ...(st.mappings || {}) }).flatMap(mappingIds).some(id => /^diymultiblock:\w+_(input|output)/.test(id));
@@ -1442,7 +1445,7 @@ function structureSteps(st) {
   ];
 }
 function recipeSteps(f, r) {
-  const group = f.data.group || '', sts = structuresForGroup(group);
+  const group = recipeGroupOf(f, r), sts = structuresForGroup(group);
   const filled = o => { const ty = ioType(o); return ty === 'energy' || ty === 'mana' || ty === 'symbol' || ty === 'structure' ? true : !!String(o[ty] ?? '').trim() && o.amount !== ''; };
   const need = new Set();
   for (const [list, dir] of [[r.inputs, 'in'], [r.outputs, 'out']]) for (const o of list || []) { const k = PORT_OF[ioType(o)]; if (k && sts.length && !sts.some(st => structureHasPort(st, k, dir))) need.add(k + (dir === 'in' ? 'Input' : 'Output')); }
@@ -1468,16 +1471,18 @@ function refreshGuide() {
   slot.replaceChildren(...(g ? [g] : []));
 }
 // The recipe group as a choice among the groups machines and recipe files name, with a last entry to type a new one.
-function groupSelect(f) {
+function groupSelect(f, r) {
   const names = new Map();
   for (const st of allStructures()) if (st.name !== 'default') for (const g of (groupsOf(st).length ? groupsOf(st) : [st.name]).filter(g => typeof g === 'string')) names.set(g, [...(names.get(g) || []), st.displayName || st.name]);
-  for (const x of S.files) if (x.kind === 'recipe' && !names.has(x.data.group || '')) names.set(x.data.group || '', []);
-  const cur = f.data.group || '';
+  for (const x of S.files) if (x.kind === 'recipe') for (const g of [x.data.group || '', ...x.data.recipes.map(y => recipeGroupOf(x, y))]) if (!names.has(g)) names.set(g, []);
+  const cur = recipeGroupOf(f, r);
   if (!names.has(cur)) names.set(cur, []);
   return h('select', { class: 'groupsel', onchange: e => {
     let g = e.target.value;
     if (g === '\u0000new') { g = (prompt(t('newGroupAsk')) || '').trim(); if (!g) { e.target.value = cur; return; } }
-    f.data.group = g; changed({ editor: true });
+    // A recipe that names its own group keeps it on itself; otherwise the file's header changes.
+    if (r && (r.group != null || r.machine != null)) { delete r.machine; r.group = g; } else f.data.group = g;
+    changed({ editor: true });
   } }, [...names].sort((a, b) => a[0].localeCompare(b[0])).map(([g, m]) => h('option', { value: g, selected: g === cur, title: m.join(', ') },
     (g || t('noGroup')) + (m.length ? `（${m.slice(0, 2).join(', ')}${m.length > 2 ? ' ' + t('andMore', m.length - 2) : ''}）` : ''))),
     h('option', { value: '\u0000new' }, t('newGroupOpt')));
@@ -1489,10 +1494,11 @@ function openObject(o) {
 // A row of buttons to the recipe files of a machine's groups, each opening its first recipe.
 function recipeLinks(st) {
   const groups = groupsOf(st).length ? groupsOf(st) : [st.name];
-  const files = S.files.filter(f => f.kind === 'recipe' && groups.includes(f.data.group) && f.data.recipes.length);
-  if (!files.length) return [];
-  return [h('label', null, t('recipesOfMachine')), h('span', { class: 'row' }, files.map(f => h('button', { class: 'mini gorecipe', title: t('goRecipeTip', f.path),
-    onclick: () => openObject(f.data.recipes[0]) }, `→ ${f.data.group}${f.captured ? ' (capture)' : ''}　${t('nRecipes', f.data.recipes.length)}`)))];
+  const byFile = new Map();
+  for (const [f, r] of recipesOfGroups(groups)) byFile.set(f, [...(byFile.get(f) || []), r]);
+  if (!byFile.size) return [];
+  return [h('label', null, t('recipesOfMachine')), h('span', { class: 'row' }, [...byFile].map(([f, rs]) => h('button', { class: 'mini gorecipe', title: t('goRecipeTip', f.path),
+    onclick: () => openObject(rs[0]) }, `→ ${f.data.group || recipeGroupOf(f, rs[0])}${f.captured ? ' (capture)' : ''}　${t('nRecipes', rs.length)}`)))];
 }
 function renderStructure(ed, st) {
   if (!st.layers) st.layers = [];
@@ -2360,7 +2366,7 @@ function neiCard(r) {
 }
 
 function renderRecipe(ed, f, r) {
-  const group = f.data.group || '';
+  const group = recipeGroupOf(f, r);
   if (f.captured) ed.append(h('section', { class: 'card capcard' },
     h('h2', null, t('capturedTitle')),
     h('div', { class: 'small' }, t('capturedBody')),
@@ -2371,7 +2377,7 @@ function renderRecipe(ed, f, r) {
   const parents = f.data.recipes.filter(x => x.abstract && x !== r && x.registryName).map(x => [x.registryName]);
   if (r.parent && !parents.some(([p]) => p === r.parent)) parents.push([r.parent, t('otherFile', r.parent)]);
   ed.append(h('section', { class: 'card', 'data-sec': 'basics' }, h('h2', null, t('basics')), h('div', { class: 'grid2' },
-    h('label', null, t('group')), h('span', { class: 'groupcell' }, groupSelect(f),
+    h('label', null, t('group')), h('span', { class: 'groupcell' }, groupSelect(f, r),
       structuresForGroup(group).length ? h('div', { class: 'mute small', style: 'margin-top:4px' }, t('runsOnBtn') + ' ', ...structuresForGroup(group).map(s => h('button', { class: 'mini gomachine', title: t('goMachineTip'), onclick: () => openObject(s) }, '→ ' + (s.displayName || s.name)))) : null),
     h('label', null, t('displayName')), textField(r, 'name'),
     h('label', null, t('durationLabel')), exprField(r, 'duration', { ph: t('durationPh'), ctx: 'duration' }),
@@ -2444,7 +2450,7 @@ function cloneRecipe(r, f) {
 function safeName(g) { const s = String(g).replace(/[^A-Za-z0-9_.-]/g, '_'); return /^(con|nul|prn|aux|com\d|lpt\d|\.|\.\.)$/i.test(s) ? '_' + s : s; }
 
 function moveToHandFile(f, r) {
-  const group = f.data.group;
+  const group = recipeGroupOf(f, r);
   const path = `recipes/${safeName(group)}.json`;
   let target = S.files.find(x => x.kind === 'recipe' && !x.captured && x.data.group === group);
   if (!target) { target = { path, kind: 'recipe', data: { group, recipes: [] }, dirty: true, orig: null }; S.files.push(target); }
@@ -2508,13 +2514,13 @@ function renderProblems() {
     }
     if (isSideStructure(o)) add('info', t('pSideStructure'));
     if (isSideStructure(o) && repeatAt(o)) add('warn', t('pSideRepeat', repeatAt(o).li + 1, repeatAt(o).min));
-    for (const g of groupsOf(o)) if (!S.files.some(x => x.kind === 'recipe' && x.data.group === g)) add('info', t('pNoRecipes', g));
+    for (const g of groupsOf(o)) if (!recipesOfGroups([g]).length) add('info', t('pNoRecipes', g));
     (o.tierStructures || []).forEach((ts, k) => {
       if (!ts.name) add('warn', t('pNoTsName', k + 1));
       else if (!allStructures().some(x => x.name === ts.name)) add('err', t('pTsUnknown', ts.name));
     });
   } else {
-    const group = f.data.group;
+    const group = recipeGroupOf(f, o);
     if (!structuresForGroup(group).length) add('warn', t('pNoStructure', group));
     if (!o.abstract && !o.parent) {
       if (o.duration == null) add('warn', t('pNoDuration'));
@@ -3025,7 +3031,7 @@ function globalIssues() {
       for (const m of Object.values(st.mappings || {})) for (const id of mappingIds(m)) if (!idKnown(id)) add('warn', t('gUnknownItem', label, id), fi, i);
       if (st.name === 'default' || isSideStructure(st)) return;
       if ((st.layers || []).length && !(st.layers || []).some(l => getRows(l).some(row => row.includes('Q')))) add('err', t('gNoController', label), fi, i);
-      if (!groupsOf(st).some(g => S.files.some(x => x.kind === 'recipe' && x.data.group === g && x.data.recipes.length))) add('info', t('gNoRecipes', label), fi, i);
+      if (!recipesOfGroups(groupsOf(st)).length) add('info', t('gNoRecipes', label), fi, i);
     });
     if (f.kind === 'pattern') f.data.forEach((p, i) => {
       for (const m of Object.values(p.mappings || {})) {
@@ -3034,9 +3040,10 @@ function globalIssues() {
       }
     });
     if (f.kind !== 'recipe') return;
-    const group = f.data.group, sts = structuresForGroup(group);
-    if (f.data.recipes.length && !sts.length) add('warn', t('gNoStructure', f.path, group), fi, 0);
+    const warned = new Set();
     f.data.recipes.forEach((rc, i) => {
+      const group = recipeGroupOf(f, rc), sts = structuresForGroup(group);
+      if (!sts.length && !warned.has(group)) { warned.add(group); add('warn', t('gNoStructure', f.path, group), fi, i); }
       const label = `${f.path} › ${rc.name || rc.registryName || '#' + (i + 1)}`;
       const ios = [...(rc.inputs || []).map(o => [o, 'in']), ...(rc.outputs || []).map(o => [o, 'out'])];
       for (const d of rc.decorators || []) for (const o of (d.bonus || d).outputs || []) ios.push([o, 'out']);
@@ -3263,7 +3270,9 @@ function confirmSave(files, zip, gone = []) {
 // ---------------------------------------------------------------- preview / io
 function fileText(f) {
   const data = f.kind === 'pattern' ? (f.form === 'wrapped' ? { ...f.wrapper, patterns: f.data } : f.form === 'single' && f.data.length === 1 ? f.data[0] : f.data)
-    : f.kind === 'structure' && f.single && f.data.length === 1 ? f.data[0] : f.data;
+    : f.kind === 'structure' && f.single && f.data.length === 1 ? f.data[0]
+    : f.kind === 'recipe' && !f.data.group && Object.keys(f.data).length === 2 && f.form === 'array' ? f.data.recipes
+    : f.kind === 'recipe' && !f.data.group && Object.keys(f.data).length === 2 && f.form === 'single' && f.data.recipes.length === 1 ? f.data.recipes[0] : f.data;
   return JSON.stringify(data, null, 2) + '\n';
 }
 // JSON from JSON.stringify(x, null, 2) as HTML: brackets coloured by depth, keys and values by kind, a guide per indent step.
@@ -3314,10 +3323,12 @@ function addFile(path, json, handle, raw) {
   const captured = /(^|\/)captured\//.test(path);
   let f;
   if (/(^|\/)recipes\//.test(path) || (json && !Array.isArray(json) && Array.isArray(json.recipes))) {
-    if (Array.isArray(json)) json = { group: '', recipes: json };
+    // The header form, a bare array of recipes, or one recipe object; the last two are saved back as they came.
+    const form = Array.isArray(json) ? 'array' : json && Array.isArray(json.recipes) ? 'header' : 'single';
+    if (form === 'array') json = { group: '', recipes: json };
+    else if (form === 'single') json = { group: '', recipes: [json] };
     if (!json.group && json.machine) { json.group = json.machine; delete json.machine; }
-    json.recipes = json.recipes || [];
-    f = { path, kind: 'recipe', data: json, handle, dirty: false, captured };
+    f = { path, kind: 'recipe', data: json, form, handle, dirty: false, captured };
   } else if (/(^|\/)structure_io\//.test(path)) {
     // A file holds one pattern, an array of them, or an object with a patterns array.
     const form = Array.isArray(json) ? 'array' : json && Array.isArray(json.patterns) ? 'wrapped' : 'single';
@@ -3520,7 +3531,7 @@ const RECIPE_TEMPLATES = [
 ];
 function openRecipeMenu(machine) {
   const sts = allStructures().filter(x => x.name !== 'default');
-  const cur = machine || (curFile() && curFile().kind === 'structure' ? curObj() : curFile() && curFile().kind === 'recipe' ? structuresForGroup(curFile().data.group)[0] : null) || sts[0];
+  const cur = machine || (curFile() && curFile().kind === 'structure' ? curObj() : curFile() && curFile().kind === 'recipe' ? structuresForGroup(recipeGroupOf(curFile(), curObj()))[0] : null) || sts[0];
   const close = () => m.remove();
   const sel = h('select', null, sts.length ? sts.map(x => h('option', { value: x.name, selected: x === cur }, `${x.displayName || x.name}（${groupsOf(x)[0] || x.name}）`)) : h('option', { value: '' }, t('rMenuNone')));
   const choice = ([key, make]) => h('div', { class: 'fh', onclick: () => {

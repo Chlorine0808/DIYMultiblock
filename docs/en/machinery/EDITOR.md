@@ -72,6 +72,7 @@ The game reports only the first error of an object, in English, and skips the wh
 - The port index (`index`) goes in the "Port index" field of a mapping and of a recipe input or output (all but vis input). Left empty, every port is used. Giving an index to a string or array mapping turns it into `{ "block" }` or `{ "blocks" }`.
 - The list on the left has tabs for structures, recipes and structure IO, each with a count. Opening an object of another kind from the search or a check list switches to its tab.
 - The group of a recipe is picked from the groups in the structures' `recipeGroup` and in the recipe files. Each choice also names the machines of that group. For a new group, pick "+ New group…" at the end and type its name.
+- A file may give a `group` on each recipe. A bare array of recipes, with no `group` at the top, and a file of one recipe object are saved back in the same form. Picking a group for a recipe that names its own `group` changes only that recipe.
 - The basics of a recipe show a button for each machine that runs it, which opens that structure. The basics of a structure show a button for each recipe file of its groups, which opens the first recipe there.
 - Structure IO (patterns) open from the "Structure IO" tab in the list on the left. Draw the shape in layers or make it a sphere. Write random mappings as weights. In a shape drawn in layers, the anchor (`anchor`, or `Q` when unset) comes first in the palette as "anchor", and its cells in the shape table have a gold frame.
 
