@@ -234,13 +234,11 @@ public final class RecipeDraft {
         return number <= inputs.size() ? inputs.get(number - 1) : outputs.get(number - inputs.size() - 1);
     }
 
-    /** Adds the entry, or adds its amount to an entry that differs only in amount. Throws IAE on int overflow. */
+    /** Adds the entry, or adds its amount to an entry that differs only in amount. */
     private static void merge(List<DraftEntry> list, DraftEntry entry) {
         for (DraftEntry existing : list) {
             if (existing.sameExceptAmount(entry)) {
-                long sum = (long) existing.amount() + entry.amount();
-                if (sum > Integer.MAX_VALUE) throw new IllegalArgumentException("amount overflows int: " + sum);
-                existing.setAmount((int) sum);
+                existing.setAmount(existing.amount() + entry.amount());
                 return;
             }
         }

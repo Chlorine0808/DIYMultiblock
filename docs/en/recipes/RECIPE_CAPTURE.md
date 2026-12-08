@@ -56,7 +56,7 @@ the numbers may change, so a button from an older list is refused and the curren
 
 ## What is captured
 
-- Items merge by id, meta and NBT. Fluids and gases merge by name, essentia and vis by aspect.
+- Items merge by id, meta and NBT. Fluids and gases merge by name, essentia and vis by aspect. A sum past 2147483647 is written as an expression (a string), such as `"amount": "4000000000"`.
 - Item amounts may exceed 64. Fluid and gas amounts are in mB.
 - Mana, gas, essentia and vis are read from their ports. Filling a port to an exact amount is
   often hard, so fix the amount with `amount` or type the entry in with `add`.

@@ -86,13 +86,18 @@ public class RecipeDraftTest {
         assertEquals(json("{'mana':50}"), draft.entry(1));
     }
 
+    /**
+     * Two full tanks pass the int range (run/ingame_check_result_2026-12-08.md H2-11). The sum is written as an
+     * expression, which a recipe counts in long.
+     */
     @Test
-    public void mergeThatOverflowsIntIsRefusedAndLeavesTheDraftAlone() {
+    public void mergeThatPassesIntWritesTheSumAsAnExpression() {
         RecipeDraft draft = new RecipeDraft("g", 20);
-        draft.addInput(json("{'item':'a','amount':2147483647}"));
+        draft.addInput(json("{'fluid':'water','amount':2000000000}"));
+        draft.addInput(json("{'fluid':'water','amount':2000000000}"));
+        draft.addInput(json("{'fluid':'water','amount':1}"));
 
-        assertThrows(IllegalArgumentException.class, () -> draft.addInput(json("{'item':'a'}")));
-        assertEquals(Integer.MAX_VALUE, amountOf(draft, 1));
+        assertEquals(json("{'fluid':'water','amount':'4000000001'}"), draft.entry(1));
     }
 
     @Test

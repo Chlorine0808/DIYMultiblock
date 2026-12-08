@@ -138,14 +138,19 @@ public final class DraftEntry {
         return io.has("mana") ? "mana" : "amount";
     }
 
-    int amount() {
+    /** The amount, read from a number or from the string a sum past the int range was written as. */
+    long amount() {
         String key = amountKey();
-        return io.has(key) ? io.get(key)
-            .getAsInt() : 1;
+        return io.has(key) ? Long.parseLong(
+            io.get(key)
+                .getAsString())
+            : 1;
     }
 
-    void setAmount(int amount) {
-        io.addProperty(amountKey(), amount);
+    /** Writes a number, or a string expression past the int range: the readers take a number with getAsInt. */
+    void setAmount(long amount) {
+        if (amount <= Integer.MAX_VALUE) io.addProperty(amountKey(), amount);
+        else io.addProperty(amountKey(), Long.toString(amount));
     }
 
     /** True when the two differ at most in amount, so they can be merged. */
