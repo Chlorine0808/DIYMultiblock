@@ -481,6 +481,7 @@ waila.diymultiblock.variables=Variables:
 waila.diymultiblock.variables_sneak=§7Sneak to see the variables
 waila.diymultiblock.tiers=Tiers: %s
 waila.diymultiblock.slices=Repeats: %d
+waila.diymultiblock.slices_named=Repeats: %s
 waila.me.offline=ME network offline
 
 # --- /diymultiblock recipe ---

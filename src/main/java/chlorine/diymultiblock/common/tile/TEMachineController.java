@@ -1109,7 +1109,11 @@ public class TEMachineController extends AbstractTE implements IWailaNBTProvider
     @Override
     public void getData(NBTTagCompound tag) {
         variables.writeToNBT(tag);
-        if (isFormed) TierLine.write(tag, structureAgent.getComponentTiers(), structureAgent.getSliceCount());
+        if (isFormed) TierLine.write(
+            tag,
+            structureAgent.getComponentTiers(),
+            structureAgent.getSliceCount(),
+            structureAgent.getSliceCounts());
         if (processAgent.isRunning() && !processAgent.isWaitingForOutput()) {
             ProgressLine.write(tag, processAgent.getProgress(), processAgent.getMaxProgress(), getSpeedMultiplier());
         }

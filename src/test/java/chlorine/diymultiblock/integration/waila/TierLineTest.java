@@ -19,7 +19,7 @@ class TierLineTest {
         tiers.put("casing", 3);
         tiers.put("booster", 2);
         NBTTagCompound tag = new NBTTagCompound();
-        TierLine.write(tag, tiers, 0);
+        TierLine.write(tag, tiers, 0, new HashMap<>());
 
         assertEquals("booster 2, casing 3", TierLine.tiers(tag));
         assertNull(TierLine.slices(tag));
@@ -28,10 +28,30 @@ class TierLineTest {
     @Test
     void aRepeatingStructureGivesItsSliceCount() {
         NBTTagCompound tag = new NBTTagCompound();
-        TierLine.write(tag, new HashMap<>(), 4);
+        TierLine.write(tag, new HashMap<>(), 4, java.util.Collections.singletonMap("body", 4));
 
         assertNull(TierLine.tiers(tag));
         assertEquals(Integer.valueOf(4), TierLine.slices(tag));
+    }
+
+    @Test
+    void severalRepeatsAreListedByNameInSliceOrder() {
+        Map<String, Integer> counts = new java.util.LinkedHashMap<>();
+        counts.put("body", 3);
+        counts.put("coil", 2);
+        NBTTagCompound tag = new NBTTagCompound();
+        TierLine.write(tag, new HashMap<>(), 5, counts);
+
+        assertNull(TierLine.slices(tag));
+        assertEquals("body ×3, coil ×2", TierLine.namedSlices(tag));
+    }
+
+    @Test
+    void oneRepeatHasNoNamedLine() {
+        NBTTagCompound tag = new NBTTagCompound();
+        TierLine.write(tag, new HashMap<>(), 4, java.util.Collections.singletonMap("body", 4));
+
+        assertNull(TierLine.namedSlices(tag));
     }
 
     @Test

@@ -232,6 +232,8 @@ public class BlockMachineController extends AbstractBlock<TEMachineController> i
         if (tiers != null) tooltip.add(LangHelpers.localize("waila.diymultiblock.tiers", tiers));
         Integer slices = TierLine.slices(accessor.getNBTData());
         if (slices != null) tooltip.add(LangHelpers.localize("waila.diymultiblock.slices", slices));
+        String namedSlices = TierLine.namedSlices(accessor.getNBTData());
+        if (namedSlices != null) tooltip.add(LangHelpers.localize("waila.diymultiblock.slices_named", namedSlices));
         tooltip.addAll(
             VariableLines.tooltip(
                 VariableLines.read(accessor.getNBTData()),
