@@ -594,6 +594,9 @@ const MSG = {
   copy: ['コピー', 'Copy'], download: ['ダウンロード', 'Download'], save: ['保存', 'Save'], pvObj: ['選んだ物だけ', 'Selected only'], pvFile: ['ファイル全体', 'Whole file'],
   pvEdit: ['編集', 'Edit'], pvEditDone: ['編集を終える', 'Done'], pvEditTip: ['この JSON をその場で書き換える．正しい JSON になった時点でフォームへ反映する', 'Rewrite this JSON here; it reaches the form as soon as it is valid JSON'],
   pvApplied: ['反映した', 'Applied'],
+  moveRecipe: ['別のファイルへ移す…', 'Move to another file…'], moveRecipeNew: ['＋ 新しいファイル…', '+ New file…'],
+  moveRecipeTip: ['このレシピを別のレシピファイルへ移す．動く機械は変わらない（移し先のグループが違えば，レシピに group を書く）', 'Move this recipe to another recipe file. It runs on the same machine (it gets its own group where the target file names another)'],
+  moveRecipeAsk: ['移し先のファイル（recipes/ からのパス）', 'Target file (path under recipes/)'],
   diskReloaded: ['ゲームなどが書き換えたファイルを読み直した: {0}', 'Read again, changed outside the editor: {0}'],
   diskKept: ['ディスク側でも変わったが，編集中なので読み直さない: {0}', 'Changed on disk too, but not read again while edited here: {0}'], pvBadJson: ['JSON の誤り（反映しない）: {0} 行 {1} 文字目', 'Invalid JSON (not applied): line {0}, column {1}'], pvBadJsonAt: ['JSON の誤り（反映しない）', 'Invalid JSON (not applied)'],
   pvNeedObj: ['{ … } の形のオブジェクトを書く（反映しない）', 'Write an object in { … } (not applied)'],
@@ -2410,6 +2413,7 @@ function renderRecipe(ed, f, r) {
         h('div', null, h('div', { class: 'mute small' }, t('onCompleteLabel')), exprListField(r, 'onComplete', 'action', "var('runs') += 1"))))));
   ed.append(h('div', { class: 'row' },
     h('button', { onclick: () => { f.data.recipes.splice(S.sel.i + 1, 0, cloneRecipe(r, f)); S.sel.i++; changed({ editor: true }); } }, t('dupRecipe')),
+    moveRecipeSelect(f, r),
     h('button', { class: 'del', onclick: () => { if (!confirm(t('confirmDelete'))) return; f.data.recipes.splice(S.sel.i, 1); S.sel = f.data.recipes.length ? { fi: S.sel.fi, i: Math.max(0, S.sel.i - 1) } : null; changed({ editor: true }); } }, t('del'))));
 }
 // Removes the open structure, structure IO or recipe from its file; undo brings it back.
@@ -2461,6 +2465,34 @@ function cloneRecipe(r, f) {
 }
 function safeName(g) { const s = String(g).replace(/[^A-Za-z0-9_.-]/g, '_'); return /^(con|nul|prn|aux|com\d|lpt\d|\.|\.\.)$/i.test(s) ? '_' + s : s; }
 
+// Moves a recipe to another recipe file, or to a new one at a path. The recipe keeps the group it ran on:
+// where the target's header names another group, the recipe gets its own group.
+function moveRecipe(f, r, to) {
+  const group = recipeGroupOf(f, r);
+  let target = typeof to === 'string' ? S.files.find(x => x.path === to) : to;
+  if (!target) { target = { path: to, kind: 'recipe', data: { group, recipes: [] }, form: 'header', dirty: true, orig: null }; S.files.push(target); S.files.sort((a, b) => a.path.localeCompare(b.path)); }
+  if (target === f) return;
+  f.data.recipes.splice(f.data.recipes.indexOf(r), 1); f.dirty = true;
+  delete r.machine;
+  if ((target.data.group || '') === group) delete r.group; else r.group = group;
+  target.data.recipes.push(r); target.dirty = true;
+  S.sel = { fi: S.files.indexOf(target), i: target.data.recipes.length - 1 };
+  toast(t('movedTo', target.path));
+  renderAll();
+}
+function moveRecipeSelect(f, r) {
+  const others = S.files.filter(x => x.kind === 'recipe' && x !== f && !x.captured);
+  return h('select', { class: 'moverecipe', title: t('moveRecipeTip'), onchange: e => {
+    let to = e.target.value; e.target.value = '';
+    if (to === '\u0000new') {
+      const name = (prompt(t('moveRecipeAsk'), `recipes/${safeName(recipeGroupOf(f, r))}_2.json`) || '').trim();
+      if (!name) return;
+      to = (/^recipes\//.test(name) ? name : 'recipes/' + name).replace(/(\.json)?$/, '.json');
+    }
+    if (to) moveRecipe(f, r, to);
+  } }, h('option', { value: '' }, t('moveRecipe')), others.map(x => h('option', { value: x.path }, x.path + (x.data.group ? `（${x.data.group}）` : ''))),
+    h('option', { value: '\u0000new' }, t('moveRecipeNew')));
+}
 function moveToHandFile(f, r) {
   const group = recipeGroupOf(f, r);
   const path = `recipes/${safeName(group)}.json`;
