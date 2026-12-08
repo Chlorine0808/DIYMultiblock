@@ -99,10 +99,10 @@
     ]
   },
   {
-    "id": "sP23-survival-keeps-tier",
+    "id": "sP23-survival-swaps-tier",
     "section": "P23",
-    "title": "A survival build keeps a casing of another tier already standing and builds the rest",
-    "source": "docs/jp/structures/JSON_FORMAT.md §4 部品ごとの Tier; selftest/config/diymultiblock/structures/selftest_tiered.json (23 casing cells) (サバイバル建造では，別 Tier のブロックが既にあれば残す)",
+    "title": "A survival build swaps a casing of another tier for the chosen one it carries and builds the rest",
+    "source": "docs/jp/structures/JSON_FORMAT.md §4 部品ごとの Tier; selftest/config/diymultiblock/structures/selftest_tiered.json (23 casing cells) (C6 P11：サバイバル建造では，別 Tier のブロックが既にあり，選んだ Tier のブロックを持っていれば入れ替える)",
     "machine": {
       "structure": "selftest_tiered",
       "blueprintCount": 3,
@@ -146,15 +146,15 @@
         "kind": "blockCount",
         "snapshot": "shape",
         "block": "diymultiblock:casing_plain",
-        "min": 1,
-        "max": 1
+        "min": 0,
+        "max": 0
       },
       {
         "kind": "blockCount",
         "snapshot": "shape",
         "block": "diymultiblock:casing_plain:2",
-        "min": 22,
-        "max": 22
+        "min": 23,
+        "max": 23
       }
     ]
   }
