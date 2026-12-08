@@ -68,24 +68,10 @@ public class FluidOutput extends AbstractModularRecipeOutput {
 
             if (!(port instanceof IFluidHandler)) continue;
 
-            IFluidHandler fluidPort = (IFluidHandler) port;
-            FluidTankInfo[] tankInfo = fluidPort.getTankInfo(ForgeDirection.UNKNOWN);
-            if (tankInfo == null || tankInfo.length == 0) continue;
-
-            int tankCapacity = tankInfo[0].capacity;
-            FluidStack stored = tankInfo[0].fluid;
-            int currentAmount = stored != null ? stored.amount : 0;
-            int space = tankCapacity - currentAmount;
-
-            if (stored == null || stored.isFluidEqual(output)) {
-                int fillAmount = Math.min(remaining, space);
-                if (fillAmount > 0) {
-                    FluidStack toFill = output.copy();
-                    toFill.amount = fillAmount;
-                    fluidPort.fill(ForgeDirection.UNKNOWN, toFill, true);
-                    remaining -= fillAmount;
-                }
-            }
+            // The port picks its tanks: a multi port spreads one fluid over several.
+            FluidStack toFill = output.copy();
+            toFill.amount = remaining;
+            remaining -= ((IFluidHandler) port).fill(ForgeDirection.UNKNOWN, toFill, true);
             if (remaining <= 0) break;
         }
     }

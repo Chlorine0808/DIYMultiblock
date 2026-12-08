@@ -1,0 +1,19 @@
+[
+  {
+    "name": "selftest_multi_gas",
+    "displayName": "Selftest Multi Gas",
+    "recipeGroup": ["SelftestMultiGas"],
+    "layers": [
+      { "name": "top",    "rows": ["CCC", "CCC", "CCC"] },
+      { "name": "middle", "rows": ["CIC", "GQH", "COC"] },
+      { "name": "bottom", "rows": ["CCC", "CCC", "CCC"] }
+    ],
+    "mappings": {
+      "C": "diymultiblock:casing_plain:0",
+      "I": { "blocks": ["diymultiblock:item_input:0"] },
+      "O": { "blocks": ["diymultiblock:item_output:0"] },
+      "G": { "blocks": ["diymultiblock:gas_input_x4:1"] },
+      "H": { "blocks": ["diymultiblock:gas_output_x4:1"] }
+    }
+  }
+]

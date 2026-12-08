@@ -1,0 +1,31 @@
+{
+  "recipes": [
+    {
+      "group": "SelftestMultiFluid",
+      "registryName": "selftest_multi_fluid_two_in",
+      "name": "Selftest Multi Fluid: water and lava from one port make obsidian",
+      "duration": 10,
+      "inputs": [
+        { "item": "minecraft:cobblestone", "amount": 1 },
+        { "fluid": "water", "amount": 1000 },
+        { "fluid": "lava", "amount": 1000 }
+      ],
+      "outputs": [
+        { "item": "minecraft:obsidian", "amount": 1 }
+      ]
+    },
+    {
+      "group": "SelftestMultiFluid",
+      "registryName": "selftest_multi_fluid_two_out",
+      "name": "Selftest Multi Fluid: sand gives water and lava into one port",
+      "duration": 10,
+      "inputs": [
+        { "item": "minecraft:sand", "amount": 1 }
+      ],
+      "outputs": [
+        { "fluid": "water", "amount": 500 },
+        { "fluid": "lava", "amount": 300 }
+      ]
+    }
+  ]
+}

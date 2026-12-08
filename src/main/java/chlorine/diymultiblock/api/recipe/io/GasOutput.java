@@ -79,8 +79,10 @@ public class GasOutput extends AbstractModularRecipeOutput {
         GasTankInfo[] tankInfo = gasPort.getTankInfo(ForgeDirection.UNKNOWN);
         if (tankInfo != null && tankInfo.length > 0) {
             long totalAvailable = 0;
+            Gas gas = gasName == null ? null : GasRegistry.getGas(gasName);
             for (GasTankInfo info : tankInfo) {
-                // Calculate available space (capacity - stored amount)
+                // A tank holding another gas has no room for this one.
+                if (gas != null && info.gas != null && info.gas.amount > 0 && info.gas.getGas() != gas) continue;
                 int stored = info.gas != null ? info.gas.amount : 0;
                 int space = info.capacity - stored;
                 if (space > 0) totalAvailable += space;

@@ -84,6 +84,11 @@ public class TEFluidOutputPortME extends AbstractFluidPortTE implements IGridPro
         return Direction.OUTPUT;
     }
 
+    @Override
+    protected boolean usesContainerSlots() {
+        return false;
+    }
+
     // ========== IGridProxyable Implementation ==========
 
     @Override

@@ -1,0 +1,83 @@
+[
+  {
+    "id": "sMF-multi-two-fluids-in",
+    "section": "MF",
+    "title": "One multi fluid input port holds water and lava in two tanks and a recipe takes both",
+    "source": "2026-12-07 decision 1 (多種ポートは新しいブロック); FluidInput drains by kind over getTankInfo; selftest/config/diymultiblock/recipes/selftest_multi_fluid.json selftest_multi_fluid_two_in",
+    "machine": { "structure": "selftest_multi_fluid" },
+    "ticks": 80,
+    "steps": [
+      { "at": 5, "action": "insert", "inputs": [ { "fluid": "water", "amount": 1000 }, { "fluid": "lava", "amount": 1000 } ] },
+      { "at": 6, "action": "recordPort", "port": "fluid", "input": true, "label": "before" },
+      { "at": 8, "action": "insert", "inputs": [ { "item": "minecraft:cobblestone", "amount": 1 } ] },
+      { "at": 75, "action": "recordPort", "port": "fluid", "input": true, "label": "after" }
+    ],
+    "expect": [
+      { "kind": "nbtValue", "label": "before", "key": "tanks", "value": 4 },
+      { "kind": "nbtValue", "label": "before", "key": "tank0.water", "value": 1000 },
+      { "kind": "nbtValue", "label": "before", "key": "tank1.lava", "value": 1000 },
+      { "kind": "recipeStarted", "value": true, "from": 8, "to": 40 },
+      { "kind": "outputCount", "item": "minecraft:obsidian", "min": 1, "max": 1 },
+      { "kind": "nbtValue", "label": "after", "key": "total.water", "absent": true },
+      { "kind": "nbtValue", "label": "after", "key": "total.lava", "absent": true }
+    ]
+  },
+  {
+    "id": "sMF-multi-outputs-by-kind",
+    "section": "MF",
+    "title": "A recipe's two fluid outputs go into separate tanks of one multi fluid output port",
+    "source": "FluidOutput.apply fills through the port's fill; AbstractMultiFluidPortTE; selftest_multi_fluid.json selftest_multi_fluid_two_out",
+    "machine": { "structure": "selftest_multi_fluid" },
+    "ticks": 80,
+    "steps": [
+      { "at": 5, "action": "insert", "inputs": [ { "item": "minecraft:sand", "amount": 1 } ] },
+      { "at": 75, "action": "recordPort", "port": "fluid", "input": false, "label": "out" }
+    ],
+    "expect": [
+      { "kind": "recipeStarted", "value": true, "from": 5, "to": 40 },
+      { "kind": "nbtValue", "label": "out", "key": "tank0.water", "value": 500 },
+      { "kind": "nbtValue", "label": "out", "key": "tank1.lava", "value": 300 }
+    ]
+  },
+  {
+    "id": "sMF-multi-same-kind-spreads",
+    "section": "MF",
+    "title": "More water than one tank holds fills one tank of the multi port and spills into the next empty one",
+    "source": "2026-12-07 decision 3 (同じ種類で空きのあるタンクを先に満たし，次に空のタンクへ); MultiTanks.fill; fluid_input_x4 tier 2 holds 4000 mB a tank",
+    "machine": { "structure": "selftest_multi_fluid" },
+    "ticks": 20,
+    "steps": [
+      { "at": 5, "action": "insert", "inputs": [ { "fluid": "lava", "amount": 100 } ] },
+      { "at": 6, "action": "insert", "inputs": [ { "fluid": "water", "amount": 6000 } ] },
+      { "at": 10, "action": "recordPort", "port": "fluid", "input": true, "label": "in" }
+    ],
+    "expect": [
+      { "kind": "nbtValue", "label": "in", "key": "tank0.lava", "value": 100 },
+      { "kind": "nbtValue", "label": "in", "key": "tank1.water", "value": 4000 },
+      { "kind": "nbtValue", "label": "in", "key": "tank2.water", "value": 2000 },
+      { "kind": "nbtValue", "label": "in", "key": "tank3.amount", "value": 0 }
+    ]
+  },
+  {
+    "id": "sMF-multi-picked-tank-fills",
+    "section": "MF",
+    "title": "Buckets in a multi fluid output port fill from the tank picked in its GUI",
+    "source": "2026-12-07 decision 4 (満たす元のタンクを GUI でクリックして選ぶ．選んでいなければ最初の空でないタンク); AbstractMultiFluidPortTE containerSource",
+    "machine": { "structure": "selftest_multi_fluid" },
+    "ticks": 150,
+    "steps": [
+      { "at": 5, "action": "insert", "inputs": [ { "item": "minecraft:sand", "amount": 4 } ] },
+      { "at": 100, "action": "recordPort", "port": "fluid", "input": false, "label": "filled" },
+      { "at": 101, "action": "selectTank", "port": "fluid", "input": false, "tank": 1 },
+      { "at": 102, "action": "putContainer", "port": "fluid", "input": false, "item": "minecraft:bucket", "count": 1 },
+      { "at": 140, "action": "recordPort", "port": "fluid", "input": false, "label": "picked" }
+    ],
+    "expect": [
+      { "kind": "nbtValue", "label": "filled", "key": "tank0.water", "value": 2000 },
+      { "kind": "nbtValue", "label": "filled", "key": "tank1.lava", "value": 1200 },
+      { "kind": "nbtValue", "label": "picked", "key": "out.minecraft:lava_bucket", "value": 1 },
+      { "kind": "nbtValue", "label": "picked", "key": "tank1.lava", "value": 200 },
+      { "kind": "nbtValue", "label": "picked", "key": "tank0.water", "value": 2000 }
+    ]
+  }
+]

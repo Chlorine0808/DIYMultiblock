@@ -14,6 +14,9 @@ import chlorine.diymultiblock.api.recipe.expression.ExpressionParser;
 import chlorine.diymultiblock.api.recipe.expression.ExpressionsParser;
 import chlorine.diymultiblock.api.recipe.visitor.IRecipeVisitor;
 import chlorine.diymultiblock.core.gas.IGasHandler;
+import chlorine.diymultiblock.core.gas.IMultiGasHandler;
+import mekanism.api.gas.Gas;
+import mekanism.api.gas.GasRegistry;
 import mekanism.api.gas.GasStack;
 
 public class GasInput extends AbstractModularRecipeInput {
@@ -57,6 +60,15 @@ public class GasInput extends AbstractModularRecipeInput {
     @Override
     protected long consume(IModularPort port, long remaining, boolean simulate, ConditionContext context) {
         IGasHandler gasPort = (IGasHandler) port;
+        Gas named = gasName == null || gasName.isEmpty() ? null : GasRegistry.getGas(gasName);
+        if (named != null && port instanceof IMultiGasHandler multi) {
+            // A multi port holds several gases; ask for this one.
+            GasStack wanted = new GasStack(named, Amounts.toInt(remaining));
+            GasStack drawn = multi.drawGas(ForgeDirection.UNKNOWN, wanted, false);
+            if (drawn == null || drawn.amount <= 0) return 0;
+            if (!simulate) multi.drawGas(ForgeDirection.UNKNOWN, new GasStack(named, drawn.amount), true);
+            return drawn.amount;
+        }
         GasStack drawn = gasPort.drawGas(ForgeDirection.UNKNOWN, Amounts.toInt(remaining), false);
         if (drawn != null && drawn.amount > 0) {
             if (gasName == null || gasName.isEmpty()

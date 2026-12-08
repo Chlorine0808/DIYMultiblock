@@ -20,6 +20,7 @@ import chlorine.diymultiblock.common.init.MachineryBlocks;
 import chlorine.diymultiblock.common.init.MachineryItems;
 import chlorine.diymultiblock.common.init.MachineryOreDict;
 import chlorine.diymultiblock.common.init.MachineryRecipes;
+import chlorine.diymultiblock.common.init.MultiPortBlocks;
 import chlorine.diymultiblock.common.integration.MachineryIntegration;
 import chlorine.diymultiblock.common.integration.structurelib.MachineControllerInfoContainer;
 import chlorine.diymultiblock.common.item.ItemFluidCanister;
@@ -113,6 +114,7 @@ public class MachineryModule {
     public void init(FMLInitializationEvent event) {
         // Blocks, items and ore names all exist by now; they are registered in preInit.
         MachineryRecipes.init();
+        MultiPortBlocks.initRecipes();
     }
 
     public void postInit(FMLPostInitializationEvent event) {

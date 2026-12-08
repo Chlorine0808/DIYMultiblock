@@ -1,0 +1,87 @@
+[
+  {
+    "id": "sMF-fluid-in-containers",
+    "section": "MF",
+    "title": "A fluid input port empties stacked buckets one at a time into its tank and stacks the empty buckets in its out slot",
+    "source": "run/future_roadmap.md §1 (1-13 入力と出力のスロットを分けてほしい); AbstractFluidPortTE moveContainers; selftest/config/diymultiblock/structures/selftest_containers.json (fluid_input tier 2 holds 4000 mB)",
+    "machine": { "structure": "selftest_containers" },
+    "ticks": 60,
+    "steps": [
+      { "at": 5, "action": "putContainer", "port": "fluid", "input": true, "item": "minecraft:water_bucket", "count": 3 },
+      { "at": 55, "action": "recordPort", "port": "fluid", "input": true, "label": "fluidIn" }
+    ],
+    "expect": [
+      { "kind": "nbtValue", "label": "fluidIn", "key": "in.count", "value": 0 },
+      { "kind": "nbtValue", "label": "fluidIn", "key": "out.count", "value": 3 },
+      { "kind": "nbtValue", "label": "fluidIn", "key": "total.water", "value": 3000 }
+    ]
+  },
+  {
+    "id": "sMF-fluid-in-waits",
+    "section": "MF",
+    "title": "A fluid input port leaves a bucket in its in slot while its tank has no room for the whole bucket",
+    "source": "FluidContainers.emptyInto (whole contents or nothing); selftest_containers.json (fluid_input tier 2 holds 4000 mB)",
+    "machine": { "structure": "selftest_containers" },
+    "ticks": 60,
+    "steps": [
+      { "at": 5, "action": "putContainer", "port": "fluid", "input": true, "item": "minecraft:water_bucket", "count": 2, "tankFluid": "water", "tankAmount": 3500 },
+      { "at": 55, "action": "recordPort", "port": "fluid", "input": true, "label": "fluidIn" }
+    ],
+    "expect": [
+      { "kind": "nbtValue", "label": "fluidIn", "key": "in.count", "value": 2 },
+      { "kind": "nbtValue", "label": "fluidIn", "key": "out.count", "value": 0 },
+      { "kind": "nbtValue", "label": "fluidIn", "key": "total.water", "value": 3500 }
+    ]
+  },
+  {
+    "id": "sMF-fluid-out-containers",
+    "section": "MF",
+    "title": "A fluid output port fills empty canisters from its tank while it holds a canister's worth and stacks the full ones in its out slot",
+    "source": "run/future_roadmap.md §1 (1-13); AbstractFluidPortTE moveContainers; FluidContainers.fillFrom; canisters, not buckets: a filled bucket does not stack, so the out slot would hold only one",
+    "machine": { "structure": "selftest_containers" },
+    "ticks": 60,
+    "steps": [
+      { "at": 5, "action": "putContainer", "port": "fluid", "input": false, "item": "diymultiblock:fluid_canister", "count": 3, "tankFluid": "water", "tankAmount": 2500 },
+      { "at": 55, "action": "recordPort", "port": "fluid", "input": false, "label": "fluidOut" }
+    ],
+    "expect": [
+      { "kind": "nbtValue", "label": "fluidOut", "key": "in.count", "value": 1 },
+      { "kind": "nbtValue", "label": "fluidOut", "key": "out.count", "value": 2 },
+      { "kind": "nbtValue", "label": "fluidOut", "key": "total.water", "value": 500 }
+    ]
+  },
+  {
+    "id": "sMF-gas-in-containers",
+    "section": "MF",
+    "title": "A gas input port empties stacked canisters one at a time into its tank and stacks the empty canisters in its out slot",
+    "source": "run/future_roadmap.md §1 (1-13 ガスポートの容器が 1 個しか入らない); AbstractGasPortTE moveContainers; GasContainers.emptyInto",
+    "machine": { "structure": "selftest_containers" },
+    "ticks": 60,
+    "steps": [
+      { "at": 5, "action": "putContainer", "port": "gas", "input": true, "item": "diymultiblock:fluid_canister", "count": 2, "gas": "hydrogen", "amount": 1000 },
+      { "at": 55, "action": "recordPort", "port": "gas", "input": true, "label": "gasIn" }
+    ],
+    "expect": [
+      { "kind": "nbtValue", "label": "gasIn", "key": "in.count", "value": 0 },
+      { "kind": "nbtValue", "label": "gasIn", "key": "out.count", "value": 2 },
+      { "kind": "nbtValue", "label": "gasIn", "key": "total.hydrogen", "value": 2000 }
+    ]
+  },
+  {
+    "id": "sMF-gas-out-containers",
+    "section": "MF",
+    "title": "A gas output port fills empty canisters from its tank while it holds a canister's worth and stacks the full ones in its out slot",
+    "source": "run/future_roadmap.md §1 (1-13); AbstractGasPortTE moveContainers; GasContainers.fillFrom",
+    "machine": { "structure": "selftest_containers" },
+    "ticks": 60,
+    "steps": [
+      { "at": 5, "action": "putContainer", "port": "gas", "input": false, "item": "diymultiblock:fluid_canister", "count": 2, "tankGas": "hydrogen", "tankAmount": 1500 },
+      { "at": 55, "action": "recordPort", "port": "gas", "input": false, "label": "gasOut" }
+    ],
+    "expect": [
+      { "kind": "nbtValue", "label": "gasOut", "key": "in.count", "value": 1 },
+      { "kind": "nbtValue", "label": "gasOut", "key": "out.count", "value": 1 },
+      { "kind": "nbtValue", "label": "gasOut", "key": "total.hydrogen", "value": 500 }
+    ]
+  }
+]

@@ -78,6 +78,7 @@ public enum MachineryBlocks {
                 Logger.error("Failed to initialize block: {}", block.name());
             }
         }
+        MultiPortBlocks.preInit();
     }
 
     // ==================== Enum Fields and Methods ====================
