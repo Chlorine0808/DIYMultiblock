@@ -18,7 +18,8 @@ the **out slot** below.
 - A container moves its **whole contents or nothing**. An input port waits while its tank has no
   room for all of a container; an output port waits until its tank holds a full container's worth.
   A gas item's transfer rate does not matter: it is emptied or filled in one step.
-- When the out slot is full, or holds something else, the port waits.
+- When the out slot is full, or holds something else, the port waits. A filled bucket does not
+  stack, so an output port fills the next bucket only after the last one is taken out.
 - Hoppers and other item pipes put containers into the in slot and take them from the out slot.
   Nothing can be put into the out slot.
 - Breaking the port drops what is in both slots.
