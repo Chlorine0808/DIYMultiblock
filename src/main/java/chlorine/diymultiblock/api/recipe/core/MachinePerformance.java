@@ -23,11 +23,13 @@ public final class MachinePerformance {
     private final double energyMultiplier;
     private final Map<String, Integer> componentTiers;
     private final int sliceCount;
+    private final Map<String, Integer> sliceCounts;
 
     private MachinePerformance(int tier, double speedMultiplier, double energyMultiplier,
-        Map<String, Integer> componentTiers, int sliceCount) {
+        Map<String, Integer> componentTiers, int sliceCount, Map<String, Integer> sliceCounts) {
         this.tier = tier;
         this.sliceCount = sliceCount;
+        this.sliceCounts = Collections.unmodifiableMap(new HashMap<>(sliceCounts));
         this.speedMultiplier = speedMultiplier;
         this.energyMultiplier = energyMultiplier;
         this.componentTiers = Collections.unmodifiableMap(new HashMap<>(componentTiers));
@@ -48,7 +50,8 @@ public final class MachinePerformance {
             state.getSpeedMultiplier(),
             state.getEnergyMultiplier(),
             components,
-            state.getSliceCount());
+            state.getSliceCount(),
+            state.getSliceCounts());
     }
 
     public int getTier() {
@@ -67,6 +70,11 @@ public final class MachinePerformance {
         return sliceCount;
     }
 
+    /** The named slice's count; 0 for a name the structure does not have. */
+    public int getSliceCount(String slice) {
+        return sliceCounts.getOrDefault(slice, 0);
+    }
+
     public int getComponentTier(String componentName) {
         return componentTiers.getOrDefault(componentName, 0);
     }
@@ -82,6 +90,9 @@ public final class MachinePerformance {
         }
         nbt.setTag("componentTiers", components);
         nbt.setInteger("sliceCount", sliceCount);
+        NBTTagCompound slices = new NBTTagCompound();
+        sliceCounts.forEach(slices::setInteger);
+        nbt.setTag("sliceCounts", slices);
     }
 
     public static MachinePerformance readFromNBT(NBTTagCompound nbt) {
@@ -90,11 +101,17 @@ public final class MachinePerformance {
         for (Object key : tag.func_150296_c()) {
             components.put((String) key, tag.getInteger((String) key));
         }
+        Map<String, Integer> slices = new HashMap<>();
+        NBTTagCompound slicesTag = nbt.getCompoundTag("sliceCounts");
+        for (Object key : slicesTag.func_150296_c()) {
+            slices.put((String) key, slicesTag.getInteger((String) key));
+        }
         return new MachinePerformance(
             nbt.getInteger("tier"),
             nbt.getDouble("speedMultiplier"),
             nbt.getDouble("energyMultiplier"),
             components,
-            nbt.getInteger("sliceCount"));
+            nbt.getInteger("sliceCount"),
+            slices);
     }
 }

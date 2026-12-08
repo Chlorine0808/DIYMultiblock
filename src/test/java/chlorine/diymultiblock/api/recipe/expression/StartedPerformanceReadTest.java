@@ -32,6 +32,7 @@ public class StartedPerformanceReadTest {
         machine = new TunableMachine();
         machine.tier = 1;
         machine.sliceCount = 2;
+        machine.sliceCounts.put("body", 2);
         machine.speed = 1.0;
         machine.energyMultiplier = 1.0;
         machine.energy = 100;
@@ -41,6 +42,7 @@ public class StartedPerformanceReadTest {
 
         machine.tier = 5;
         machine.sliceCount = 7;
+        machine.sliceCounts.put("body", 7);
         machine.speed = 3.0;
         machine.energyMultiplier = 4.0;
         machine.energy = 900;
@@ -79,6 +81,19 @@ public class StartedPerformanceReadTest {
     @DisplayName("写しの無い文脈の slice_count は今の値")
     public void testSliceCountLive() {
         assertEquals(7, eval("slice_count", machine.context()));
+    }
+
+    @Test
+    @DisplayName("slice_count('名前') はそのスライスの開始時の回数")
+    public void testSliceCountByName() {
+        assertEquals(2, eval("slice_count('body')", started));
+        assertEquals(7, eval("slice_count('body')", machine.context()));
+    }
+
+    @Test
+    @DisplayName("知らない名前の slice_count は 0")
+    public void testSliceCountUnknown() {
+        assertEquals(0, eval("slice_count('nope')", started));
     }
 
     @Test

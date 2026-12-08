@@ -52,9 +52,14 @@ public class MachineStateAgent implements IMachineState {
 
         int getTier();
 
-        /** How many times the repeatable layer stood at the last formation; 0 without one. */
+        /** How many times the repeats stood at the last formation, all together; 0 without one. */
         default int getSliceCount() {
             return 0;
+        }
+
+        /** Slice name to its count at the last formation. */
+        default java.util.Map<String, Integer> getSliceCounts() {
+            return java.util.Collections.emptyMap();
         }
 
         long getTimePlaced();
@@ -160,6 +165,11 @@ public class MachineStateAgent implements IMachineState {
     @Override
     public int getSliceCount() {
         return controller.getSliceCount();
+    }
+
+    @Override
+    public java.util.Map<String, Integer> getSliceCounts() {
+        return controller.getSliceCounts();
     }
 
     @Override

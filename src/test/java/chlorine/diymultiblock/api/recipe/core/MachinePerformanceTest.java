@@ -87,6 +87,8 @@ public class MachinePerformanceTest {
         machine.components.put("casing", 4);
         machine.components.put("coil", 2);
         machine.sliceCount = 6;
+        machine.sliceCounts.put("body", 4);
+        machine.sliceCounts.put("coil", 2);
 
         NBTTagCompound tag = new NBTTagCompound();
         MachinePerformance.capture(machine.context())
@@ -99,5 +101,7 @@ public class MachinePerformanceTest {
         assertEquals(4, back.getComponentTier("casing"));
         assertEquals(2, back.getComponentTier("coil"));
         assertEquals(6, back.getSliceCount());
+        assertEquals(4, back.getSliceCount("body"));
+        assertEquals(2, back.getSliceCount("coil"));
     }
 }

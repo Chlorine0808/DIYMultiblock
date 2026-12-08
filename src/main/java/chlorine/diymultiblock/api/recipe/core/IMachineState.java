@@ -252,10 +252,17 @@ public interface IMachineState {
     int getTier();
 
     /**
-     * How many times the structure's repeatable layer stood when it formed; 0 without one.
+     * How many times the structure's repeats stood when it formed, all slices together; 0 without one.
      */
     default int getSliceCount() {
         return 0;
+    }
+
+    /**
+     * Slice name to how many times it stood when the structure formed; empty without repeats.
+     */
+    default java.util.Map<String, Integer> getSliceCounts() {
+        return java.util.Collections.emptyMap();
     }
 
     /**

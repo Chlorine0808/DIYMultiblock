@@ -115,6 +115,13 @@ public class ExpressionRegistry {
             return new VariableExpression(name);
         });
 
+        // slice_count('body') - one repeat of the structure by name. The bare slice_count stays the
+        // total of all repeats.
+        registerFunction("slice_count", (args, parser) -> {
+            if (args.size() != 1) throw parser.error("slice_count() takes one repeat name, e.g. slice_count('body')");
+            return new SliceCountExpression(stringArgument(args.get(0), parser, "slice_count() name"));
+        });
+
         // Named resource reads. Each row is (function name, kind, direction, amount
         // or space); the expression itself no longer needs a constant per
         // combination. Kinds that had no directional or space variants before
