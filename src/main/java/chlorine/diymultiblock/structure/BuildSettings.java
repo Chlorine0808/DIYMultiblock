@@ -1,19 +1,17 @@
 package chlorine.diymultiblock.structure;
 
 import java.util.LinkedHashMap;
-import java.util.List;
 import java.util.Map;
 
 import net.minecraft.nbt.NBTTagCompound;
 
 import chlorine.diymultiblock.api.structure.core.IStructureEntry;
-import chlorine.diymultiblock.api.structure.core.IStructureLayer;
 import chlorine.diymultiblock.api.structure.core.ISymbolMapping;
 import chlorine.diymultiblock.api.structure.core.TieredBlockMapping;
 
 /**
- * The form a blueprint builds (C6): a tier per component (1 is the lowest), a count per repeatable
- * layer and a tier per side-structure component (0 builds none). Kept in the blueprint's NBT.
+ * The form a blueprint builds (C6): a tier per component (1 is the lowest), a count per repeat
+ * (layer or set, by name) and a tier per side-structure component (0 builds none). Kept in the blueprint's NBT.
  */
 public final class BuildSettings {
 
@@ -64,16 +62,8 @@ public final class BuildSettings {
                 r.tiers.merge(tiered.getComponentName(), n, Math::max);
             }
         }
-        List<IStructureLayer> layers = entry.getLayers();
-        int i = StructureSlices.repeatIndex(layers);
-        if (i >= 0) {
-            IStructureLayer layer = layers.get(i);
-            r.repeats.put(
-                layerLabel(layer, i),
-                new int[] { layer.getRepeat()
-                    .getMin(),
-                    layer.getRepeat()
-                        .getMax() });
+        for (StructureSlices.Slice slice : StructureSlices.slices(entry.getLayers())) {
+            r.repeats.put(slice.name, new int[] { slice.repeat.getMin(), slice.repeat.getMax() });
         }
         r.sides.putAll(StructurePreviewPlan.sideMaxima(entry));
         return r;
@@ -92,16 +82,8 @@ public final class BuildSettings {
     /** The slider values {@link StructurePreviewPlan} builds from. */
     public Map<String, Integer> planValues(IStructureEntry entry) {
         Map<String, Integer> out = new LinkedHashMap<>();
-        String repeatChannel = StructurePreviewPlan.repeatChannel(entry);
-        if (repeatChannel != null) {
-            int i = StructureSlices.repeatIndex(entry.getLayers());
-            out.put(
-                repeatChannel,
-                repeat(
-                    layerLabel(
-                        entry.getLayers()
-                            .get(i),
-                        i)));
+        for (StructureSlices.Slice slice : StructureSlices.slices(entry.getLayers())) {
+            out.put(StructurePreviewPlan.sliceChannel(slice.name), repeat(slice.name));
         }
         sides.forEach((k, v) -> out.put(StructurePreviewPlan.componentChannel(entry, k), v));
         return out;
@@ -130,12 +112,6 @@ public final class BuildSettings {
 
     public void setSide(String component, int tier) {
         sides.put(component, tier);
-    }
-
-    /** The name a layer goes by in the settings; an unnamed layer by its index. */
-    public static String layerLabel(IStructureLayer layer, int index) {
-        String name = layer.getName();
-        return name != null && !name.isEmpty() ? name : "layer " + index;
     }
 
     private static int clamp(int v, int min, int max) {

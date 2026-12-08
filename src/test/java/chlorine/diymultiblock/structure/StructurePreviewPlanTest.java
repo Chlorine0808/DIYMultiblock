@@ -15,6 +15,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import chlorine.diymultiblock.api.structure.core.IStructureEntry;
+import chlorine.diymultiblock.api.structure.core.LayerGroup;
 import chlorine.diymultiblock.api.structure.core.LayerRepeat;
 import chlorine.diymultiblock.api.structure.core.StructureEntryBuilder;
 import chlorine.diymultiblock.api.structure.core.StructureLayer;
@@ -129,11 +130,11 @@ public class StructurePreviewPlanTest {
     @DisplayName("建てる回数：スライダー未設定（0）は min，範囲の外は丸める")
     public void testBuildCount() {
         IStructureEntry e = tallSmelter();
-        assertEquals(1, StructurePreviewPlan.buildCount(e, values()));
-        assertEquals(1, StructurePreviewPlan.buildCount(e, values("body", 0)));
-        assertEquals(4, StructurePreviewPlan.buildCount(e, values("body", 4)));
-        assertEquals(6, StructurePreviewPlan.buildCount(e, values("body", 9)));
-        assertEquals(0, StructurePreviewPlan.buildCount(sample9(), values("body", 4)));
+        assertArrayEquals(new int[] { 1 }, StructurePreviewPlan.buildCounts(e, values()));
+        assertArrayEquals(new int[] { 1 }, StructurePreviewPlan.buildCounts(e, values("body", 0)));
+        assertArrayEquals(new int[] { 4 }, StructurePreviewPlan.buildCounts(e, values("body", 4)));
+        assertArrayEquals(new int[] { 6 }, StructurePreviewPlan.buildCounts(e, values("body", 9)));
+        assertArrayEquals(new int[0], StructurePreviewPlan.buildCounts(sample9(), values("body", 4)));
     }
 
     @Test
@@ -142,6 +143,35 @@ public class StructurePreviewPlanTest {
         assertEquals("TallSmelter#4", StructurePreviewPlan.piece(tallSmelter(), values("body", 4)));
         assertEquals("TallSmelter#1", StructurePreviewPlan.piece(tallSmelter(), values()));
         assertEquals("TierStructureDemo", StructurePreviewPlan.piece(sample9(), values()));
+    }
+
+    /** Two repeats: body x1-3 and a two-layer set coil x0-2. */
+    private static IStructureEntry twoRepeats() {
+        LayerGroup coil = new LayerGroup("Coil", new LayerRepeat(0, 2));
+        return new StructureEntryBuilder().setName("Twin")
+            .addLayer(layer("base", null, "CQC"))
+            .addLayer(layer("body", new LayerRepeat(1, 3), "GGG"))
+            .addLayer(new StructureLayer(null, Arrays.asList("RRR"), null, coil))
+            .addLayer(new StructureLayer(null, Arrays.asList("C_C"), null, coil))
+            .addLayer(layer("cap", null, "CCC"))
+            .build();
+    }
+
+    @Test
+    @DisplayName("繰り返しが 2 つならスライダーも 2 本，セットはセットの名前（小文字）")
+    public void testTwoRepeatSliders() {
+        Map<String, Integer> expected = new LinkedHashMap<>();
+        expected.put("body", 3);
+        expected.put("coil", 2);
+        assertEquals(expected, StructurePreviewPlan.channels(twoRepeats()));
+    }
+
+    @Test
+    @DisplayName("繰り返しが 2 つなら回数の組で piece を選ぶ")
+    public void testTwoRepeatPiece() {
+        assertEquals("Twin#3#2", StructurePreviewPlan.piece(twoRepeats(), values("body", 3, "coil", 2)));
+        assertEquals("Twin#1#0", StructurePreviewPlan.piece(twoRepeats(), values()));
+        assertEquals(Arrays.asList("Repeats: body x1-3, Coil x0-2"), StructurePreviewPlan.lines(twoRepeats()));
     }
 
     @Test

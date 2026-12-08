@@ -20,11 +20,10 @@ public final class BlueprintPlan {
 
     private BlueprintPlan() {}
 
-    /** The authored {@code [layer][row]} shape with the chosen count of the repeatable layer. */
+    /** The authored {@code [layer][row]} shape with the chosen count of each repeat. */
     public static String[][] shape(IStructureEntry entry, BuildSettings settings) {
         BuildSettings s = settings.clampTo(entry);
-        int count = StructurePreviewPlan.buildCount(entry, s.planValues(entry));
-        return StructureSlices.expand(entry.getLayers(), count);
+        return StructureSlices.expand(entry.getLayers(), StructurePreviewPlan.buildCounts(entry, s.planValues(entry)));
     }
 
     /** The block a cell holds, or null for an empty cell, the controller or an unmapped symbol. */

@@ -13,6 +13,7 @@ import net.minecraft.nbt.NBTTagCompound;
 import org.junit.jupiter.api.Test;
 
 import chlorine.diymultiblock.api.structure.core.IStructureEntry;
+import chlorine.diymultiblock.api.structure.core.LayerGroup;
 import chlorine.diymultiblock.api.structure.core.LayerRepeat;
 import chlorine.diymultiblock.api.structure.core.StructureEntryBuilder;
 import chlorine.diymultiblock.api.structure.core.StructureLayer;
@@ -120,6 +121,26 @@ class BuildSettingsTest {
         assertEquals(1, r.repeats.get("body")[0]);
         assertEquals(6, r.repeats.get("body")[1]);
         assertEquals(2, (int) r.sides.get("booster"));
+    }
+
+    @Test
+    void eachRepeatHasItsOwnCountByName() {
+        LayerGroup coil = new LayerGroup("coil", new LayerRepeat(0, 2));
+        IStructureEntry twin = new StructureEntryBuilder().setName("Twin")
+            .addLayer(new StructureLayer("base", Arrays.asList("CQC"), null))
+            .addLayer(new StructureLayer("body", Arrays.asList("GGG"), new LayerRepeat(1, 3)))
+            .addLayer(new StructureLayer(null, Arrays.asList("CCC"), null, coil))
+            .addLayer(new StructureLayer(null, Arrays.asList("C_C"), null, coil))
+            .build();
+        BuildSettings s = BuildSettings.fromNbt(null);
+        s.setRepeat("body", 2);
+        s.setRepeat("coil", 9);
+        BuildSettings c = s.clampTo(twin);
+
+        assertEquals(2, BuildSettings.ranges(twin).repeats.size());
+        assertEquals(2, c.repeat("coil"));
+        assertEquals("Twin#2#2", StructurePreviewPlan.piece(twin, c.planValues(twin)));
+        assertEquals(1 + 2 + 2 * 2, BlueprintPlan.shape(twin, c).length);
     }
 
     @Test

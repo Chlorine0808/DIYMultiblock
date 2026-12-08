@@ -15,8 +15,8 @@ import chlorine.diymultiblock.api.structure.core.TierStructureRef.OffsetPair;
 import chlorine.diymultiblock.api.structure.core.TieredBlockMapping;
 
 /**
- * What the NEI structure page offers and builds: one slider (StructureLib channel) for the
- * repeatable layer and one per tierStructures component, the description lines, the shape to
+ * What the NEI structure page offers and builds: one slider (StructureLib channel) per repeat
+ * and one per tierStructures component, the description lines, the shape to
  * build and the side structures to stand beside it.
  */
 public final class StructurePreviewPlan {
@@ -35,15 +35,11 @@ public final class StructurePreviewPlan {
 
     private StructurePreviewPlan() {}
 
-    /** Slider channel to its maximum, the repeatable layer first; empty when nothing varies. */
+    /** Slider channel to its maximum, the repeats first; empty when nothing varies. */
     public static Map<String, Integer> channels(IStructureEntry entry) {
         Map<String, Integer> out = new LinkedHashMap<>();
-        String repeatChannel = repeatChannel(entry);
-        if (repeatChannel != null) {
-            out.put(
-                repeatChannel,
-                StructureSlices.repeatOf(entry.getLayers())
-                    .getMax());
+        for (StructureSlices.Slice slice : StructureSlices.slices(entry.getLayers())) {
+            out.put(sliceChannel(slice.name), slice.repeat.getMax());
         }
         for (Map.Entry<String, Integer> e : sideMaxima(entry).entrySet()) {
             out.put(componentChannel(entry, e.getKey()), e.getValue());
@@ -67,19 +63,23 @@ public final class StructurePreviewPlan {
         return out;
     }
 
-    /** How many times the repeatable layer stands; 0 when there is none. Unset (0) means min. */
-    public static int buildCount(IStructureEntry entry, Map<String, Integer> values) {
-        LayerRepeat repeat = StructureSlices.repeatOf(entry.getLayers());
-        if (repeat == null) return 0;
-        Integer v = values.get(repeatChannel(entry));
-        int count = v == null || v <= 0 ? repeat.getMin() : v;
-        return Math.max(repeat.getMin(), Math.min(repeat.getMax(), count));
+    /** How many times each repeat stands, in slice order. Unset (0) means min. */
+    public static int[] buildCounts(IStructureEntry entry, Map<String, Integer> values) {
+        List<StructureSlices.Slice> slices = StructureSlices.slices(entry.getLayers());
+        int[] out = new int[slices.size()];
+        for (int i = 0; i < out.length; i++) {
+            LayerRepeat repeat = slices.get(i).repeat;
+            Integer v = values.get(sliceChannel(slices.get(i).name));
+            int count = v == null || v <= 0 ? repeat.getMin() : v;
+            out[i] = Math.max(repeat.getMin(), Math.min(repeat.getMax(), count));
+        }
+        return out;
     }
 
     /** The StructureLib piece to build for the slider values. */
     public static String piece(IStructureEntry entry, Map<String, Integer> values) {
-        int count = buildCount(entry, values);
-        return count > 0 ? StructureSlices.pieceName(entry.getName(), count) : entry.getName();
+        int[] counts = buildCounts(entry, values);
+        return counts.length > 0 ? StructureSlices.pieceName(entry.getName(), counts) : entry.getName();
     }
 
     /**
@@ -195,18 +195,17 @@ public final class StructurePreviewPlan {
         return false;
     }
 
-    static String repeatChannel(IStructureEntry entry) {
-        List<IStructureLayer> layers = entry.getLayers();
-        int i = StructureSlices.repeatIndex(layers);
-        if (i < 0) return null;
-        String name = layers.get(i)
-            .getName();
-        return channelName(name != null && !name.isEmpty() ? name : "layer " + i);
+    /** The slider channel of the repeat with this name. */
+    static String sliceChannel(String slice) {
+        return channelName(slice);
     }
 
     static String componentChannel(IStructureEntry entry, String component) {
         String name = channelName(component);
-        return name.equals(repeatChannel(entry)) ? name + "_tier" : name;
+        for (StructureSlices.Slice slice : StructureSlices.slices(entry.getLayers())) {
+            if (name.equals(sliceChannel(slice.name))) return name + "_tier";
+        }
+        return name;
     }
 
     /** StructureLib keeps channel names in lower case. */
