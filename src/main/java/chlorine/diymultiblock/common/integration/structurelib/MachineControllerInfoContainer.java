@@ -10,6 +10,7 @@ import java.util.function.IntSupplier;
 import net.minecraft.item.ItemStack;
 
 import com.gtnewhorizon.structurelib.alignment.constructable.IMultiblockInfoContainer;
+import com.gtnewhorizon.structurelib.alignment.constructable.ISurvivalConstructable;
 import com.gtnewhorizon.structurelib.alignment.enumerable.ExtendedFacing;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
@@ -135,6 +136,42 @@ public class MachineControllerInfoContainer implements IMultiblockInfoContainer<
                     false));
         }
         return SurvivalSteps.combine(machine, sides);
+    }
+
+    /**
+     * A trigger that is not a machine blueprint, such as StructureLib's hologram projector, stands in
+     * for the blueprint in the controller's slot, so it shows and builds the form chosen there (C6 P10).
+     */
+    @Override
+    public ISurvivalConstructable toConstructable(TEMachineController te, ExtendedFacing facing) {
+        return new ISurvivalConstructable() {
+
+            @Override
+            public void construct(ItemStack trigger, boolean hintsOnly) {
+                MachineControllerInfoContainer.this.construct(effectiveTrigger(trigger, te), hintsOnly, te, facing);
+            }
+
+            @Override
+            public int survivalConstruct(ItemStack trigger, int elementBudget, ISurvivalBuildEnvironment env) {
+                return MachineControllerInfoContainer.this
+                    .survivalConstruct(effectiveTrigger(trigger, te), elementBudget, env, te, facing);
+            }
+
+            @Override
+            public String[] getStructureDescription(ItemStack trigger) {
+                return getDescription(effectiveTrigger(trigger, te));
+            }
+        };
+    }
+
+    static ItemStack effectiveTrigger(ItemStack trigger, TEMachineController te) {
+        if (trigger != null && trigger.getItem() instanceof ItemMachineBlueprint) return trigger;
+        ItemStack slot = te.getBlueprintStack();
+        if (slot != null && slot.getItem() instanceof ItemMachineBlueprint
+            && ItemMachineBlueprint.getStructureName(slot) != null) {
+            return slot;
+        }
+        return trigger;
     }
 
     /** The piece, offset and side structures a trigger builds. */
