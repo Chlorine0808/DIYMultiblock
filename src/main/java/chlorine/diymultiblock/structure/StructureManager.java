@@ -188,6 +188,13 @@ public class StructureManager {
                     .at(relativeFile, entry.getName(), sideRepeat.key));
         }
 
+        // Also registered as they are: the greedy order still settles which counts form.
+        for (StructureSlices.Problem note : StructureSlices.notes(entry.getLayers())) {
+            errorCollector.collect(
+                new StructureException(StructureException.ErrorType.VALIDATION_ERROR, source, note.message)
+                    .at(relativeFile, entry.getName(), note.key));
+        }
+
         // Also add to customStructures if this is a custom structure
         if (isCustom) {
             customStructures.put(entry.getName(), entry);
