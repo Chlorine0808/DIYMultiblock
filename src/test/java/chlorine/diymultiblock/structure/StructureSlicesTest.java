@@ -14,6 +14,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import chlorine.diymultiblock.api.structure.core.IStructureLayer;
+import chlorine.diymultiblock.api.structure.core.LayerGroup;
 import chlorine.diymultiblock.api.structure.core.LayerRepeat;
 import chlorine.diymultiblock.api.structure.core.StructureLayer;
 
@@ -167,16 +168,134 @@ public class StructureSlicesTest {
                 .isEmpty());
     }
 
+    private static final LayerGroup COIL = new LayerGroup("coil", new LayerRepeat(0, 2));
+
+    // base, body x1-3, coil (2 layers) x0-2, cap
+    private static final List<IStructureLayer> TWO = Arrays.asList(
+        layer("base", null, "PQ"),
+        layer("body", new LayerRepeat(1, 3), "PP"),
+        new StructureLayer(null, Arrays.asList("CC"), null, COIL),
+        new StructureLayer(null, Arrays.asList("C_"), null, COIL),
+        layer("cap", null, "GG"));
+
     @Test
-    @DisplayName("繰り返し層が 2 つあると断る")
-    public void test2つ() {
-        List<IStructureLayer> two = Arrays.asList(
+    @DisplayName("繰り返しの層とセットを並びの順にスライスとして取り出す")
+    public void testスライス() {
+        List<StructureSlices.Slice> slices = StructureSlices.slices(TWO);
+
+        assertEquals(2, slices.size());
+        assertEquals("body", slices.get(0).name);
+        assertEquals(1, slices.get(0).from);
+        assertEquals(2, slices.get(0).to);
+        assertEquals("coil", slices.get(1).name);
+        assertEquals(2, slices.get(1).from);
+        assertEquals(4, slices.get(1).to);
+        assertTrue(
+            StructureSlices.problems(TWO)
+                .isEmpty());
+    }
+
+    @Test
+    @DisplayName("セットは中の層をまとめて回数だけ並べる")
+    public void testセットの展開() {
+        String[][] shape = StructureSlices.expand(TWO, 1, 2);
+
+        assertEquals(7, shape.length);
+        assertArrayEquals(new String[] { "PP" }, shape[1]);
+        assertArrayEquals(new String[] { "CC" }, shape[2]);
+        assertArrayEquals(new String[] { "C_" }, shape[3]);
+        assertArrayEquals(new String[] { "CC" }, shape[4]);
+        assertArrayEquals(new String[] { "C_" }, shape[5]);
+        assertArrayEquals(new String[] { "GG" }, shape[6]);
+    }
+
+    @Test
+    @DisplayName("回数を省いたスライスは min で立つ")
+    public void test回数の省略() {
+        assertEquals(3, StructureSlices.expand(TWO, 1).length);
+    }
+
+    @Test
+    @DisplayName("前のスライスから貪欲に，それぞれ max から試す")
+    public void test組の試す順() {
+        List<String> tried = new java.util.ArrayList<>();
+        int[] formed = StructureSlices.firstMatch(StructureSlices.slices(TWO), c -> {
+            tried.add(c[0] + "," + c[1]);
+            return c[0] <= 2 && c[1] <= 1;
+        });
+
+        assertArrayEquals(new int[] { 2, 1 }, formed);
+        assertEquals(Arrays.asList("3,2", "3,1", "3,0", "2,2", "2,1"), tried);
+        assertEquals(9, StructureSlices.combinations(StructureSlices.slices(TWO)));
+    }
+
+    @Test
+    @DisplayName("組の piece 名は回数を # でつなぐ")
+    public void test組のPiece名() {
+        assertEquals("tower#2#0", StructureSlices.pieceName("tower", 2, 0));
+    }
+
+    @Test
+    @DisplayName("説明の 1 行はスライスを並べる")
+    public void test複数の説明() {
+        assertEquals("Repeats: body x1-3, coil x0-2", StructureSlices.describe(TWO));
+    }
+
+    @Test
+    @DisplayName("同じ名前のスライスが 2 つあると断る")
+    public void test名前の重複() {
+        List<IStructureLayer> dup = Arrays.asList(
             layer("a", new LayerRepeat(1, 2), "PP"),
             layer("q", null, "QP"),
-            layer("b", new LayerRepeat(1, 2), "PP"));
-        List<StructureSlices.Problem> problems = StructureSlices.problems(two);
+            layer("a", new LayerRepeat(1, 2), "PP"));
+        List<StructureSlices.Problem> problems = StructureSlices.problems(dup);
         assertEquals(1, problems.size());
         assertEquals("layers[2].repeat", problems.get(0).key);
+    }
+
+    @Test
+    @DisplayName("repeat の無いセット・入れ子のセット・中で repeat を持つ層・Q を含むセットを断る")
+    public void testセットの問題() {
+        LayerGroup noRepeat = new LayerGroup("s", null);
+        assertEquals(1, setProblems(new StructureLayer(null, Arrays.asList("PP"), null, noRepeat)).size());
+
+        LayerGroup nested = new LayerGroup("s", new LayerRepeat(1, 2));
+        nested.markNested();
+        assertEquals(1, setProblems(new StructureLayer(null, Arrays.asList("PP"), null, nested)).size());
+
+        LayerGroup inner = new LayerGroup("s", new LayerRepeat(1, 2));
+        List<StructureSlices.Problem> own = setProblems(
+            new StructureLayer(null, Arrays.asList("PP"), new LayerRepeat(1, 2), inner));
+        assertEquals(1, own.size());
+        assertEquals("layers[1].repeat", own.get(0).key);
+
+        LayerGroup withQ = new LayerGroup("s", new LayerRepeat(1, 2));
+        List<IStructureLayer> q = Arrays
+            .asList(layer("base", null, "PP"), new StructureLayer(null, Arrays.asList("QP"), null, withQ));
+        assertEquals(
+            1,
+            StructureSlices.problems(q)
+                .size());
+    }
+
+    @Test
+    @DisplayName("隣り合う繰り返しが同じ形に読めると警告する")
+    public void test読み方が複数() {
+        List<IStructureLayer> same = Arrays.asList(
+            layer("base", null, "PQ"),
+            layer("a", new LayerRepeat(1, 2), "PP"),
+            layer("b", new LayerRepeat(1, 2), "PP"));
+        assertEquals(
+            1,
+            StructureSlices.notes(same)
+                .size());
+        assertTrue(
+            StructureSlices.notes(TWO)
+                .isEmpty());
+    }
+
+    private static List<StructureSlices.Problem> setProblems(IStructureLayer member) {
+        return StructureSlices.problems(Arrays.asList(layer("q", null, "QP"), member));
     }
 
     @Test
