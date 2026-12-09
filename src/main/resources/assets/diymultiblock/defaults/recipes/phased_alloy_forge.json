@@ -1,4 +1,5 @@
 {
+  "_comment": "Example recipes: Phased Alloy Forge. Shows fluid inputs next to several solid inputs, and tiers that unlock harder alloys. Some materials come from other mods or the pack. Loading ignores \"_comment\".",
   "group": "PhasedAlloyForge",
   "recipes": [
     {

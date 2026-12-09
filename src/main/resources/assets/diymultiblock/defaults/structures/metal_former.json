@@ -1,5 +1,6 @@
 [
   {
+    "_comment": "Example machine: Metal Former. The plain 3x3x3 box with item and energy ports; the recipes are the part to read. Loading ignores \"_comment\".",
     "name": "MetalFormer",
     "displayName": "Metal Former",
     "recipeGroup": [

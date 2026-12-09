@@ -167,6 +167,30 @@ class BundledDefaultsTest {
         assertEquals(listed, present);
     }
 
+    /**
+     * Decided 2026-12-09 (post-release 10 X2): the written examples explain themselves in English. The note is a
+     * "_comment" key, not a // comment, because the editor reads the files with JSON.parse.
+     */
+    @Test
+    void everyExampleCarriesAComment() {
+        DefaultConfigWriter.MANIFEST.forEach((dir, files) -> {
+            for (String file : files) {
+                JsonElement root = json(dir, file);
+                List<JsonObject> holders = new ArrayList<>();
+                if (root.isJsonArray()) root.getAsJsonArray()
+                    .forEach(e -> holders.add(e.getAsJsonObject()));
+                else holders.add(root.getAsJsonObject());
+                for (JsonObject holder : holders) {
+                    assertTrue(
+                        holder.has("_comment") && !holder.get("_comment")
+                            .getAsString()
+                            .isEmpty(),
+                        dir + "/" + file + " has no \"_comment\"");
+                }
+            }
+        });
+    }
+
     @Test
     void everyStructureValidates() {
         for (String file : DefaultConfigWriter.MANIFEST.get(DefaultConfigWriter.STRUCTURES)) {

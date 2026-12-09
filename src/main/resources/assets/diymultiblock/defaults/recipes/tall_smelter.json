@@ -1,4 +1,5 @@
 {
+  "_comment": "Example recipes: Tall Smelter. Plain ore smelting; the speed comes from the structure, not from the recipes. Loading ignores \"_comment\".",
   "group": "TallSmelter",
   "recipes": [
     {

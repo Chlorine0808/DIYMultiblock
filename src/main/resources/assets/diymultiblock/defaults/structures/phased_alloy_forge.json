@@ -1,5 +1,6 @@
 [
   {
+    "_comment": "Example machine: Phased Alloy Forge. A 3x3x3 box whose P cells also take fluid ports, for recipes that mix solids with a fluid. Loading ignores \"_comment\".",
     "name": "PhasedAlloyForge",
     "displayName": "Phased Alloy Forge",
     "recipeGroup": [

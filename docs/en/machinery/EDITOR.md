@@ -125,7 +125,7 @@ For a structure with component tiers (`component` and `tiers`), you can pick "Bl
 
 ## Templates for new files
 
-"New" next to structures in the list on the left offers an empty 3×3×3 or a sample machine. The samples are the example machines the game writes into a new config: the eight machines from the Pressurized Crusher to the Dye Mixer, each with a line on what it shows. A sample copies the structure, all its recipes and its structure IO, as the game writes them.
+"New" next to structures in the list on the left offers an empty 3×3×3 or a sample machine. The samples are the example machines the game writes into a new config: the eight machines from the Pressurized Crusher to the Dye Mixer, each with a line on what it shows. A sample copies the structure, all its recipes and its structure IO, as the game writes them, but without the `"_comment"` that explains the example.
 The copy is renamed to `My<Name>`, and each `registryName` to `my_<original name>`, so it does not clash with the bundled machine. References in `parent` and to structure IO are renamed with it.
 The samples are copied into the editor from `src/main/resources/assets/diymultiblock/defaults`. After changing those files, run `node tools/machine-editor/sync_templates.js`; the editor tests fail while the two differ.
 

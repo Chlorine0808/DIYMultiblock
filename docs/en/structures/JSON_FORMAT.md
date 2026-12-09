@@ -16,6 +16,7 @@ This reference describes the JSON format used to define multiblock structures. F
 ## 1. File Structure
 A file can contain a single object or an array of objects.
 It may hold `//` and `/* */` comments, which loading skips (ignore the errors VS Code and other editors show for them).
+The machine editor cannot open a file with such comments. For a note it keeps, write a `"_comment"` key in a structure, as the example machines do; loading ignores it.
 A special object named `default` can be used to define shared mappings. Every structure in the same file takes them; a structure's own mapping for the same symbol wins.
 
 ## 2. Main Properties

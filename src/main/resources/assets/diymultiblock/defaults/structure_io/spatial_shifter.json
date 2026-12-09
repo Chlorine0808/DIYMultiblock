@@ -1,4 +1,5 @@
 {
+  "_comment": "Example structure IO patterns for the Spatial Shifter. Each pattern is a named arrangement of blocks that its recipes build, match or remove, placed from the anchor X. Loading ignores \"_comment\".",
   "patterns": [
     {
       "name": "shifter_empty",

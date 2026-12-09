@@ -1,5 +1,6 @@
 [
   {
+    "_comment": "Example machine: Dye Mixer. Turns dyes and water into dye fluids, which the Port Painter takes to colour ports. P takes item, fluid and energy ports. Loading ignores \"_comment\".",
     "name": "DyeMixer",
     "displayName": "Dye Mixer",
     "recipeGroup": [

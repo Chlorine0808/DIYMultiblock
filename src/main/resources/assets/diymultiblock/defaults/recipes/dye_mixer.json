@@ -1,4 +1,5 @@
 {
+  "_comment": "Example recipes: Dye Mixer. One recipe per dye: an ore dictionary dye and water make 200 mB of that dye fluid. Loading ignores \"_comment\".",
   "group": "DyeMixer",
   "recipes": [
     {

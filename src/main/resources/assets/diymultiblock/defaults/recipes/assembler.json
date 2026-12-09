@@ -1,4 +1,5 @@
 {
+  "_comment": "Example recipes: Assembler. Shows many item inputs, a catalyst that is not used up (\"consume\": false, the wrench), tiers that unlock recipes (\"tiers\"), and NBT matched on an input and written on an output. Loading ignores \"_comment\".",
   "group": "Assembler",
   "recipes": [
     {

@@ -1,5 +1,6 @@
 [
   {
+    "_comment": "Example machine: Spatial Shifter. A hollow room; its recipes build, replace and remove whole arrangements of blocks there (structure IO, patterns in structure_io/spatial_shifter.json). Loading ignores \"_comment\".",
     "name": "SpatialShifter",
     "displayName": "Spatial Shifter",
     "recipeGroup": [

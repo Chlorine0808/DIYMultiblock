@@ -1,4 +1,5 @@
 {
+  "_comment": "Example recipes: Spatial Shifter. Shows the kinds of structure IO: items that build a pattern in the room, a pattern replaced by another, a pattern consumed into items, and a change to the floor blocks. Loading ignores \"_comment\".",
   "group": "SpatialShifter",
   "recipes": [
     {

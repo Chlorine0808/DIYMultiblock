@@ -1,4 +1,5 @@
 {
+  "_comment": "Example recipes: Metal Former. Shows abstract parent recipes that hold the duration and energy, children that name them with \"parent\", ore dictionary inputs, and a condition on the machine tier. Loading ignores \"_comment\".",
   "group": "MetalFormer",
   "recipes": [
     {

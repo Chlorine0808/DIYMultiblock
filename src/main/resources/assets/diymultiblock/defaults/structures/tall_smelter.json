@@ -1,5 +1,6 @@
 [
   {
+    "_comment": "Example machine: Tall Smelter. The body layer repeats 1 to 6 times (\"repeat\"), and speedMultiplier reads how many it has (slice_count), so a taller tower smelts faster. Loading ignores \"_comment\".",
     "name": "TallSmelter",
     "displayName": "Tall Smelter",
     "recipeGroup": [

@@ -1,4 +1,5 @@
 {
+  "_comment": "Example recipes: Pressurized Crusher. Shows chance, bonus and weighted random outputs, and conditions on weather, nearby blocks, biome, dimension and time. Loading ignores \"_comment\".",
   "group": "PressurizedCrusher",
   "recipes": [
     {

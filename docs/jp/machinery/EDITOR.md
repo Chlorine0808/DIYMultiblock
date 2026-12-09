@@ -125,7 +125,7 @@
 
 ## 新規作成のひな形
 
-左の一覧の構造体の「新規」は，空の 3×3×3 かお手本の機械から選ぶ．お手本は，ゲームが新しい config へ書き出す例の機械 8 台（Pressurized Crusher から Dye Mixer まで）で，それぞれ何の例かを 1 行で添える．構造体・全部のレシピ・構造 IO を，ゲームが書き出すとおりに写す．
+左の一覧の構造体の「新規」は，空の 3×3×3 かお手本の機械から選ぶ．お手本は，ゲームが新しい config へ書き出す例の機械 8 台（Pressurized Crusher から Dye Mixer まで）で，それぞれ何の例かを 1 行で添える．構造体・全部のレシピ・構造 IO を，ゲームが書き出すとおりに写す．ただし，お手本の説明の `"_comment"` は写さない．
 写したものは名前を `My<名前>`，`registryName` を `my_<元の名前>` に付け替える．同梱の機械と重ならないためである．`parent` と構造 IO の参照も一緒に付け替える．
 お手本は `src/main/resources/assets/diymultiblock/defaults` からエディタへ写してある．そのファイルを変えたら `node tools/machine-editor/sync_templates.js` を回す．両者が食い違うあいだ，エディタのテストは落ちる．
 

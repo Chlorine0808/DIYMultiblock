@@ -32,10 +32,10 @@ config/diymultiblock/
 
 ### Example machines
 
-On first launch, each of `structures/`, `recipes/` and `structure_io/` that does not exist yet is created and filled with eight example machines: Assembler, Metal Former, Pressurized Crusher, Ore Transformer, Phased Alloy Forge, Spatial Shifter, Tall Smelter and Dye Mixer.
-They are there to be read, changed or deleted.
+On first launch, when `config/diymultiblock/` does not exist at all, `structures/`, `recipes/` and `structure_io/` are filled with eight example machines: Assembler, Metal Former, Pressurized Crusher, Ore Transformer, Phased Alloy Forge, Spatial Shifter, Tall Smelter and Dye Mixer.
+They are working machines, there to be read, changed or deleted. Each file starts with a `"_comment"` in English on what the machine shows; loading ignores it.
 
-- A directory that already exists is left alone, so a deleted example stays deleted. Delete the directory to get its examples back.
+- When `config/diymultiblock/` exists, nothing is written, even if one of the folders is missing, so a deleted example stays deleted. Delete the whole `config/diymultiblock/` to get the examples back.
 - The Assembler's own blocks (controller, plain casing, item ports, energy port) and the wrench are made at a crafting table. Every other casing and port is made in the Assembler.
 - The machines run on RF from another mod; DIY Multiblock! adds no generator.
 
@@ -117,10 +117,10 @@ config/diymultiblock/
 
 ### お手本の機械
 
-DIY Multiblock! は初回起動時に、`structures/`、`recipes/`、`structure_io/` のうちまだ無いディレクトリを作り、お手本の機械 8 台（Assembler、Metal Former、Pressurized Crusher、Ore Transformer、Phased Alloy Forge、Spatial Shifter、Tall Smelter、Dye Mixer）を書き出す。
-お手本は読むためのもので、書き換えても消してもよい。
+DIY Multiblock! は初回起動時に、`config/diymultiblock/` そのものが無ければ、`structures/`、`recipes/`、`structure_io/` にお手本の機械 8 台（Assembler、Metal Former、Pressurized Crusher、Ore Transformer、Phased Alloy Forge、Spatial Shifter、Tall Smelter、Dye Mixer）を書き出す。
+お手本はそのまま動く機械で、読んでも書き換えても消してもよい。各ファイルの先頭には、その機械で何を見せているかを英語で書いた `"_comment"` がある。読み込みはこのキーを無視する。
 
-- 既にあるディレクトリには書き出さないので、消したお手本は戻らない。戻すには、そのディレクトリごと消す
+- `config/diymultiblock/` があれば、フォルダが 1 つ欠けていても何も書き出さないので、消したお手本は戻らない。戻すには `config/diymultiblock/` ごと消す
 - クラフト台で作れるのは、Assembler 自身の部品（コントローラ、Plain ケーシング、アイテムポート、エネルギーポート）と Wrench だけである。ほかのケーシングとポートは Assembler で作る
 - 機械は他 mod の RF で動く。DIY Multiblock! は発電機を追加しない
 

@@ -1,4 +1,5 @@
 {
+  "_comment": "Example recipes: Ore Transformer. Shows block inputs and outputs: replacing a block where it stands, consuming it into items, harvesting it with fortune, and placing a block from items. Loading ignores \"_comment\".",
   "group": "OreTransformer",
   "recipes": [
     {

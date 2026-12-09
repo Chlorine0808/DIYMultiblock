@@ -1,5 +1,6 @@
 [
   {
+    "_comment": "Example machine: Assembler. A 3x3x3 box; P takes the item and energy ports. The machine tier is the lowest casing tier (\"tiers\" on C), and its recipes make the casings and ports of the next tier, so swapping in those casings moves it up. Loading ignores \"_comment\".",
     "name": "Assembler",
     "displayName": "Assembler",
     "recipeGroup": ["Assembler"],

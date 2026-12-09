@@ -1,5 +1,6 @@
 [
   {
+    "_comment": "Example machine: Ore Transformer. Recipes take blocks from and put blocks into the O cells on top. O accepts air and the ores and blocks the recipes use, so the machine stays formed whatever stands there. Loading ignores \"_comment\".",
     "name": "OreTransformer",
     "displayName": "Ore Transformer",
     "recipeGroup": [
