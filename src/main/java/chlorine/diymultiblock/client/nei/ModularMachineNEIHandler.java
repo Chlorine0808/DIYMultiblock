@@ -242,6 +242,16 @@ public class ModularMachineNEIHandler extends MultiblockHandler {
         }
     }
 
+    /** Answers to its own id too, so a recipe's machine icon opens this page alone. */
+    @Override
+    public void loadUsageRecipes(String inputId, Object... ingredients) {
+        if (getOverlayIdentifier().equals(inputId)) {
+            loadUsageRecipes(NeiRecipePage.blueprint(structureName));
+            return;
+        }
+        super.loadUsageRecipes(inputId, ingredients);
+    }
+
     @Override
     protected @NotNull ObjectSet<IConstructable> tryLoadingMultiblocks(ItemStack candidate) {
         if (candidate == null || candidate.getItem() == null) {

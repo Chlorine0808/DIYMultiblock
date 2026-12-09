@@ -115,29 +115,35 @@ public class ModularRecipeNEIHandler extends RecipeHandlerBase {
             Point pos = GuiDraw.getMousePosition();
             Point relMouse = new Point(pos.x - gui.guiLeft - offset.x, pos.y - gui.guiTop - offset.y);
 
-            switch (page.click(relMouse, button)) {
-                case REDRAWN:
-                    return true;
-                case ALL_RECIPES:
-                    return GuiCraftingRecipe.openRecipeGui(getRecipeID());
-                case ALL_USES:
-                    return GuiUsageRecipe.openRecipeGui(getRecipeID());
-                case STRUCTURE_IO_PAGE:
-                    return GuiCraftingRecipe.openRecipeGui(NEIHandlerIds.structureIo(), page.getClickedPattern());
-                case STRUCTURE_PAGE:
-                    // The preview handler exists only with BlockRenderer6343 (see NEIConfig); touching it
-                    // without that mod crashes.
-                    if (!Mods.BlockRenderer6343.isLoaded()) return true;
-                    ModularMachineNEIHandler handler = ModularMachineNEIHandler.getInstance(page.getClickedStructure());
-                    if (handler == null) return true;
-                    handler.getConstructable()
-                        .setComponentTiers(page.tiersForPreview());
-                    return GuiUsageRecipe.openRecipeGui(handler.getOverlayIdentifier());
-                default:
-                    break;
-            }
+            Boolean handled = follow(page, page.click(relMouse, button));
+            if (handled != null) return handled;
         }
         return super.mouseClicked(gui, button, recipe);
+    }
+
+    /** Opens what a click on the page asked for; null when the click was not on anything of the page's. */
+    Boolean follow(NeiRecipePage page, NeiRecipePage.Click click) {
+        switch (click) {
+            case REDRAWN:
+                return true;
+            case ALL_RECIPES:
+                return GuiCraftingRecipe.openRecipeGui(getRecipeID());
+            case ALL_USES:
+                return GuiUsageRecipe.openRecipeGui(getRecipeID());
+            case STRUCTURE_IO_PAGE:
+                return GuiCraftingRecipe.openRecipeGui(NEIHandlerIds.structureIo(), page.getClickedPattern());
+            case STRUCTURE_PAGE:
+                // The preview handler exists only with BlockRenderer6343 (see NEIConfig); touching it
+                // without that mod crashes.
+                if (!Mods.BlockRenderer6343.isLoaded()) return true;
+                ModularMachineNEIHandler handler = ModularMachineNEIHandler.getInstance(page.getClickedStructure());
+                if (handler == null) return true;
+                handler.getConstructable()
+                    .setComponentTiers(page.tiersForPreview());
+                return GuiUsageRecipe.openRecipeGui(handler.getOverlayIdentifier());
+            default:
+                return null;
+        }
     }
 
     public List<String> getCompatibleStructures() {
@@ -304,7 +310,7 @@ public class ModularRecipeNEIHandler extends RecipeHandlerBase {
 
     public class CachedModularRecipe extends CachedBaseRecipe {
 
-        private final NeiRecipePage page;
+        final NeiRecipePage page;
 
         public CachedModularRecipe(IModularRecipe recipe) {
             this.page = new NeiRecipePage(recipe, getCompatibleStructures());
