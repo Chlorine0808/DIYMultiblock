@@ -1,0 +1,26 @@
+{
+  "group": "SelftestForEach",
+  "recipes": [
+    {
+      "registryName": "selftest_foreach_base",
+      "abstract": true,
+      "forEach": { "m": { "material": "block*" } },
+      "except": ["Gold"],
+      "overrides": [ { "for": ["Iron"], "duration": 30 } ],
+      "duration": 400,
+      "inputs": [ { "ore": "ingot{m}", "amount": 9 } ]
+    },
+    {
+      "registryName": "selftest_foreach_pack",
+      "parent": "selftest_foreach_base",
+      "outputs": [ { "ore": "block{m}", "amount": 1 } ]
+    },
+    {
+      "registryName": "selftest_foreach_typo",
+      "forEach": { "m": ["Iron"] },
+      "duration": 20,
+      "inputs": [ { "ore": "nugget{n}", "amount": 1 } ],
+      "outputs": [ { "item": "minecraft:stone", "amount": 1 } ]
+    }
+  ]
+}

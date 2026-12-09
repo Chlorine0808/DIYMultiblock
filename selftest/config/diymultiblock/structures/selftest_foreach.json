@@ -1,0 +1,17 @@
+[
+  {
+    "name": "selftest_foreach",
+    "displayName": "Selftest forEach",
+    "recipeGroup": ["SelftestForEach"],
+    "layers": [
+      { "name": "top",    "rows": ["CCC", "CCC", "CCC"] },
+      { "name": "middle", "rows": ["CIC", "OQC", "CCC"] },
+      { "name": "bottom", "rows": ["CCC", "CCC", "CCC"] }
+    ],
+    "mappings": {
+      "C": { "blocks": ["diymultiblock:casing_plain:0"] },
+      "I": { "blocks": ["diymultiblock:item_input:0"] },
+      "O": { "blocks": ["diymultiblock:item_output:0"] }
+    }
+  }
+]
