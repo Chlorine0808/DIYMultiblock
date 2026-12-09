@@ -13,6 +13,7 @@ import com.mojang.brigadier.context.CommandContext;
 import chlorine.diymultiblock.DIYMultiblock;
 import chlorine.diymultiblock.common.dump.RegistryDump;
 import chlorine.diymultiblock.util.LangHelpers;
+import chlorine.diymultiblock.util.ShownPath;
 
 /** /dmb dump: writes the registries for the editor's ID completion. Leaves room for sub-nodes. */
 public class CommandModularDump extends ModCommand {
@@ -66,12 +67,7 @@ public class CommandModularDump extends ModCommand {
                     LangHelpers.localize("command.diymultiblock.dump_file_unwritten", result.file));
             }
         }
-        sendLocalizedMessage(
-            sender,
-            "command.diymultiblock.dump_done",
-            failures,
-            RegistryDump.dumpDir()
-                .getPath());
+        sendLocalizedMessage(sender, "command.diymultiblock.dump_done", failures, ShownPath.of(RegistryDump.dumpDir()));
         return Command.SINGLE_SUCCESS;
     }
 }

@@ -31,6 +31,7 @@ import chlorine.diymultiblock.common.recipe.capture.RecipeDraftManager;
 import chlorine.diymultiblock.common.recipe.capture.ResourceEntries;
 import chlorine.diymultiblock.common.tile.TEMachineController;
 import chlorine.diymultiblock.util.LangHelpers;
+import chlorine.diymultiblock.util.ShownPath;
 
 /**
  * Captures the ports of the machine in view into a draft, edits it and saves it as a recipe.
@@ -428,12 +429,13 @@ public class CommandModularRecipe extends ModCommand {
             // The write stays; the draft is gone, so the message names the file to fix by hand.
             printErrorToChat(
                 sender,
-                LangHelpers.localize("command.diymultiblock.recipe_reload_failed", file.getPath(), e.getMessage()));
+                LangHelpers.localize("command.diymultiblock.recipe_reload_failed", ShownPath.of(file), e.getMessage()));
             return Command.SINGLE_SUCCESS;
         }
         sender.addChatMessage(
             new ChatComponentText(
-                EnumChatFormatting.GREEN + LangHelpers.localize("command.diymultiblock.recipe_saved", file.getPath())));
+                EnumChatFormatting.GREEN
+                    + LangHelpers.localize("command.diymultiblock.recipe_saved", ShownPath.of(file))));
         // Recipes that failed to load are written to errors.txt, not thrown.
         LoadErrorReport.notice(sender);
         return Command.SINGLE_SUCCESS;
