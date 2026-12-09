@@ -6,6 +6,7 @@ import chlorine.diymultiblock.api.condition.ConditionContext;
 import chlorine.diymultiblock.api.recipe.core.RecipeTickResult;
 import chlorine.diymultiblock.api.recipe.visitor.IRecipeVisitor;
 import chlorine.diymultiblock.json.IJsonMaterial;
+import chlorine.diymultiblock.api.recipe.expression.IExpression;
 
 /**
  * Base interface for recipe output requirements.
@@ -53,6 +54,11 @@ public interface IRecipeOutput extends IJsonMaterial {
      * Get the amount produced by this output.
      */
     long getRequiredAmount();
+
+    /** The amount as written when it is an expression; null for a plain number or no amount. */
+    default IExpression getAmountExpression() {
+        return null;
+    }
 
     /**
      * Get the produced amount based on the provided condition context.

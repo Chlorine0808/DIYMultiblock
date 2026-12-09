@@ -54,6 +54,11 @@ public abstract class AbstractModularRecipeOutput extends AbstractRecipeOutput i
     }
 
     @Override
+    public IExpression getAmountExpression() {
+        return amountExpr instanceof ConstantExpression ? null : amountExpr;
+    }
+
+    @Override
     public int getIndex() {
         return index;
     }

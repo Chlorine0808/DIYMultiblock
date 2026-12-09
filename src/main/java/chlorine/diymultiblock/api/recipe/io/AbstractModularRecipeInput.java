@@ -56,6 +56,11 @@ public abstract class AbstractModularRecipeInput extends AbstractRecipeInput imp
     protected abstract long consume(IModularPort port, long remaining, boolean simulate, ConditionContext context);
 
     @Override
+    public IExpression getAmountExpression() {
+        return amountExpr instanceof ConstantExpression ? null : amountExpr;
+    }
+
+    @Override
     public int getIndex() {
         return index;
     }

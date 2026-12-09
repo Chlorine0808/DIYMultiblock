@@ -109,6 +109,11 @@ public class ItemInput extends AbstractModularRecipeInput {
     }
 
     @Override
+    public IExpression getAmountExpression() {
+        return countExpr instanceof ConstantExpression ? null : countExpr;
+    }
+
+    @Override
     public long getRequiredAmount() {
         return getRequiredAmount(null);
     }

@@ -5,6 +5,7 @@ import net.minecraft.nbt.NBTTagCompound;
 import chlorine.diymultiblock.api.recipe.core.RecipeTickResult;
 import chlorine.diymultiblock.api.recipe.visitor.IRecipeVisitor;
 import chlorine.diymultiblock.json.IJsonMaterial;
+import chlorine.diymultiblock.api.recipe.expression.IExpression;
 
 /**
  * Base interface for recipe input requirements.
@@ -48,6 +49,11 @@ public interface IRecipeInput extends IJsonMaterial {
      * Get the amount required for this input.
      */
     long getRequiredAmount();
+
+    /** The amount as written when it is an expression; null for a plain number or no amount. */
+    default IExpression getAmountExpression() {
+        return null;
+    }
 
     /**
      * Whether this input should be consumed.
