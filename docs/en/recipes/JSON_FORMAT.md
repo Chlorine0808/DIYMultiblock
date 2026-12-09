@@ -438,7 +438,7 @@ These go to `errors.txt` with the key they are at, and the recipe loads nothing:
 - a variable name that is not letters, digits and `_`, or a value of the wrong kind
 - a `{x}` that names no variable. Braces around anything other than a plain name, such as NBT text, are left alone
 
-A value in `for` that no variable takes also goes to `errors.txt`, but the other recipes still load.
+When every variable is a written list, a value in `for` that none of them takes is a typo: it goes to `errors.txt`, and the other recipes still load. With a variable over the ore dictionary it is not checked, because a material can be missing from one pack only (`Platinum` in the example above).
 
 ## 12. Old keys
 

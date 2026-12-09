@@ -60,7 +60,7 @@ public final class RecipeForEach {
     }
 
     public static boolean has(JsonObject json) {
-        return json.has(KEY);
+        return json.has("forEach");
     }
 
     public static Result expand(JsonObject template, Supplier<? extends Collection<String>> oreNames) {
@@ -69,7 +69,7 @@ public final class RecipeForEach {
         String baseName = template.has("registryName") ? template.get("registryName")
             .getAsString() : "recipe";
 
-        Map<String, List<JsonPrimitive>> variables = readVariables(template.get(KEY), ores, result.errors);
+        Map<String, List<JsonPrimitive>> variables = readVariables(template.get("forEach"), ores, result.errors);
         if (!result.errors.isEmpty()) return result;
 
         JsonObject body = copy(template);
@@ -77,7 +77,18 @@ public final class RecipeForEach {
         body.remove(EXCEPT);
         body.remove(OVERRIDES);
         checkReferences(body, "", variables.keySet(), result.errors);
-        List<KeyOverride> overrides = readOverrides(template.get(OVERRIDES), variables, result.errors);
+        // A value the ore dictionary lacks is this pack's gap, not a typo; only written lists are checked
+        boolean allWritten = template.get("forEach")
+            .getAsJsonObject()
+            .entrySet()
+            .stream()
+            .allMatch(
+                e -> e.getValue()
+                    .isJsonArray());
+        List<KeyOverride> overrides = readOverrides(
+            template.get("overrides"),
+            allWritten ? variables : null,
+            result.errors);
         for (KeyOverride override : overrides) {
             checkReferences(override.keys, OVERRIDES + "[" + override.index + "]", variables.keySet(), result.errors);
         }
@@ -86,7 +97,7 @@ public final class RecipeForEach {
             result.recipes.clear();
             return result;
         }
-        Set<String> except = readExcept(template.get(EXCEPT));
+        Set<String> except = readExcept(template.get("except"));
 
         for (Map<String, JsonPrimitive> combination : combinations(variables)) {
             if (combination.values()
@@ -211,13 +222,17 @@ public final class RecipeForEach {
         }
     }
 
+    /** @param variables null when a variable runs over the ore dictionary, so a "for" value is not checked */
     private static List<KeyOverride> readOverrides(JsonElement spec, Map<String, List<JsonPrimitive>> variables,
         List<Problem> errors) {
         List<KeyOverride> overrides = new ArrayList<>();
         if (spec == null) return overrides;
-        Set<String> known = new HashSet<>();
-        for (List<JsonPrimitive> values : variables.values()) {
-            for (JsonPrimitive v : values) known.add(v.getAsString());
+        Set<String> known = null;
+        if (variables != null) {
+            known = new HashSet<>();
+            for (List<JsonPrimitive> values : variables.values()) {
+                for (JsonPrimitive v : values) known.add(v.getAsString());
+            }
         }
         if (spec.isJsonObject()) {
             int index = 0;
@@ -262,7 +277,9 @@ public final class RecipeForEach {
         return overrides;
     }
 
+    /** @param known null when the values come from the ore dictionary and cannot be checked */
     private static void checkKnown(Set<String> values, Set<String> known, String key, List<Problem> errors) {
+        if (known == null) return;
         for (String value : values) {
             if (!known.contains(value)) {
                 errors.add(new Problem(key, value + " is not a value of any variable in forEach"));

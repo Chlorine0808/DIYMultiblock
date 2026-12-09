@@ -2584,6 +2584,7 @@ function forEachPreview(r, base, ores) {
   const out = { rows: [], errors: [], inGame: [] }, spec = r.forEach;
   if (!spec || typeof spec !== 'object' || Array.isArray(spec) || !Object.keys(spec).length) { out.errors.push(['forEach', t('feNotObject')]); return out; }
   const vars = [];
+  let fromOres = false;
   for (const [name, v] of Object.entries(spec)) {
     const key = 'forEach.' + name;
     if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(name)) { out.errors.push([key, t('feBadName')]); continue; }
@@ -2592,6 +2593,7 @@ function forEachPreview(r, base, ores) {
     const pat = typeof v === 'string' ? v : material;
     if (pat == null) { out.errors.push([key, t('feBadValue')]); continue; }
     if (material != null && pat.split('*').length !== 2) { out.errors.push([key, t('feOneStar')]); continue; }
+    fromOres = true;
     if (!ores) { out.inGame.push(name); vars.push([name, [{ text: `‹${pat}›`, pending: true }]]); continue; }
     const [head, tail] = pat.split('*'), re = new RegExp('^' + pat.split('*').map(x => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('.*') + '$');
     const names = [...ores].filter(n => material != null ? n.length > head.length + tail.length && n.startsWith(head) && n.endsWith(tail) : re.test(n)).sort();
@@ -2605,7 +2607,8 @@ function forEachPreview(r, base, ores) {
   overrides.forEach(o => strings.push(...feStrings(o.keys, o.key.replace(/\.for$/, ''))));
   for (const [path, s] of strings) for (const m of s.matchAll(FE_REF)) if (!names.has(m[1])) out.errors.push([path, t('feUnknownRef', m[0])]);
   if (out.errors.length) return out;
-  if (!out.inGame.length) {
+  // A value the ore dictionary lacks is the pack's gap, not a typo: only written lists are checked
+  if (!fromOres) {
     const known = new Set(vars.flatMap(([, vs]) => vs.map(x => x.text)));
     for (const o of overrides) for (const v of o.values) if (!known.has(v)) out.errors.push([o.key, t('feUnknownFor', v)]);
   }

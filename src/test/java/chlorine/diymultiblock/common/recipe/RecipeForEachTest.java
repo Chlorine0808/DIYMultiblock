@@ -222,6 +222,18 @@ class RecipeForEachTest {
     }
 
     @Test
+    void anOverrideForAMaterialThisPackLacksIsNoError() {
+        RecipeForEach.Result result = RecipeForEach.expand(
+            obj(
+                "{ 'registryName': 'r', 'forEach': { 'm': { 'material': 'ingot*' } },"
+                    + " 'overrides': [ { 'for': ['Gold', 'Platinum'], 'x': 1 } ] }"),
+            ORES);
+
+        assertEquals(3, result.recipes.size());
+        assertTrue(result.errors.isEmpty(), result.errors.toString());
+    }
+
+    @Test
     void aMaterialPatternNeedsExactlyOneStar() {
         RecipeForEach.Result result = RecipeForEach
             .expand(obj("{ 'registryName': 'r', 'forEach': { 'm': { 'material': '*ingot*' } } }"), ORES);
