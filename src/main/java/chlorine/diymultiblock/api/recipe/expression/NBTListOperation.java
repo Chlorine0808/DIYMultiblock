@@ -1,6 +1,7 @@
 package chlorine.diymultiblock.api.recipe.expression;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 import net.minecraft.nbt.NBTBase;
@@ -18,6 +19,9 @@ import chlorine.diymultiblock.api.recipe.expression.NBTPattern.OperationType;
  * Supports pattern matching and modification of list items.
  */
 public class NBTListOperation {
+
+    private static final String NBT_KEY = "nbtListOps";
+    private static final String LEGACY_NBT_KEY = "nbtListOp";
 
     private final String path;
     private final List<NBTPattern> patterns;
@@ -204,6 +208,65 @@ public class NBTListOperation {
         }
 
         return new NBTListOperation(path, patterns);
+    }
+
+    /**
+     * Reads the "nbtList" key, which holds one operation object or an array of them. No key gives an empty list.
+     */
+    public static List<NBTListOperation> listFromJson(JsonObject json) {
+        if (!json.has("nbtList")) return Collections.emptyList();
+        JsonElement element = json.get("nbtList");
+        if (!element.isJsonArray()) return Collections.singletonList(fromJson(json));
+        List<NBTListOperation> ops = new ArrayList<>();
+        for (JsonElement each : element.getAsJsonArray()) {
+            JsonObject wrapper = new JsonObject();
+            wrapper.add("nbtList", each);
+            ops.add(fromJson(wrapper));
+        }
+        return Collections.unmodifiableList(ops);
+    }
+
+    /** True when every operation matches; no operations match anything. */
+    public static boolean matchesAll(List<NBTListOperation> ops, NBTTagCompound nbt) {
+        for (NBTListOperation op : ops) {
+            if (!op.matches(nbt)) return false;
+        }
+        return true;
+    }
+
+    /** Applies the operations in the order they were written. */
+    public static void applyAll(List<NBTListOperation> ops, NBTTagCompound nbt) {
+        for (NBTListOperation op : ops) {
+            op.apply(nbt);
+        }
+    }
+
+    /** Stores the operations under "nbtListOps" in the owner's tag; nothing when there are none. */
+    public static void writeListToNBT(List<NBTListOperation> ops, NBTTagCompound owner) {
+        if (ops.isEmpty()) return;
+        NBTTagList list = new NBTTagList();
+        for (NBTListOperation op : ops) {
+            NBTTagCompound opTag = new NBTTagCompound();
+            op.writeToNBT(opTag);
+            list.appendTag(opTag);
+        }
+        owner.setTag(NBT_KEY, list);
+    }
+
+    /** Reads what {@link #writeListToNBT} stored, or the single "nbtListOp" tag older saves hold. */
+    public static List<NBTListOperation> readListFromNBT(NBTTagCompound owner) {
+        if (owner.hasKey(NBT_KEY)) {
+            NBTTagList list = owner.getTagList(NBT_KEY, 10); // 10 is TAG_COMPOUND
+            List<NBTListOperation> ops = new ArrayList<>();
+            for (int i = 0; i < list.tagCount(); i++) {
+                ops.add(readFromNBT(list.getCompoundTagAt(i)));
+            }
+            return Collections.unmodifiableList(ops);
+        }
+        if (owner.hasKey(LEGACY_NBT_KEY)) {
+            return Collections.singletonList(readFromNBT(owner.getCompoundTag(LEGACY_NBT_KEY)));
+        }
+        return Collections.emptyList();
     }
 
     public void writeToNBT(NBTTagCompound nbt) {
