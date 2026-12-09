@@ -76,23 +76,4 @@ class LoadErrorSummaryTest {
             shown.get(1)
                 .substring(LoadErrorSummary.MAX_LINE - 3));
     }
-
-    @Test
-    @DisplayName("場所はゲームのフォルダからの相対パスで，区切りは / にする")
-    void namesTheFileRelativeToTheGameFolder() {
-        assertEquals(
-            "config/diymultiblock/recipes/errors.txt",
-            LoadErrorSummary.relativePath(GAME, file("config/diymultiblock/recipes/errors.txt")));
-        assertEquals(
-            "config/diymultiblock/recipes/errors.txt",
-            LoadErrorSummary.relativePath(GAME, new File(GAME, "./config/../config/diymultiblock/recipes/errors.txt")));
-    }
-
-    @Test
-    @DisplayName("ゲームのフォルダの外にある config は，絶対パスでなく末尾の 3 つだけを出す")
-    void neverShowsAnAbsolutePath() {
-        File outside = new File("elsewhere/shared/diymultiblock/recipes/errors.txt").getAbsoluteFile();
-
-        assertEquals("diymultiblock/recipes/errors.txt", LoadErrorSummary.relativePath(GAME, outside));
-    }
 }

@@ -59,9 +59,4 @@ class HeldNbtFileTest {
             json.get("nbt")
                 .getAsString());
     }
-
-    @Test
-    void theChatShowsThePathFromTheGameFolder() {
-        assertEquals("config/diymultiblock/nbt/book_1.json", HeldNbtFile.shownPath("book_1.json"));
-    }
 }

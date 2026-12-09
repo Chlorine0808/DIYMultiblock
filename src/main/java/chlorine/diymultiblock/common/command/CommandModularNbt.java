@@ -23,6 +23,7 @@ import chlorine.diymultiblock.MachineryModule;
 import chlorine.diymultiblock.Reference;
 import chlorine.diymultiblock.util.LangHelpers;
 import chlorine.diymultiblock.util.Logger;
+import chlorine.diymultiblock.util.ShownPath;
 
 /**
  * Prints NBT for checking recipe and structure expressions.
@@ -92,8 +93,7 @@ public class CommandModularNbt extends ModCommand {
                     EnumChatFormatting.GREEN + "["
                         + Reference.MOD_NAME
                         + "] "
-                        + LangHelpers
-                            .localize("command.diymultiblock.nbt_saved", HeldNbtFile.shownPath(file.getName()))));
+                        + LangHelpers.localize("command.diymultiblock.nbt_saved", ShownPath.of(file))));
         } catch (IOException e) {
             Logger.error("Failed to save the held item's NBT", e);
             printErrorToChat(sender, LangHelpers.localize("command.diymultiblock.nbt_save_failed"));

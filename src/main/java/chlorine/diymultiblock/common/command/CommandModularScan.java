@@ -19,6 +19,7 @@ import chlorine.diymultiblock.common.scan.EnvironmentReport;
 import chlorine.diymultiblock.common.scan.EnvironmentScan;
 import chlorine.diymultiblock.util.LangHelpers;
 import chlorine.diymultiblock.util.Logger;
+import chlorine.diymultiblock.util.ShownPath;
 
 /**
  * Saves the player's last scanner reading.
@@ -66,8 +67,7 @@ public class CommandModularScan extends ModCommand {
         }
         try {
             File file = EnvironmentReport.save(new File(MachineryModule.getConfigDir(), DIR_NAME), entries);
-            // Relative to the game folder, so a server never shows its absolute path.
-            String shown = "config/" + Reference.MOD_ID + "/" + DIR_NAME + "/" + file.getName();
+            String shown = ShownPath.of(file);
             sender.addChatMessage(
                 new ChatComponentText(
                     EnumChatFormatting.GREEN + "["

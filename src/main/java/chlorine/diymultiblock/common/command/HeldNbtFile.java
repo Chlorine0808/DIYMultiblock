@@ -10,8 +10,6 @@ import java.nio.file.Files;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonObject;
 
-import chlorine.diymultiblock.Reference;
-
 /** The file {@code /dmb nbt hand save} writes into config/diymultiblock/nbt/. */
 final class HeldNbtFile {
 
@@ -39,11 +37,6 @@ final class HeldNbtFile {
         json.addProperty("count", count);
         json.addProperty("nbt", snbt);
         return json;
-    }
-
-    /** Relative to the game folder, so a server never shows its absolute path. */
-    static String shownPath(String fileName) {
-        return "config/" + Reference.MOD_ID + "/" + DIR_NAME + "/" + fileName;
     }
 
     /** @return the file written */

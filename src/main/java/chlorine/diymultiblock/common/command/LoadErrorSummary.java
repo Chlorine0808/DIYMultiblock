@@ -1,9 +1,10 @@
 package chlorine.diymultiblock.common.command;
 
 import java.io.File;
-import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+
+import chlorine.diymultiblock.util.ShownPath;
 
 /** The load errors of every config folder, counted and cut down to what chat shows. */
 public final class LoadErrorSummary {
@@ -26,7 +27,7 @@ public final class LoadErrorSummary {
     public LoadErrorSummary add(File errorsFile, List<String> folderErrors) {
         if (folderErrors.isEmpty()) return this;
         errors.addAll(folderErrors);
-        files.add(relativePath(gameDir, errorsFile) + " (" + folderErrors.size() + ")");
+        files.add(ShownPath.relative(gameDir, errorsFile) + " (" + folderErrors.size() + ")");
         errorFiles.add(errorsFile);
         return this;
     }
@@ -54,23 +55,6 @@ public final class LoadErrorSummary {
     /** The errors.txt files behind {@link #files()}, in the same order. */
     public List<File> errorFiles() {
         return new ArrayList<>(errorFiles);
-    }
-
-    /**
-     * The path from the game folder with / between names. A file outside it keeps only its last three
-     * names, so chat never shows where a server keeps its files.
-     */
-    public static String relativePath(File gameDir, File file) {
-        Path game = gameDir.getAbsoluteFile()
-            .toPath()
-            .normalize();
-        Path target = file.getAbsoluteFile()
-            .toPath()
-            .normalize();
-        Path shown = target.startsWith(game) ? game.relativize(target)
-            : target.subpath(Math.max(0, target.getNameCount() - 3), target.getNameCount());
-        return shown.toString()
-            .replace(File.separatorChar, '/');
     }
 
     private static String chatLine(String error) {
