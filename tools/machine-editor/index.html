@@ -2486,8 +2486,20 @@ function nbtOpNames(nl) {
     return parts.length ? parts.join(' · ') : null;
   }).filter(Boolean);
 }
-function nbtListField(o, onStructural) {
-  const nl = o.nbtList;
+// nbtList holds one operation object or an array of them; the editor works on the array.
+function nbtLists(o) { return o.nbtList == null ? [] : Array.isArray(o.nbtList) ? o.nbtList : [o.nbtList]; }
+// One operation is written as an object and more as an array, so a file with one keeps its old form.
+function setNbtLists(o, lists) {
+  if (!lists.length) delete o.nbtList;
+  else o.nbtList = lists.length === 1 ? lists[0] : lists;
+}
+// A new card takes the first example path no card uses yet.
+function addNbtList(o) {
+  const lists = nbtLists(o), used = new Set(lists.map(nl => nl.path));
+  const path = (NBT_PATH_EXAMPLES.find(([p]) => !used.has(p)) || NBT_PATH_EXAMPLES[0])[0];
+  setNbtLists(o, [...lists, { path, ops: [] }]);
+}
+function nbtListField(o, nl, onStructural) {
   // The format, the value rules and the drag help sit in the tooltip so the card stays short.
   const tip = [t('nbtListOps'), t('nbtListHint'), NBT_KIND.potions.paths.includes(nl.path) ? t('nbtPotionHint') : null, t('nbtDragHint')].filter(Boolean).join('\n');
   const ta = h('textarea', { class: 'nbtops', rows: Math.max(2, (nl.ops || []).length), value: opsToText(nl.ops), placeholder: 'id=16, lvl=>=5\nid=34, lvl=+1', title: tip,
@@ -2500,11 +2512,11 @@ function nbtListField(o, onStructural) {
     } });
   if (S.lastNbt && S.lastNbt.nl === nl) S.lastNbt.ta = ta;
   const names = h('div', { class: 'small nbtnames' }, nbtOpNames(nl).join('　'));
-  return h('div', { style: 'width:100%' }, h('div', { class: 'row' }, h('span', { class: 'mute small' }, 'nbtList · ' + t('nbtListPath')),
+  return h('div', { class: 'nbtlist', style: 'width:100%' }, h('div', { class: 'row' }, h('span', { class: 'mute small' }, 'nbtList · ' + t('nbtListPath')),
     textField(nl, 'path', { w: 120, ph: 'Items' }),
     h('span', { class: 'nbtex ctxbox exs', style: 'padding:0 4px;margin:0;border:0;background:none' }, NBT_PATH_EXAMPLES.map(([p, l]) => h('code', { title: tx(l),
       onmousedown: e => { e.preventDefault(); nl.path = p; onStructural(); } }, p))),
-    h('button', { class: 'mini del', onclick: () => { delete o.nbtList; onStructural(); } }, '×')),
+    h('button', { class: 'mini del', onclick: () => { setNbtLists(o, nbtLists(o).filter(x => x !== nl)); onStructural(); } }, '×')),
     ta, names,
     h('div', { class: 'nbtasgex ctxbox exs', style: 'padding:0;margin:0;border:0;background:none' }, h('span', { class: 'mute small' }, t('nbtAssignEx')),
       nbtOpExamples(nl.path).map(([x, l]) => h('code', { title: tx(l), onmousedown: e => { e.preventDefault(); (nl.ops = nl.ops || []).push(...textToOps(x)); onStructural(); } }, x))));
@@ -2562,8 +2574,8 @@ function ioCard(o, list, j, dir, group, onStructural) {
   card.append(h('div', { class: 'tail' },
     h('button', { class: 'mini', title: t('dup'), onclick: () => { list.splice(j + 1, 0, JSON.parse(JSON.stringify(o))); onStructural(); } }, '⧉'),
     h('button', { class: 'mini del', title: t('delIo'), onclick: () => { list.splice(j, 1); onStructural(); } }, '×')));
-  if (ty === 'item' && o.nbtList) card.append(nbtListField(o, onStructural));
-  else if (ty === 'item' && o.nbtMatch) card.append(h('button', { class: 'mini', onclick: () => { o.nbtList = { path: 'ench', ops: [] }; onStructural(); } }, t('addNbtList')));
+  if (ty === 'item') for (const nl of nbtLists(o)) card.append(nbtListField(o, nl, onStructural));
+  if (ty === 'item' && (o.nbtMatch || o.nbtList)) card.append(h('button', { class: 'mini addnbtlist', onclick: () => { addNbtList(o); onStructural(); } }, t('addNbtList')));
   if ((ty === 'item' && (o.nbtMatch || o.nbt)) || (ty === 'symbol' && dir === 'out' && o.nbt)) {
     card.append(h('div', { style: 'width:100%' }, h('span', { class: 'mute small' }, t('nbtAssign')), exprListField(o, 'nbt', 'action', "nbt('display.Name') = 'Ticket'", 'nbt'),
       h('div', { class: 'nbtasgex ctxbox exs', style: 'padding:0;margin:0;border:0;background:none' }, h('span', { class: 'mute small' }, t('nbtAssignEx')),
