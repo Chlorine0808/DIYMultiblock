@@ -1,0 +1,2 @@
+# Read by the selftest server: the pack author's lang over the mod's (config/diymultiblock/lang/).
+selftest.cond.described=Pack lang: stone must hold the controller

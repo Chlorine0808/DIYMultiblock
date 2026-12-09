@@ -1,0 +1,66 @@
+[
+  {
+    "id": "sCL-keys-sent",
+    "section": "CL",
+    "title": "A refusing condition goes to the GUI as lang keys with the block as an item, and reads as English text once translated",
+    "source": "run/future_roadmap.md 判定（2026-12-09，design_decisions_post_release_6.html）U1〜U6: condition text is sent as keys and values and translated by the client; GuiManager syncs LangText.toWire; Observer reads it back through LangText.fromWire",
+    "machine": {
+      "structure": "selftest_cond_block"
+    },
+    "inputs": [
+      {
+        "item": "minecraft:sand",
+        "amount": 1
+      }
+    ],
+    "ticks": 60,
+    "expect": [
+      {
+        "kind": "recipeStarted",
+        "value": false,
+        "from": 0,
+        "to": 60
+      },
+      {
+        "kind": "conditionWire",
+        "contains": "{\"k\":\"diymultiblock.condition.block\",\"a\":[{\"i\":\"minecraft:stone\"}]}"
+      },
+      {
+        "kind": "conditionFailure",
+        "contains": "Requires block: Stone"
+      }
+    ]
+  },
+  {
+    "id": "sCL-author-key",
+    "section": "CL",
+    "title": "A description starting with @ is sent as that lang key and translated from config/diymultiblock/lang/",
+    "source": "run/future_roadmap.md 判定（2026-12-09，design_decisions_post_release_10.html）L1・L2; docs/en/recipes/CONDITIONS.md §5; selftest/config/diymultiblock/lang/en_US.lang selftest.cond.described, laid over the server's lang by PackLang.apply at load",
+    "machine": {
+      "structure": "selftest_cond_block"
+    },
+    "inputs": [
+      {
+        "item": "minecraft:gravel",
+        "amount": 1
+      }
+    ],
+    "ticks": 60,
+    "expect": [
+      {
+        "kind": "recipeStarted",
+        "value": false,
+        "from": 0,
+        "to": 60
+      },
+      {
+        "kind": "conditionWire",
+        "contains": "{\"k\":\"selftest.cond.described\"}"
+      },
+      {
+        "kind": "conditionFailure",
+        "contains": "Pack lang: stone must hold the controller"
+      }
+    ]
+  }
+]

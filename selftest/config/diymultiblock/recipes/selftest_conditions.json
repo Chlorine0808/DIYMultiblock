@@ -50,6 +50,30 @@
       ]
     },
     {
+      "group": "SelftestCondBlock",
+      "registryName": "selftest_cond_block_described",
+      "name": "Selftest Condition: block is stone, worded by the pack's lang",
+      "duration": 20,
+      "inputs": [
+        {
+          "item": "minecraft:gravel",
+          "amount": 1
+        }
+      ],
+      "outputs": [
+        {
+          "item": "minecraft:flint",
+          "amount": 1
+        }
+      ],
+      "conditions": [
+        {
+          "block": "minecraft:stone",
+          "description": "@selftest.cond.described"
+        }
+      ]
+    },
+    {
       "group": "SelftestCondBlockBelow",
       "registryName": "selftest_cond_block_below",
       "name": "Selftest Condition: iron block below",
