@@ -107,7 +107,15 @@ public class CapturedRecipeFileTest {
             byte[] bytes = bad.getBytes(StandardCharsets.UTF_8);
             Files.write(file.toPath(), bytes);
 
-            assertThrows(IOException.class, () -> CapturedRecipeFile.append(tmp.toFile(), "x", json("{'duration':1}")));
+            CapturedRecipeFile.RefusedFileException e = assertThrows(
+                CapturedRecipeFile.RefusedFileException.class,
+                () -> CapturedRecipeFile.append(tmp.toFile(), "x", json("{'duration':1}")));
+
+            // Chat shows the refusal, so it names the file, never the folder it sits in.
+            assertFalse(
+                e.getMessage()
+                    .contains(tmp.toString()),
+                e.getMessage());
 
             assertArrayEquals(bytes, Files.readAllBytes(file.toPath()), bad);
             assertEquals(
@@ -181,7 +189,7 @@ public class CapturedRecipeFileTest {
             Files.write(file.toPath(), bytes);
 
             assertThrows(
-                IOException.class,
+                CapturedRecipeFile.RefusedFileException.class,
                 () -> CapturedRecipeFile.append(tmp.toFile(), "Ore Crusher", json("{'duration':1}")),
                 header);
 
@@ -198,8 +206,8 @@ public class CapturedRecipeFileTest {
         byte[] bytes = "{\"group\":\"crusher\", // tuned by hand\n\"recipes\":[]}".getBytes(StandardCharsets.UTF_8);
         Files.write(file.toPath(), bytes);
 
-        IOException e = assertThrows(
-            IOException.class,
+        CapturedRecipeFile.RefusedFileException e = assertThrows(
+            CapturedRecipeFile.RefusedFileException.class,
             () -> CapturedRecipeFile.append(tmp.toFile(), "crusher", json("{'duration':1}")));
 
         assertTrue(
@@ -222,8 +230,8 @@ public class CapturedRecipeFileTest {
             byte[] bytes = text.getBytes(StandardCharsets.UTF_8);
             Files.write(file.toPath(), bytes);
 
-            IOException e = assertThrows(
-                IOException.class,
+            CapturedRecipeFile.RefusedFileException e = assertThrows(
+                CapturedRecipeFile.RefusedFileException.class,
                 () -> CapturedRecipeFile.append(tmp.toFile(), "crusher", json("{'duration':1}")),
                 text);
 

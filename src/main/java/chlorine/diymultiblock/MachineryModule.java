@@ -41,6 +41,7 @@ import chlorine.diymultiblock.structure.CustomStructureRegistry;
 import chlorine.diymultiblock.structure.StructureManager;
 import chlorine.diymultiblock.structure.pattern.StructurePatternLoader;
 import chlorine.diymultiblock.util.LangHelpers;
+import chlorine.diymultiblock.util.Logger;
 import cpw.mods.fml.common.FMLCommonHandler;
 import cpw.mods.fml.common.event.FMLInitializationEvent;
 import cpw.mods.fml.common.event.FMLPostInitializationEvent;
@@ -206,10 +207,10 @@ public class MachineryModule {
                 new ChatComponentText(
                     EnumChatFormatting.GREEN + LangHelpers.localize("command.diymultiblock.reload_part_done", name)));
         } catch (Exception e) {
+            Logger.error("Reloading " + name + " failed", e);
             sender.addChatMessage(
                 new ChatComponentText(
-                    EnumChatFormatting.RED
-                        + LangHelpers.localize("command.diymultiblock.reload_part_failed", name, e.getMessage())));
+                    EnumChatFormatting.RED + LangHelpers.localize("command.diymultiblock.reload_part_failed", name)));
         }
     }
 }

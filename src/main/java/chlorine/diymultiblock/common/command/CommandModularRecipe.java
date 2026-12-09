@@ -31,6 +31,7 @@ import chlorine.diymultiblock.common.recipe.capture.RecipeDraftManager;
 import chlorine.diymultiblock.common.recipe.capture.ResourceEntries;
 import chlorine.diymultiblock.common.tile.TEMachineController;
 import chlorine.diymultiblock.util.LangHelpers;
+import chlorine.diymultiblock.util.Logger;
 import chlorine.diymultiblock.util.ShownPath;
 
 /**
@@ -417,25 +418,30 @@ public class CommandModularRecipe extends ModCommand {
         File file;
         try {
             file = RecipeCapture.save(draft);
-        } catch (IOException | IllegalStateException | IllegalArgumentException e) {
+        } catch (CapturedRecipeFile.RefusedFileException | IllegalStateException | IllegalArgumentException e) {
+            // These say what to change and name no folder, so they stay in chat.
             printErrorToChat(sender, LangHelpers.localize("command.diymultiblock.recipe_save_failed", e.getMessage()));
+            return Command.SINGLE_SUCCESS;
+        } catch (IOException e) {
+            // An I/O message can hold the server's absolute path; it goes to the log only.
+            Logger.error("Could not save the captured recipe", e);
+            printErrorToChat(sender, LangHelpers.localize("command.diymultiblock.recipe_save_error"));
             return Command.SINGLE_SUCCESS;
         }
         RecipeDraftManager.getInstance()
             .clear(id);
+        String shown = ShownPath.of(file);
         try {
             RecipeCapture.reloadRecipes();
         } catch (Exception e) {
             // The write stays; the draft is gone, so the message names the file to fix by hand.
-            printErrorToChat(
-                sender,
-                LangHelpers.localize("command.diymultiblock.recipe_reload_failed", ShownPath.of(file), e.getMessage()));
+            Logger.error("Saved " + shown + ", but reloading recipes failed", e);
+            printErrorToChat(sender, LangHelpers.localize("command.diymultiblock.recipe_reload_failed", shown));
             return Command.SINGLE_SUCCESS;
         }
         sender.addChatMessage(
             new ChatComponentText(
-                EnumChatFormatting.GREEN
-                    + LangHelpers.localize("command.diymultiblock.recipe_saved", ShownPath.of(file))));
+                EnumChatFormatting.GREEN + LangHelpers.localize("command.diymultiblock.recipe_saved", shown)));
         // Recipes that failed to load are written to errors.txt, not thrown.
         LoadErrorReport.notice(sender);
         return Command.SINGLE_SUCCESS;

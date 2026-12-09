@@ -89,8 +89,9 @@ public final class ConfigAutoReload {
                 : EnumChatFormatting.YELLOW
                     + LangHelpers.localize("command.diymultiblock.autoreload_errors", files, errors);
         } catch (Exception e) {
-            message = EnumChatFormatting.RED
-                + LangHelpers.localize("command.diymultiblock.autoreload_failed", files, e.getMessage());
+            // The message can hold the server's absolute path; chat only points at the log.
+            Logger.error("Reload after a change in " + files + " failed", e);
+            message = EnumChatFormatting.RED + LangHelpers.localize("command.diymultiblock.autoreload_failed", files);
         }
         Logger.info(plain(message));
         announce(server, message, hasErrors);

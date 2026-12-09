@@ -39,6 +39,18 @@ public final class CapturedRecipeFile {
 
     private CapturedRecipeFile() {}
 
+    /** An existing file saving would change in meaning; the message names the file, never its folder. */
+    public static final class RefusedFileException extends IOException {
+
+        RefusedFileException(String message) {
+            super(message);
+        }
+
+        RefusedFileException(String message, Throwable cause) {
+            super(message, cause);
+        }
+    }
+
     public static boolean isValidGroup(String group) {
         return group != null && !group.trim()
             .isEmpty();
@@ -126,9 +138,9 @@ public final class CapturedRecipeFile {
             try {
                 parseLenient(text);
             } catch (IOException | JsonParseException e) {
-                throw new IOException(file.getName() + " is not valid JSON: " + e.getMessage(), e);
+                throw new RefusedFileException(file.getName() + " is not valid JSON: " + e.getMessage(), e);
             }
-            throw new IOException(
+            throw new RefusedFileException(
                 file.getName() + " has comments or other non-standard JSON that saving would drop;"
                     + " move the hand edits to another file",
                 strictError);
@@ -138,14 +150,14 @@ public final class CapturedRecipeFile {
             || !parsed.getAsJsonObject()
                 .get("recipes")
                 .isJsonArray()) {
-            throw new IOException(file.getName() + " has no \"recipes\" array");
+            throw new RefusedFileException(file.getName() + " has no \"recipes\" array");
         }
         JsonObject root = parsed.getAsJsonObject();
         JsonElement header = root.get("group");
         if (header == null || !header.isJsonPrimitive()
             || !header.getAsString()
                 .equals(group)) {
-            throw new IOException(file.getName() + " belongs to group " + header + ", not \"" + group + "\"");
+            throw new RefusedFileException(file.getName() + " belongs to group " + header + ", not \"" + group + "\"");
         }
         return root;
     }

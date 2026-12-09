@@ -10,6 +10,7 @@ import com.mojang.brigadier.context.CommandContext;
 import chlorine.diymultiblock.DIYMultiblock;
 import chlorine.diymultiblock.MachineryModule;
 import chlorine.diymultiblock.util.LangHelpers;
+import chlorine.diymultiblock.util.Logger;
 
 public class CommandModularReload extends ModCommand {
 
@@ -42,10 +43,11 @@ public class CommandModularReload extends ModCommand {
         try {
             machineryModule.reload(sender);
         } catch (Exception e) {
+            // The message can hold the server's absolute path; chat only points at the log.
+            Logger.error("/dmb reload failed", e);
             sender.addChatMessage(
                 new ChatComponentText(
-                    EnumChatFormatting.RED
-                        + LangHelpers.localize("command.diymultiblock.reload_failed", e.getMessage())));
+                    EnumChatFormatting.RED + LangHelpers.localize("command.diymultiblock.reload_failed")));
             return Command.SINGLE_SUCCESS;
         }
 
