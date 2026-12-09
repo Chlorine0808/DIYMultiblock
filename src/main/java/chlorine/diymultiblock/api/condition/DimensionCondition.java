@@ -21,6 +21,10 @@ public class DimensionCondition implements ICondition {
         this.allowedDimensions = allowedDimensions;
     }
 
+    public List<Integer> getAllowedDimensions() {
+        return allowedDimensions;
+    }
+
     @Override
     public boolean isMet(ConditionContext context) {
         return allowedDimensions.contains(context.getWorld().provider.dimensionId);

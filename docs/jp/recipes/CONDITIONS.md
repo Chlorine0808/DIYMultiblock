@@ -37,7 +37,11 @@
 
 型によっては、次のプロパティも書けます。
 
-- `dimension`: `ids`（数値の配列）
+- `dimension`: `ids`（数値の配列）。NEI では次元ごとにアイコンが付きます。オーバーワールドは草、ネザーはネザーラック、
+  エンドはエンドストーン、それ以外は地球儀です。変えたいときは `config/diymultiblock/` に `NEIdimensions.json` を
+  OmoshiroiKamo と同じ形で置いてください：
+  `{ "dimensions": [ { "id": 7, "name": "Twilight", "catalystItem": "modid:item[:meta]", "catalystMeta": 0 } ] }`。
+  ファイルには、変える次元と足す次元だけを書けば足ります
 - `biome`: `biomes`（名前の配列）/ `tags`（Forge BiomeDictionary タグの配列）/
   `minTemp` `maxTemp`（気温の範囲）/ `minHumid` `maxHumid`（湿度の範囲）。
   名前は大文字小文字を区別せず、文字列で書いたバイオーム ID も一致します。複数を書いたときは、**すべて**を満たす必要があります。

@@ -39,7 +39,11 @@ With `type` omitted, the type is inferred from which keys are present.
 
 Additional properties:
 
-- `dimension` — `ids`: an array of numbers
+- `dimension` — `ids`: an array of numbers. NEI shows each dimension with an icon: grass for the
+  Overworld, netherrack for the Nether, end stone for the End and a globe for any other. To change
+  them, put `NEIdimensions.json` in `config/diymultiblock/` in the shape OmoshiroiKamo uses:
+  `{ "dimensions": [ { "id": 7, "name": "Twilight", "catalystItem": "modid:item[:meta]", "catalystMeta": 0 } ] }`.
+  The file only needs the dimensions it changes or adds
 - `biome` — `biomes`: an array of names / `tags`: an array of Forge BiomeDictionary tags /
   `minTemp` `maxTemp`: temperature range / `minHumid` `maxHumid`: humidity range.
   A name matches regardless of case, and a biome ID written as a string also matches. When several of these are written, **all** of them must hold.
