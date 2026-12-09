@@ -156,7 +156,7 @@ public class ItemPortPainter extends ItemDMB implements IGuiHolder<PlayerInvento
 
     @Override
     public int getCapacity(ItemStack container) {
-        return PainterDye.CAPACITY;
+        return PainterDye.capacity();
     }
 
     /** Takes dye fluid of any colour into that colour's store. */
@@ -224,7 +224,7 @@ public class ItemPortPainter extends ItemDMB implements IGuiHolder<PlayerInvento
                             IKey.lang(
                                 "tooltip.diymultiblock.port_painter_dye",
                                 PainterDye.amount(data.getUsedItemStack(), color),
-                                PainterDye.CAPACITY));
+                                PainterDye.capacity()));
                     }
                 })
                 .onMousePressed(mouse -> {
@@ -249,7 +249,7 @@ public class ItemPortPainter extends ItemDMB implements IGuiHolder<PlayerInvento
                 LangHelpers.localize(
                     "tooltip.diymultiblock.port_painter_dye",
                     PainterDye.amount(stack, colorOf(stack)),
-                    PainterDye.CAPACITY));
+                    PainterDye.capacity()));
         }
         list.add(LangHelpers.localize("tooltip.diymultiblock.port_painter_usage"));
     }

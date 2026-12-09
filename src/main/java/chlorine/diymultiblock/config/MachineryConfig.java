@@ -101,6 +101,21 @@ public class MachineryConfig {
     @Config.DefaultString("100,200,400,800,1600,3200,6400,12800,25600,51200,102400,102400,102400,102400,102400,102400")
     public static String visPortCapacity = "100,200,400,800,1600,3200,6400,12800,25600,51200,102400,102400,102400,102400,102400,102400";
 
+    @Config.Comment("Port painter: mB of dye each colour holds")
+    @Config.DefaultInt(25000)
+    @Config.RangeInt(min = 1)
+    public static int painterDyeCapacity = 25000;
+
+    @Config.Comment("Port painter: mB of dye one paint spends (0 paints for free)")
+    @Config.DefaultInt(25)
+    @Config.RangeInt(min = 0)
+    public static int painterDyePerPaint = 25;
+
+    @Config.Comment("Port painter: mB of dye one dye item adds when the painter runs short")
+    @Config.DefaultInt(200)
+    @Config.RangeInt(min = 1)
+    public static int painterDyePerDyeItem = 200;
+
     @Config.Ignore
     private static int[] _itemPortSlots;
     @Config.Ignore
