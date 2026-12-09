@@ -50,6 +50,10 @@ public final class PacketHandler {
         wrapper.sendToServer(packet);
     }
 
+    public static void sendTo(PacketBase packet, EntityPlayerMP player) {
+        wrapper.sendTo(packet, player);
+    }
+
     public static void sendToAll(PacketBase packet) {
         wrapper.sendToAll(packet);
     }

@@ -9,6 +9,7 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
+import net.minecraft.util.ChatComponentTranslation;
 import net.minecraft.util.ChunkCoordinates;
 
 import org.junit.jupiter.api.DisplayName;
@@ -171,5 +172,22 @@ public class PacketWireFormatTest {
         assertEquals(3, get(read, "dimensionId"));
         assertEquals(0x123456, get(read, "color"));
         assertFalse(wire.isReadable());
+    }
+
+    // ========== PacketActionBar ==========
+
+    @Test
+    @DisplayName("an action bar message keeps its translation key and arguments")
+    void action_bar_round_trips_a_translation() {
+        ChatComponentTranslation sent = new ChatComponentTranslation(
+            "chat.diymultiblock.port_painter_no_dye",
+            new ChatComponentTranslation("gui.port_color.RED"));
+
+        PacketActionBar read = new PacketActionBar();
+        read.decode(encode(new PacketActionBar(sent)));
+
+        ChatComponentTranslation message = (ChatComponentTranslation) read.message();
+        assertEquals("chat.diymultiblock.port_painter_no_dye", message.getKey());
+        assertEquals("gui.port_color.RED", ((ChatComponentTranslation) message.getFormatArgs()[0]).getKey());
     }
 }
