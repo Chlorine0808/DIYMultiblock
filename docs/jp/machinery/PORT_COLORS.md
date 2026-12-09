@@ -37,7 +37,7 @@
 
 3 つの量は `config/diymultiblock/modular.cfg` で変えられます。`painterDyeCapacity`（1 色の容量。既定 25000 mB）、`painterDyePerPaint`（1 回の使用量。既定 25 mB。0 なら染料を使わずに塗れます）、`painterDyePerDyeItem`（染料 1 個の量。既定 200 mB）です。Dye Mixer のレシピは JSON なので `painterDyePerDyeItem` には付いてきません。合わせるときは `recipes/dye_mixer.json` を書き換えてください。
 
-塗装具は、AE2 や IC2 のケーブルのように、IC2 の Painter や AE2 の Color Applicator で塗れる他の mod のブロックも塗れます。ProjectRed のワイヤーは塗れません。IC2 のケーブルは、色を落とすと色無しに戻ります。IC2 は黒を色無しとして扱うので，黒で塗っても色無しになります。
+塗装具は、AE2 や IC2 のケーブルのように、IC2 の Painter や AE2 の Color Applicator で塗れる他の mod のブロックも塗れます。ProjectRed のワイヤーは塗れません。IC2 のケーブルは、色を落とすと色無しに戻ります。IC2 は黒を色無しとして扱うので、黒で塗っても色無しになります。
 羊毛・カーペット・色付きガラス・色付き板ガラス・色付きの堅焼き粘土・Et Futurum のコンクリートとコンクリートパウダーも塗れます。ただのガラス・板ガラス・堅焼き粘土は塗ると色付きになります。色を落とすと、色付きガラス・板ガラス・堅焼き粘土はただのものに戻ります。カーペット・羊毛・コンクリートには色無しが無いので、色はそのまま残ります。
 
 染料も水バケツも持たずに右クリックすると、今までどおり GUI が開きます。
