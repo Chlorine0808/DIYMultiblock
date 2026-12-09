@@ -1,9 +1,13 @@
 package chlorine.diymultiblock.api.recipe.expression;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.TreeSet;
 import java.util.function.Function;
 
 import chlorine.diymultiblock.api.modular.IPortType.Direction;
@@ -18,6 +22,10 @@ public class ExpressionRegistry {
 
     private static final Map<String, Function<String, IExpression>> VARIABLE_REGISTRY = new HashMap<>();
     private static final Map<String, IFunctionFactory> FUNCTION_REGISTRY = new HashMap<>();
+    private static final Set<String> WORLD_PROPERTIES = new TreeSet<>();
+    // World properties that read the running machine or recipe; away from one they are 0.
+    private static final Set<String> MACHINE_BOUND = new HashSet<>(
+        Arrays.asList("recipe_tick", "progress_tick", "redstone_signal", "seed", "random_seed"));
 
     static {
         // --- World Properties ---
@@ -268,6 +276,14 @@ public class ExpressionRegistry {
 
     public static void registerWorldProperty(String name) {
         registerVariable(name, WorldPropertyExpression::new);
+        WORLD_PROPERTIES.add(name.toLowerCase());
+    }
+
+    /** The world properties that mean something at any place, sorted: what the environment scanner shows. */
+    public static List<String> environmentNames() {
+        List<String> names = new ArrayList<>(WORLD_PROPERTIES);
+        names.removeAll(MACHINE_BOUND);
+        return names;
     }
 
     public static void registerMachineProperty(String name) {
