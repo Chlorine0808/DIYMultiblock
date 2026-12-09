@@ -199,6 +199,10 @@ An item input can **match** on NBT, and an item input or output can **rewrite** 
 > `/diymultiblock nbt hand` (or the older `/diymultiblock hand`) prints the held item's id, meta
 > and NBT. Use it to see what an `nbt` expression actually wrote. `/diymultiblock nbt look` does
 > the same for the block you look at and its tile entity (operators only).
+> `/diymultiblock nbt hand save` (operators only) writes the held item's NBT to
+> `config/diymultiblock/nbt/<item>_<n>.json`, as `{ "item": "modid:name:meta", "count": 1,
+> "nbt": "{...}" }`, and names the file in chat. `<item>` is the registry name with `:` as `_`
+> (and the meta when not 0); `<n>` counts up from 1. A recipe does not read these files yet.
 
 ### `nbtMatch` — how strict the match is
 

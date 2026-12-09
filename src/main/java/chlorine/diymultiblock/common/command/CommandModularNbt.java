@@ -1,8 +1,13 @@
 package chlorine.diymultiblock.common.command;
 
+import java.io.File;
+import java.io.IOException;
+
 import net.minecraft.block.Block;
 import net.minecraft.command.ICommandSender;
 import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.item.Item;
+import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.ChatComponentText;
@@ -14,12 +19,14 @@ import com.mojang.brigadier.Command;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 
+import chlorine.diymultiblock.MachineryModule;
 import chlorine.diymultiblock.Reference;
 import chlorine.diymultiblock.util.LangHelpers;
+import chlorine.diymultiblock.util.Logger;
 
 /**
  * Prints NBT for checking recipe and structure expressions.
- * Builds: /&lt;root&gt; nbt &lt;hand|look&gt;
+ * Builds: /&lt;root&gt; nbt &lt;hand [save]|look&gt;
  */
 public class CommandModularNbt extends ModCommand {
 
@@ -41,7 +48,12 @@ public class CommandModularNbt extends ModCommand {
         CommandModularHand hand = new CommandModularHand();
         return super.make().then(
             LiteralArgumentBuilder.<ICommandSender>literal(CommandModularHand.NAME)
-                .executes(hand))
+                .executes(hand)
+                .then(
+                    LiteralArgumentBuilder.<ICommandSender>literal("save")
+                        // Writes a file on the server, so this is for operators.
+                        .requires(permission(2))
+                        .executes(this::saveHand)))
             .then(
                 LiteralArgumentBuilder.<ICommandSender>literal("look")
                     // A tile entity can hold another player's inventory, so this is for operators.
@@ -52,6 +64,40 @@ public class CommandModularNbt extends ModCommand {
     @Override
     public int run(CommandContext<ICommandSender> context) {
         printErrorToChat(context.getSource(), LangHelpers.localize("command.diymultiblock.nbt_usage", root(context)));
+        return Command.SINGLE_SUCCESS;
+    }
+
+    private int saveHand(CommandContext<ICommandSender> context) {
+        ICommandSender sender = context.getSource();
+        if (!(sender instanceof EntityPlayer player)) {
+            printErrorToChat(sender, LangHelpers.localize("command.diymultiblock.hand_player_only"));
+            return Command.SINGLE_SUCCESS;
+        }
+        ItemStack held = player.getCurrentEquippedItem();
+        if (held == null) {
+            printErrorToChat(sender, LangHelpers.localize("command.diymultiblock.hand_empty"));
+            return Command.SINGLE_SUCCESS;
+        }
+        String nbt = HeldItemDescription.nbtLine(held.getTagCompound());
+        if (nbt == null) {
+            printErrorToChat(sender, LangHelpers.localize("command.diymultiblock.hand_no_nbt"));
+            return Command.SINGLE_SUCCESS;
+        }
+        String name = Item.itemRegistry.getNameForObject(held.getItem());
+        try {
+            File file = HeldNbtFile
+                .write(MachineryModule.getConfigDir(), name, held.getItemDamage(), held.stackSize, nbt);
+            sender.addChatMessage(
+                new ChatComponentText(
+                    EnumChatFormatting.GREEN + "["
+                        + Reference.MOD_NAME
+                        + "] "
+                        + LangHelpers
+                            .localize("command.diymultiblock.nbt_saved", HeldNbtFile.shownPath(file.getName()))));
+        } catch (IOException e) {
+            Logger.error("Failed to save the held item's NBT", e);
+            printErrorToChat(sender, LangHelpers.localize("command.diymultiblock.nbt_save_failed"));
+        }
         return Command.SINGLE_SUCCESS;
     }
 
