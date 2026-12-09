@@ -1,5 +1,7 @@
 package chlorine.diymultiblock;
 
+import java.io.File;
+
 import net.minecraft.server.MinecraftServer;
 import net.minecraftforge.common.MinecraftForge;
 
@@ -10,6 +12,7 @@ import com.gtnewhorizon.gtnhlib.config.ConfigException;
 import chlorine.diymultiblock.client.nei.NEIConfig;
 import chlorine.diymultiblock.client.nei.NeiShots;
 import chlorine.diymultiblock.common.command.ModCommands;
+import chlorine.diymultiblock.common.config.DefaultConfigWriter;
 import chlorine.diymultiblock.common.dump.RegistryDump;
 import chlorine.diymultiblock.common.recipe.capture.RecipeDraftManager;
 import chlorine.diymultiblock.common.reload.ConfigAutoReload;
@@ -21,6 +24,7 @@ import chlorine.diymultiblock.util.Logger;
 import chlorine.diymultiblock.util.MinecraftHelpers;
 import chlorine.diymultiblock.util.Mods;
 import cpw.mods.fml.common.FMLCommonHandler;
+import cpw.mods.fml.common.Loader;
 import cpw.mods.fml.common.Mod;
 import cpw.mods.fml.common.Mod.EventHandler;
 import cpw.mods.fml.common.Mod.Instance;
@@ -49,6 +53,12 @@ import cpw.mods.fml.common.event.FMLServerStoppedEvent;
 public class DIYMultiblock {
 
     static {
+        // Registering the config files creates config/diymultiblock/, so look first.
+        DefaultConfigWriter.noteConfigState(
+            new File(
+                Loader.instance()
+                    .getConfigDir(),
+                Reference.CONFIG_DIR));
         try {
             MachineryConfig.registerConfig();
             WorldGenConfig.registerConfig();

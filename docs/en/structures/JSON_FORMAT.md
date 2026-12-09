@@ -364,6 +364,16 @@ so a server never shows where it keeps its files. In single player the path can 
 Only operators get the notice and may run `/dmb errors`. The player of a single player world gets both even
 with cheats off.
 
+### Example machines on first launch
+
+When the game starts and `config/diymultiblock/` does not exist at all, it writes every example machine
+(eight structures with their recipes, and the Spatial Shifter's structure IO patterns) into `structures/`,
+`recipes/` and `structure_io/`. The examples are enabled: they load and run like any other file.
+
+When `config/diymultiblock/` exists, nothing is written, even if `structures/` or another folder is missing.
+A deleted example therefore stays deleted. To get the examples back, delete the whole `config/diymultiblock/`
+(keep a copy of your own files first).
+
 ### Automatic reload
 
 While a world or server is running, the game watches `config/diymultiblock` and every folder below it. When a `.json` file changes

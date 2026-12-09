@@ -84,8 +84,8 @@ public class MachineryModule {
         // Structure engine wiring.
         // The config root is this mod's ID, matching RecipeLoader and TierConfigLoader.
         StructureManager.setReloadCallback(CustomStructureRegistry::registerAll);
-        // Writes the example machines into a fresh config before anything reads it.
-        StructureManager.setDefaultStructureGenerator(DefaultConfigWriter::writeMissing);
+        // Writes the example machines into a config that did not exist, before anything reads it.
+        StructureManager.setDefaultStructureGenerator(DefaultConfigWriter::writeOnFirstLaunch);
         StructureManager.getInstance()
             .initialize(configDir);
 

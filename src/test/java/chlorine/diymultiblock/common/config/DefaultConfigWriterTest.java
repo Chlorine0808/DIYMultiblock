@@ -21,11 +21,12 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 /**
- * The example machines are written into config only where a directory is missing.
+ * The example machines are written only into a config that did not exist at all.
  *
- * A fresh install has no structures/, recipes/ or structure_io/ and gets every example. A pack
- * that already has the directory gets nothing, so an example the author deleted stays deleted.
- * The check is per directory: restoring the examples means deleting the directory they live in.
+ * Decided 2026-12-09 (run/future_roadmap.md, post-release 8 T1-T2 and 10 X1-X2): when the whole
+ * config/diymultiblock/ is missing, every example machine is written; when it exists, nothing is,
+ * even if structures/ or recipes/ is gone. Before this the check was per folder, so deleting one
+ * folder brought back only its half of the examples (recipes without their structures).
  */
 class DefaultConfigWriterTest {
 
@@ -49,16 +50,20 @@ class DefaultConfigWriterTest {
         return manifest;
     }
 
-    private void write(File patternDir) {
-        DefaultConfigWriter.writeMissing(configDir, patternDir, manifest(), path -> {
+    private Map<String, Integer> write(boolean configExisted, File patternDir, Map<String, List<String>> manifest) {
+        return DefaultConfigWriter.writeExamples(configExisted, configDir, patternDir, manifest, path -> {
             byte[] bytes = resources.get(path);
             return bytes == null ? null : new ByteArrayInputStream(bytes);
         });
     }
 
+    private Map<String, Integer> writeFresh() {
+        return write(false, new File(configDir, "structure_io"), manifest());
+    }
+
     @Test
-    void writesEveryManifestFileIntoMissingDirectories() {
-        write(new File(configDir, "structure_io"));
+    void writesEveryExampleIntoAConfigThatDidNotExist() {
+        writeFresh();
 
         assertTrue(new File(configDir, "structures/a.json").isFile());
         assertTrue(new File(configDir, "structures/b.json").isFile());
@@ -67,48 +72,58 @@ class DefaultConfigWriterTest {
     }
 
     @Test
-    void leavesExistingDirectoryUntouched() {
+    void writesNothingWhenTheConfigExistedEvenWithFoldersMissing() {
+        Map<String, Integer> written = write(true, new File(configDir, "structure_io"), manifest());
+
+        assertTrue(written.isEmpty());
+        assertFalse(new File(configDir, "structures").exists(), "a missing folder alone must not bring examples back");
+        assertFalse(new File(configDir, "recipes").exists());
+        assertFalse(new File(configDir, "structure_io").exists());
+    }
+
+    /** Other files of a fresh config (modular.cfg) are written before the examples; they stay. */
+    @Test
+    void keepsAFileAlreadyThere() throws IOException {
         File recipes = new File(configDir, "recipes");
         assertTrue(recipes.mkdirs());
+        Files.write(new File(recipes, "a.json").toPath(), "mine".getBytes(StandardCharsets.UTF_8));
 
-        write(new File(configDir, "structure_io"));
+        writeFresh();
 
-        String[] contents = recipes.list();
-        assertEquals(0, contents == null ? -1 : contents.length, "an existing recipes/ must stay as it was");
-        assertTrue(new File(configDir, "structures/a.json").isFile(), "the other directories are still written");
+        assertEquals(
+            "mine",
+            new String(Files.readAllBytes(new File(recipes, "a.json").toPath()), StandardCharsets.UTF_8));
+        assertTrue(new File(configDir, "structures/a.json").isFile());
     }
 
     @Test
-    void leavesAFileInTheWayUntouched() throws IOException {
+    void leavesAFileInTheWayOfAFolderUntouched() throws IOException {
         File recipes = new File(configDir, "recipes");
         Files.write(recipes.toPath(), "mine".getBytes(StandardCharsets.UTF_8));
 
-        write(new File(configDir, "structure_io"));
+        writeFresh();
 
         assertTrue(recipes.isFile(), "a file where recipes/ would go must be left as it is");
         assertEquals("mine", new String(Files.readAllBytes(recipes.toPath()), StandardCharsets.UTF_8));
+        assertTrue(new File(configDir, "structures/a.json").isFile(), "the other folders are still written");
     }
 
-    /** A directory written only in part is never retried, so the count must say so. */
     @Test
     void reportsHowManyFilesItActuallyWrote() {
-        resources.clear();
         Map<String, List<String>> manifest = manifest();
         resources.remove(DefaultConfigWriter.resourcePath(DefaultConfigWriter.STRUCTURES, "a.json"));
 
-        Map<String, Integer> written = DefaultConfigWriter
-            .writeMissing(configDir, new File(configDir, "structure_io"), manifest, path -> {
-                byte[] bytes = resources.get(path);
-                return bytes == null ? null : new ByteArrayInputStream(bytes);
-            });
+        Map<String, Integer> written = write(false, new File(configDir, "structure_io"), manifest);
 
         assertEquals(Integer.valueOf(1), written.get(DefaultConfigWriter.STRUCTURES));
         assertEquals(Integer.valueOf(1), written.get(DefaultConfigWriter.RECIPES));
+        assertFalse(new File(configDir, "structures/a.json").exists());
+        assertTrue(new File(configDir, "structures/b.json").isFile());
     }
 
     @Test
     void writesPatternsToConfiguredDirectory() {
-        write(new File(configDir, "custom_io"));
+        write(false, new File(configDir, "custom_io"), manifest());
 
         assertTrue(new File(configDir, "custom_io/a.json").isFile());
         assertFalse(new File(configDir, "structure_io").exists());
@@ -116,24 +131,10 @@ class DefaultConfigWriterTest {
 
     @Test
     void writesResourceBytesUnchanged() throws IOException {
-        write(new File(configDir, "structure_io"));
+        writeFresh();
 
         assertArrayEquals(
             resources.get(DefaultConfigWriter.resourcePath(DefaultConfigWriter.STRUCTURES, "b.json")),
             Files.readAllBytes(new File(configDir, "structures/b.json").toPath()));
-    }
-
-    @Test
-    void skipsAMissingResourceAndWritesTheRest() {
-        Map<String, List<String>> manifest = manifest();
-        resources.remove(DefaultConfigWriter.resourcePath(DefaultConfigWriter.STRUCTURES, "a.json"));
-
-        DefaultConfigWriter.writeMissing(configDir, new File(configDir, "structure_io"), manifest, path -> {
-            byte[] bytes = resources.get(path);
-            return bytes == null ? null : new ByteArrayInputStream(bytes);
-        });
-
-        assertFalse(new File(configDir, "structures/a.json").exists());
-        assertTrue(new File(configDir, "structures/b.json").isFile());
     }
 }

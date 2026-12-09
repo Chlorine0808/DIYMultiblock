@@ -13,9 +13,7 @@ import java.util.Map;
 import chlorine.diymultiblock.structure.pattern.StructurePatternLoader;
 import chlorine.diymultiblock.util.Logger;
 
-/**
- * Writes the bundled example machines into config, into each directory that does not exist yet.
- */
+/** Writes the bundled example machines into config on the first launch, when config/diymultiblock/ did not exist. */
 public final class DefaultConfigWriter {
 
     public static final String STRUCTURES = "structures";
@@ -60,14 +58,26 @@ public final class DefaultConfigWriter {
         InputStream open(String path) throws IOException;
     }
 
+    /** Whether config/diymultiblock/ existed when the mod was loaded; true until told otherwise. */
+    private static boolean configExisted = true;
+
     private DefaultConfigWriter() {}
 
     public static String resourcePath(String directory, String file) {
         return "/assets/diymultiblock/defaults/" + directory + "/" + file;
     }
 
-    public static void writeMissing(File configDir) {
-        writeMissing(
+    /**
+     * Records whether {@code config/diymultiblock/} exists. Call it before anything writes there: registering
+     * the config files creates the folder.
+     */
+    public static void noteConfigState(File modConfigDir) {
+        configExisted = modConfigDir.exists();
+    }
+
+    public static void writeOnFirstLaunch(File configDir) {
+        writeExamples(
+            configExisted,
             configDir,
             StructurePatternLoader.resolveDir(configDir),
             MANIFEST,
@@ -75,38 +85,30 @@ public final class DefaultConfigWriter {
     }
 
     /**
+     * Writes every example when the config did not exist; otherwise nothing, even into a missing folder.
+     * A file already there is kept.
+     *
      * @param patternDir where structure IO patterns live; its leaf is a config value
-     * @return files written, per directory that was created
+     * @return files written, per folder
      */
-    public static Map<String, Integer> writeMissing(File configDir, File patternDir, Map<String, List<String>> manifest,
-        ResourceOpener opener) {
+    public static Map<String, Integer> writeExamples(boolean configExisted, File configDir, File patternDir,
+        Map<String, List<String>> manifest, ResourceOpener opener) {
         Map<String, Integer> written = new LinkedHashMap<>();
+        if (configExisted) return written;
         for (Map.Entry<String, List<String>> entry : manifest.entrySet()) {
             File target = STRUCTURE_IO.equals(entry.getKey()) ? patternDir : new File(configDir, entry.getKey());
-            if (target.exists()) continue;
-            if (!target.mkdirs()) {
+            if (!target.isDirectory() && !target.mkdirs()) {
                 Logger.warn("Could not create " + target + "; example machines not written there");
                 continue;
             }
             int count = 0;
             for (String file : entry.getValue()) {
-                if (copy(opener, resourcePath(entry.getKey(), file), new File(target, file))) count++;
+                File destination = new File(target, file);
+                if (destination.exists()) continue;
+                if (copy(opener, resourcePath(entry.getKey(), file), destination)) count++;
             }
             written.put(entry.getKey(), count);
-            int listed = entry.getValue()
-                .size();
-            if (count == listed) {
-                Logger.info("Wrote " + count + " example file(s) to " + target);
-            } else {
-                // The directory now exists, so nothing retries this on the next launch.
-                Logger.warn(
-                    "Wrote only " + count
-                        + " of "
-                        + listed
-                        + " example file(s) to "
-                        + target
-                        + "; delete the directory to try again");
-            }
+            Logger.info("Wrote " + count + " example file(s) to " + target);
         }
         return written;
     }
