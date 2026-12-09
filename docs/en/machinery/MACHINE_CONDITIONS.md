@@ -77,7 +77,9 @@ A condition that cannot be read is counted in the chat on `/diymultiblock reload
 
 **A condition the loader cannot read is dropped, not kept as always-false.** A misspelled condition therefore loosens the gate: the machine runs with fewer conditions than you wrote. Check the log for "Dropping a machine condition". An unknown `conditionPolicy` value falls back to `pause` with a warning.
 
-### The condition text is worded by the server
+### The condition text is worded by each client
 
-The condition shown in the GUI is built in the server's language before being sent to the
-client. In multiplayer it may not match the client's language setting.
+The server sends the condition shown in the GUI as lang keys and values, and each client
+translates it into its own language. A condition can carry its own `"description"`, and one
+that starts with `@` is a lang key from your own `config/diymultiblock/lang/` files. See
+[The text a player sees](../recipes/CONDITIONS.md#5-the-text-a-player-sees).

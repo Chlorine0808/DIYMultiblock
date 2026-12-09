@@ -131,7 +131,41 @@ Use `nbt(...)` inside an `expression`.
 > ```
 > The arguments take the same shape as `nbt()` (`has_nbt('key')` / `has_nbt('S', 'key')`).
 
-## 5. Tips
+## 5. The text a player sees
+
+A condition that stops a machine names itself in the machine's GUI ("Conditions not met: ...") and on the recipe's NEI page.
+The server sends this text as lang keys and their values, and each client translates it into its own language.
+Block names in it are the blocks' display names, as the client knows them.
+
+To word a condition yourself, give it a `"description"` beside its other keys:
+
+```json
+{ "weather": "rain", "description": "Needs rain on the roof" }
+{ "weather": "rain", "description": "@mypack.cond.rain" }
+{ "offset": { "dx": 0, "dy": -1, "dz": 0, "condition": { "block": "minecraft:lava" } }, "description": "@mypack.cond.lava_below" }
+```
+
+- The text is shown as written and replaces the generated one.
+- Text that starts with `@` is a lang key: the rest of it is looked up in the client's language. Start with `@@` to show a single `@` literally.
+- A lang key takes no values. Write the whole sentence in the lang file.
+- The string form (`"tier >= 2"`) has no room for a description. Write it as `{ "expression": "tier >= 2", "description": "..." }`.
+
+### Your own lang files
+
+Put lang files in `config/diymultiblock/lang/`, named after the language: `en_US.lang`, `ja_JP.lang`.
+They use the game's format, one `key=value` per line, and `#` starts a comment.
+
+```properties
+# config/diymultiblock/lang/en_US.lang
+mypack.cond.rain=Needs rain on the roof
+```
+
+- The file for the client's language wins over every other translation, this mod's own included.
+- `en_US.lang` fills in keys that have no translation in the client's language.
+- The files are read again when the client reloads its resources (F3+T) and after `/dmb reload`.
+- Each client reads its own `config/diymultiblock/lang/`, so ship the files with the modpack. A dedicated server reads them too, for the English text it writes itself.
+
+## 6. Tips
 
 A recipe with a condition that cannot be read is not loaded. `/diymultiblock reload` counts it in the chat, and `recipes/errors.txt` and the editor's error list name it. The detailed reason is in `logs/latest.log`.
 
