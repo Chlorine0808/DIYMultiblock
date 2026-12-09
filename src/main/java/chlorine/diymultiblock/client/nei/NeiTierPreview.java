@@ -115,6 +115,12 @@ public final class NeiTierPreview implements IRecipeContext, ITieredMachine {
         return (long) Math.floor(expression.evaluateDouble(context()));
     }
 
+    /** Like {@link #evaluate} without rounding, for chances. */
+    public Double evaluateDouble(IExpression expression) {
+        if (!isTierOnly(expression)) return null;
+        return expression.evaluateDouble(context());
+    }
+
     /** Whether the condition holds at this tier, or null when it depends on more than the tier. */
     public Boolean isMet(ICondition condition) {
         if (!isTierOnly(condition)) return null;
