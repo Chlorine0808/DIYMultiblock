@@ -1,11 +1,15 @@
 package chlorine.diymultiblock.common.recipe;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Supplier;
+
+import net.minecraftforge.oredict.OreDictionary;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
@@ -27,6 +31,12 @@ import chlorine.diymultiblock.util.Logger;
 public class MachineryRecipeLoader {
 
     public static List<IModularRecipe> load(List<JsonObject> recipeJsons) {
+        return load(recipeJsons, MachineryRecipeLoader::registeredOreNames);
+    }
+
+    /** @param oreNames the ore dictionary names a recipe's {@code forEach} may run over */
+    public static List<IModularRecipe> load(List<JsonObject> recipeJsons,
+        Supplier<? extends Collection<String>> oreNames) {
         List<IModularRecipe> recipes = new ArrayList<>();
         Map<String, JsonObject> recipeMap = new HashMap<>();
 
@@ -52,13 +62,23 @@ public class MachineryRecipeLoader {
             resolveInheritance(name, recipeMap, resolved, new HashSet<>());
         }
 
-        // 3. Parse JSONs to recipes
+        // 3. Expand forEach. After inheritance, so a forEach written on an abstract parent
+        // expands in each child under the child's name; abstract recipes stay templates.
+        List<JsonObject> concrete = new ArrayList<>();
         for (JsonObject json : recipeJsons) {
             if (json.has("abstract") && json.get("abstract")
                 .getAsBoolean()) {
                 continue;
             }
+            if (RecipeForEach.has(json)) {
+                concrete.addAll(expandForEach(json, oreNames));
+            } else {
+                concrete.add(json);
+            }
+        }
 
+        // 4. Parse JSONs to recipes
+        for (JsonObject json : concrete) {
             IModularRecipe recipe = parseRecipe(json);
             if (recipe != null) {
                 recipes.add(recipe);
@@ -137,6 +157,36 @@ public class MachineryRecipeLoader {
             Logger.warn("Recipe {} has missing parent: {}", name, parentName);
         }
         resolved.add(name);
+    }
+
+    private static List<JsonObject> expandForEach(JsonObject json, Supplier<? extends Collection<String>> oreNames) {
+        String registryName = json.get("registryName")
+            .getAsString();
+        RecipeForEach.Result result = RecipeForEach.expand(json, oreNames);
+        for (RecipeForEach.Problem problem : result.errors) {
+            String message = String.format(
+                "Failed to expand forEach of recipe '%s' in %s: %s",
+                registryName,
+                resolveFileName(json),
+                problem.message);
+            Logger.error(message);
+            collectQuietly(message, entryFor(json, problem.key, problem.message));
+        }
+        for (String skipped : result.skipped) {
+            Logger.info("forEach skipped {}", skipped);
+        }
+        Logger.info("Recipe '{}' expanded into {} recipes", registryName, result.recipes.size());
+        return result.recipes;
+    }
+
+    /** Ore names that hold at least one item. */
+    private static Collection<String> registeredOreNames() {
+        List<String> names = new ArrayList<>();
+        for (String name : OreDictionary.getOreNames()) {
+            if (!OreDictionary.getOres(name, false)
+                .isEmpty()) names.add(name);
+        }
+        return names;
     }
 
     private static IModularRecipe parseRecipe(JsonObject json) {
