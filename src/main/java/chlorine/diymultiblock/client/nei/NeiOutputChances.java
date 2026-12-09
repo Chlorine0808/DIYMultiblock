@@ -4,8 +4,11 @@ import java.util.IdentityHashMap;
 import java.util.Map;
 
 import chlorine.diymultiblock.api.recipe.core.IModularRecipe;
+import chlorine.diymultiblock.api.recipe.decorator.BonusBlockOutputDecorator;
 import chlorine.diymultiblock.api.recipe.decorator.BonusOutputDecorator;
 import chlorine.diymultiblock.api.recipe.decorator.ChanceRecipeDecorator;
+import chlorine.diymultiblock.api.recipe.decorator.PerPositionProbabilityDecorator;
+import chlorine.diymultiblock.api.recipe.decorator.RandomBlockOutputDecorator;
 import chlorine.diymultiblock.api.recipe.decorator.RecipeDecorator;
 import chlorine.diymultiblock.api.recipe.decorator.WeightedRandomDecorator;
 import chlorine.diymultiblock.api.recipe.expression.ConstantExpression;
@@ -53,6 +56,21 @@ public final class NeiOutputChances {
                 for (WeightedRandomDecorator.WeightedOutputEntry entry : weighted.getPool()) total += entry.itemWeight;
                 for (WeightedRandomDecorator.WeightedOutputEntry entry : weighted.getPool()) {
                     Double percent = total > 0 ? entry.itemWeight * 100.0 / total : null;
+                    chances.put(entry.output, new Chance(percent, null, decorator));
+                }
+            } else if (decorator instanceof PerPositionProbabilityDecorator perCell) {
+                Chance chance = fromExpression(perCell.getChanceExpression(), tier, decorator);
+                for (IRecipeOutput output : perCell.getPossibleOutputs()) chances.put(output, chance);
+            } else if (decorator instanceof BonusBlockOutputDecorator bonusBlocks) {
+                Chance chance = fromExpression(bonusBlocks.getChanceExpression(), tier, decorator);
+                for (IRecipeOutput output : bonusBlocks.getPossibleOutputs()) chances.put(output, chance);
+            } else if (decorator instanceof RandomBlockOutputDecorator randomBlocks) {
+                long total = 0;
+                for (RandomBlockOutputDecorator.WeightedBlockOutput entry : randomBlocks.getWeightedOutputs()) {
+                    if (entry.weight > 0) total += entry.weight;
+                }
+                for (RandomBlockOutputDecorator.WeightedBlockOutput entry : randomBlocks.getWeightedOutputs()) {
+                    Double percent = total > 0 ? Math.max(0, entry.weight) * 100.0 / total : null;
                     chances.put(entry.output, new Chance(percent, null, decorator));
                 }
             }

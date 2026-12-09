@@ -77,6 +77,10 @@ public class BonusBlockOutputDecorator extends RecipeDecorator {
             new DecoratorDescription("diymultiblock.nei.decorator.bonus_block_output", percent(chanceExpr)));
     }
 
+    public IExpression getChanceExpression() {
+        return chanceExpr;
+    }
+
     @Override
     public List<IRecipeOutput> getPossibleOutputs() {
         return new ArrayList<>(bonusOutputs);

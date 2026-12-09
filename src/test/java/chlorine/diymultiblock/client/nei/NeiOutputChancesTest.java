@@ -11,11 +11,15 @@ import java.util.Map;
 import org.junit.jupiter.api.Test;
 
 import chlorine.diymultiblock.api.recipe.core.ModularRecipe;
+import chlorine.diymultiblock.api.recipe.decorator.BonusBlockOutputDecorator;
 import chlorine.diymultiblock.api.recipe.decorator.BonusOutputDecorator;
 import chlorine.diymultiblock.api.recipe.decorator.ChanceRecipeDecorator;
+import chlorine.diymultiblock.api.recipe.decorator.PerPositionProbabilityDecorator;
+import chlorine.diymultiblock.api.recipe.decorator.RandomBlockOutputDecorator;
 import chlorine.diymultiblock.api.recipe.decorator.WeightedRandomDecorator;
 import chlorine.diymultiblock.api.recipe.expression.ConstantExpression;
 import chlorine.diymultiblock.api.recipe.expression.ExpressionParser;
+import chlorine.diymultiblock.api.recipe.io.BlockOutput;
 import chlorine.diymultiblock.api.recipe.io.EnergyOutput;
 import chlorine.diymultiblock.api.recipe.io.IRecipeOutput;
 
@@ -98,6 +102,41 @@ class NeiOutputChancesTest {
         assertEquals(
             "25%",
             chances.get(rare)
+                .badge());
+    }
+
+    @Test
+    void blockDecoratorsCarryTheirChancesToo() {
+        BlockOutput cell = new BlockOutput('L', "minecraft:stone", null, 1);
+        BlockOutput bonus = new BlockOutput('L', "minecraft:dirt", null, 1);
+        BlockOutput heavy = new BlockOutput('O', "minecraft:sand", null, 1);
+        BlockOutput light = new BlockOutput('O', "minecraft:gravel", null, 1);
+        RandomBlockOutputDecorator recipe = new RandomBlockOutputDecorator(
+            new BonusBlockOutputDecorator(
+                new PerPositionProbabilityDecorator(BARE, new ConstantExpression(0.05), 'L', cell),
+                new ConstantExpression(0.5),
+                Collections.singletonList(bonus)),
+            'O',
+            null,
+            Arrays.asList(
+                new RandomBlockOutputDecorator.WeightedBlockOutput(heavy, 3),
+                new RandomBlockOutputDecorator.WeightedBlockOutput(light, 1)));
+        Map<IRecipeOutput, NeiOutputChances.Chance> chances = NeiOutputChances.of(recipe, new NeiTierPreview(1));
+        assertEquals(
+            "5%",
+            chances.get(cell)
+                .badge());
+        assertEquals(
+            "50%",
+            chances.get(bonus)
+                .badge());
+        assertEquals(
+            "75%",
+            chances.get(heavy)
+                .badge());
+        assertEquals(
+            "25%",
+            chances.get(light)
                 .badge());
     }
 }

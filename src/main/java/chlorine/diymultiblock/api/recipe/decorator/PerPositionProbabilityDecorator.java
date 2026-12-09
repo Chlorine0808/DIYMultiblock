@@ -83,6 +83,10 @@ public class PerPositionProbabilityDecorator extends RecipeDecorator {
                 percent(chanceExpr)));
     }
 
+    public IExpression getChanceExpression() {
+        return chanceExpr;
+    }
+
     @Override
     public List<IRecipeOutput> getPossibleOutputs() {
         return Collections.singletonList(output);
