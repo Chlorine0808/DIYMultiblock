@@ -28,12 +28,18 @@ class HeldNbtFileTest {
     @Test
     void theNumberCountsUpPastFilesAlreadyThere() throws IOException {
         File folder = dir.toFile();
-        assertEquals("book_1.json", HeldNbtFile.nextFree(folder, "book").getName());
+        assertEquals(
+            "book_1.json",
+            HeldNbtFile.nextFree(folder, "book")
+                .getName());
 
         Files.createFile(dir.resolve("book_1.json"));
         Files.createFile(dir.resolve("book_3.json"));
 
-        assertEquals("book_2.json", HeldNbtFile.nextFree(folder, "book").getName());
+        assertEquals(
+            "book_2.json",
+            HeldNbtFile.nextFree(folder, "book")
+                .getName());
     }
 
     @Test

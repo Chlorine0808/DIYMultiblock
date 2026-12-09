@@ -50,9 +50,10 @@ class StructureScannerEntryTest {
     void unnamedScannedLayersReadBackAndValidate() throws Exception {
         JsonArray file = new JsonArray();
         file.add(scanned().serialize());
-        IStructureEntry read = new StructureJsonReader(null)
-            .readStream(new ByteArrayInputStream(file.toString()
-                .getBytes(StandardCharsets.UTF_8))).structures.get("scan");
+        IStructureEntry read = new StructureJsonReader(null).readStream(
+            new ByteArrayInputStream(
+                file.toString()
+                    .getBytes(StandardCharsets.UTF_8))).structures.get("scan");
 
         for (IStructureLayer layer : read.getLayers()) {
             assertNull(layer.getName());

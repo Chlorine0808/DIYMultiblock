@@ -46,7 +46,9 @@ class EnvironmentReportTest {
         List<String> lines = EnvironmentReport
             .pack(Arrays.asList("day = 3", "dimension = 0", "humidity = 0.4", "a_very_long_name_here = 12345"), 30);
 
-        assertEquals(Arrays.asList("day = 3   dimension = 0", "humidity = 0.4", "a_very_long_name_here = 12345"), lines);
+        assertEquals(
+            Arrays.asList("day = 3   dimension = 0", "humidity = 0.4", "a_very_long_name_here = 12345"),
+            lines);
     }
 
     @Test
