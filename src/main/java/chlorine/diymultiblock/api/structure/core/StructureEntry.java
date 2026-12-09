@@ -28,6 +28,7 @@ public class StructureEntry implements IStructureEntry {
 
     private final String name;
     private final String displayName;
+    private String icon;
     private final List<IStructureLayer> layers;
     private final Map<Character, ISymbolMapping> mappings;
     private final List<IStructureRequirement> requirements;
@@ -124,6 +125,15 @@ public class StructureEntry implements IStructureEntry {
     @Override
     public String getDisplayName() {
         return displayName;
+    }
+
+    @Override
+    public String getIcon() {
+        return icon;
+    }
+
+    void setIcon(String icon) {
+        this.icon = icon;
     }
 
     @Override
@@ -262,6 +272,7 @@ public class StructureEntry implements IStructureEntry {
         // loading
         json.addProperty("name", name);
         if (displayName != null) json.addProperty("displayName", displayName);
+        if (icon != null) json.addProperty("icon", icon);
         if (!recipeGroup.isEmpty()) {
             JsonArray groupArray = new JsonArray();
             for (String g : recipeGroup) {

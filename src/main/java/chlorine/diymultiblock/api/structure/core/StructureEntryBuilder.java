@@ -21,6 +21,7 @@ public class StructureEntryBuilder {
 
     private String name;
     private String displayName;
+    private String icon;
     private final List<IStructureLayer> layers = new ArrayList<>();
     private final Map<Character, ISymbolMapping> mappings = new LinkedHashMap<>();
     private final List<IStructureRequirement> requirements = new ArrayList<>();
@@ -48,6 +49,11 @@ public class StructureEntryBuilder {
 
     public StructureEntryBuilder setName(String name) {
         this.name = name;
+        return this;
+    }
+
+    public StructureEntryBuilder setIcon(String icon) {
+        this.icon = icon;
         return this;
     }
 
@@ -209,7 +215,7 @@ public class StructureEntryBuilder {
         if (name == null) {
             throw new IllegalStateException("Structure name must be set");
         }
-        return new StructureEntry(
+        StructureEntry entry = new StructureEntry(
             name,
             displayName,
             layers,
@@ -236,5 +242,7 @@ public class StructureEntryBuilder {
             conditions,
             conditionPolicy,
             machineLogic);
+        entry.setIcon(icon);
+        return entry;
     }
 }

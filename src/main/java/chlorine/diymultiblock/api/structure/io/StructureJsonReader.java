@@ -244,6 +244,11 @@ public class StructureJsonReader extends AbstractJsonReader<StructureJsonReader.
                 json.get("displayName")
                     .getAsString());
         }
+        if (json.has("icon")) {
+            builder.setIcon(
+                json.get("icon")
+                    .getAsString());
+        }
 
         // 1.5. externalPorts
         if (json.has("externalPorts")) {

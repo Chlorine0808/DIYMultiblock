@@ -28,6 +28,11 @@ public interface IStructureEntry extends IStructureSerializable {
      */
     String getDisplayName();
 
+    /** The item that stands for this structure in NEI, as {@code modid:name[:meta]}; null for the blueprint. */
+    default String getIcon() {
+        return null;
+    }
+
     /**
      * Get all structure layers.
      */
