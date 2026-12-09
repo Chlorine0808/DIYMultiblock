@@ -51,4 +51,40 @@ class IntRangeCheckTest {
     void leavesNestedObjectsAlone() {
         assertNull(IntRangeCheck.firstOverflow(recipe("{\"inputs\":[{\"item\":\"x\",\"nbt\":{\"t\":9000000000}}]}")));
     }
+
+    // Weighted draws sum their weights in int (run/long_amounts_2026-12-08.md L12).
+
+    @Test
+    void namesWeightsThatAddUpPastTheIntRange() {
+        JsonObject json = recipe(
+            "{\"decorators\":[{\"type\":\"chance\",\"chance\":0.5},{\"type\":\"weighted_random\",\"outputs\":["
+                + "{\"weight\":2000000000,\"item\":\"a\"},{\"weight\":2000000000,\"item\":\"b\"}]}]}");
+
+        assertEquals("decorators[1].outputs", IntRangeCheck.firstWeightOverflow(json));
+    }
+
+    @Test
+    void countsAnEntryWithoutAWeightAsOne() {
+        JsonObject json = recipe(
+            "{\"decorators\":{\"symbol\":\"L\",\"outputs\":[{\"weight\":2147483647,\"block\":\"a\"},"
+                + "{\"block\":\"b\"}]}}");
+
+        assertEquals("decorators.outputs", IntRangeCheck.firstWeightOverflow(json));
+    }
+
+    @Test
+    void readsTheOlderPoolShape() {
+        JsonObject json = recipe("{\"decorators\":[{\"pool\":[{\"weight\":3000000000,\"output\":{\"item\":\"a\"}}]}]}");
+
+        assertEquals("decorators[0].pool", IntRangeCheck.firstWeightOverflow(json));
+    }
+
+    @Test
+    void acceptsWeightsThatFitAndSkipsWeightsThatNeverWin() {
+        JsonObject json = recipe(
+            "{\"decorators\":[{\"outputs\":[{\"weight\":2147483646,\"item\":\"a\"},{\"item\":\"b\"},"
+                + "{\"weight\":0,\"item\":\"c\"},{\"weight\":-5,\"item\":\"d\"}]}]}");
+
+        assertNull(IntRangeCheck.firstWeightOverflow(json));
+    }
 }

@@ -48,6 +48,7 @@
 ```
 
 `weighted_random` の `rolls` を省略すると 1 回抽選、`weight` を省略すると 1 として扱われます。
+1 つの `outputs`（`weighted_random` と `random_block_output`）の重みの合計は 2147483647 までです。0 以下の重みは数えません。合計がこれを超えるレシピは、`decorators[1].outputs` のようにリストの場所を示すエラーで読み込まれません。
 
 `per_position_probability` の `output` と、`bonus_block_output` の `outputs` の各要素は、それぞれ自分の `symbol` を書く必要があります。後者の各要素には `"type": "block"` も必要で、無いとレシピ全体が読み込めません。
 

@@ -154,6 +154,13 @@ public class MachineryRecipeLoader {
                 throw new IllegalArgumentException(
                     currentKey + " is past the largest number a recipe can hold, " + Integer.MAX_VALUE);
             }
+            currentKey = IntRangeCheck.firstWeightOverflow(json);
+            if (currentKey != null) {
+                throw new IllegalArgumentException(
+                    "the weights in " + currentKey
+                        + " add up past the largest number a recipe can hold, "
+                        + Integer.MAX_VALUE);
+            }
 
             // Use registry to parse all properties
             for (Map.Entry<String, JsonElement> entry : json.entrySet()) {

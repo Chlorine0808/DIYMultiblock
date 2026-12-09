@@ -49,6 +49,7 @@ inferred from the properties).
 ```
 
 Omitting `rolls` on `weighted_random` draws once; omitting `weight` treats it as 1.
+The weights of one `outputs` list (of `weighted_random` or `random_block_output`) may add up to at most 2147483647; a weight of 0 or less is not counted. A recipe whose weights add up to more is not loaded, and its error names the list, such as `decorators[1].outputs`.
 
 The block output inside `per_position_probability` (`output`) and each element of the `outputs` of `bonus_block_output` must carry its own `symbol`. Each element of the latter also needs `"type": "block"`; one without it makes the whole recipe fail to load.
 
