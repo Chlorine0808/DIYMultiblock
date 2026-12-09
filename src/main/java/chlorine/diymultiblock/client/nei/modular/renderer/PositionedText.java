@@ -64,6 +64,10 @@ public class PositionedText implements INEIPositionedRenderer {
         return position.height;
     }
 
+    public String getText() {
+        return text;
+    }
+
     @Override
     public void handleTooltip(List<String> currenttip) {
         currenttip.add(EnumChatFormatting.GRAY + text);

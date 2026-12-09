@@ -19,10 +19,20 @@ public final class LayoutPartStructure {
     private LayoutPartStructure() {}
 
     public static RecipeLayoutPart<?> of(StructureInput in) {
-        return line("diymultiblock.nei.structure.input", in.getPatternName(), in.getSymbol(), in.isOptional());
+        return line(text(in));
     }
 
     public static RecipeLayoutPart<?> of(StructureOutput out) {
+        return line(text(out));
+    }
+
+    /** What the input asks for, in one line. */
+    public static String text(StructureInput in) {
+        return text("diymultiblock.nei.structure.input", in.getPatternName(), in.getSymbol(), in.isOptional(), "");
+    }
+
+    /** What the output builds, in one line. */
+    public static String text(StructureOutput out) {
         String extra = "";
         if (out.getPick() == StructureOutput.Pick.RANDOM) {
             extra += " " + StatCollector.translateToLocal("diymultiblock.nei.structure.random");
@@ -34,7 +44,7 @@ public final class LayoutPartStructure {
                 "diymultiblock.nei.structure.alternatives",
                 candidates(pattern.alternatives()));
         }
-        return line(
+        return text(
             "diymultiblock.nei.structure.output",
             out.getPatternName(),
             out.getSymbol(),
@@ -69,13 +79,13 @@ public final class LayoutPartStructure {
         return text.toString();
     }
 
-    private static RecipeLayoutPart<?> line(String key, String pattern, char symbol, boolean optional) {
-        return line(key, pattern, symbol, optional, "");
-    }
-
-    private static RecipeLayoutPart<?> line(String key, String pattern, char symbol, boolean optional, String extra) {
+    private static String text(String key, String pattern, char symbol, boolean optional, String extra) {
         String text = StatCollector.translateToLocalFormatted(key, pattern, String.valueOf(symbol)) + extra;
         if (optional) text += " " + StatCollector.translateToLocal("diymultiblock.nei.optional");
+        return text;
+    }
+
+    private static RecipeLayoutPart<?> line(String text) {
         return new LayoutPartRenderer(new PositionedText(text, 0x222222, new Rectangle(0, 0, 166, 10), false));
     }
 }

@@ -25,7 +25,7 @@ public class LayoutPartItem extends RecipeLayoutPart<ItemStack> {
         this.stack = new PositionedStack(item, 0, 0); // Position is updated later
     }
 
-    protected LayoutPartItem(PositionedStack stack) {
+    public LayoutPartItem(PositionedStack stack) {
         super(0, 0);
         this.stack = stack;
     }
