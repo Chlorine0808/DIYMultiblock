@@ -214,6 +214,46 @@ public final class StructurePattern {
         return blocks;
     }
 
+    /** A block for NEI's picture of a pattern, at the cell's unrotated position. */
+    public static final class PreviewBlock {
+
+        public final int x;
+        public final int y;
+        public final int z;
+        public final String blockId;
+
+        PreviewBlock(int x, int y, int z, String blockId) {
+            this.x = x;
+            this.y = y;
+            this.z = z;
+            this.blockId = blockId;
+        }
+    }
+
+    /**
+     * Each drawn cell with its first non-air choice; for {@code alternatives}, the first candidate's.
+     * A drawn pattern changes every placement, so the picture shows one likely arrangement.
+     */
+    public List<PreviewBlock> previewBlocks() {
+        if (alternatives != null) {
+            for (String candidate : alternatives.keySet()) {
+                StructurePattern pattern = StructurePatternLoader.getInstance()
+                    .get(candidate);
+                if (pattern != null && !pattern.hasAlternatives()) return pattern.previewBlocks();
+            }
+            return Collections.emptyList();
+        }
+        List<PreviewBlock> blocks = new ArrayList<>();
+        for (Cell cell : cellsFor(null)) {
+            for (String block : cell.mapping.choices()) {
+                if (block == null || block.startsWith(StructurePatternParser.AIR)) continue;
+                blocks.add(new PreviewBlock(cell.cellX, cell.cellY, cell.cellZ, block));
+                break;
+            }
+        }
+        return blocks;
+    }
+
     private static boolean allCellsSettled(String[][] shape, Map<Character, CellMapping> mappings) {
         for (String[] layer : shape) {
             for (String row : layer) {
