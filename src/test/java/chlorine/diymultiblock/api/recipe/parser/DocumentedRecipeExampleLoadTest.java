@@ -29,8 +29,9 @@ import com.google.gson.JsonParser;
 
 import chlorine.diymultiblock.api.condition.Conditions;
 import chlorine.diymultiblock.api.recipe.core.IModularRecipe;
-import chlorine.diymultiblock.common.recipe.JSONLoader;
 import chlorine.diymultiblock.common.recipe.MachineryJsonReader;
+import chlorine.diymultiblock.common.recipe.MachineryRecipeLoader;
+import chlorine.diymultiblock.common.recipe.RecipeForEach;
 import chlorine.diymultiblock.testsupport.JavaSource;
 
 /**
@@ -46,7 +47,12 @@ public class DocumentedRecipeExampleLoadTest {
     private static final Path DOCS = Paths.get("docs");
 
     /** Keys MachineryRecipeLoader reads itself instead of through RecipeParserRegistry. */
-    private static final List<String> LOADER_KEYS = Arrays.asList("registryName", "parent", "abstract");
+    private static final List<String> LOADER_KEYS = Arrays
+        .asList("registryName", "parent", "abstract", "forEach", "except", "overrides");
+
+    /** The ore dictionary the forEach examples of JSON_FORMAT.md describe. */
+    private static final List<String> DOC_ORES = Arrays
+        .asList("ingotIron", "ingotGold", "ingotCopper", "plateGold", "plateCopper");
 
     @TempDir
     Path tmp;
@@ -108,7 +114,7 @@ public class DocumentedRecipeExampleLoadTest {
             dir.resolve("pack.json"),
             pack.toString()
                 .getBytes(StandardCharsets.UTF_8));
-        return JSONLoader.loadRecipes(new MachineryJsonReader(dir.toFile()));
+        return MachineryRecipeLoader.load(new MachineryJsonReader(dir.toFile()).read(), () -> DOC_ORES);
     }
 
     /**
@@ -148,7 +154,8 @@ public class DocumentedRecipeExampleLoadTest {
             JsonObject object = recipe.getAsJsonObject();
             boolean isAbstract = object.has("abstract") && object.get("abstract")
                 .getAsBoolean();
-            if (!isAbstract) count++;
+            if (isAbstract) continue;
+            count += object.has("forEach") ? RecipeForEach.expand(object, () -> DOC_ORES).recipes.size() : 1;
         }
         return count;
     }
