@@ -43,6 +43,12 @@ public class NEIConfig implements IConfigureNEI {
      */
     @SubscribeEvent
     public void registerHandlerInfo(NEIRegisterHandlerInfosEvent event) {
+        // Recipe groups and the structure IO page do not need BlockRenderer6343
+        for (String group : MachineryModule.getCachedGroupNames()) {
+            event.registerHandlerInfo(recipeGroupInfo(NEIHandlerIds.recipe(group), group));
+        }
+        event.registerHandlerInfo(structureIoInfo());
+
         if (!Mods.BlockRenderer6343.isLoaded()) return;
 
         // Register icon for the generic preview handler
@@ -66,17 +72,41 @@ public class NEIConfig implements IConfigureNEI {
                     .setShiftY(6)
                     .build());
         }
+    }
 
-        // Register dynamic Modular Machine recipe groups
-        for (String group : MachineryModule.getCachedGroupNames()) {
-            String handlerID = NEIHandlerIds.recipe(group);
-            event.registerHandlerInfo(
-                new HandlerInfo.Builder(handlerID, Reference.MOD_NAME, Reference.MOD_ID)
-                    .setDisplayStack(new ItemStack(MachineryBlocks.MACHINE_CONTROLLER.getBlock()))
-                    .setHeight(100)
-                    .setWidth(166)
-                    .build());
+    /**
+     * A recipe group's tab: the icon of the first machine that runs it (N15), several recipes to a
+     * page as their heights allow (N13).
+     */
+    private static HandlerInfo recipeGroupInfo(String handlerId, String group) {
+        return new HandlerInfo.Builder(handlerId, Reference.MOD_NAME, Reference.MOD_ID)
+            .setDisplayStack(groupIcon(group))
+            .setHeight(60)
+            .setWidth(166)
+            .setMaxRecipesPerPage(16)
+            .build();
+    }
+
+    private static HandlerInfo structureIoInfo() {
+        return new HandlerInfo.Builder(NEIHandlerIds.structureIo(), Reference.MOD_NAME, Reference.MOD_ID)
+            .setDisplayStack(new ItemStack(net.minecraft.init.Blocks.brick_block))
+            .setHeight(StructureIoNEIHandler.HEIGHT)
+            .setWidth(166)
+            .build();
+    }
+
+    /** The icon of the first structure that runs the group, else its blueprint, else the controller. */
+    static ItemStack groupIcon(String group) {
+        for (String structureName : CustomStructureRegistry.getRegisteredNames()) {
+            IStructureEntry entry = StructureManager.getInstance()
+                .getCustomStructure(structureName);
+            if (entry != null && entry.getRecipeGroup() != null
+                && entry.getRecipeGroup()
+                    .contains(group)) {
+                return NeiRecipePage.machineIcon(structureName);
+            }
         }
+        return new ItemStack(MachineryBlocks.MACHINE_CONTROLLER.getBlock());
     }
 
     @Override
@@ -87,6 +117,9 @@ public class NEIConfig implements IConfigureNEI {
 
         // Register Modular Machine Recipes (JSON)
         registerModularMachineryRecipes();
+        if (FMLCommonHandler.instance()
+            .getEffectiveSide()
+            .isClient()) registerHandler(new StructureIoNEIHandler());
     }
 
     /**
@@ -174,6 +207,7 @@ public class NEIConfig implements IConfigureNEI {
         if (FMLCommonHandler.instance()
             .getEffectiveSide()
             .isServer()) return;
+        NeiRecipePage.forgetCaches();
         if (!Mods.BlockRenderer6343.isLoaded()) return;
 
         List<String> groups = new ArrayList<>(MachineryModule.getCachedGroupNames());
@@ -200,13 +234,7 @@ public class NEIConfig implements IConfigureNEI {
             try {
                 Class<?> guiRecipeClass = Class.forName("codechicken.nei.recipe.GuiRecipe");
                 Method method = guiRecipeClass.getMethod("registerHandlerInfo", HandlerInfo.class);
-                method.invoke(
-                    null,
-                    new HandlerInfo.Builder(handler.getRecipeID(), Reference.MOD_NAME, Reference.MOD_ID)
-                        .setDisplayStack(catalyst)
-                        .setHeight(100)
-                        .setWidth(166)
-                        .build());
+                method.invoke(null, recipeGroupInfo(handler.getRecipeID(), group));
             } catch (Throwable t) {
                 Logger.error("Failed to register handler info for group " + group);
                 Logger.info("Maybe incompatible NEI version is used");
