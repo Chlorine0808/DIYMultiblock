@@ -213,6 +213,11 @@ table.paint td.anchor { box-shadow: inset 0 0 0 2px #d4a017, inset 0 0 0 3px #00
 .palette .sw.anchor { outline: 2px dashed #d4a017; outline-offset: 1px; }
 table.paint td.rect { outline: 2px solid var(--teal); outline-offset: -2px; }
 canvas.iso { cursor: crosshair; touch-action: none; }
+.sidelist { margin: 4px 0 0; padding-left: 18px; max-width: 340px; }
+.sidelist ul { padding-left: 16px; margin: 0; }
+.sidelist ul li { color: var(--mute, #888); }
+.sidelist ul li.on { color: inherit; }
+.sidelist ul li.on::after { content: " ●"; color: var(--teal); }
 .grip { cursor: grab; color: var(--mute); padding: 0 3px; user-select: none; font-size: 13px; }
 .grip:hover { color: var(--teal); }
 .dropbefore { box-shadow: inset 0 3px 0 var(--teal); }
@@ -640,6 +645,9 @@ const MSG = {
   layerName: ['層の名前', 'Layer name'], size: ['広さ（横 × 奥）', 'Size (width × depth)'], addSymbol: ['+ 記号', '+ Symbol'],
   resetView: ['視点を戻す', 'Reset view'], resetViewTip: ['向き・拡大・位置・断面を最初に戻す（何も無い所のダブルクリックでも戻る）', 'Turn, zoom, move and cut back to the start (or double-click an empty spot)'],
   cutNote: ['上の {0} 層を隠している（Ctrl＋ホイール）', 'Top {0} layers hidden (Ctrl + wheel)'],
+  sideView: ['副構造を重ねる', 'Side structures shown'], sideViewTip: ['tierStructures の副構造を薄く重ねる．数は部品の Tier（count なら個数）で，NEI の構造ページのつまみと同じ選び方．0 で隠す', 'Lays the tierStructures side structures faintly over the view. The number is the component tier (the count for count mode), chosen as the slider on the NEI structure page does. 0 hides them'],
+  sideCount: ['count（建つごとに +1）', 'count (+1 each standing)'], sideMissing: ['（その名前の構造体が無い）', '(no structure by that name)'],
+  sideDir: ['offsets の数を増やすと副構造は動く．1 つ目で左へ・2 つ目で上へ・3 つ目で手前へ（target − anchor の分だけ）', 'Raising an offset number moves the side structure: the first to the left, the second up, the third to the front (by target − anchor)'],
   highlightLayer: ['選んだ層を強調', 'Highlight the selected layer'],
   repeatLayer: ['繰り返し（回）', 'Repeat (times)'], repeatSet: ['セットの繰り返し（回）', 'Set repeat (times)'], repeatTip: ['この層（セットならセットの層の並び）を min〜max 回続けて並べた形のどれでも形成する．min を 0 にすると，無い形でも形成する．空なら 1 回だけ．繰り返しはいくつでも置けるが，Q のある層は繰り返せない', 'The machine forms with this layer (or the set\'s run of layers) standing min to max times in a row. With min 0 it also forms without it. Empty means once. Any number of repeats may stand, but not over Q'],
   layerSet: ['セット', 'Set'], layerSetTip: ['同じセット名を持つ隣り合う層は，まとめて 1 つの繰り返しになる．セットの回数は最初の層の繰り返しの欄で決める．空ならセットに入らない', 'Neighbouring layers with one set name repeat together. The set\'s count is the repeat of its first layer. Empty keeps the layer out of any set'],
@@ -1536,10 +1544,103 @@ function orbitView() {
 }
 function drawIso(cv, st, hi) {
   const view = orbitView();
-  cv._scene = orbitScene(st, { hi, cut: view.cut });
+  cv._scene = orbitScene(st, { hi, cut: view.cut, side: sideCells(st, S.sideViews || {}) });
   paintOrbit(cv, cv._scene, view, false);
 }
 
+// ---------------------------------------------------------------- side structures (tierStructures)
+// tierStructures as the game reads them (StructureJsonReader): no name skips the entry, an offset with
+// fewer than three numbers skips that offset, and no offsets means one spot at the controller.
+function tierRefs(st) {
+  const xyz = a => (Array.isArray(a) && a.length >= 3 ? a.slice(0, 3).map(v => Math.trunc(+v) || 0) : null);
+  return (st.tierStructures || []).filter(ts => ts && typeof ts.name === 'string').map(ts => {
+    const pairs = !Array.isArray(ts.offsets) ? [{ target: [0, 0, 0], anchor: [0, 0, 0] }]
+      : ts.offsets.map(o => Array.isArray(o) ? (xyz(o) && { target: xyz(o), anchor: [0, 0, 0] })
+        : o && typeof o === 'object' && xyz(o.target) ? { target: xyz(o.target), anchor: xyz(o.anchor) || [0, 0, 0] } : null).filter(Boolean);
+    return { name: ts.name, tier: ts.tier ?? 1, component: ts.component || 'structure', count: String(ts.mode).toLowerCase() === 'count', pairs };
+  });
+}
+function refsByComponent(refs) { const m = new Map(); for (const r of refs) { if (!m.has(r.component)) m.set(r.component, []); m.get(r.component).push(r); } return m; }
+// StructurePreviewPlan.sideMaxima: the highest value each component can take.
+function sideMaxima(refs) {
+  const out = {};
+  for (const [comp, rs] of refsByComponent(refs)) {
+    const count = rs.every(r => r.count);
+    const max = rs.reduce((m, r) => count ? m + r.pairs.length : r.count ? m : Math.max(m, r.tier), 0);
+    if (max > 0) out[comp] = max;
+  }
+  return out;
+}
+// StructurePreviewPlan.sidePlacements: a tier component stands its best ref up to the value at all its
+// spots, a count component fills that many spots in order. A missing value means the maximum.
+function sidePlacements(refs, values) {
+  const out = [], maxima = sideMaxima(refs);
+  for (const [comp, rs] of refsByComponent(refs)) {
+    const v = values[comp] ?? maxima[comp] ?? 0;
+    if (v <= 0) continue;
+    if (rs.every(r => r.count)) {
+      let left = v;
+      for (const r of rs) for (const p of r.pairs) { if (left-- <= 0) break; out.push({ structure: r.name, base: p.target.map((t, i) => t - p.anchor[i]), ref: r, pair: p }); }
+    } else {
+      const best = rs.filter(r => !r.count && r.tier <= v && r.pairs.length).reduce((b, r) => (!b || r.tier > b.tier ? r : b), null);
+      if (best) for (const p of best.pairs) out.push({ structure: best.name, base: p.target.map((t, i) => t - p.anchor[i]), ref: best, pair: p });
+    }
+  }
+  return out;
+}
+// StructureShape.toProcessed / toAuthored: a drawn (col, layer, row) and StructureLib's (A, B, C).
+function shapeRowsIn(shape, layer) { return !shape.length ? 0 : layer >= 0 && layer < shape.length ? shape[layer].length : shape[0].length; }
+function isVerticalFacing(f) { return /^(up|down)$/i.test(f || ''); }
+function shapeToProcessed(shape, facing, col, layer, row) {
+  if (isVerticalFacing(facing)) return [col, row, /^down$/i.test(facing) ? shape.length - 1 - layer : layer];
+  return [col, layer, shapeRowsIn(shape, layer) - 1 - row];
+}
+function shapeToAuthored(shape, facing, a, b, c) {
+  if (isVerticalFacing(facing)) return [a, /^down$/i.test(facing) ? shape.length - 1 - c : c, b];
+  return [a, b, shapeRowsIn(shape, b) - 1 - c];
+}
+// The side structures standing for these component values, as cells of the machine's 3D view. Each is
+// checked with the machine's controller and facing at base = target - anchor (StructureAgent), from its
+// min form; a cell at (A, B, C) of it stands at (A, B, C) - base from the controller.
+function sideCells(st, values) {
+  const refs = tierRefs(st);
+  if (!refs.length) return [];
+  const shape = expandedLayers(st).map(l => l.rows), n = shape.length;
+  let q = [0, 0, 0];
+  shape.some((rows, k) => rows.some((row, z) => { const x = row.indexOf('Q'); if (x >= 0) q = shapeToProcessed(shape, st.defaultFacing, x, k, z); return x >= 0; }));
+  const out = [];
+  sidePlacements(refs, values).forEach((p, k) => {
+    const sub = allStructures().find(s => s.name === p.structure);
+    if (!sub) return;
+    const subShape = expandedLayers(sub, slicesOf(sub).map(r => r.min)).map(l => l.rows);
+    subShape.forEach((rows, layer) => rows.forEach((row, rz) => { for (let x = 0; x < row.length; x++) {
+      const c = row[x]; if (c === ' ') continue;
+      const [a, b, cc] = shapeToProcessed(subShape, sub.defaultFacing, x, layer, rz);
+      const [col, ml, mr] = shapeToAuthored(shape, st.defaultFacing, a - p.base[0] + q[0], b - p.base[1] + q[1], cc - p.base[2] + q[2]);
+      out.push({ x: col, y: n - 1 - ml, z: mr, c, li: -1, st: sub, side: p.structure, spot: k });
+    } }));
+  });
+  return out;
+}
+// Under the 3D view: a value box per component, as NEI's slider, and every offset with a mark when it is drawn.
+function sideBox(st, redraw3d) {
+  const refs = tierRefs(st);
+  if (!refs.length) return null;
+  const maxima = sideMaxima(refs), names = new Set(allStructures().map(s => s.name));
+  const xyz = a => a.join(' ');
+  const rows = [];
+  const list = h('ul', { class: 'sidelist small' }, refs.map(r => h('li', null,
+    h('b', null, r.name), ' · ', r.component, ' · ', r.count ? t('sideCount') : 'Tier ' + r.tier,
+    names.has(r.name) ? null : h('span', { class: 'reperr' }, ' ', t('sideMissing')),
+    h('ul', null, r.pairs.map(p => { const li = h('li', null, 'target ', xyz(p.target), ' · anchor ', xyz(p.anchor)); rows.push([p, li]); return li; })))));
+  const mark = () => { const on = new Set(sidePlacements(refs, S.sideViews || {}).map(p => p.pair)); for (const [p, li] of rows) li.classList.toggle('on', on.has(p)); };
+  mark();
+  return h('div', { class: 'sideview' },
+    h('div', { class: 'row small', title: t('sideViewTip') }, t('sideView'), ' ', Object.entries(maxima).map(([comp, max]) => h('span', null, comp + ' ',
+      h('input', { type: 'number', min: 0, max, value: (S.sideViews || {})[comp] ?? max, style: 'width:48px',
+        oninput: e => { if (e.target.value === '') return; S.sideViews = { ...(S.sideViews || {}), [comp]: Math.min(max, Math.max(0, +e.target.value)) }; redraw3d(); mark(); } }), ' '))),
+    isVerticalFacing(st.defaultFacing) ? null : h('div', { class: 'small mute' }, t('sideDir')), list);
+}
 function insidePoly([px, py], pts) {
   let inside = false;
   for (let a = 0, b = pts.length - 1; a < pts.length; b = a++) {
@@ -1967,9 +2068,14 @@ function renderShape(card, st) {
           if (e.target.value === '') return;
           S.sliceViews = { ...(S.sliceViews || {}), [rep.name]: +e.target.value }; drawIso(iso, st, hiNow());
           const mc = $('#editor [data-sec="materials"]'); if (mc) mc.replaceWith(materialsCard(st));
-        } }), ' '))) : null);
-  // Edits outside the shape card (the JSON, other cards) reach the view here.
-  iso._redraw = () => drawIso(iso, st, hiNow());
+        } }), ' '))) : null,
+    curFile() && curFile().kind === 'structure' ? sideBox(st, () => drawIso(iso, st, hiNow())) : null);
+  // Edits outside the shape card (tierStructures, the other side structures) reach the view and the offsets list here.
+  iso._redraw = () => {
+    drawIso(iso, st, hiNow());
+    const old = isoBox.querySelector('.sideview'), box = curFile() && curFile().kind === 'structure' ? sideBox(st, () => drawIso(iso, st, hiNow())) : null;
+    if (old && box) old.replaceWith(box); else if (old) old.remove(); else if (box) isoBox.append(box);
+  };
 
   card.append(h('h2', null, t('shape'), h('span', { class: 'hint' }, t('shapeHint2'))),
     h('div', { class: 'shape' }, layerList, h('div', null, palette,
