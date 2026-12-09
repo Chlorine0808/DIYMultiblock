@@ -57,8 +57,34 @@ public final class SelfTestTicker {
 
     private void finish() {
         finished = true;
+        List<ScenarioResult> results;
         try {
-            List<ScenarioResult> results = schedule.results();
+            results = new ArrayList<>(schedule.results());
+        } catch (Throwable t) {
+            SelfTest.LOG.error("selftest results could not be read", t);
+            writeError(reportDir, "results could not be read", t);
+            server.initiateShutdown();
+            return;
+        }
+        if (MultiplayerStage.requested()) {
+            try {
+                new MultiplayerStage(server, reportDir, notes, more -> {
+                    results.addAll(more);
+                    report(results);
+                }).begin();
+                return;
+            } catch (Throwable t) {
+                // Report the scenarios anyway; the missing MP section shows the client was never asked in.
+                SelfTest.LOG.error("multiplayer check could not start", t);
+                notes.add("multiplayer check could not start: " + t);
+            }
+        }
+        report(results);
+    }
+
+    /** Writes the report and stops the server. */
+    private void report(List<ScenarioResult> results) {
+        try {
             int pass = 0, fail = 0, visual = 0;
             for (ScenarioResult r : results) {
                 switch (r.verdict) {

@@ -1,0 +1,17 @@
+{
+  "_comment": "The multiplayer check (runServer -Pselftest -Pselftest.client) reads this recipe's progress from a real client; an hour keeps it running however long the client takes to start.",
+  "group": "SelftestProbe",
+  "recipes": [
+    {
+      "registryName": "selftest_multiplayer_slow",
+      "name": "Selftest Multiplayer: a snowball to snow over an hour",
+      "duration": 72000,
+      "inputs": [
+        { "item": "minecraft:snowball", "amount": 1 }
+      ],
+      "outputs": [
+        { "item": "minecraft:snow", "amount": 1 }
+      ]
+    }
+  ]
+}
