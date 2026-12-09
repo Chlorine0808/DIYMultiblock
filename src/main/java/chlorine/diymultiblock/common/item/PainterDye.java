@@ -11,7 +11,7 @@ import chlorine.diymultiblock.api.modular.PortColor;
 /** The dye a port painter stores, in mB per colour. */
 final class PainterDye {
 
-    static final int CAPACITY = 1000;
+    static final int CAPACITY = 25000;
     static final int PER_PAINT = 25;
     /** One dye item paints eight times, as it dyes eight glass blocks. */
     static final int PER_DYE_ITEM = 200;
