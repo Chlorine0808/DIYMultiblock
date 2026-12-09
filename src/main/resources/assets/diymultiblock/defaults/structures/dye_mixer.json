@@ -1,0 +1,78 @@
+[
+  {
+    "name": "DyeMixer",
+    "displayName": "Dye Mixer",
+    "recipeGroup": [
+      "DyeMixer"
+    ],
+    "tintColor": "#C354CD",
+    "layers": [
+      {
+        "name": "top",
+        "rows": [
+          "CCC",
+          "CGC",
+          "CCC"
+        ]
+      },
+      {
+        "name": "middle",
+        "rows": [
+          "PGP",
+          "G G",
+          "PQP"
+        ]
+      },
+      {
+        "name": "bottom",
+        "rows": [
+          "CCC",
+          "CCC",
+          "CCC"
+        ]
+      }
+    ],
+    "mappings": {
+      "C": {
+        "component": "casing",
+        "tiers": {
+          "diymultiblock:casing_plain:0": 1,
+          "diymultiblock:casing_plain:1": 2,
+          "diymultiblock:casing_plain:2": 3,
+          "diymultiblock:casing_plain:3": 4,
+          "diymultiblock:casing_plain:4": 5,
+          "diymultiblock:casing_plain:5": 6
+        }
+      },
+      "G": "minecraft:glass",
+      "P": {
+        "blocks": [
+          "diymultiblock:casing_plain:*",
+          "diymultiblock:item_input:*",
+          "diymultiblock:fluid_input:*",
+          "diymultiblock:fluid_output:*",
+          "diymultiblock:energy_input:*"
+        ]
+      }
+    },
+    "requirements": [
+      {
+        "type": "itemInput",
+        "min": 1
+      },
+      {
+        "type": "fluidInput",
+        "min": 1
+      },
+      {
+        "type": "fluidOutput",
+        "min": 1
+      },
+      {
+        "type": "energyInput",
+        "min": 1
+      }
+    ],
+    "speedMultiplier": "tier"
+  }
+]

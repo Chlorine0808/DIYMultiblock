@@ -1,0 +1,405 @@
+{
+  "group": "DyeMixer",
+  "recipes": [
+    {
+      "registryName": "dye_mixer_white",
+      "name": "White Dye Fluid",
+      "duration": 40,
+      "inputs": [
+        {
+          "ore": "dyeWhite",
+          "amount": 1
+        },
+        {
+          "fluid": "water",
+          "amount": 200
+        },
+        {
+          "energy": 8,
+          "perTick": true
+        }
+      ],
+      "outputs": [
+        {
+          "fluid": "dye_white",
+          "amount": 200
+        }
+      ]
+    },
+    {
+      "registryName": "dye_mixer_orange",
+      "name": "Orange Dye Fluid",
+      "duration": 40,
+      "inputs": [
+        {
+          "ore": "dyeOrange",
+          "amount": 1
+        },
+        {
+          "fluid": "water",
+          "amount": 200
+        },
+        {
+          "energy": 8,
+          "perTick": true
+        }
+      ],
+      "outputs": [
+        {
+          "fluid": "dye_orange",
+          "amount": 200
+        }
+      ]
+    },
+    {
+      "registryName": "dye_mixer_magenta",
+      "name": "Magenta Dye Fluid",
+      "duration": 40,
+      "inputs": [
+        {
+          "ore": "dyeMagenta",
+          "amount": 1
+        },
+        {
+          "fluid": "water",
+          "amount": 200
+        },
+        {
+          "energy": 8,
+          "perTick": true
+        }
+      ],
+      "outputs": [
+        {
+          "fluid": "dye_magenta",
+          "amount": 200
+        }
+      ]
+    },
+    {
+      "registryName": "dye_mixer_light_blue",
+      "name": "Light Blue Dye Fluid",
+      "duration": 40,
+      "inputs": [
+        {
+          "ore": "dyeLightBlue",
+          "amount": 1
+        },
+        {
+          "fluid": "water",
+          "amount": 200
+        },
+        {
+          "energy": 8,
+          "perTick": true
+        }
+      ],
+      "outputs": [
+        {
+          "fluid": "dye_light_blue",
+          "amount": 200
+        }
+      ]
+    },
+    {
+      "registryName": "dye_mixer_yellow",
+      "name": "Yellow Dye Fluid",
+      "duration": 40,
+      "inputs": [
+        {
+          "ore": "dyeYellow",
+          "amount": 1
+        },
+        {
+          "fluid": "water",
+          "amount": 200
+        },
+        {
+          "energy": 8,
+          "perTick": true
+        }
+      ],
+      "outputs": [
+        {
+          "fluid": "dye_yellow",
+          "amount": 200
+        }
+      ]
+    },
+    {
+      "registryName": "dye_mixer_lime",
+      "name": "Lime Dye Fluid",
+      "duration": 40,
+      "inputs": [
+        {
+          "ore": "dyeLime",
+          "amount": 1
+        },
+        {
+          "fluid": "water",
+          "amount": 200
+        },
+        {
+          "energy": 8,
+          "perTick": true
+        }
+      ],
+      "outputs": [
+        {
+          "fluid": "dye_lime",
+          "amount": 200
+        }
+      ]
+    },
+    {
+      "registryName": "dye_mixer_pink",
+      "name": "Pink Dye Fluid",
+      "duration": 40,
+      "inputs": [
+        {
+          "ore": "dyePink",
+          "amount": 1
+        },
+        {
+          "fluid": "water",
+          "amount": 200
+        },
+        {
+          "energy": 8,
+          "perTick": true
+        }
+      ],
+      "outputs": [
+        {
+          "fluid": "dye_pink",
+          "amount": 200
+        }
+      ]
+    },
+    {
+      "registryName": "dye_mixer_gray",
+      "name": "Gray Dye Fluid",
+      "duration": 40,
+      "inputs": [
+        {
+          "ore": "dyeGray",
+          "amount": 1
+        },
+        {
+          "fluid": "water",
+          "amount": 200
+        },
+        {
+          "energy": 8,
+          "perTick": true
+        }
+      ],
+      "outputs": [
+        {
+          "fluid": "dye_gray",
+          "amount": 200
+        }
+      ]
+    },
+    {
+      "registryName": "dye_mixer_light_gray",
+      "name": "Light Gray Dye Fluid",
+      "duration": 40,
+      "inputs": [
+        {
+          "ore": "dyeLightGray",
+          "amount": 1
+        },
+        {
+          "fluid": "water",
+          "amount": 200
+        },
+        {
+          "energy": 8,
+          "perTick": true
+        }
+      ],
+      "outputs": [
+        {
+          "fluid": "dye_light_gray",
+          "amount": 200
+        }
+      ]
+    },
+    {
+      "registryName": "dye_mixer_cyan",
+      "name": "Cyan Dye Fluid",
+      "duration": 40,
+      "inputs": [
+        {
+          "ore": "dyeCyan",
+          "amount": 1
+        },
+        {
+          "fluid": "water",
+          "amount": 200
+        },
+        {
+          "energy": 8,
+          "perTick": true
+        }
+      ],
+      "outputs": [
+        {
+          "fluid": "dye_cyan",
+          "amount": 200
+        }
+      ]
+    },
+    {
+      "registryName": "dye_mixer_purple",
+      "name": "Purple Dye Fluid",
+      "duration": 40,
+      "inputs": [
+        {
+          "ore": "dyePurple",
+          "amount": 1
+        },
+        {
+          "fluid": "water",
+          "amount": 200
+        },
+        {
+          "energy": 8,
+          "perTick": true
+        }
+      ],
+      "outputs": [
+        {
+          "fluid": "dye_purple",
+          "amount": 200
+        }
+      ]
+    },
+    {
+      "registryName": "dye_mixer_blue",
+      "name": "Blue Dye Fluid",
+      "duration": 40,
+      "inputs": [
+        {
+          "ore": "dyeBlue",
+          "amount": 1
+        },
+        {
+          "fluid": "water",
+          "amount": 200
+        },
+        {
+          "energy": 8,
+          "perTick": true
+        }
+      ],
+      "outputs": [
+        {
+          "fluid": "dye_blue",
+          "amount": 200
+        }
+      ]
+    },
+    {
+      "registryName": "dye_mixer_brown",
+      "name": "Brown Dye Fluid",
+      "duration": 40,
+      "inputs": [
+        {
+          "ore": "dyeBrown",
+          "amount": 1
+        },
+        {
+          "fluid": "water",
+          "amount": 200
+        },
+        {
+          "energy": 8,
+          "perTick": true
+        }
+      ],
+      "outputs": [
+        {
+          "fluid": "dye_brown",
+          "amount": 200
+        }
+      ]
+    },
+    {
+      "registryName": "dye_mixer_green",
+      "name": "Green Dye Fluid",
+      "duration": 40,
+      "inputs": [
+        {
+          "ore": "dyeGreen",
+          "amount": 1
+        },
+        {
+          "fluid": "water",
+          "amount": 200
+        },
+        {
+          "energy": 8,
+          "perTick": true
+        }
+      ],
+      "outputs": [
+        {
+          "fluid": "dye_green",
+          "amount": 200
+        }
+      ]
+    },
+    {
+      "registryName": "dye_mixer_red",
+      "name": "Red Dye Fluid",
+      "duration": 40,
+      "inputs": [
+        {
+          "ore": "dyeRed",
+          "amount": 1
+        },
+        {
+          "fluid": "water",
+          "amount": 200
+        },
+        {
+          "energy": 8,
+          "perTick": true
+        }
+      ],
+      "outputs": [
+        {
+          "fluid": "dye_red",
+          "amount": 200
+        }
+      ]
+    },
+    {
+      "registryName": "dye_mixer_black",
+      "name": "Black Dye Fluid",
+      "duration": 40,
+      "inputs": [
+        {
+          "ore": "dyeBlack",
+          "amount": 1
+        },
+        {
+          "fluid": "water",
+          "amount": 200
+        },
+        {
+          "energy": 8,
+          "perTick": true
+        }
+      ],
+      "outputs": [
+        {
+          "fluid": "dye_black",
+          "amount": 200
+        }
+      ]
+    }
+  ]
+}

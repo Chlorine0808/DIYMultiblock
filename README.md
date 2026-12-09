@@ -32,7 +32,7 @@ config/diymultiblock/
 
 ### Example machines
 
-On first launch, each of `structures/`, `recipes/` and `structure_io/` that does not exist yet is created and filled with seven example machines: Assembler, Metal Former, Pressurized Crusher, Ore Transformer, Phased Alloy Forge, Spatial Shifter and Tall Smelter.
+On first launch, each of `structures/`, `recipes/` and `structure_io/` that does not exist yet is created and filled with eight example machines: Assembler, Metal Former, Pressurized Crusher, Ore Transformer, Phased Alloy Forge, Spatial Shifter, Tall Smelter and Dye Mixer.
 They are there to be read, changed or deleted.
 
 - A directory that already exists is left alone, so a deleted example stays deleted. Delete the directory to get its examples back.
@@ -117,7 +117,7 @@ config/diymultiblock/
 
 ### お手本の機械
 
-DIY Multiblock! は初回起動時に、`structures/`、`recipes/`、`structure_io/` のうちまだ無いディレクトリを作り、お手本の機械 7 台（Assembler、Metal Former、Pressurized Crusher、Ore Transformer、Phased Alloy Forge、Spatial Shifter、Tall Smelter）を書き出す。
+DIY Multiblock! は初回起動時に、`structures/`、`recipes/`、`structure_io/` のうちまだ無いディレクトリを作り、お手本の機械 8 台（Assembler、Metal Former、Pressurized Crusher、Ore Transformer、Phased Alloy Forge、Spatial Shifter、Tall Smelter、Dye Mixer）を書き出す。
 お手本は読むためのもので、書き換えても消してもよい。
 
 - 既にあるディレクトリには書き出さないので、消したお手本は戻らない。戻すには、そのディレクトリごと消す
