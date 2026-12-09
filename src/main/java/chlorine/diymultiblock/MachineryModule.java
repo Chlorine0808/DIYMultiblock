@@ -107,7 +107,7 @@ public class MachineryModule {
             .register();
 
         // Pre-scan recipe group names so NEI can register handlers
-        // before RecipeLoader.loadAll() runs in postInit
+        // before RecipeLoader.loadAll() runs in loadComplete
         cachedGroupNames = RecipeLoader.scanGroupNames(configDir);
     }
 
@@ -123,6 +123,14 @@ public class MachineryModule {
         // against an empty registry would report every recipe as pointing at nothing.
         StructurePatternLoader.getInstance()
             .loadAll(configDir);
+        LoadErrorDump.writeCurrent();
+    }
+
+    /**
+     * Recipes load once every mod's postInit is over: a recipe's forEach runs over the ore
+     * dictionary, which other mods may still be filling during postInit.
+     */
+    public void loadComplete() {
         RecipeLoader.getInstance()
             .loadAll(configDir);
         LoadErrorDump.writeCurrent();

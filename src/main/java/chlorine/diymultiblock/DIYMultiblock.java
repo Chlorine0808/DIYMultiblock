@@ -116,6 +116,7 @@ public class DIYMultiblock {
 
     @EventHandler
     public void loadComplete(FMLLoadCompleteEvent event) {
+        machinery.loadComplete();
         // Every mod has registered by now; the editor reads these files for ID completion.
         try {
             RegistryDump.run();
