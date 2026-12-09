@@ -5,6 +5,7 @@ import java.util.List;
 import net.minecraft.block.Block;
 import net.minecraft.client.renderer.texture.IIconRegister;
 import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.ChatComponentTranslation;
@@ -30,6 +31,8 @@ import com.cleanroommc.modularui.widgets.ButtonWidget;
 import chlorine.diymultiblock.Reference;
 import chlorine.diymultiblock.api.modular.PortColor;
 import chlorine.diymultiblock.common.integration.AE2Painting;
+import chlorine.diymultiblock.common.network.PacketActionBar;
+import chlorine.diymultiblock.common.network.PacketHandler;
 import chlorine.diymultiblock.core.item.ItemDMB;
 import chlorine.diymultiblock.util.LangHelpers;
 import chlorine.diymultiblock.util.Mods;
@@ -92,10 +95,12 @@ public class ItemPortPainter extends ItemDMB implements IGuiHolder<PlayerInvento
         int colour = paintIndex(stack, player.isSneaking(), Block.blockRegistry.getNameForObject(block));
         PortColor paid = player.capabilities.isCreativeMode || player.isSneaking() ? PortColor.NONE : colorOf(stack);
         if (paid.isColored() && !PainterDye.ready(stack, paid, () -> pullDyeItem(player, paid))) {
-            player.addChatMessage(
-                new ChatComponentTranslation(
-                    "chat.diymultiblock.port_painter_no_dye",
-                    new ChatComponentTranslation(paid.getUnlocalizedName())));
+            if (player instanceof EntityPlayerMP) PacketHandler.sendTo(
+                new PacketActionBar(
+                    new ChatComponentTranslation(
+                        "chat.diymultiblock.port_painter_no_dye",
+                        new ChatComponentTranslation(paid.getUnlocalizedName()))),
+                (EntityPlayerMP) player);
             return true;
         }
         if (paint(world, x, y, z, face, block, colour, player) && paid.isColored()) PainterDye.spend(stack, paid);

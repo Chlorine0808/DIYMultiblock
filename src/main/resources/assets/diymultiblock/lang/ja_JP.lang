@@ -453,7 +453,7 @@ tooltip.diymultiblock.side_io=§7この面: §b%s
 # --- レンチのツールチップ ---
 tooltip.diymultiblock.wrench_unlinked=§e未リンク §8- スニーク + 右クリックでコントローラにリンク
 tooltip.diymultiblock.port_painter_usage=§8右クリックでポートを塗る。スニークで色を落とす。空中で右クリックすると色を選ぶ画面
-chat.diymultiblock.port_painter_no_dye=%sの染料が足りません。染料を持つか、塗装具に染料の液体を入れてください
+chat.diymultiblock.port_painter_no_dye=%sの染料が足りません
 tooltip.diymultiblock.port_painter_dye=§7染料: %s / %s mB
 tooltip.diymultiblock.wrench_linked=§7リンク先コントローラ: §a%d, %d, %d §8(ディメンション %d)
 
