@@ -101,6 +101,16 @@ class RecipeForEachTest {
     }
 
     @Test
+    void anOreNameWithAlternativesNeedsOnlyOneOfThem() {
+        RecipeForEach.Result result = RecipeForEach.expand(
+            obj(
+                "{ 'registryName': 'r', 'forEach': { 'm': ['Iron', 'Gold'] }, 'inputs': [ { 'ore': 'gear{m}|dust{m}' } ] }"),
+            ORES);
+
+        assertEquals(Arrays.asList("r_iron"), names(result));
+    }
+
+    @Test
     void anOreNameWrittenWithoutAReferenceIsNotChecked() {
         RecipeForEach.Result result = RecipeForEach.expand(
             obj("{ 'registryName': 'r', 'forEach': { 'm': ['A'] }, 'inputs': [ { 'ore': 'plateNone' } ] }"),

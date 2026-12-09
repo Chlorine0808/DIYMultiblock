@@ -1,6 +1,7 @@
 package chlorine.diymultiblock.common.recipe;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -103,8 +104,9 @@ public final class RecipeForEach {
             String suffix = suffix(combination);
             List<String> missing = new ArrayList<>();
             for (String ore : builtOres) {
-                if (!ores.names()
-                    .contains(ore)) missing.add(ore);
+                // An output takes "a|b": the first name that has an item
+                if (Arrays.stream(ore.split("\\|"))
+                    .noneMatch(ores.names()::contains)) missing.add(ore);
             }
             if (!missing.isEmpty()) {
                 result.skipped
