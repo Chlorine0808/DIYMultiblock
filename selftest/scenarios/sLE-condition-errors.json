@@ -14,5 +14,21 @@
       { "kind": "fileContains", "path": "dump/load_errors.json", "text": "selftest_cond_rejected.json" },
       { "kind": "fileContains", "path": "dump/load_errors.json", "text": "\"key\": \"conditions\"" }
     ]
+  },
+  {
+    "id": "sLE-errors-command",
+    "section": "LE",
+    "title": "/dmb errors counts the load errors and names each errors.txt from the game folder, not by its absolute path",
+    "source": "run/future_roadmap.md 判定（2026-12-09，design_decisions_post_release_10.html）E1-E3; docs/en/structures/JSON_FORMAT.md §8 Load errors; src/main/java/chlorine/diymultiblock/common/command/LoadErrorReport.java; the errors come from selftest_cond_rejected (sLE-condition-errors)",
+    "machine": { "structure": "selftest_cond_rejected" },
+    "ticks": 10,
+    "steps": [
+      { "at": 5, "action": "command", "line": "/dmb errors" }
+    ],
+    "expect": [
+      { "kind": "chatContains", "pattern": "^DIY Multiblock!: [1-9][0-9]* load error" },
+      { "kind": "chatContains", "pattern": "^Details: config/diymultiblock/recipes/errors[.]txt [(][1-9][0-9]*[)]$" },
+      { "kind": "chatContains", "pattern": "^Details: config/diymultiblock/structures/errors[.]txt [(][1-9][0-9]*[)]$" }
+    ]
   }
 ]

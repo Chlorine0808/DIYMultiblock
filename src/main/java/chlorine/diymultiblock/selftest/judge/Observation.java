@@ -22,6 +22,8 @@ public final class Observation {
     public String validationError;
     public Map<String, Integer> componentTiers = new HashMap<>();
     public List<String> logLines = new ArrayList<>();
+    /** What the scenario's commands answered in chat, in order. */
+    public List<String> chatLines = new ArrayList<>();
     /** Relative path to file content. */
     public Map<String, String> files = new HashMap<>();
     public String conditionFailure;

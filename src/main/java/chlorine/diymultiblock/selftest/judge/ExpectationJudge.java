@@ -6,6 +6,7 @@ import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.Map;
 import java.util.Set;
+import java.util.regex.Pattern;
 
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
@@ -43,7 +44,8 @@ public final class ExpectationJudge {
                 "chunkReloaded",
                 "conditionFailure",
                 "fileContains",
-                "logContains")));
+                "logContains",
+                "chatContains")));
 
     /** A cluster this much denser in same-block neighbours than chance counts as clustered. */
     private static final double CLUSTER_MARGIN = 0.15;
@@ -127,6 +129,8 @@ public final class ExpectationJudge {
                 return fileContains(e, o);
             case "logContains":
                 return logContains(e, o);
+            case "chatContains":
+                return chatContains(e, o);
             default:
                 throw new IllegalArgumentException("unknown kind " + e.kind);
         }
@@ -481,5 +485,20 @@ public final class ExpectationJudge {
             found,
             "a log line containing \"" + text + "\"",
             found ? "found" : "none of " + o.logLines.size() + " lines");
+    }
+
+    /** {@code text} is plain; {@code pattern} is a regular expression found anywhere in a line. */
+    private static CheckResult chatContains(Expectation e, Observation o) {
+        boolean byPattern = e.args.has("pattern");
+        String text = byPattern ? str(e.args, "pattern") : str(e.args, "text");
+        Pattern pattern = byPattern ? Pattern.compile(text) : null;
+        boolean found = false;
+        for (String l : o.chatLines) found |= byPattern ? pattern.matcher(l)
+            .find() : l.contains(text);
+        return new CheckResult(
+            e.kind,
+            found,
+            "a chat line " + (byPattern ? "matching" : "containing") + " \"" + text + "\"",
+            found ? "found" : "none of " + o.chatLines.size() + " lines");
     }
 }

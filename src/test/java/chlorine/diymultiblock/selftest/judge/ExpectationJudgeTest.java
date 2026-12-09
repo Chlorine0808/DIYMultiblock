@@ -85,7 +85,8 @@ class ExpectationJudgeTest {
                     "chunkReloaded",
                     "conditionFailure",
                     "fileContains",
-                    "logContains")),
+                    "logContains",
+                    "chatContains")),
             ExpectationJudge.KINDS);
     }
 
@@ -426,6 +427,26 @@ class ExpectationJudgeTest {
         o.logLines.add("ERROR boom");
         assertTrue(judge("{\"kind\":\"logContains\",\"text\":\"boom\"}", o).passed);
         assertFalse(judge("{\"kind\":\"logContains\",\"text\":\"fine\"}", o).passed);
+    }
+
+    // /dmb errors answers in chat, so a scenario that types it needs to read that answer.
+    @Test
+    void chatContainsLooksAtTheLinesCommandsAnswered() {
+        Observation o = obs();
+        CheckResult none = judge("{\"kind\":\"chatContains\",\"text\":\"errors.txt\"}", o);
+        assertFalse(none.passed);
+        assertEquals("none of 0 lines", none.actual);
+        o.chatLines.add("Details: config/diymultiblock/recipes/errors.txt (2)");
+        assertTrue(judge("{\"kind\":\"chatContains\",\"text\":\"recipes/errors.txt\"}", o).passed);
+        assertFalse(judge("{\"kind\":\"chatContains\",\"text\":\"C:/\"}", o).passed);
+    }
+
+    @Test
+    void chatContainsTakesAPatternForCounts() {
+        Observation o = obs();
+        o.chatLines.add("DIY Multiblock!: 12 load error(s)");
+        assertTrue(judge("{\"kind\":\"chatContains\",\"pattern\":\"Multiblock!: [1-9][0-9]* load\"}", o).passed);
+        assertFalse(judge("{\"kind\":\"chatContains\",\"pattern\":\"Multiblock!: 0 load\"}", o).passed);
     }
 
     @Test

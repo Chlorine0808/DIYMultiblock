@@ -1,5 +1,6 @@
 package chlorine.diymultiblock.selftest;
 
+import java.util.List;
 import java.util.Locale;
 import java.util.UUID;
 
@@ -102,7 +103,7 @@ final class WorldActions {
                 recipeSave();
                 break;
             case "command":
-                command(site.world, str(a, "line"));
+                obs.chatLines.addAll(command(site.world, str(a, "line")));
                 break;
             case "redstoneMode":
                 machine(rig, step).controller()
@@ -282,9 +283,9 @@ final class WorldActions {
     }
 
     /** Types a command as the draft owner; {revision} stands for the draft's current revision. */
-    private static void command(WorldServer world, String line) {
+    private static List<String> command(WorldServer world, String line) {
         if (line.contains("{revision}")) line = line.replace("{revision}", Integer.toString(captured().getRevision()));
-        CommandRunner.run(world, CAPTURE_OWNER, line);
+        return CommandRunner.run(world, CAPTURE_OWNER, line);
     }
 
     private static RecipeDraft captured() {
