@@ -64,7 +64,8 @@ Retrieve information about the world where the machine is located.
 > machine (`recipe_tick`, `progress_tick`, `redstone_signal`, `seed`, `random_seed`) are left out.
 > Click **[Save to a file]** under the list, or run `/diymultiblock scan save` (operators only),
 > to write your last reading to `config/diymultiblock/scans/environment_<n>.txt`, one
-> `name = value` a line.
+> `name = value` a line. The Scanner is crafted from a glass pane over iron ingots around a compass,
+> with redstone below.
 
 #### Time & Calendar
 - `day` / `total_days`: Cumulative elapsed days

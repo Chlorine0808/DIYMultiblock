@@ -61,7 +61,9 @@ public final class MachineryRecipes {
         new Shape("diymultiblock:wrench", 0, 1, new String[] { "I I", " I ", " I " },
             'I', "ingotIron"),
         new Shape("diymultiblock:port_painter", 0, 1, new String[] { "RGB", " I ", " S " },
-            'R', "dyeRed", 'G', "dyeGreen", 'B', "dyeBlue", 'I', "ingotIron", 'S', "stickWood")));
+            'R', "dyeRed", 'G', "dyeGreen", 'B', "dyeBlue", 'I', "ingotIron", 'S', "stickWood"),
+        new Shape("diymultiblock:scanner", 0, 1, new String[] { " G ", "ICI", " R " },
+            'G', "paneGlass", 'I', "ingotIron", 'C', "minecraft:compass", 'R', "minecraft:redstone")));
     // spotless:on
 
     private MachineryRecipes() {}
