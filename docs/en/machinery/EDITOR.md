@@ -77,7 +77,7 @@ The game reports only the first error of an object, in English, and skips the wh
 - A file may give a `group` on each recipe. A bare array of recipes, with no `group` at the top, and a file of one recipe object are saved back in the same form. Picking a group for a recipe that names its own `group` changes only that recipe.
 - A structure IO input or output of a recipe has a button that opens the structure IO. The basics of a structure IO show buttons for the machines and recipes that use it.
 - "Move to another file…" under a recipe moves it to another recipe file or a new one. It still runs on the same machine: where the target file names another group, the recipe gets its own `group`.
-- The basics of a recipe show a button for each machine that runs it, which opens that structure. The basics of a structure show a button for each recipe file of its groups, which opens the first recipe there.
+- The basics of a recipe show a button for each machine that runs it, which opens that structure. The basics of a structure show a button for each recipe file of its groups, which opens the first recipe there. As in the game, a structure without `recipeGroup` and a recipe with no group anywhere are in the group `"default"`.
 - Structure IO (patterns) open from the "Structure IO" tab in the list on the left. Draw the shape in layers or make it a sphere. Write random mappings as weights. In a shape drawn in layers, the anchor (`anchor`, or `Q` when unset) comes first in the palette as "anchor", and its cells in the shape table have a gold frame.
 
 ## Trying an expression

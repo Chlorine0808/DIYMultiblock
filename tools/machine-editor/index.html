@@ -954,7 +954,7 @@ function changed(opt = {}) {
   scheduleStep();
   refreshGuide();
   const mc = $('#editor [data-sec="materials"]'); if (mc && f && f.kind === 'structure' && curObj()) mc.replaceWith(materialsCard(curObj()));
-  // The links follow recipeGroup (or the name when there is none) as it is typed.
+  // The links follow recipeGroup (or "default" when there is none) as it is typed.
   const rl = $('#editor .reclinks'); if (rl && f && f.kind === 'structure' && curObj()) rl.replaceChildren(...recipeLinks(curObj()));
   renderTree(); renderPreview();
   if (opt.editor) renderEditor(); else renderProblems();
@@ -1375,10 +1375,14 @@ function defaultMappings() { const d = allStructures().find(s => s.name === 'def
 // so it needs no Q of its own and runs no recipes.
 function isSideStructure(st) { return !!st.name && allStructures().some(x => (x.tierStructures || []).some(ts => ts.name === st.name)); }
 function groupsOf(st) { const g = st.recipeGroup; return g == null ? [] : Array.isArray(g) ? g : [g]; }
+// The game's controller and recipe loader both fall back to "default" when no group is written.
+const DEFAULT_GROUP = 'default';
+function machineGroupsOf(st) { return groupsOf(st).length ? groupsOf(st) : [DEFAULT_GROUP]; }
 // A recipe's own group wins over its file's header group, as the Mod reads it.
-function recipeGroupOf(f, r) { return (r && (r.group ?? r.machine)) ?? f.data.group ?? ''; }
+function recipeGroupOf(f, r) { return (r && (r.group ?? r.machine)) ?? fileGroupOf(f); }
+function fileGroupOf(f) { return f.data.group || DEFAULT_GROUP; }
 function recipesOfGroups(groups) { return S.files.filter(f => f.kind === 'recipe').flatMap(f => f.data.recipes.filter(r => groups.includes(recipeGroupOf(f, r))).map(r => [f, r])); }
-function structuresForGroup(group) { return allStructures().filter(s => groupsOf(s).includes(group)); }
+function structuresForGroup(group) { return allStructures().filter(s => s.name !== 'default' && !isSideStructure(s) && machineGroupsOf(s).includes(group)); }
 function symbolsForGroup(group) {
   const set = new Set(['Q', '_']);
   for (const st of structuresForGroup(group)) { for (const l of st.layers || []) for (const r of getRows(l)) for (const c of r) if (c !== ' ') set.add(c); }
@@ -1542,7 +1546,7 @@ function structureSteps(st) {
   const nQ = [...cells].filter(c => c === 'Q').length;
   const used = [...new Set(cells)].filter(c => c !== ' ' && c !== '_' && c !== 'Q');
   const missing = used.filter(c => !mappingIds((st.mappings || {})[c]).length && !mappingIds(defaultMappings()[c]).length);
-  const groups = groupsOf(st).length ? groupsOf(st) : [st.name];
+  const groups = machineGroupsOf(st);
   const recipes = recipesOfGroups(groups).map(([, r]) => r);
   const need = new Set();
   for (const r of recipes) for (const [list, dir] of [[r.inputs, 'in'], [r.outputs, 'out']]) for (const o of list || []) { const k = PORT_OF[ioType(o)]; if (k && !structureHasPort(st, k, dir)) need.add(k + (dir === 'in' ? 'Input' : 'Output')); }
@@ -1584,8 +1588,8 @@ function refreshGuide() {
 // The recipe group as a choice among the groups machines and recipe files name, with a last entry to type a new one.
 function groupSelect(f, r) {
   const names = new Map();
-  for (const st of allStructures()) if (st.name !== 'default') for (const g of (groupsOf(st).length ? groupsOf(st) : [st.name]).filter(g => typeof g === 'string')) names.set(g, [...(names.get(g) || []), st.displayName || st.name]);
-  for (const x of S.files) if (x.kind === 'recipe') for (const g of [x.data.group || '', ...x.data.recipes.map(y => recipeGroupOf(x, y))]) if (!names.has(g)) names.set(g, []);
+  for (const st of allStructures()) if (st.name !== 'default') for (const g of (machineGroupsOf(st)).filter(g => typeof g === 'string')) names.set(g, [...(names.get(g) || []), st.displayName || st.name]);
+  for (const x of S.files) if (x.kind === 'recipe') for (const g of [fileGroupOf(x), ...x.data.recipes.map(y => recipeGroupOf(x, y))]) if (!names.has(g)) names.set(g, []);
   const cur = recipeGroupOf(f, r);
   if (!names.has(cur)) names.set(cur, []);
   return h('select', { class: 'groupsel', onchange: e => {
@@ -1604,7 +1608,7 @@ function openObject(o) {
 }
 // A row of buttons to the recipe files of a machine's groups, each opening its first recipe.
 function recipeLinks(st) {
-  const groups = groupsOf(st).length ? groupsOf(st) : [st.name];
+  const groups = machineGroupsOf(st);
   const byFile = new Map();
   for (const [f, r] of recipesOfGroups(groups)) byFile.set(f, [...(byFile.get(f) || []), r]);
   if (!byFile.size) return [];
@@ -2609,7 +2613,7 @@ function moveRecipe(f, r, to) {
   if (target === f) return;
   f.data.recipes.splice(f.data.recipes.indexOf(r), 1); f.dirty = true;
   delete r.machine;
-  if ((target.data.group || '') === group) delete r.group; else r.group = group;
+  if (fileGroupOf(target) === group) delete r.group; else r.group = group;
   target.data.recipes.push(r); target.dirty = true;
   S.sel = { fi: S.files.indexOf(target), i: target.data.recipes.length - 1 };
   toast(t('movedTo', target.path));
@@ -3211,7 +3215,7 @@ function globalIssues() {
       for (const m of Object.values(st.mappings || {})) for (const id of mappingIds(m)) if (!idKnown(id)) add('warn', t('gUnknownItem', label, id), fi, i);
       if (st.name === 'default' || isSideStructure(st)) return;
       if ((st.layers || []).length && !(st.layers || []).some(l => getRows(l).some(row => row.includes('Q')))) add('err', t('gNoController', label), fi, i);
-      if (!recipesOfGroups(groupsOf(st)).length) add('info', t('gNoRecipes', label), fi, i);
+      if (!recipesOfGroups(machineGroupsOf(st)).length) add('info', t('gNoRecipes', label), fi, i);
     });
     if (f.kind === 'pattern') f.data.forEach((p, i) => {
       for (const m of Object.values(p.mappings || {})) {
@@ -3800,11 +3804,11 @@ function openRecipeMenu(machine) {
   const sts = allStructures().filter(x => x.name !== 'default');
   const cur = machine || (curFile() && curFile().kind === 'structure' ? curObj() : curFile() && curFile().kind === 'recipe' ? structuresForGroup(recipeGroupOf(curFile(), curObj()))[0] : null) || sts[0];
   const close = () => m.remove();
-  const sel = h('select', null, sts.length ? sts.map(x => h('option', { value: x.name, selected: x === cur }, `${x.displayName || x.name}（${groupsOf(x)[0] || x.name}）`)) : h('option', { value: '' }, t('rMenuNone')));
+  const sel = h('select', null, sts.length ? sts.map(x => h('option', { value: x.name, selected: x === cur }, `${x.displayName || x.name}（${machineGroupsOf(x)[0]}）`)) : h('option', { value: '' }, t('rMenuNone')));
   const choice = ([key, make]) => h('div', { class: 'fh', onclick: () => {
     close();
     const st = sts.find(x => x.name === sel.value);
-    newRecipe(st ? groupsOf(st)[0] || st.name : undefined, { name: tx(MSG[key]), ...make() });
+    newRecipe(st ? machineGroupsOf(st)[0] : undefined, { name: tx(MSG[key]), ...make() });
   } }, h('b', null, t(key)), h('div', { class: 'small mute' }, t(key + 'D')));
   const m = h('div', { class: 'modal', 'data-esc': '1', onclick: e => { if (e.target === m) close(); } }, h('div', { class: 'box', style: 'width:min(520px,92vw)' },
     h('h2', null, t('rMenuTitle')),
@@ -3821,7 +3825,7 @@ function newRecipe(groupArg, body) {
   let f = curFile();
   if (!f || f.kind !== 'recipe') {
     const st = f && f.kind === 'structure' ? curObj() : allStructures()[0];
-    const group = st ? groupsOf(st)[0] || st.name : 'default';
+    const group = st ? machineGroupsOf(st)[0] : DEFAULT_GROUP;
     f = S.files.find(x => x.kind === 'recipe' && !x.captured && x.data.group === group);
     if (!f) { f = { path: `recipes/${safeName(group)}.json`, kind: 'recipe', data: { group, recipes: [] }, dirty: true, orig: null }; S.files.push(f); }
   }

@@ -28,11 +28,13 @@ A file may hold `//` and `/* */` comments, which loading skips. Editors such as 
 standard JSON errors; ignore those. A file under `captured/` with comments is refused by
 `/dmb recipe save`, though (see [Recipe Capture](./RECIPE_CAPTURE.md)).
 
+The `group` at the top of the file is the group of every recipe in it. A recipe that writes its own `group` overrides it for that recipe only. A recipe with neither is in the group `"default"`, which a structure without `recipeGroup` serves.
+
 ## 2. Recipe properties
 
 | Key | Type | Meaning |
 |---|---|---|
-| `group` | string | Recipe group (which machine the recipe belongs to) |
+| `group` | string | Recipe group (which machine the recipe belongs to). Overrides the file's `group` for this recipe only; see below |
 | `duration` | number or expression | Work amount. **Not a time** (it is divided by the speed multiplier) |
 | `inputs` | array | Inputs |
 | `outputs` | array | Outputs |

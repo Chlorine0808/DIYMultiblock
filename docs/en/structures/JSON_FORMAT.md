@@ -24,7 +24,7 @@ A special object named `default` can be used to define shared mappings. Every st
 | :--- | :--- | :--- |
 | `name` | String | Identifier (required, must be unique). When two structures share a name, in one file or in two, neither is registered and `errors.txt` names both. A structure without one is left out alone, with an error; the rest of its file still loads |
 | `displayName` | String | The machine's display name (optional) |
-| `recipeGroup` | String/Array | The recipe groups this structure serves |
+| `recipeGroup` | String/Array | The recipe groups this structure serves. Without it, the structure serves `"default"` |
 | `mappings` | Object | Character-to-block associations |
 | `layers` | Array | Vertical slices of the structure (top to bottom) |
 | `requirements` | Array | Structure recognition requirements (ports and the like) |
