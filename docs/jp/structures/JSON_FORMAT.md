@@ -448,9 +448,9 @@ Tier の順番は Tier の数値で数えるため、上の例でガラスを 2 
 {
   "name": "tall_furnace",
   "layers": [
-    { "name": "cap",  "rows": ["CCC", "CCC", "CCC"] },
+    { "rows": ["CCC", "CCC", "CCC"] },
     { "name": "body", "rows": ["CCC", "C_C", "CCC"], "repeat": { "min": 1, "max": 8 } },
-    { "name": "base", "rows": ["CIC", "OQE", "CCC"] }
+    { "rows": ["CIC", "OQE", "CCC"] }
   ],
   "speedMultiplier": "1 + 0.5 * (slice_count - 1)"
 }
@@ -477,17 +477,18 @@ Tier の順番は Tier の数値で数えるため、上の例でガラスを 2 
 
 ```json
 "layers": [
-  { "name": "cap",  "rows": ["CCC", "CCC", "CCC"] },
+  { "rows": ["CCC", "CCC", "CCC"] },
   { "name": "body", "rows": ["CCC", "C_C", "CCC"], "repeat": { "min": 1, "max": 4 } },
   { "name": "coil", "repeat": { "min": 0, "max": 3 }, "layers": [
     { "rows": ["GGG", "G_G", "GGG"] },
     { "rows": ["CCC", "C_C", "CCC"] }
   ] },
-  { "name": "base", "rows": ["CIC", "OQE", "CCC"] }
+  { "rows": ["CIC", "OQE", "CCC"] }
 ]
 ```
 
 - 繰り返す層とセットを、まとめて「繰り返し」と呼びます。繰り返しは名前で区別します。名前の無い繰り返しは `layer <番号>` と呼びます（番号は 0 から数えた層の位置）
+- 層の `name` は省けます。名前が要るのは、繰り返し・セット・`slice_count('...')` で指す層だけです。構造の杖が書き出すスキャンには層の名前が付きません
 - 式は `slice_count('body')` で繰り返しごとの回数を読みます。引数なしの `slice_count` はすべての繰り返しの回数の合計です
 - 回数は前の繰り返しから長く取ります。前の繰り返しを `max` から試し、それぞれについて後ろの繰り返しを `max` から試して、最初に合った組で形成します
 - 未形成の機械は回数の組をすべて調べます。組の数（各繰り返しの `max - min + 1` の積）が 1024 を超えると、読み込みが `errors.txt` に警告を書きます（構造は登録されます）
