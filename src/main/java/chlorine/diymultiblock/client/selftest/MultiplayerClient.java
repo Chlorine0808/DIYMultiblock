@@ -50,7 +50,9 @@ public final class MultiplayerClient {
 
     private static final long WAIT_READY_TICKS = 20L * 60 * 20;
     private static final int CONNECT_ATTEMPTS = 3;
-    private static final int SETTLE_AFTER_JOIN = 60, WAIT_OPEN = 100, SETTLE_OPEN = 20, PAUSE = 10, QUIT_AFTER = 40;
+    private static final int SETTLE_AFTER_JOIN = 60, WAIT_OPEN = 400, SETTLE_OPEN = 20, PAUSE = 10, QUIT_AFTER = 40;
+    /** Seen once: the server thread stalled 43 s right after a fresh login, before it moved the player. */
+    private static final int WAIT_STAND = 20 * 60 * 3;
 
     private enum Phase {
         MENU,
@@ -69,6 +71,7 @@ public final class MultiplayerClient {
     private String originalLanguage;
     private long tick, phaseStart;
     private int target, step, wait, attempts;
+    private boolean atStand;
     /** Where the captured log stood when the first connection began; startup noise before it is not judged. */
     private int logMark = -1;
 
@@ -191,6 +194,19 @@ public final class MultiplayerClient {
     private void inWorld(Minecraft mc) {
         if (wait > 0) {
             wait--;
+            return;
+        }
+        if (!atStand) {
+            // Click only once the server has moved us next to the machines: that shows it handles our packets.
+            int[] s = MultiplayerFacts.position(ready.get(MultiplayerFacts.STAND));
+            if (s == null || mc.thePlayer.getDistanceSq(s[0] + 0.5, s[1], s[2] + 0.5) < 9) {
+                atStand = true;
+                facts.put("stand.reachedAfterTicks", Long.toString(tick - phaseStart));
+                wait = SETTLE_OPEN;
+            } else if (tick - phaseStart > WAIT_STAND) {
+                atStand = true;
+                facts.put("stand.reachedAfterTicks", "never");
+            }
             return;
         }
         if (target >= targets.size()) {
