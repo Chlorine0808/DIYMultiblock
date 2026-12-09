@@ -534,6 +534,9 @@ public final class NeiRecipePage {
             if (!decorator.getPossibleOutputs()
                 .isEmpty()) continue;
             for (DecoratorDescription description : decorator.describe()) {
+                // Catalysts already stand among the inputs with their own frame
+                if (description.getKey()
+                    .equals("diymultiblock.nei.decorator.requirement.catalysts")) continue;
                 String text = format(description);
                 Line line = new Line(NeiIcons.stack("minecraft:book"), false, text, TEXT);
                 line.tooltip.add(text);
@@ -600,7 +603,7 @@ public final class NeiRecipePage {
 
         Minecraft.getMinecraft().renderEngine.bindTexture(FURNACE);
         net.minecraft.client.renderer.OpenGlHelper.glBlendFunc(770, 771, 1, 0);
-        GuiDraw.drawTexturedModalRect(layout.arrow.x, layout.arrow.y, 79, 34, 24, 17);
+        GuiDraw.drawTexturedModalRect(layout.arrow.x, layout.arrow.y, 79, 35, 22, 15);
 
         for (int i = 0; i < machines.size(); i++) {
             Rectangle at = layout.machines.get(i);
