@@ -128,7 +128,41 @@ NBT を条件にするには、`expression` の中で `nbt(...)` を使います
 > ```
 > 引数の形は `nbt()` と同じです（`has_nbt('key')` / `has_nbt('S', 'key')`）。
 
-## 5. Tips
+## 5. プレイヤーに見える文
+
+機械を止めている条件は、機械の GUI（「稼働条件を満たしていません: ...」）とレシピの NEI のページに、その条件の文で出ます。
+サーバーはこの文を lang のキーとその値の形で送り、各クライアントが自分の言語に訳します。
+文の中のブロック名は、クライアントが知っているブロックの表示名です。
+
+条件の文を自分で書くときは、条件のほかのキーと並べて `"description"` を書きます。
+
+```json
+{ "weather": "rain", "description": "Needs rain on the roof" }
+{ "weather": "rain", "description": "@mypack.cond.rain" }
+{ "offset": { "dx": 0, "dy": -1, "dz": 0, "condition": { "block": "minecraft:lava" } }, "description": "@mypack.cond.lava_below" }
+```
+
+- 書いた文がそのまま出て、自動で作る文の代わりになります
+- `@` で始めると lang のキーになり、`@` の後ろをクライアントの言語で引きます。`@` 1 文字をそのまま出したいときは `@@` で始めます
+- lang のキーには値を渡せません。文全体を lang ファイルに書いてください
+- 文字列の形（`"tier >= 2"`）には description を書く場所がありません。`{ "expression": "tier >= 2", "description": "..." }` と書いてください
+
+### 自分の lang ファイル
+
+lang ファイルは `config/diymultiblock/lang/` に、言語の名前で置きます（`en_US.lang`、`ja_JP.lang`）。
+書式はゲームと同じで、1 行に `key=value` を 1 つ書き、`#` で始まる行はコメントです。
+
+```properties
+# config/diymultiblock/lang/ja_JP.lang
+mypack.cond.rain=屋根に雨が要る
+```
+
+- クライアントの言語のファイルは、この Mod 自身の訳も含め、ほかのどの訳よりも優先されます
+- `en_US.lang` は、クライアントの言語に訳の無いキーを埋めます
+- ファイルは、クライアントがリソースを読み直したとき（F3+T）と `/dmb reload` の後に読み直されます
+- 各クライアントは自分の `config/diymultiblock/lang/` を読むので、ファイルは Modpack に入れて配ってください。専用サーバーも、自分で書く英語の文のためにこのファイルを読みます
+
+## 6. Tips
 
 読めない条件があると、そのレシピは読み込まれません。`/diymultiblock reload` のチャットに件数が出て、`recipes/errors.txt` とエディタのエラー一覧に載ります。詳しい理由は `logs/latest.log` に出ます。
 
