@@ -36,6 +36,7 @@ test {
 // scenarios from selftest/scenarios, writes run/selftest/report/index.html and stops the server.
 def selftestRunDir = file('run/selftest')
 def selftestPort = (project.findProperty('selftest.port') ?: '25571').toString()
+def selftestClient = project.hasProperty('selftest.client') && project.property('selftest.client').toString() != 'false'
 
 tasks.register('prepareSelftest') {
     group = 'diymultiblock'
@@ -100,6 +101,20 @@ if (project.hasProperty('selftest') && project.property('selftest').toString() !
         systemProperty 'diymultiblock.selftest.report', new File(repoDir, 'run/selftest/report').absolutePath
         systemProperty 'diymultiblock.selftest.annotations', new File(repoDir, 'selftest/annotations.json').absolutePath
         if (only != null) systemProperty 'diymultiblock.selftest.only', only.toString()
+        if (selftestClient) systemProperty 'diymultiblock.selftest.client', 'true'
         args '--port', selftestPort
+    }
+}
+
+// Multiplayer check: ./gradlew runServer -Pselftest -Pselftest.client, then, once run/selftest/report/
+// client-ready.properties exists, ./gradlew runClient -Pselftest.client in a second shell
+// (tools/selftest-multiplayer.ps1 does both). After the scenarios the server builds a few machines and
+// waits; the client logs in, reads their GUIs, writes client-facts.properties and quits; the server judges
+// both sides as section MP of the report and stops.
+if (selftestClient && !project.hasProperty('selftest')) {
+    def reportDir = new File(projectDir, 'run/selftest/report').absolutePath
+    tasks.named('runClient') {
+        systemProperty 'diymultiblock.selftest.client.report', reportDir
+        systemProperty 'diymultiblock.selftest.client.server', "localhost:${selftestPort}".toString()
     }
 }
