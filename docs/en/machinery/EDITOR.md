@@ -115,6 +115,7 @@ The temperature the game checks drops with height, so for a machine placed high 
 
 A recipe's editor shows a card with roughly what NEI will show. The wording of decorators and conditions is the same as the game's NEI ([Decorators §8](../recipes/DECORATORS.md#8-how-decorators-look-in-nei)).
 Chances and durations written as expressions are shown as written; NEI works them out at a tier picked beside the name. A decorator the editor has no wording for shows only its type.
+The "Icon" box in the basics of a structure sets `icon`, the item NEI shows for the machine ([Structure JSON format](../structures/JSON_FORMAT.md)). It suggests items as other item fields do. Emptying it removes `icon`, and NEI falls back to the blueprint.
 
 ## Materials
 

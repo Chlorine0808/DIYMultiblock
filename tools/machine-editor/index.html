@@ -629,6 +629,7 @@ const MSG = {
   checks: ['確認', 'Checks'],
   // structure
   basics: ['基本', 'Basics'], idPh: ['識別子（必須・一意）', 'identifier (required, unique)'], displayName: ['表示名', 'Display name'],
+  stIcon: ['アイコン', 'Icon'], stIconTip: ['NEI のタブとレシピ名の横の機械ボタンに出すアイテム．空なら設計図', 'The item NEI shows on the tab of the recipe group and on the machine buttons beside a recipe name. Empty: the blueprint'],
   recipeGroup: ['レシピグループ', 'Recipe group'], commaSep: ['カンマ区切り', 'comma separated'], colour: ['色', 'Colour'],
   facing: ['向き', 'Facing'], facingSide: ['横（既定）', 'side (default)'], speedMul: ['速度倍率', 'Speed multiplier'], speedPh: ['1.0 / 例: 1 + tier * 0.25', '1.0 / e.g. 1 + tier * 0.25'],
   energyMul: ['エネルギー倍率', 'Energy multiplier'], batchMinMax: ['バッチ最小・最大', 'Batch min / max'], durationEval: ['duration の評価', 'duration evaluated'],
@@ -1629,6 +1630,7 @@ function renderStructure(ed, st) {
   ed.append(h('section', { class: 'card', 'data-sec': 'basics' }, h('h2', null, t('basics')), h('div', { class: 'grid2' },
     h('label', null, 'name'), textField(st, 'name', { ph: t('idPh') }),
     h('label', null, t('displayName')), textField(st, 'displayName'),
+    h('label', { title: t('stIconTip') }, t('stIcon')), idField(st, 'icon', 'item'),
     h('label', null, t('recipeGroup')), h('input', { value: groupsOf(st).join(', '), placeholder: t('commaSep'),
       oninput: e => { const g = e.target.value.split(',').map(s => s.trim()).filter(Boolean); setKey(st, 'recipeGroup', g.length ? g : undefined); changed(); } }),
     h('div', { class: 'reclinks', style: 'display:contents' }, ...recipeLinks(st)),
@@ -2819,7 +2821,7 @@ function idField(o, k, kind, w = 230) {
     hint.title = hint.textContent;
     const ic = known && iconEl(v); if (ic) hint.prepend(ic, ' ');
   };
-  const inp = h('input', { value: o[k] ?? '', style: `width:${w}px`, placeholder: 'modid:name:meta',
+  const inp = h('input', { value: o[k] ?? '', style: `width:${w}px`, placeholder: 'modid:name:meta', 'data-key': k,
     oninput: e => { setKey(o, k, e.target.value || undefined); show(); changed(); } });
   acceptIdDrop(inp);
   show();
