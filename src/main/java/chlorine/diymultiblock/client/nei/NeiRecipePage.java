@@ -500,10 +500,9 @@ public final class NeiRecipePage {
     private void buildInfo(NeiTierPreview preview, List<Line> ioLines) {
         for (Map.Entry<String, Integer> required : recipe.getRequiredComponentTiers()
             .entrySet()) {
-            // Components are named by the author, so most have no lang entry
-            String key = "diymultiblock.component." + required.getKey();
-            String component = StatCollector.canTranslate(key) ? StatCollector.translateToLocal(key)
-                : required.getKey();
+            // Components are named by the author, so most have no lang entry and come back as the key
+            String translated = StatCollector.translateToLocal("diymultiblock.component." + required.getKey());
+            String component = translated.startsWith("diymultiblock.component.") ? required.getKey() : translated;
             Line line = new Line(
                 NeiIcons.stack("minecraft:anvil"),
                 false,
