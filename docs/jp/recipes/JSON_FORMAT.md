@@ -198,6 +198,10 @@
 > 手に持ったアイテムの ID・メタ値・NBT は `/diymultiblock nbt hand`（旧来の `/diymultiblock hand` も可）で確かめられます。
 > 見ているブロックとそのタイルエンティティは `/diymultiblock nbt look`（OP のみ）で確かめられます。
 > `nbt` 式が何を書き込んだかを見るときに使ってください。
+> `/diymultiblock nbt hand save`（OP のみ）は、手に持ったアイテムの NBT を
+> `config/diymultiblock/nbt/<item>_<n>.json` に `{ "item": "modid:name:meta", "count": 1, "nbt": "{...}" }` の形で書き出し、ファイル名をチャットに出します。
+> `<item>` はレジストリ名の `:` を `_` にしたもの（メタ値が 0 でなければメタ値も付く）で、`<n>` は 1 から数えます。
+> 今のところ、レシピはこのファイルを読みません。
 
 ### `nbtMatch` による照合の厳しさ
 
@@ -483,4 +487,4 @@ input では、並べた操作の**すべて**が合うときだけ照合が通�
 - 式で書いた量と作業は、選んだ Tier で計算します（[式の NEI での見え方](./EXPRESSION_REFERENCE.md#nei-での見え方)）
 - 条件の組み合わせは `(A) かつ (B)`・`(A) または (B)`・`否定 (A)` と書きます。`xor`・`nand`・`nor` は `nand(A, B)` の形です
 - バイオームの条件は、名前とタグを並べ、範囲を `temp[0.5, ]` のように書きます。空いた側は上限（下限）がありません
-- アイテムと液体のツールチップには、`perTick` なら「毎 tick」か「20 tick ごと」，`consume: false` なら「消費しない（触媒）」と出します。ブロックの `optional` には「（任意）」と出します
+- アイテムと液体のツールチップには、`perTick` なら「毎 tick」か「20 tick ごと」、`consume: false` なら「消費しない（触媒）」と出します。ブロックの `optional` には「（任意）」と出します
