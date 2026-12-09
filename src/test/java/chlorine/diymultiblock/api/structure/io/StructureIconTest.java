@@ -18,7 +18,8 @@ class StructureIconTest {
 
     @Test
     void theIconIsRead() {
-        IStructureEntry entry = read("[{\"name\":\"M\",\"icon\":\"minecraft:furnace\",\"layers\":[{\"rows\":[\"Q\"]}]}]");
+        IStructureEntry entry = read(
+            "[{\"name\":\"M\",\"icon\":\"minecraft:furnace\",\"layers\":[{\"rows\":[\"Q\"]}]}]");
         assertEquals("minecraft:furnace", entry.getIcon());
     }
 
@@ -29,7 +30,8 @@ class StructureIconTest {
 
     @Test
     void theIconSurvivesSerializing() {
-        IStructureEntry entry = read("[{\"name\":\"M\",\"icon\":\"minecraft:wool:14\",\"layers\":[{\"rows\":[\"Q\"]}]}]");
+        IStructureEntry entry = read(
+            "[{\"name\":\"M\",\"icon\":\"minecraft:wool:14\",\"layers\":[{\"rows\":[\"Q\"]}]}]");
         assertEquals(
             "minecraft:wool:14",
             entry.serialize()

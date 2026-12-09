@@ -3,9 +3,9 @@ package chlorine.diymultiblock.api.recipe.io;
 import net.minecraft.nbt.NBTTagCompound;
 
 import chlorine.diymultiblock.api.recipe.core.RecipeTickResult;
+import chlorine.diymultiblock.api.recipe.expression.IExpression;
 import chlorine.diymultiblock.api.recipe.visitor.IRecipeVisitor;
 import chlorine.diymultiblock.json.IJsonMaterial;
-import chlorine.diymultiblock.api.recipe.expression.IExpression;
 
 /**
  * Base interface for recipe input requirements.

@@ -120,13 +120,19 @@ public final class RecipePageLayout {
         }
         int middleBottom = r.arrow.y + r.arrow.height;
         if (spec.workTextWidth > 0 && spec.workTextWidth <= rightEdge - leftEdge - GAP) {
-            r.workText = new Rectangle(center - spec.workTextWidth / 2, middleBottom + 1, spec.workTextWidth, WORK_HEIGHT);
+            r.workText = new Rectangle(
+                center - spec.workTextWidth / 2,
+                middleBottom + 1,
+                spec.workTextWidth,
+                WORK_HEIGHT);
             middleBottom = r.workText.y + r.workText.height;
         }
 
         int bodyBottom = Math.max(
             middleBottom,
-            Math.max(spec.inputs.bounds.y + spec.inputs.bounds.height, spec.outputs.bounds.y + spec.outputs.bounds.height));
+            Math.max(
+                spec.inputs.bounds.y + spec.inputs.bounds.height,
+                spec.outputs.bounds.y + spec.outputs.bounds.height));
         int y = bodyBottom + PADDING;
         if (spec.workTextWidth > 0 && r.workText == null) {
             r.workTextInInfo = true;
@@ -158,7 +164,8 @@ public final class RecipePageLayout {
                 int row = i / perRow;
                 int inRow = Math.min(perRow, icons - row * perRow);
                 int x = WIDTH - inRow * (MACHINE_ICON + 1) + 1 + (i % perRow) * (MACHINE_ICON + 1);
-                r.machines.add(new Rectangle(x, HEADER_HEIGHT + 1 + row * (MACHINE_ICON + 1), MACHINE_ICON, MACHINE_ICON));
+                r.machines
+                    .add(new Rectangle(x, HEADER_HEIGHT + 1 + row * (MACHINE_ICON + 1), MACHINE_ICON, MACHINE_ICON));
             }
             Rectangle last = r.machines.get(icons - 1);
             bottom = last.y + last.height;

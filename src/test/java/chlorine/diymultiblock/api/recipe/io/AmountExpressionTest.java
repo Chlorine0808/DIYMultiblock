@@ -27,8 +27,12 @@ class AmountExpressionTest {
 
     @Test
     void aPlainNumberHasNoExpression() {
-        assertNull(InputParserRegistry.parse(json("{\"energy\": 100}")).getAmountExpression());
-        assertNull(InputParserRegistry.parse(json("{\"mana\": 100}")).getAmountExpression());
+        assertNull(
+            InputParserRegistry.parse(json("{\"energy\": 100}"))
+                .getAmountExpression());
+        assertNull(
+            InputParserRegistry.parse(json("{\"mana\": 100}"))
+                .getAmountExpression());
     }
 
     @Test

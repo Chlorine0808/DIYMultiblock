@@ -43,6 +43,9 @@ class NeiDimensionIconsTest {
 
     @Test
     void aBrokenFileFallsBackToTheBuiltInIcons() {
-        assertEquals("minecraft:grass:0", NeiDimensionIcons.parse("{ not json").icon(0));
+        assertEquals(
+            "minecraft:grass:0",
+            NeiDimensionIcons.parse("{ not json")
+                .icon(0));
     }
 }

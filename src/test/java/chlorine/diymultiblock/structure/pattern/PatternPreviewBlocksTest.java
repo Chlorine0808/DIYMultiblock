@@ -45,7 +45,9 @@ class PatternPreviewBlocksTest {
     void airIsNotDrawn() {
         StructurePattern pattern = parse(
             "{ 'name': 'p', 'mappings': { 'X': 'minecraft:obsidian', 'O': 'minecraft:air' }, 'layers': [ ['XO'] ] }");
-        assertEquals(1, pattern.previewBlocks()
-            .size());
+        assertEquals(
+            1,
+            pattern.previewBlocks()
+                .size());
     }
 }

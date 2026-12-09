@@ -33,7 +33,9 @@ class NeiOutputChancesTest {
 
     @Test
     void aPlainRecipeHasNoChances() {
-        assertTrue(NeiOutputChances.of(BARE, new NeiTierPreview(1)).isEmpty());
+        assertTrue(
+            NeiOutputChances.of(BARE, new NeiTierPreview(1))
+                .isEmpty());
     }
 
     @Test
@@ -89,7 +91,13 @@ class NeiOutputChancesTest {
                 new WeightedRandomDecorator.WeightedOutputEntry(rare, 25)),
             1);
         Map<IRecipeOutput, NeiOutputChances.Chance> chances = NeiOutputChances.of(recipe, new NeiTierPreview(1));
-        assertEquals("75%", chances.get(common).badge());
-        assertEquals("25%", chances.get(rare).badge());
+        assertEquals(
+            "75%",
+            chances.get(common)
+                .badge());
+        assertEquals(
+            "25%",
+            chances.get(rare)
+                .badge());
     }
 }
