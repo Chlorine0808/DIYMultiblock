@@ -23,7 +23,7 @@ public class MachineryConfig {
     @Config.DefaultBoolean(true)
     public static boolean autoReloadAnnounce = true;
 
-    @Config.Comment("Send that message to every player instead of operators only (single player always gets it)")
+    @Config.Comment("Send that message to every player instead of operators only (the player who started a single player world always gets it; LAN guests do not)")
     @Config.DefaultBoolean(false)
     public static boolean autoReloadAnnounceToAll = false;
 

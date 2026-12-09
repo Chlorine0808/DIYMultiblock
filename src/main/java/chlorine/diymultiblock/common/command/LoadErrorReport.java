@@ -58,12 +58,21 @@ public final class LoadErrorReport {
 
     /** Operators read load errors; so does the player of a single player world, cheats on or off. */
     public static boolean mayRead(ICommandSender sender) {
-        if (sender.canCommandSenderUseCommand(2, Reference.MOD_ID)) return true;
+        return sender.canCommandSenderUseCommand(2, Reference.MOD_ID) || isWorldOwner(sender);
+    }
+
+    /** The player who started a single player world; a guest of a world opened to LAN is not. */
+    public static boolean isWorldOwner(ICommandSender sender) {
         MinecraftServer server = MinecraftServer.getServer();
-        return server != null && server.isSinglePlayer()
-            && sender instanceof EntityPlayer
-            && sender.getCommandSenderName()
-                .equals(server.getServerOwner());
+        return server != null && isWorldOwner(
+            server.isSinglePlayer(),
+            sender instanceof EntityPlayer,
+            sender.getCommandSenderName(),
+            server.getServerOwner());
+    }
+
+    public static boolean isWorldOwner(boolean singlePlayer, boolean isPlayer, String name, String owner) {
+        return singlePlayer && isPlayer && name.equals(owner);
     }
 
     /** "DIY Multiblock!: 3 load errors [list]"; nothing when there are none or the sender may not read them. */

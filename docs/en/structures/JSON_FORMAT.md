@@ -386,7 +386,7 @@ The reload runs on the server thread. Because it is the same reload, it also wri
 |---|---|---|
 | `autoReload` | `true` | Reload by itself when a JSON file changes. When `false`, use `/dmb reload` |
 | `autoReloadAnnounce` | `true` | Tell players in chat which files were picked up and how many load errors remain |
-| `autoReloadAnnounceToAll` | `false` | Send that message to every player instead of operators only (single player always gets it) |
+| `autoReloadAnnounceToAll` | `false` | Send that message to every player instead of operators only (the player who started a single player world always gets it; LAN guests do not) |
 
 ## 9. Machine Variables and Redstone Outputs
 

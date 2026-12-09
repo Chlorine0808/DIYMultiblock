@@ -365,7 +365,7 @@ Tier の順番は Tier の数値で数えるため、上の例でガラスを 2 
 |---|---|---|
 | `autoReload` | `true` | JSON ファイルが変わると自動で読み直す．`false` なら `/dmb reload` を使う |
 | `autoReloadAnnounce` | `true` | 拾ったファイルと残った読み込みエラーの件数をチャットで知らせる |
-| `autoReloadAnnounceToAll` | `false` | その知らせをオペレーターだけでなく全員に送る（シングルプレイでは常に届く） |
+| `autoReloadAnnounceToAll` | `false` | その知らせをオペレーターだけでなく全員に送る（シングルプレイのワールドを開いた本人には常に届く．LAN の参加者には届かない） |
 
 ## 9. 機械の変数とレッドストーン出力
 

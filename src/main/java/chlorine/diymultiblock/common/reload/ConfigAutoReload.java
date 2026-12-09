@@ -104,7 +104,7 @@ public final class ConfigAutoReload {
             if (receivesAnnouncement(
                 MachineryConfig.autoReloadAnnounceToAll,
                 player.canCommandSenderUseCommand(2, "reload"),
-                server.isSinglePlayer())) {
+                LoadErrorReport.isWorldOwner(player))) {
                 IChatComponent line = new ChatComponentText(message);
                 if (hasErrors && LoadErrorReport.mayRead(player)) line.appendText(" ")
                     .appendSibling(LoadErrorReport.listButton());
@@ -113,9 +113,9 @@ public final class ConfigAutoReload {
         }
     }
 
-    /** Everyone when configured so, and always everyone in single player; otherwise only operators. */
-    static boolean receivesAnnouncement(boolean toAll, boolean isOperator, boolean singlePlayer) {
-        return toAll || isOperator || singlePlayer;
+    /** Everyone when configured so; otherwise operators and the player who started the world, as for load errors. */
+    static boolean receivesAnnouncement(boolean toAll, boolean isOperator, boolean isWorldOwner) {
+        return toAll || isOperator || isWorldOwner;
     }
 
     /** Strips formatting codes; EnumChatFormatting.getTextWithoutFormattingCodes is client-only. */
