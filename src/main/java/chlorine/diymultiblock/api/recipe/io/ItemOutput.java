@@ -61,6 +61,19 @@ public class ItemOutput extends AbstractModularRecipeOutput {
         return output != null ? Collections.singletonList(output) : Collections.emptyList();
     }
 
+    /**
+     * The stack as it comes out, NBT writes applied, for NEI to show its name and enchantments.
+     * A write that needs more than the context has leaves the plain stack.
+     */
+    public ItemStack previewStack(ConditionContext context) {
+        if (output == null) return null;
+        try {
+            return createOutputStack(output.stackSize, context);
+        } catch (RuntimeException e) {
+            return output.copy();
+        }
+    }
+
     @Override
     public IPortType.Type getPortType() {
         return IPortType.Type.ITEM;
