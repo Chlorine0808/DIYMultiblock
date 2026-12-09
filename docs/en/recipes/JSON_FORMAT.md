@@ -272,6 +272,23 @@ The example requires id 16 to be level 5 or better, removes id 20, and raises id
 > `0` is read as "set to zero" instead - `{"Slot": 0, "Count": "+1"}` makes no sense read as
 > "delete slot 0". **Do not mix the two when you mean to delete.**
 
+#### Several lists
+
+To work on two or more lists in one input or output, make `nbtList` an array. The single object
+above still works.
+
+```json
+"nbtList": [
+  { "path": "StoredEnchantments", "ops": [ { "id": 16, "lvl": ">=1" } ] },
+  { "path": "ench", "ops": [ { "id": 34, "lvl": "+1" } ] }
+]
+```
+
+An input matches only when **every** entry matches. Changes are applied in the written order.
+The example requires id 16 in an enchanted book's `StoredEnchantments` and raises id 34 in
+`ench` by one. An output can likewise give one item both potion effects
+(`CustomPotionEffects`) and enchantments (`ench`).
+
 ## 6. Blocks (`symbol`)
 
 Detects and acts on the block at a symbol position inside the structure. The naming is
