@@ -80,4 +80,4 @@
 
 GUI に出る条件の文は、サーバーから lang のキーと値の形で送られ、各クライアントが自分の言語に訳します。
 条件には自分で `"description"` を書けます。`@` で始めると、`config/diymultiblock/lang/` に置いた lang ファイルのキーとして訳されます。
-書き方は [英語版の Recipe Conditions §5](../../en/recipes/CONDITIONS.md#5-the-text-a-player-sees) を参照してください（日本語版はリリース時に追います）。
+書き方は [プレイヤーに見える文](../recipes/CONDITIONS.md#5-プレイヤーに見える文) を参照してください。
