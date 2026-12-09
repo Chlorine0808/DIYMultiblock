@@ -328,7 +328,22 @@ Tier の順番は Tier の数値で数えるため、上の例でガラスを 2 
 どのコマンドも短縮形 `/dmb` で打てます（例：`/dmb reload`）。
 
 - `/diymultiblock reload`: 構造体定義、レシピ定義、Tier定義をリロードします。
+- `/diymultiblock errors`: 直前の読み込みのエラーを一覧します。[読み込みエラー](#読み込みエラー) を参照してください。
 - `/diymultiblock recipe ...`: 完成した機械のポートからレシピを作ります。[レシピのキャプチャ](../recipes/RECIPE_CAPTURE.md) を参照してください。
+
+### 読み込みエラー
+
+読み込めなかったものは，フォルダごとに JSON の隣の `errors.txt` に書かれる．`structures/errors.txt`・
+`recipes/errors.txt`・`structure_io/errors.txt`（`structureIoDirectory` で決めたフォルダ）の 3 つである．
+
+オペレーターがログインしたときと `/dmb reload` の後に，件数がチャットに出る（例：`DIY Multiblock!: 3 件のエラー [一覧]`）．
+`[一覧]` を押すと `/dmb errors` が走る．エラーが無ければ何も出ない．自動リロードの知らせにも，エラーが残っていれば同じ `[一覧]` が付く．
+
+`/dmb errors` は先頭の 5 件を 1 行ずつ出し，残りの件数を出してから，エラーのある `errors.txt` を件数つきで出す．
+場所はゲームのフォルダからの相対パス（`config/diymultiblock/recipes/errors.txt`）なので，サーバーのファイルの置き場所は出ない．
+シングルプレイでは場所を押すとファイルが開く．
+
+知らせを受け取り `/dmb errors` を打てるのはオペレーターだけである．シングルプレイの本人は，チートが無効でもどちらもできる．
 
 ### 自動リロード
 

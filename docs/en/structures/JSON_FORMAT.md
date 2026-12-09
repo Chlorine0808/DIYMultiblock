@@ -345,7 +345,24 @@ How side structures show:
 Every command also works under the short form `/dmb` (for example `/dmb reload`).
 
 - `/diymultiblock reload`: Reloads structure definitions, recipe definitions and tier definitions.
+- `/diymultiblock errors`: Lists the errors of the last load. See [Load errors](#load-errors).
 - `/diymultiblock recipe ...`: Builds a recipe from the ports of a formed machine. See [Recipe Capture](../recipes/RECIPE_CAPTURE.md).
+
+### Load errors
+
+Each folder writes what it could not load to `errors.txt` beside its JSON files: `structures/errors.txt`,
+`recipes/errors.txt` and `structure_io/errors.txt` (the folder set by `structureIoDirectory`).
+
+When an operator logs in, and after `/dmb reload`, chat says how many there are, for example
+`DIY Multiblock!: 3 load error(s) [List]`. Pressing `[List]` runs `/dmb errors`. With no errors nothing is shown.
+The automatic reload's message carries the same `[List]` when errors remain.
+
+`/dmb errors` shows the first five errors, one line each, how many more there are, and then each `errors.txt`
+that has errors with its count. The path starts at the game folder (`config/diymultiblock/recipes/errors.txt`),
+so a server never shows where it keeps its files. In single player the path can be clicked to open the file.
+
+Only operators get the notice and may run `/dmb errors`. The player of a single player world gets both even
+with cheats off.
 
 ### Automatic reload
 
