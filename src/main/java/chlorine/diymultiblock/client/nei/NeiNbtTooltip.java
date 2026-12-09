@@ -19,9 +19,13 @@ public final class NeiNbtTooltip {
     private NeiNbtTooltip() {}
 
     public static void add(ItemStack stack, List<String> tip) {
+        add(stack, tip, NEIClientUtils.shiftKey());
+    }
+
+    static void add(ItemStack stack, List<String> tip, boolean shift) {
         NBTTagCompound rest = leftOver(stack == null ? null : stack.getTagCompound());
         if (rest == null) return;
-        if (!NEIClientUtils.shiftKey()) {
+        if (!shift) {
             tip.add(EnumChatFormatting.DARK_GRAY + StatCollector.translateToLocal("diymultiblock.nei.nbt_hint"));
             return;
         }

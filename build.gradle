@@ -79,6 +79,15 @@ tasks.register('prepareSelftest') {
     }
 }
 
+// NEI screenshots for check 32: ./gradlew runClient -PneiShots
+// Opens a flat world, walks the check pages, writes run/nei_shots/<time>/ (PNGs and tooltips.txt) and quits.
+if (project.hasProperty('neiShots') && project.property('neiShots').toString() != 'false') {
+    def shotDir = new File(projectDir, 'run/nei_shots/' + new Date().format('yyyyMMdd-HHmmss'))
+    tasks.named('runClient') {
+        systemProperty 'diymultiblock.neiShots', shotDir.absolutePath
+    }
+}
+
 if (project.hasProperty('selftest') && project.property('selftest').toString() != 'false') {
     def repoDir = projectDir.absolutePath
     def only = project.findProperty('selftest.only')

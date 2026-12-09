@@ -8,6 +8,7 @@ import com.gtnewhorizon.gtnhlib.client.model.loading.ModelRegistry;
 import com.gtnewhorizon.gtnhlib.config.ConfigException;
 
 import chlorine.diymultiblock.client.nei.NEIConfig;
+import chlorine.diymultiblock.client.nei.NeiShots;
 import chlorine.diymultiblock.common.command.ModCommands;
 import chlorine.diymultiblock.common.dump.RegistryDump;
 import chlorine.diymultiblock.common.recipe.capture.RecipeDraftManager;
@@ -19,6 +20,7 @@ import chlorine.diymultiblock.selftest.SelfTest;
 import chlorine.diymultiblock.util.Logger;
 import chlorine.diymultiblock.util.MinecraftHelpers;
 import chlorine.diymultiblock.util.Mods;
+import cpw.mods.fml.common.FMLCommonHandler;
 import cpw.mods.fml.common.Mod;
 import cpw.mods.fml.common.Mod.EventHandler;
 import cpw.mods.fml.common.Mod.Instance;
@@ -83,6 +85,9 @@ public class DIYMultiblock {
                 NEIConfig config = new NEIConfig();
                 MinecraftForge.EVENT_BUS.register(config);
                 config.loadConfig();
+                if (NeiShots.enabled()) FMLCommonHandler.instance()
+                    .bus()
+                    .register(new NeiShots());
             }
         }
     }

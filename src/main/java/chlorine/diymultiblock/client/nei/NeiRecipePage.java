@@ -5,6 +5,7 @@ import java.awt.Rectangle;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.IdentityHashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -779,6 +780,39 @@ public final class NeiRecipePage {
 
     public Map<String, Integer> tiersForPreview() {
         return recipe.getRequiredComponentTiers();
+    }
+
+    /** Named spots on the page for {@link NeiShots}: the tier buttons, machines, arrow, slots and lines. */
+    Map<String, Point> probePoints() {
+        Map<String, Point> points = new LinkedHashMap<>();
+        if (tierShown) {
+            points.put("tierDown", centre(tierDown));
+            points.put("tierUp", centre(tierUp));
+        }
+        for (int i = 0; i < layout.machines.size(); i++) points.put("machine" + i, centre(layout.machines.get(i)));
+        points.put("arrow", centre(layout.arrow));
+        if (layout.inputs.energyBarAt != null) points.put("energyIn", centre(layout.inputs.energyBarAt));
+        for (int i = 0; i < slots.size(); i++) {
+            Slot slot = slots.get(i);
+            points.put((slot.output ? "out" : "in") + i, centre(slot.cell.bounds()));
+        }
+        for (int i = 0; i < lines.size(); i++) points.put("line" + i, new Point(LINE_TEXT_X + 4, lines.get(i).y + 4));
+        return points;
+    }
+
+    /** The stack drawn in the slot under {@code mouse}, for {@link NeiShots}. */
+    ItemStack stackAt(Point mouse) {
+        for (Slot slot : slots) {
+            if (slot.part instanceof LayoutPartItem item && slot.cell.bounds()
+                .contains(mouse)) {
+                return item.getStack().item;
+            }
+        }
+        return null;
+    }
+
+    private static Point centre(Rectangle rect) {
+        return new Point(rect.x + rect.width / 2, rect.y + rect.height / 2);
     }
 
     // ---------------------------------------------------------------- helpers
