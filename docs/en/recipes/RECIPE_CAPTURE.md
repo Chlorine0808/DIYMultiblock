@@ -103,6 +103,9 @@ To match enchantments, add `nbtList` to the JSON by hand after saving.
   the other group.
 - `save` rewrites the whole captured file, so a captured file with comments or other lenient
   JSON is refused instead of losing them. Keep hand edits in a file outside `captured/`.
+- Chat names the saved file from the game folder (`config/diymultiblock/recipes/captured/...`). A
+  refusal above says why in chat. When the write itself fails (a full disk, no permission), chat only
+  says it failed; the reason is in the server log, since it can hold the server's absolute path.
 - A recipe without a `registryName` is named `captured_<file>_<n>`, where `n` is the number of
   recipes in the file plus one (names already in the file are skipped). To rename it, edit the JSON.
 - `save` clears the draft. Running `capture` again overwrites the existing draft.
