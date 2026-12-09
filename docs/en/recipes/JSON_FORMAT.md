@@ -417,10 +417,18 @@ These keys were renamed. Files are written with the new keys only. The old keys 
 
 ## 12. How recipes look in NEI
 
-NEI's recipe screen uses the same wording as the editor's "Roughly how NEI shows it" card.
+A recipe reads left to right: inputs, an arrow, outputs. Each side wraps after three columns.
+The name sits at the top left with the tier buttons beside it, and the structures that run the
+recipe sit at the top right as small icons; clicking one opens that structure's page. Several
+recipes fit on one NEI page when they are short enough.
 
-- Next to the arrow is the work amount, as `Duration: 200`. A `duration` is work, not time, so the seconds depend on the machine's speed multiplier. Hovering over the arrow shows the seconds at speed 1
-- A machine-dependent duration is shown as the expression ([NEI and expressions](./EXPRESSION_REFERENCE.md#how-this-looks-in-nei))
+- Below the arrow is the work, as `Work 200` over `(10 s)`. A `duration` is work, not time, so the seconds are those at speed 1 and change with the machine's speed, as the arrow's tooltip says
+- Energy is a bar beside the items, with its amount (`80 RF/t × Work 200`, or a total) as a line below the recipe
+- Below the recipe, each piece of information is one line with an icon: the dimension (its own icon), a required tier (anvil), weather (water bucket), biome (sapling), blocks (stone), other conditions (comparator), redstone and similar text-only IO (redstone), and decorators that add no outputs (book). The full wording is in the tooltip
+- A chance is a small percentage at the top-left of an output slot
+- An item output that writes NBT is shown with it applied, so its name and enchantments read as usual. Holding Shift over it lists the rest of the NBT
+- A `structure` input or output is drawn as a small turning 3D picture of its pattern; clicking it opens the pattern's page (needs BlockRenderer6343, otherwise one of its blocks stands in)
+- Amounts and durations written as expressions are worked out at the picked tier ([NEI and expressions](./EXPRESSION_REFERENCE.md#how-this-looks-in-nei))
 - Combined conditions read `(A) and (B)`, `(A) or (B)` and `not (A)`. `xor`, `nand` and `nor` read `nand(A, B)`
 - A biome condition lists its names and tags, then ranges such as `temp[0.5, ]`. An empty side has no limit
 - The tooltip of an item or fluid says "Every tick" or "Every 20 ticks" for `perTick`, and "Not consumed (catalyst)" for `consume: false`. An `optional` block says "(optional)"

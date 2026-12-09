@@ -114,7 +114,7 @@ The temperature the game checks drops with height, so for a machine placed high 
 ## How NEI shows it
 
 A recipe's editor shows a card with roughly what NEI will show. The wording of decorators and conditions is the same as the game's NEI ([Decorators §8](../recipes/DECORATORS.md#8-how-decorators-look-in-nei)).
-Chances and durations written as expressions are shown as written, as in NEI. A decorator the editor has no wording for shows only its type.
+Chances and durations written as expressions are shown as written; NEI works them out at a tier picked beside the name. A decorator the editor has no wording for shows only its type.
 
 ## Materials
 

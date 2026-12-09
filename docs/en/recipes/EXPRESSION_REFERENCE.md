@@ -471,10 +471,19 @@ Errors from a failed expression parse appear in `logs/latest.log`.
 
 ### How this looks in NEI
 
-NEI has no machine, so it cannot evaluate machine-dependent variables like `tier` or
-`speed_multi`. When a `duration` is a machine-dependent expression, NEI shows **the
-expression itself** instead of the work amount. Expressions written purely from constants are
-folded to a number at load time and still show as a number.
+NEI has no machine. When a recipe's amounts, `duration` or conditions read `tier`, a pair of
+`<` `>` buttons appears beside the recipe's name, and NEI works everything out **at the tier you
+pick there**. The expression as written stays in the tooltip of each value. A condition that the
+tier alone decides turns green when it holds at that tier and red when it does not.
+
+Only expressions built from `tier`, `tier.<component>`, numbers and pure maths functions are
+worked out. `speed_multi` and `energy_multi` count as 1. An expression that reads anything else
+about the machine (its variables, its surroundings, its state) shows `?` in place of the value,
+and the expression in the tooltip. Expressions written purely from constants are folded to a
+number at load time and show as a number.
+
+The tier range starts at the recipe's `requiredTier` (at least 1) and ends at the highest tier the
+structures that run it can reach. When those structures have no tiers, it ends four above the start.
 
 ### Performance
 Since expressions may be evaluated every tick, avoid extremely complex logic.

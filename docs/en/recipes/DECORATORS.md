@@ -285,24 +285,27 @@ answering differently.
 
 ## 8. How Decorators Look in NEI
 
-Each decorator adds a line under **Extras**, below the outputs. The outputs a decorator may add
-are drawn beneath its line, so they are not mistaken for outputs the recipe always produces.
+A decorator that adds outputs puts them among the recipe's outputs and marks each with a small
+percentage at the slot's top-left. Its own line (the table below) goes into the tooltip of those
+slots. A decorator that adds no outputs gets a line with a book icon in the information below the
+recipe.
 
-| type name | Line (example) | Drawn beneath it |
+| type name | Shown as (example) | In the tooltip of |
 |---|---|---|
-| `chance` | Succeeds 25% of the time; a miss produces nothing | - |
-| `bonus` | 10% chance of these extra outputs: | `outputs` |
-| `weighted_random` | Picks 1 of these by weight (70 / 30): | `outputs`, weights in the same order |
-| `requirement` | Also needs: *condition* / Needs these catalysts, not consumed: | `requirements` |
-| `harvest_block` | Mines the blocks it removes and outputs the drops (Fortune III, harvest level 2) | - |
-| `per_position_probability` | Each L cell becomes this with 5% chance: | `output` |
-| `bonus_block_output` | 50% chance of these extra blocks: | `outputs` |
-| `random_block_output` | Picks 2 cell(s) of O and places one of these on each, by weight (3 / 1): / Places one of these on every cell of O, by weight (3 / 1): | `outputs` (in weight order) |
+| `chance` | 25% on every output the recipe always produces | Succeeds 25% of the time; a miss produces nothing |
+| `bonus` | 10% on each of its `outputs` | 10% chance of these extra outputs: |
+| `weighted_random` | Each of its `outputs` with its share of the weights (70% / 30%) | Picks 1 of these by weight (70 / 30): |
+| `requirement` | Catalysts among the inputs, in a dashed frame marked "C"; a condition as a book line "Also needs: *condition*" | - |
+| `harvest_block` | A book line "Mines the blocks it removes and outputs the drops (Fortune III, harvest level 2)" | - |
+| `per_position_probability` | 5% on its `output` | Each L cell becomes this with 5% chance: |
+| `bonus_block_output` | 50% on each of its `outputs` | 50% chance of these extra blocks: |
+| `random_block_output` | Each of its `outputs` with its share of the weights | Picks 2 cell(s) of O and places one of these on each, by weight (3 / 1): |
 
-- A `chance` or `count` written as a number shows as a value; one written as an expression
-  shows the expression, because NEI has no machine to evaluate it against
+- A `chance` written as an expression is worked out at the tier picked beside the recipe's name
+  (see [How this looks in NEI](./EXPRESSION_REFERENCE.md#how-this-looks-in-nei)). The expression
+  itself stays in the tooltip. When the tier alone cannot settle it, the badge reads `?%`
 - `harvest_block` shows no items. What drops depends on the block standing in the cell
-- `requirement` catalysts appear only here, not among the inputs, since they are not consumed
+- An input written with `consume: false` is a catalyst too, and shows the same way
 
 Searching NEI for an item's recipes also finds recipes that may produce it through a decorator.
 Searching for a block finds recipes that place it with a decorator's block output (see

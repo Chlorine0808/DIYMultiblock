@@ -456,6 +456,11 @@ or a `structure` output whose pattern places it in any cell. Every block a drawn
 counts, `weights` candidates included; air does not. A block written without meta matches every
 meta of it.
 
+A recipe shows a `structure` input or output as a small 3D picture of the pattern. Clicking it
+opens the pattern's own page, under the "Structure IO" tab: a larger turning picture, the
+pattern's size, and the blocks it uses. Where a cell has several candidates, the picture draws
+the first one.
+
 ### Choosing where it lands
 
 A symbol usually names many blocks — a floor is one symbol repeated — and **the output picks the
