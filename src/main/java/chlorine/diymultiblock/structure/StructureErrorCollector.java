@@ -7,15 +7,8 @@ import java.io.PrintWriter;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
-import java.util.HashSet;
 import java.util.List;
-import java.util.Set;
 
-import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.util.ChatComponentText;
-import net.minecraft.util.EnumChatFormatting;
-
-import chlorine.diymultiblock.Reference;
 import chlorine.diymultiblock.util.Logger;
 
 /**
@@ -26,7 +19,6 @@ public class StructureErrorCollector {
     private static StructureErrorCollector INSTANCE;
 
     private final List<StructureException> errors = new ArrayList<>();
-    private final Set<String> notifiedPlayers = new HashSet<>();
     private File configDir;
 
     private StructureErrorCollector() {}
@@ -93,7 +85,6 @@ public class StructureErrorCollector {
      */
     public void clear() {
         errors.clear();
-        notifiedPlayers.clear();
 
         // Remove the persisted error file
         if (configDir != null) {
@@ -158,52 +149,6 @@ public class StructureErrorCollector {
         } catch (IOException e) {
             Logger.error("Failed to write errors file", e);
         }
-    }
-
-    /**
-     * Notify a player about errors on login.
-     */
-    public void notifyPlayer(EntityPlayer player) {
-        if (!hasErrors()) return;
-
-        String playerName = player.getCommandSenderName();
-        if (notifiedPlayers.contains(playerName)) return;
-
-        notifiedPlayers.add(playerName);
-
-        // Header
-        player.addChatMessage(
-            new ChatComponentText(
-                EnumChatFormatting.RED + "[DIY Multiblock!] "
-                    + EnumChatFormatting.YELLOW
-                    + "Structure config has "
-                    + errors.size()
-                    + " error(s)!"));
-
-        // Summary by error type
-        long parseErrors = errors.stream()
-            .filter(e -> e.getType() == StructureException.ErrorType.PARSE_ERROR)
-            .count();
-        long missingFields = errors.stream()
-            .filter(e -> e.getType() == StructureException.ErrorType.MISSING_FIELD)
-            .count();
-
-        if (parseErrors > 0 || missingFields > 0) {
-            StringBuilder summary = new StringBuilder();
-            summary.append(EnumChatFormatting.GRAY)
-                .append("  ");
-            if (parseErrors > 0) summary.append("Parse: ")
-                .append(parseErrors)
-                .append(" ");
-            if (missingFields > 0) summary.append("Missing: ")
-                .append(missingFields);
-            player.addChatMessage(new ChatComponentText(summary.toString()));
-        }
-
-        // File path hint
-        player.addChatMessage(
-            new ChatComponentText(
-                EnumChatFormatting.GRAY + "Check: config/" + Reference.MOD_ID + "/structures/errors.txt"));
     }
 
     /**

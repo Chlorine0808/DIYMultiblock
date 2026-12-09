@@ -16,6 +16,7 @@ public final class LoadErrorSummary {
     private final File gameDir;
     private final List<String> errors = new ArrayList<>();
     private final List<String> files = new ArrayList<>();
+    private final List<File> errorFiles = new ArrayList<>();
 
     public LoadErrorSummary(File gameDir) {
         this.gameDir = gameDir;
@@ -26,6 +27,7 @@ public final class LoadErrorSummary {
         if (folderErrors.isEmpty()) return this;
         errors.addAll(folderErrors);
         files.add(relativePath(gameDir, errorsFile) + " (" + folderErrors.size() + ")");
+        errorFiles.add(errorsFile);
         return this;
     }
 
@@ -47,6 +49,11 @@ public final class LoadErrorSummary {
     /** Each errors.txt that has errors, relative to the game folder, with its count. */
     public List<String> files() {
         return new ArrayList<>(files);
+    }
+
+    /** The errors.txt files behind {@link #files()}, in the same order. */
+    public List<File> errorFiles() {
+        return new ArrayList<>(errorFiles);
     }
 
     /**

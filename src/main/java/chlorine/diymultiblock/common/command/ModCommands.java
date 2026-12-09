@@ -25,6 +25,7 @@ public final class ModCommands {
     private static LiteralArgumentBuilder<ICommandSender> tree(String rootName) {
         return new ModCommand(rootName).make()
             .then(new CommandModularReload().make())
+            .then(new CommandModularErrors().make())
             .then(new CommandModularList().make())
             .then(new CommandModularWand().make())
             .then(new CommandModularHand().make())

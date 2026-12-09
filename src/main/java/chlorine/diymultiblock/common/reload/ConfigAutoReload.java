@@ -79,9 +79,11 @@ public final class ConfigAutoReload {
         if (module == null || server == null) return;
         String files = changed.isEmpty() ? "?" : ConfigChangeFilter.summary(changed);
         String message;
+        boolean hasErrors = false;
         try {
             module.reload(new LogSender(server));
             int errors = LoadErrorReport.total();
+            hasErrors = errors > 0;
             message = errors == 0
                 ? EnumChatFormatting.GREEN + LangHelpers.localize("command.diymultiblock.autoreload", files)
                 : EnumChatFormatting.YELLOW
@@ -91,10 +93,10 @@ public final class ConfigAutoReload {
                 + LangHelpers.localize("command.diymultiblock.autoreload_failed", files, e.getMessage());
         }
         Logger.info(plain(message));
-        announce(server, message);
+        announce(server, message, hasErrors);
     }
 
-    private static void announce(MinecraftServer server, String message) {
+    private static void announce(MinecraftServer server, String message, boolean hasErrors) {
         if (!MachineryConfig.autoReloadAnnounce) return;
         for (Object o : server.getConfigurationManager().playerEntityList) {
             EntityPlayerMP player = (EntityPlayerMP) o;
@@ -102,7 +104,10 @@ public final class ConfigAutoReload {
                 MachineryConfig.autoReloadAnnounceToAll,
                 player.canCommandSenderUseCommand(2, "reload"),
                 server.isSinglePlayer())) {
-                player.addChatMessage(new ChatComponentText(message));
+                IChatComponent line = new ChatComponentText(message);
+                if (hasErrors && LoadErrorReport.mayRead(player)) line.appendText(" ")
+                    .appendSibling(LoadErrorReport.listButton());
+                player.addChatMessage(line);
             }
         }
     }

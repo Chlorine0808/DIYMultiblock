@@ -9,8 +9,6 @@ import java.util.Map;
 import java.util.Set;
 import java.util.function.Consumer;
 
-import net.minecraft.entity.player.EntityPlayer;
-
 import chlorine.diymultiblock.api.structure.core.IStructureEntry;
 import chlorine.diymultiblock.api.structure.core.ISymbolMapping;
 import chlorine.diymultiblock.api.structure.io.StructureJsonReader;
@@ -126,10 +124,6 @@ public class StructureManager {
             errorCollector.collect(StructureException.loadFailed("initialization", e));
             errorCollector.writeToFile();
         }
-    }
-
-    public void notifyPlayerIfNeeded(EntityPlayer player) {
-        errorCollector.notifyPlayer(player);
     }
 
     /**

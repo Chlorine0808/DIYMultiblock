@@ -435,7 +435,7 @@ public class CommandModularRecipe extends ModCommand {
             new ChatComponentText(
                 EnumChatFormatting.GREEN + LangHelpers.localize("command.diymultiblock.recipe_saved", file.getPath())));
         // Recipes that failed to load are written to errors.txt, not thrown.
-        LoadErrorReport.toChat(sender);
+        LoadErrorReport.notice(sender);
         return Command.SINGLE_SUCCESS;
     }
 

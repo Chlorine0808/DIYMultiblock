@@ -11,6 +11,7 @@ import net.minecraft.util.EnumChatFormatting;
 import com.gtnewhorizon.structurelib.alignment.constructable.IMultiblockInfoContainer;
 
 import chlorine.diymultiblock.api.condition.Conditions;
+import chlorine.diymultiblock.common.command.LoadErrorLoginNotice;
 import chlorine.diymultiblock.common.command.LoadErrorReport;
 import chlorine.diymultiblock.common.config.DefaultConfigWriter;
 import chlorine.diymultiblock.common.dump.LoadErrorDump;
@@ -105,6 +106,7 @@ public class MachineryModule {
         MemoryEventHandler.INSTANCE.register();
         RecipeDraftManager.getInstance()
             .register();
+        LoadErrorLoginNotice.register();
 
         // Pre-scan recipe group names so NEI can register handlers
         // before RecipeLoader.loadAll() runs in loadComplete
@@ -171,7 +173,7 @@ public class MachineryModule {
 
         LoadErrorDump.writeCurrent();
         // Each loader wrote errors.txt beside its JSON; a step that threw has already said so above.
-        LoadErrorReport.toChat(sender);
+        LoadErrorReport.notice(sender);
     }
 
     private interface ReloadStep {
