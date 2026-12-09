@@ -798,7 +798,10 @@ public final class NeiRecipePage {
         IStructureEntry entry = StructureManager.getInstance()
             .getCustomStructure(structure);
         ItemStack icon = entry == null ? null : NeiIcons.stack(entry.getIcon());
-        if (icon != null) return icon;
+        return icon != null ? icon : blueprint(structure);
+    }
+
+    public static ItemStack blueprint(String structure) {
         return ItemMachineBlueprint.createBlueprint(MachineryItems.MACHINE_BLUEPRINT.getItem(), structure);
     }
 

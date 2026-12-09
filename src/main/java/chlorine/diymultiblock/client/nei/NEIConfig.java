@@ -95,17 +95,22 @@ public class NEIConfig implements IConfigureNEI {
             .build();
     }
 
-    /** The icon of the first structure that runs the group, else its blueprint, else the controller. */
+    /**
+     * The icon of a structure that runs the group (one with its own icon first), else a blueprint, else the controller.
+     */
     static ItemStack groupIcon(String group) {
+        String first = null;
         for (String structureName : CustomStructureRegistry.getRegisteredNames()) {
             IStructureEntry entry = StructureManager.getInstance()
                 .getCustomStructure(structureName);
-            if (entry != null && entry.getRecipeGroup() != null
-                && entry.getRecipeGroup()
-                    .contains(group)) {
-                return NeiRecipePage.machineIcon(structureName);
-            }
+            if (entry == null || entry.getRecipeGroup() == null
+                || !entry.getRecipeGroup()
+                    .contains(group))
+                continue;
+            if (entry.getIcon() != null) return NeiRecipePage.machineIcon(structureName);
+            if (first == null) first = structureName;
         }
+        if (first != null) return NeiRecipePage.blueprint(first);
         return new ItemStack(MachineryBlocks.MACHINE_CONTROLLER.getBlock());
     }
 
