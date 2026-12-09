@@ -76,7 +76,7 @@ The type is decided by which key is present in the object.
 | Key | Type | Notes |
 |---|---|---|
 | `item` | item | `meta` for metadata |
-| `ore` | item | Ore dictionary name. Input only |
+| `ore` | item | Ore dictionary name. An output makes the first item registered under the name |
 | `fluid` | fluid | `amount` is in mB |
 | `gas` | gas | `amount` is in mB |
 | `energy` | energy | **Per tick by default** (an omitted `perTick` means `true`); write `"perTick": false` for a one-off total |
@@ -394,7 +394,53 @@ Put shared properties on an `abstract` recipe and refer to it from others with `
 - `registryName`, `parent` and `abstract` are not inherited. An `abstract` recipe is never loaded as a recipe
 - `parent` is looked up by `registryName` across all recipe files. A name that matches nothing logs a warning and the recipe loads without the parent's contents
 
-## 11. Old keys
+## 11. One recipe per material (`forEach`)
+
+`forEach` turns one recipe into many: one for each combination of its variables. Use it to make a
+plate from every ingot the ore dictionary knows.
+
+```json
+{
+  "registryName": "press_plate",
+  "group": "press",
+  "duration": 100,
+  "forEach": { "m": { "material": "ingot*" } },
+  "except": ["Iron"],
+  "overrides": [ { "for": ["Gold", "Platinum"], "duration": 400 } ],
+  "inputs": [ { "ore": "ingot{m}" } ],
+  "outputs": [ { "ore": "plate{m}" } ]
+}
+```
+
+With `ingotIron`, `ingotGold` and `ingotCopper` in the ore dictionary and `plateGold` and `plateCopper`
+beside them, this loads `press_plate_copper` (100 ticks) and `press_plate_gold` (400 ticks). Iron is left
+out by `except`.
+
+Each key of `forEach` is a variable. Its value is one of three things:
+
+| Value | Takes | `{m}` becomes, for `ingotIron` |
+|---|---|---|
+| `"ingot*"` | every ore dictionary name the pattern matches. `*` stands for any text | `ingotIron` |
+| `{ "material": "ingot*" }` | what `*` matched in each such name. The pattern has exactly one `*` | `Iron` |
+| `["Iron", "Gold"]`, `[1, 2, 3]` | the values written, in that order | the value |
+
+- Write `{m}` inside any string of the recipe to put in the variable's value. A string that is only `"{t}"` and a number value gives a number, so `"duration": "{t}"` works
+- Several variables make every combination: `"forEach": { "m": ["Iron", "Gold"], "t": [1, 2] }` makes four recipes
+- Each recipe is named `<registryName>_<values>`, the values lower-cased and joined with `_` in the order the variables are written: `press_plate_gold`, `r_iron_2`
+- When a combination builds an `ore` name that the ore dictionary does not have (`plateIron` above), that combination is skipped and the log says so. It is not an error, because the materials differ from pack to pack
+- `except` lists values to leave out. A combination is left out when any of its values is in the list
+- `overrides` replaces keys for some values. Each entry names its values in `for` (one or a list); its other keys replace the recipe's keys. A combination takes every entry that names any of its values, later entries winning. `"overrides": { "Gold": { "duration": 400 } }` is the short form for one value per entry
+- `forEach`, `except` and `overrides` are inherited like other keys, so a `forEach` on an `abstract` recipe expands in each child under the child's name ([inheritance](#10-recipe-inheritance))
+- Recipes expand when the game finishes loading and on `/dmb reload`, once every mod has filled the ore dictionary. NEI shows each expanded recipe as an ordinary one
+
+These go to `errors.txt` with the key they are at, and the recipe loads nothing:
+
+- a variable name that is not letters, digits and `_`, or a value of the wrong kind
+- a `{x}` that names no variable. Braces around anything other than a plain name, such as NBT text, are left alone
+
+A value in `for` that no variable takes also goes to `errors.txt`, but the other recipes still load.
+
+## 12. Old keys
 
 These keys were renamed. Files are written with the new keys only. The old keys still load, with a warning in the log.
 
@@ -419,7 +465,7 @@ These keys were renamed. Files are written with the new keys only. The old keys 
 - Some words mean different things in different places. The `condition` of a `requirement` decorator (one expression) is not the recipe's `condition`, and keeps its name
 - `nbtMatch`, `nbtList` and `perTick` are the correct spellings. The all-lowercase forms are old keys
 
-## 12. How recipes look in NEI
+## 13. How recipes look in NEI
 
 A recipe reads left to right: inputs, an arrow, outputs. Each side wraps after three columns.
 The name sits at the top left with the tier buttons beside it, and the structures that run the

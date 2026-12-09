@@ -152,7 +152,7 @@ This turns two of the O cells that hold glass into red (weight 3) or blue (weigh
 - A `count` past the number of candidates fills them all and stops. It is not an error
 - An entry in `outputs` may carry a `symbol`, but one that differs from the decorator's is a load error. Without one, the decorator's `symbol` is used
 
-The earlier `selections` shape still loads and logs a warning (see [old keys](./JSON_FORMAT.md#11-old-keys)).
+The earlier `selections` shape still loads and logs a warning (see [old keys](./JSON_FORMAT.md#12-old-keys)).
 Each element is treated as its own `random_block_output` with one weight-1 output, chained in order.
 
 ### Picking one block per run
