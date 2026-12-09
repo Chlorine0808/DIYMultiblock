@@ -11,6 +11,7 @@ import com.gtnewhorizon.gtnhlib.config.ConfigException;
 
 import chlorine.diymultiblock.client.nei.NEIConfig;
 import chlorine.diymultiblock.client.nei.NeiShots;
+import chlorine.diymultiblock.client.selftest.MultiplayerClient;
 import chlorine.diymultiblock.common.command.ModCommands;
 import chlorine.diymultiblock.common.config.DefaultConfigWriter;
 import chlorine.diymultiblock.common.dump.RegistryDump;
@@ -19,6 +20,7 @@ import chlorine.diymultiblock.common.reload.ConfigAutoReload;
 import chlorine.diymultiblock.config.MachineryConfig;
 import chlorine.diymultiblock.config.WorldGenConfig;
 import chlorine.diymultiblock.integration.waila.BlockProvider;
+import chlorine.diymultiblock.selftest.LogCapture;
 import chlorine.diymultiblock.selftest.SelfTest;
 import chlorine.diymultiblock.util.Logger;
 import chlorine.diymultiblock.util.MinecraftHelpers;
@@ -90,6 +92,7 @@ public class DIYMultiblock {
         machinery.preInit(event);
         proxy.registerEventHooks();
         if (MinecraftHelpers.isClientSide()) {
+            if (MultiplayerClient.enabled()) registerMultiplayerClient();
             ModelRegistry.registerModid(Reference.MOD_ID);
             if (Mods.NotEnoughItems.isLoaded()) {
                 NEIConfig config = new NEIConfig();
@@ -100,6 +103,16 @@ public class DIYMultiblock {
                     .register(new NeiShots());
             }
         }
+    }
+
+    /** The client half of {@code runServer -Pselftest -Pselftest.client}; it counts its own packet errors too. */
+    private static void registerMultiplayerClient() {
+        LogCapture.install();
+        MultiplayerClient client = new MultiplayerClient();
+        FMLCommonHandler.instance()
+            .bus()
+            .register(client);
+        MinecraftForge.EVENT_BUS.register(client);
     }
 
     @EventHandler
