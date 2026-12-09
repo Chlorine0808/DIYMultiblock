@@ -378,6 +378,7 @@ command.diymultiblock.reload_part.structures=構造
 command.diymultiblock.reload_part.tiers=Tier の設定
 command.diymultiblock.reload_part.patterns=構造の入出力パターン
 command.diymultiblock.reload_part.recipes=レシピ
+command.diymultiblock.reload_part.lang=パックの lang ファイル
 command.diymultiblock.reload_part_done=  [DIY Multiblock!] %sを読み直しました
 command.diymultiblock.reload_part_failed=  [DIY Multiblock!] %sの読み直しに失敗しました: %s
 command.diymultiblock.autoreload=[DIY Multiblock!] %s の変更を受けて読み直しました。

@@ -380,6 +380,7 @@ command.diymultiblock.reload_part.structures=Structures
 command.diymultiblock.reload_part.tiers=Tier config
 command.diymultiblock.reload_part.patterns=Structure IO patterns
 command.diymultiblock.reload_part.recipes=Recipes
+command.diymultiblock.reload_part.lang=Pack lang files
 command.diymultiblock.reload_part_done=  [DIY Multiblock!] %s reloaded
 command.diymultiblock.reload_part_failed=  [DIY Multiblock!] %s failed: %s
 command.diymultiblock.autoreload=[DIY Multiblock!] Reloaded after a change in %s.

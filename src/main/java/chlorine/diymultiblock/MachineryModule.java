@@ -25,7 +25,9 @@ import chlorine.diymultiblock.common.init.MultiPortBlocks;
 import chlorine.diymultiblock.common.integration.MachineryIntegration;
 import chlorine.diymultiblock.common.integration.structurelib.MachineControllerInfoContainer;
 import chlorine.diymultiblock.common.item.ItemFluidCanister;
+import chlorine.diymultiblock.common.lang.PackLang;
 import chlorine.diymultiblock.common.network.PacketHandler;
+import chlorine.diymultiblock.common.network.PacketReloadLang;
 import chlorine.diymultiblock.common.network.PacketReloadNEI;
 import chlorine.diymultiblock.common.recipe.RecipeLoader;
 import chlorine.diymultiblock.common.recipe.capture.RecipeDraftManager;
@@ -39,6 +41,7 @@ import chlorine.diymultiblock.structure.CustomStructureRegistry;
 import chlorine.diymultiblock.structure.StructureManager;
 import chlorine.diymultiblock.structure.pattern.StructurePatternLoader;
 import chlorine.diymultiblock.util.LangHelpers;
+import cpw.mods.fml.common.FMLCommonHandler;
 import cpw.mods.fml.common.event.FMLInitializationEvent;
 import cpw.mods.fml.common.event.FMLPostInitializationEvent;
 import cpw.mods.fml.common.event.FMLPreInitializationEvent;
@@ -136,6 +139,17 @@ public class MachineryModule {
         RecipeLoader.getInstance()
             .loadAll(configDir);
         LoadErrorDump.writeCurrent();
+        applyServerPackLang();
+    }
+
+    /**
+     * A dedicated server lays the pack's lang over its own en_US, for the text it still words
+     * itself. A client does that for itself, integrated server included: they share one table.
+     */
+    private static void applyServerPackLang() {
+        if (FMLCommonHandler.instance()
+            .getSide()
+            .isServer()) PackLang.apply(configDir, "en_US");
     }
 
     /**
@@ -169,6 +183,10 @@ public class MachineryModule {
             RecipeLoader.getInstance()
                 .reload(configDir);
             PacketHandler.sendToAll(new PacketReloadNEI());
+        });
+        reloadStep(sender, LangHelpers.localize("command.diymultiblock.reload_part.lang"), () -> {
+            applyServerPackLang();
+            PacketHandler.sendToAll(new PacketReloadLang());
         });
 
         LoadErrorDump.writeCurrent();

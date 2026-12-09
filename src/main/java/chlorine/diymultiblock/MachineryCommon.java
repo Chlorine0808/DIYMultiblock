@@ -11,6 +11,7 @@ import chlorine.diymultiblock.common.handler.FluidPhysicsHandler;
 import chlorine.diymultiblock.common.network.PacketActionBar;
 import chlorine.diymultiblock.common.network.PacketBase;
 import chlorine.diymultiblock.common.network.PacketHandler;
+import chlorine.diymultiblock.common.network.PacketReloadLang;
 import chlorine.diymultiblock.common.network.PacketReloadNEI;
 import chlorine.diymultiblock.common.network.PacketStructureTint;
 import chlorine.diymultiblock.common.network.PacketToggleSide;
@@ -40,7 +41,8 @@ public class MachineryCommon {
             PacketReloadNEI.class,
             // The wrench's per-side IO toggle; unregistered, it never reaches the server.
             PacketToggleSide.class,
-            PacketActionBar.class));
+            PacketActionBar.class,
+            PacketReloadLang.class));
 
     /** Called in init, after {@link #registerRenderers}. */
     public void registerPacketHandlers() {
