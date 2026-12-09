@@ -15,8 +15,8 @@ import com.mojang.brigadier.context.CommandContext;
 
 import chlorine.diymultiblock.MachineryModule;
 import chlorine.diymultiblock.Reference;
-import chlorine.diymultiblock.common.scan.EnvironmentScan;
 import chlorine.diymultiblock.common.scan.EnvironmentReport;
+import chlorine.diymultiblock.common.scan.EnvironmentScan;
 import chlorine.diymultiblock.util.LangHelpers;
 import chlorine.diymultiblock.util.Logger;
 
