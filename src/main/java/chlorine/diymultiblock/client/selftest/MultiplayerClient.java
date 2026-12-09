@@ -69,6 +69,8 @@ public final class MultiplayerClient {
     private String originalLanguage;
     private long tick, phaseStart;
     private int target, step, wait, attempts;
+    /** Where the captured log stood when the first connection began; startup noise before it is not judged. */
+    private int logMark = -1;
 
     public static boolean enabled() {
         return System.getProperty(PROPERTY) != null;
@@ -158,6 +160,7 @@ public final class MultiplayerClient {
                 targets.add(new String[] { key, ready.get(key) });
             }
             enter(Phase.CONNECTING);
+            if (logMark < 0) logMark = LogCapture.size();
             // Through FML, which arms the latch its handshake waits on; a bare GuiConnecting fails with an NPE.
             // setupServerList makes the map connectToServer reads; the multiplayer screen would have made it.
             FMLClientHandler fml = FMLClientHandler.instance();
@@ -299,9 +302,12 @@ public final class MultiplayerClient {
             mc.getLanguageManager()
                 .getCurrentLanguage()
                 .getLanguageCode());
-        facts.put(
-            MultiplayerJudge.CODEC_EXCEPTIONS,
-            Integer.toString(MultiplayerJudge.countCodecExceptions(LogCapture.lines())));
+        List<String> lines = LogCapture.lines();
+        facts.put(MultiplayerJudge.CODEC_EXCEPTIONS, Integer.toString(MultiplayerJudge.countCodecExceptions(lines)));
+        int from = logMark < 0 ? lines.size() : Math.min(logMark, lines.size());
+        List<String> errors = MultiplayerJudge.packetErrorLines(lines.subList(from, lines.size()));
+        facts.put(MultiplayerJudge.PACKET_ERRORS, Integer.toString(errors.size()));
+        if (!errors.isEmpty()) facts.put(MultiplayerJudge.PACKET_ERROR_FIRST, errors.get(0));
         try {
             MultiplayerFacts.write(new File(reportDir, MultiplayerFacts.CLIENT_FILE), facts);
         } catch (IOException e) {

@@ -1,6 +1,7 @@
 package chlorine.diymultiblock.selftest.judge;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
@@ -17,10 +18,14 @@ public final class MultiplayerJudge {
     public static final String SECTION = "MP";
     public static final String LOGIN = "sMP-login", SYNC = "sMP-sync", LANG = "sMP-lang";
     public static final String CODEC_LINE = "FMLIndexedMessageCodec exception caught";
+    /** What the old manual check (A2) searched the log for after a multiplayer session. */
+    public static final List<String> PACKET_ERROR_MARKS = Collections.unmodifiableList(
+        Arrays.asList(CODEC_LINE, "Failed to process packet", "Missing codec", "IllegalStateException"));
 
     // Fact keys; both sides write the value keys, each from its own copy of the tile entity.
     public static final String JOINED = "joined", LEFT = "left", TIMED_OUT = "timedOut", DISCONNECTED = "disconnected";
     public static final String LANGUAGE = "language", CODEC_EXCEPTIONS = "codecExceptions";
+    public static final String PACKET_ERRORS = "packetErrors", PACKET_ERROR_FIRST = "packetErrors.first";
     public static final String RUN_PROGRESS = "run.progress", RUN_MAX_PROGRESS = "run.maxProgress";
     public static final String ENERGY_STORED = "energy.stored", ENERGY_MAX = "energy.max";
     public static final String FLUID_NAME = "fluid.name", FLUID_AMOUNT = "fluid.amount";
@@ -37,8 +42,12 @@ public final class MultiplayerJudge {
 
     private MultiplayerJudge() {}
 
+    /**
+     * serverLines are the WARN+ lines of the whole server run; stageLines only those logged while the client was
+     * asked in, since a scenario may log an IllegalStateException on purpose.
+     */
     public static List<ScenarioResult> judge(Map<String, String> client, Map<String, String> server,
-        List<String> serverLines) {
+        List<String> serverLines, List<String> stageLines) {
         Scenario login = scenario(LOGIN, "A client logs in, stays connected and leaves without a packet error");
         Scenario sync = scenario(
             SYNC,
@@ -56,14 +65,14 @@ public final class MultiplayerJudge {
             }
             return out;
         }
-        out.add(ScenarioResult.of(login, loginChecks(client, server, serverLines), Collections.emptyMap()));
+        out.add(ScenarioResult.of(login, loginChecks(client, server, serverLines, stageLines), Collections.emptyMap()));
         out.add(ScenarioResult.of(sync, syncChecks(client, server), Collections.emptyMap()));
         out.add(ScenarioResult.of(lang, langChecks(client, server), Collections.emptyMap()));
         return out;
     }
 
     private static List<CheckResult> loginChecks(Map<String, String> client, Map<String, String> server,
-        List<String> serverLines) {
+        List<String> serverLines, List<String> stageLines) {
         List<CheckResult> checks = new ArrayList<>();
         checks.add(
             new CheckResult(
@@ -92,6 +101,22 @@ public final class MultiplayerJudge {
                 "0".equals(clientCodec),
                 "0 \"" + CODEC_LINE + "\"",
                 clientCodec == null ? MISSING : clientCodec));
+        List<String> serverErrors = packetErrorLines(stageLines);
+        checks.add(
+            new CheckResult(
+                "serverPacketErrors",
+                serverErrors.isEmpty(),
+                "no line with " + PACKET_ERROR_MARKS + " while the client was in",
+                serverErrors.isEmpty() ? "0" : serverErrors.size() + ": " + serverErrors.get(0)));
+        String clientErrors = client.get(PACKET_ERRORS);
+        checks.add(
+            new CheckResult(
+                "clientPacketErrors",
+                "0".equals(clientErrors),
+                "no line with " + PACKET_ERROR_MARKS + " after connecting",
+                clientErrors == null ? MISSING
+                    : clientErrors
+                        + (client.get(PACKET_ERROR_FIRST) == null ? "" : ": " + client.get(PACKET_ERROR_FIRST))));
         return checks;
     }
 
@@ -152,6 +177,20 @@ public final class MultiplayerJudge {
                     "loadErrors=" + server.get(LOAD_ERRORS)));
         }
         return checks;
+    }
+
+    /** The lines that hold one of {@link #PACKET_ERROR_MARKS}. */
+    public static List<String> packetErrorLines(List<String> lines) {
+        List<String> out = new ArrayList<>();
+        for (String line : lines) {
+            for (String mark : PACKET_ERROR_MARKS) {
+                if (line.contains(mark)) {
+                    out.add(line);
+                    break;
+                }
+            }
+        }
+        return out;
     }
 
     public static int countCodecExceptions(List<String> lines) {

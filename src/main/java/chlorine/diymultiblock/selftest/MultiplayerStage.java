@@ -67,6 +67,7 @@ public final class MultiplayerStage {
     private MachineRig run, cond;
     private int[] energyCell, fluidCell;
     private long ticks, joinedAt = -1, leftAt = -1;
+    private int logMark;
     private boolean timedOut, finished;
 
     MultiplayerStage(MinecraftServer server, File reportDir, List<String> notes, Consumer<List<ScenarioResult>> done) {
@@ -81,6 +82,7 @@ public final class MultiplayerStage {
     }
 
     void begin() throws Exception {
+        logMark = LogCapture.size();
         Scenario placeholder = Scenario.invalid("sMP-site", MultiplayerJudge.SECTION, "", "multiplayer site");
         site = sites.allocate(placeholder);
         run = MachineRig.build(site, spec("selftest_probe"));
@@ -201,7 +203,9 @@ public final class MultiplayerStage {
         List<ScenarioResult> results;
         try {
             Map<String, String> client = MultiplayerFacts.read(new File(reportDir, MultiplayerFacts.CLIENT_FILE));
-            results = MultiplayerJudge.judge(client, serverFacts(), LogCapture.lines());
+            List<String> lines = LogCapture.lines();
+            results = MultiplayerJudge
+                .judge(client, serverFacts(), lines, lines.subList(Math.min(logMark, lines.size()), lines.size()));
         } catch (Throwable t) {
             SelfTest.LOG.error("multiplayer check could not be judged", t);
             notes.add("multiplayer check could not be judged: " + t);

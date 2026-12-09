@@ -43,6 +43,7 @@ class MultiplayerJudgeTest {
         m.put(MultiplayerJudge.JOINED, "true");
         m.put(MultiplayerJudge.LANGUAGE, "ja_JP");
         m.put(MultiplayerJudge.CODEC_EXCEPTIONS, "0");
+        m.put(MultiplayerJudge.PACKET_ERRORS, "0");
         m.put(MultiplayerJudge.RUN_PROGRESS, "40");
         m.put(MultiplayerJudge.RUN_MAX_PROGRESS, "200");
         m.put(MultiplayerJudge.ENERGY_STORED, "12345");
@@ -58,7 +59,12 @@ class MultiplayerJudgeTest {
 
     private static List<ScenarioResult> judge(Map<String, String> client, Map<String, String> server,
         String... serverLines) {
-        return MultiplayerJudge.judge(client, server, Arrays.asList(serverLines));
+        return MultiplayerJudge.judge(client, server, Arrays.asList(serverLines), Collections.<String>emptyList());
+    }
+
+    private static List<ScenarioResult> judgeStage(Map<String, String> client, Map<String, String> server,
+        String... stageLines) {
+        return MultiplayerJudge.judge(client, server, Arrays.asList(stageLines), Arrays.asList(stageLines));
     }
 
     private static ScenarioResult byId(List<ScenarioResult> results, String id) {
@@ -97,6 +103,32 @@ class MultiplayerJudgeTest {
         assertEquals(
             Collections.singletonList("clientCodecExceptions"),
             failedKinds(byId(judge(c, server()), MultiplayerJudge.LOGIN)));
+    }
+
+    @Test
+    void aPacketErrorWhileTheClientWasInFailsTheLogin() {
+        ScenarioResult login = byId(
+            judgeStage(client(), server(), "[ERROR] [MUI] Failed to process packet | java.lang.IllegalStateException"),
+            MultiplayerJudge.LOGIN);
+        assertEquals(Collections.singletonList("serverPacketErrors"), failedKinds(login));
+    }
+
+    @Test
+    void anIllegalStateExceptionFromTheScenariosBeforeTheClientIsNotCounted() {
+        ScenarioResult login = byId(
+            judge(client(), server(), "[WARN] [DIYMultiblock] selftest: java.lang.IllegalStateException: no ticket"),
+            MultiplayerJudge.LOGIN);
+        assertEquals(Verdict.PASS, login.verdict);
+    }
+
+    @Test
+    void aPacketErrorOnTheClientFailsTheLoginWithItsFirstLine() {
+        Map<String, String> c = client();
+        c.put(MultiplayerJudge.PACKET_ERRORS, "1");
+        c.put(MultiplayerJudge.PACKET_ERROR_FIRST, "[ERROR] Missing codec for PacketX");
+        ScenarioResult login = byId(judge(c, server()), MultiplayerJudge.LOGIN);
+        assertEquals(Collections.singletonList("clientPacketErrors"), failedKinds(login));
+        for (CheckResult r : login.checks) if (!r.passed) assertTrue(r.actual.contains("Missing codec"), r.actual);
     }
 
     @Test
