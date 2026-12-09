@@ -98,7 +98,11 @@ For an assignment, it shows the variable's value after the assignment.
 - In the shape table, left click paints and right click picks a colour. Hold Shift and drag to fill a rectangle.
 - You can copy and paste a layer and flip it across or back to front. With "all layers" ticked, a flip applies to every layer.
 - "↻ Turn 90°" turns the shape a quarter clockwise, seen from above. It always turns every layer. It works on structures and structure IO alike, and the 3D view follows.
-- Dragging the 3D view sideways turns it by 90°. Clicking a block paints that position with the current colour.
+- Dragging the 3D view with the left button turns it freely around the structure's centre. Sideways turns it, up and down tilts it (from straight above to a little below the horizon). A right drag, a middle drag or Shift + left drag moves the picture, and the wheel zooms around the cursor.
+- Clicking a block in the 3D view paints that position with the current colour and selects its layer. Letting go after a drag paints nothing.
+- "Reset view", or a double-click on an empty spot, brings back the starting angle, zoom and position. The angle and zoom stay when the picture is redrawn after an edit to the shape or the JSON; opening another structure starts from the beginning.
+- Ctrl + wheel hides layers from the top to show a cut through the structure. The number of hidden layers shows at the top left; "Reset view" shows every layer again.
+- Faces against a neighbouring block and faces turned away are not drawn. A face's shade comes from the way it faces (bright on top, dark underneath). While dragging, the symbol letters are left out, and on a big structure (4000 or more blocks seen from outside) the outlines too; letting go draws them all.
 - Rows of inputs and outputs, conditions, decorators, periodic, redstone outputs and add-on structures, and recipes in the list on the left, can be reordered by dragging the ⠿ at their left.
 
 ## Search across files

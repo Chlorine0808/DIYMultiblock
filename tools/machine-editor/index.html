@@ -212,7 +212,7 @@ input.drop, textarea.drop { outline: 2px dashed var(--teal); }
 table.paint td.anchor { box-shadow: inset 0 0 0 2px #d4a017, inset 0 0 0 3px #0006; }
 .palette .sw.anchor { outline: 2px dashed #d4a017; outline-offset: 1px; }
 table.paint td.rect { outline: 2px solid var(--teal); outline-offset: -2px; }
-canvas.iso { cursor: crosshair; }
+canvas.iso { cursor: crosshair; touch-action: none; }
 .grip { cursor: grab; color: var(--mute); padding: 0 3px; user-select: none; font-size: 13px; }
 .grip:hover { color: var(--teal); }
 .dropbefore { box-shadow: inset 0 3px 0 var(--teal); }
@@ -638,7 +638,9 @@ const MSG = {
   layersTopDown: ['層（上から下）', 'Layers (top to bottom)'], layerN: ['層 {0}', 'Layer {0}'], top: ['上', 'top'], bottom: ['下', 'bottom'],
   addAbove: ['+ 上', '+ Above'], addAboveTip: ['選んだ層の上に追加', 'Add above the selected layer'], addBelow: ['+ 下', '+ Below'], addBelowTip: ['選んだ層の下に追加', 'Add below the selected layer'],
   layerName: ['層の名前', 'Layer name'], size: ['広さ（横 × 奥）', 'Size (width × depth)'], addSymbol: ['+ 記号', '+ Symbol'],
-  rotate: ['⟳ 回す', '⟳ Rotate'], highlightLayer: ['選んだ層を強調', 'Highlight the selected layer'],
+  resetView: ['視点を戻す', 'Reset view'], resetViewTip: ['向き・拡大・位置・断面を最初に戻す（何も無い所のダブルクリックでも戻る）', 'Turn, zoom, move and cut back to the start (or double-click an empty spot)'],
+  cutNote: ['上の {0} 層を隠している（Ctrl＋ホイール）', 'Top {0} layers hidden (Ctrl + wheel)'],
+  highlightLayer: ['選んだ層を強調', 'Highlight the selected layer'],
   repeatLayer: ['繰り返し（回）', 'Repeat (times)'], repeatSet: ['セットの繰り返し（回）', 'Set repeat (times)'], repeatTip: ['この層（セットならセットの層の並び）を min〜max 回続けて並べた形のどれでも形成する．min を 0 にすると，無い形でも形成する．空なら 1 回だけ．繰り返しはいくつでも置けるが，Q のある層は繰り返せない', 'The machine forms with this layer (or the set\'s run of layers) standing min to max times in a row. With min 0 it also forms without it. Empty means once. Any number of repeats may stand, but not over Q'],
   layerSet: ['セット', 'Set'], layerSetTip: ['同じセット名を持つ隣り合う層は，まとめて 1 つの繰り返しになる．セットの回数は最初の層の繰り返しの欄で決める．空ならセットに入らない', 'Neighbouring layers with one set name repeat together. The set\'s count is the repeat of its first layer. Empty keeps the layer out of any set'],
   repeatView: ['3D で見せる回数', 'Times shown in 3D'], repeatMark: ['×{0}〜{1}', '×{0}-{1}'],
@@ -836,7 +838,7 @@ const MSG = {
   copyLayer: ['層をコピー', 'Copy layer'], pasteLayer: ['貼り付け', 'Paste'], flipH: ['↔ 左右反転', '↔ Flip across'], flipV: ['↕ 前後反転', '↕ Flip back to front'],
   allLayers: ['全層に', 'all layers'], layerCopied: ['層をコピーした', 'Layer copied'],
   shapeHint2: ['左クリックで塗る・Shift＋ドラッグで四角に塗る・右クリックで色を拾う．Q はちょうど 1 個', 'Left click paints, Shift+drag fills a rectangle, right click picks. Exactly one Q'],
-  isoHint: ['ドラッグで回す・クリックでそのブロックを塗る', 'Drag to turn, click a block to paint it'],
+  isoHint: ['左ドラッグで回す・右ドラッグ（中ドラッグ・Shift＋左ドラッグ）で動かす・ホイールで拡大縮小・Ctrl＋ホイールで上の層を隠す・クリックでそのブロックを塗る・何も無い所のダブルクリックで視点を戻す', 'Left drag turns, right drag (middle drag, Shift + left drag) moves, the wheel zooms, Ctrl + wheel hides layers from the top, a click paints the block, a double-click on an empty spot resets the view'],
   dragToMove: ['ドラッグで並べ替え', 'Drag to reorder'],
   tabFind: ['全体検索', 'Find'], tabFindTip: ['全ファイルの全欄から探す（Ctrl+Shift+F）', 'Search every field of every file (Ctrl+Shift+F)'],
   findPh: ['ID・変数名・文字（2 文字から）', 'ID, variable name, text (2 characters or more)'], findExact: ['欄全体が一致', 'Whole field'],
@@ -915,7 +917,7 @@ const MSG = {
 
 // ---------------------------------------------------------------- state
 // file: { path, kind: 'structure'|'recipe', data, single?, handle?, dirty, captured }
-const S = { files: [], sel: null, dir: null, root: null, items: new Set(BUILTIN_ITEMS), patterns: new Set(), rot: 0, layer: 0, brush: 'C', painting: false, removed: new Map(), mtimes: new Map() };
+const S = { files: [], sel: null, dir: null, root: null, items: new Set(BUILTIN_ITEMS), patterns: new Set(), layer: 0, brush: 'C', painting: false, removed: new Map(), mtimes: new Map() };
 window.addEventListener('mouseup', () => { S.painting = false; if (S.rect) { S.rect = null; document.querySelectorAll('td.rect').forEach(td => td.classList.remove('rect')); } });
 
 // ---------------------------------------------------------------- dom helpers
@@ -983,7 +985,7 @@ function changed(opt = {}) {
   const rl = $('#editor .reclinks'); if (rl && f && f.kind === 'structure' && curObj()) rl.replaceChildren(...recipeLinks(curObj()));
   const fl = $('#editor .felist'); if (fl && f && f.kind === 'recipe' && curObj()) fl.replaceWith(forEachList(curObj()));
   renderTree(); renderPreview();
-  if (opt.editor) renderEditor(); else renderProblems();
+  if (opt.editor) renderEditor(); else { renderProblems(); const iso = $('#editor canvas.iso'); if (iso && iso._redraw) iso._redraw(); }
 }
 
 // ---------------------------------------------------------------- expression check
@@ -1423,43 +1425,121 @@ function componentsForGroup(group) {
   return [...set];
 }
 
-// ---------------------------------------------------------------- iso preview
-function drawIso(cv, st, rot, hi) {
-  const ctx = cv.getContext('2d');
-  const layers = expandedLayers(st), n = layers.length;
-  const [W, D] = dims(st);
+// ---------------------------------------------------------------- 3D preview (orbit)
+// x is the column, y the height (0 at the bottom layer), z the row. The camera turns around the
+// structure's centre: yaw about y, pitch from the horizon (up to straight down).
+const VIEW_HOME = { yaw: Math.PI / 4, pitch: Math.atan(Math.SQRT1_2), zoom: 1, px: 0, py: 0, cut: 0 };
+const PITCH_MIN = -Math.PI / 12, PITCH_MAX = Math.PI / 2;
+function clampPitch(p) { return Math.min(PITCH_MAX, Math.max(PITCH_MIN, p)); }
+// Screen right, screen down and towards the camera, as world vectors.
+function orbitBasis(view) {
+  const sy = Math.sin(view.yaw), cy = Math.cos(view.yaw), sp = Math.sin(view.pitch), cp = Math.cos(view.pitch);
+  return { right: [cy, 0, -sy], down: [sy * sp, -cp, cy * sp], toward: [sy * cp, sp, cy * cp] };
+}
+// The six faces of a unit block: normal, corners, and the shade the light gives it.
+const ORBIT_FACES = [
+  { n: [0, 1, 0], k: 1, q: [[0, 1, 0], [1, 1, 0], [1, 1, 1], [0, 1, 1]] },
+  { n: [0, -1, 0], k: 0.5, q: [[0, 0, 0], [1, 0, 0], [1, 0, 1], [0, 0, 1]] },
+  { n: [1, 0, 0], k: 0.82, q: [[1, 1, 0], [1, 1, 1], [1, 0, 1], [1, 0, 0]] },
+  { n: [-1, 0, 0], k: 0.74, q: [[0, 1, 0], [0, 1, 1], [0, 0, 1], [0, 0, 0]] },
+  { n: [0, 0, 1], k: 0.66, q: [[0, 1, 1], [1, 1, 1], [1, 0, 1], [0, 0, 1]] },
+  { n: [0, 0, -1], k: 0.88, q: [[0, 1, 0], [1, 1, 0], [1, 0, 0], [0, 0, 0]] },
+];
+const orbitKey = (x, y, z) => ((x + 512) * 1024 + (y + 512)) * 1024 + (z + 512);
+// The blocks to draw with the faces not against a neighbour. A neighbour hides a face only when it is
+// at least as opaque, so a highlighted layer keeps its faces against the dimmed ones. Air (_) hides nothing.
+function orbitScene(st, opt = {}) {
+  const layers = expandedLayers(st), n = layers.length, [W, D] = dims(st);
+  const hi = opt.hi ?? -1, top = n - (opt.cut || 0);
+  const all = [];
+  layers.forEach(({ rows, li }, k) => {
+    const y = n - 1 - k;
+    if (y >= top) return;
+    rows.forEach((row, z) => { for (let x = 0; x < row.length; x++) { const c = row[x]; if (c !== ' ') all.push({ x, y, z, c, li, st, air: c === '_', alpha: hi >= 0 && li !== hi ? 0.18 : 1 }); } });
+  });
+  for (const o of opt.side || []) if (o.y < top) all.push({ ...o, air: o.c === '_', alpha: 0.35 });
+  const grid = new Map();
+  for (const o of all) { const key = orbitKey(o.x, o.y, o.z), had = grid.get(key); if (!o.air && (!had || had.side)) grid.set(key, o); }
   const cells = [];
-  layers.forEach(({ rows, li }, k) => rows.forEach((row, z) => [...row].forEach((c, x) => { if (c !== ' ') cells.push({ x, y: n - 1 - k, z, c, li }); })));
-  const R = (x, z) => [[x, z], [D - 1 - z, x], [W - 1 - x, D - 1 - z], [z, W - 1 - x]][rot & 3];
-  for (const o of cells) [o.rx, o.rz] = R(o.x, o.z);
-  cells.sort((a, b) => (a.rx + a.rz) - (b.rx + b.rz) || a.y - b.y);
-  const span = Math.max(W, D) * 1.8 + n;
-  const s = Math.max(8, Math.min(34, (cv.width - 20) / Math.max(1, span)));
-  const P = (x, y, z) => [cv.width / 2 + (x - z) * s * 0.866, cv.height / 2 + (x + z) * s * 0.5 - y * s - (Math.max(W, D) * s * 0.5 - n * s * 0.5)];
+  for (const o of all) {
+    o.exposed = [];
+    if (!o.air) ORBIT_FACES.forEach((f, i) => {
+      const b = grid.get(orbitKey(o.x + f.n[0], o.y + f.n[1], o.z + f.n[2]));
+      if (!b || b.alpha < o.alpha) o.exposed.push(i);
+    });
+    if (o.air || o.exposed.length) cells.push(o);
+  }
+  return { cells, n, W, D, center: [W / 2, n / 2, D / 2], radius: Math.hypot(W, n, D) / 2 };
+}
+// The cells in drawing order, farthest first, each with the faces turned to the camera.
+function orbitOrder(scene, basis) {
+  const t = basis.toward, out = [];
+  for (const cell of scene.cells) {
+    const faces = cell.air ? [] : cell.exposed.filter(i => { const m = ORBIT_FACES[i].n; return m[0] * t[0] + m[1] * t[1] + m[2] * t[2] > 1e-9; });
+    if (!cell.air && !faces.length) continue;
+    out.push({ cell, faces, d: (cell.x + 0.5) * t[0] + (cell.y + 0.5) * t[1] + (cell.z + 0.5) * t[2] });
+  }
+  return out.sort((a, b) => a.d - b.d);
+}
+// World point to canvas point for this view. The scale fits the structure at any angle, times the zoom.
+function orbitProjector(cv, scene, view) {
+  const { right: r, down: d } = orbitBasis(view), [cx, cy, cz] = scene.center;
+  const s = Math.min(34, Math.min(cv.width, cv.height) / (2 * scene.radius + 1)) * view.zoom;
+  const ox = cv.width / 2 + view.px, oy = cv.height / 2 + view.py;
+  const P = (x, y, z) => { x -= cx; y -= cy; z -= cz; return [ox + s * (r[0] * x + r[1] * y + r[2] * z), oy + s * (d[0] * x + d[1] * y + d[2] * z)]; };
+  P.scale = s;
+  return P;
+}
+// Draws the scene and keeps the drawn faces in cv._hits for isoHit. While dragging (fast) the letters are left out.
+function paintOrbit(cv, scene, view, fast) {
+  const ctx = cv.getContext('2d'), basis = orbitBasis(view), P = orbitProjector(cv, scene, view), s = P.scale;
   ctx.clearRect(0, 0, cv.width, cv.height);
   const hits = []; cv._hits = hits;
+  // A big structure drops the outlines while dragging; colours are worked out once per symbol and face.
+  const outline = !fast || scene.cells.length < 4000, colours = new Map();
+  ctx.lineWidth = 1;
   const poly = (pts, fill, alpha, stroke) => {
-    ctx.beginPath(); pts.forEach(([a, b], k) => (k ? ctx.lineTo(a, b) : ctx.moveTo(a, b))); ctx.closePath();
+    ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]); for (let k = 1; k < pts.length; k++) ctx.lineTo(pts[k][0], pts[k][1]); ctx.closePath();
     ctx.globalAlpha = alpha; if (fill) { ctx.fillStyle = fill; ctx.fill(); }
-    ctx.strokeStyle = stroke || '#0004'; ctx.lineWidth = 1; ctx.stroke(); ctx.globalAlpha = 1;
+    if (outline || !fill) { ctx.strokeStyle = stroke || '#0004'; ctx.stroke(); }
   };
-  for (const o of cells) {
-    const { rx: x, y, rz: z } = o;
-    const alpha = hi >= 0 && o.li !== hi ? 0.18 : 1;
-    if (o.c === '_') { poly([P(x, y + 1, z), P(x + 1, y + 1, z), P(x + 1, y + 1, z + 1), P(x, y + 1, z + 1)], null, alpha * 0.7, '#7a9aa6'); continue; }
-    const col = symColor(o.c, st);
-    const faces = [[P(x, y + 1, z), P(x + 1, y + 1, z), P(x + 1, y + 1, z + 1), P(x, y + 1, z + 1)],
-      [P(x + 1, y + 1, z), P(x + 1, y + 1, z + 1), P(x + 1, y, z + 1), P(x + 1, y, z)],
-      [P(x, y + 1, z + 1), P(x + 1, y + 1, z + 1), P(x + 1, y, z + 1), P(x, y, z + 1)]];
-    poly(faces[0], col, alpha); poly(faces[1], shade(col, 0.82), alpha); poly(faces[2], shade(col, 0.66), alpha);
-    hits.push({ faces, li: o.li, x: o.x, z: o.z });
-    if (s >= 14 && alpha === 1) {
-      const [cx, cy] = P(x + 0.5, y + 1, z + 0.5);
-      ctx.fillStyle = '#0009'; ctx.font = `600 ${Math.round(s * 0.42)}px Consolas`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.fillText(o.c, cx, cy);
+  const colour = (o, i) => {
+    const key = o.c + (o.side || '') + i;
+    let v = colours.get(key);
+    if (!v) { const col = symColor(o.c, o.st), k = ORBIT_FACES[i].k; v = k === 1 ? col : shade(col, k); colours.set(key, v); }
+    return v;
+  };
+  const corners = (o, f) => f.q.map(([a, b, c]) => P(o.x + a, o.y + b, o.z + c));
+  const textOn = basis.toward[1] >= 0.3 ? 0 : -1;
+  ctx.font = `600 ${Math.round(s * 0.42)}px Consolas`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  for (const { cell: o, faces } of orbitOrder(scene, basis)) {
+    if (o.air) { poly(corners(o, ORBIT_FACES[0]), null, o.alpha * 0.7, '#7a9aa6'); continue; }
+    const polys = faces.map(i => corners(o, ORBIT_FACES[i]));
+    faces.forEach((i, k) => poly(polys[k], colour(o, i), o.alpha));
+    if (!o.side) hits.push({ faces: polys, li: o.li, x: o.x, z: o.z });
+    if (!fast && !o.side && s >= 14 && o.alpha === 1) {
+      // The letter sits on the top face, or on the face most turned to the camera when looking from the side.
+      const best = textOn === 0 && faces.includes(0) ? 0 : faces.reduce((a, i) => (a < 0 || dotN(i, basis.toward) > dotN(a, basis.toward) ? i : a), -1);
+      const q = corners(o, ORBIT_FACES[best]), cx = q.reduce((a, p) => a + p[0], 0) / 4, cy = q.reduce((a, p) => a + p[1], 0) / 4;
+      ctx.globalAlpha = 1; ctx.fillStyle = '#0009'; ctx.fillText(o.c, cx, cy);
     }
   }
+  ctx.globalAlpha = 1;
+  if (view.cut) { ctx.fillStyle = '#0008'; ctx.font = '12px sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'top'; ctx.fillText(t('cutNote', view.cut), 6, 6); }
 }
+function dotN(i, v) { const m = ORBIT_FACES[i].n; return m[0] * v[0] + m[1] * v[1] + m[2] * v[2]; }
+// The view of the structure being edited. Another structure starts from home; a redraw keeps it.
+function orbitView() {
+  const f = curFile(), key = f && S.sel ? f.path + '#' + S.sel.i : '';
+  if (!S.view || S.view.key !== key) S.view = { ...VIEW_HOME, key };
+  return S.view;
+}
+function drawIso(cv, st, hi) {
+  const view = orbitView();
+  cv._scene = orbitScene(st, { hi, cut: view.cut });
+  paintOrbit(cv, cv._scene, view, false);
+}
+
 function insidePoly([px, py], pts) {
   let inside = false;
   for (let a = 0, b = pts.length - 1; a < pts.length; b = a++) {
@@ -1808,7 +1888,7 @@ function renderShape(card, st) {
     rows[z] = row.slice(0, x) + S.brush + row.slice(x + 1);
     setRows(st, S.layer, rows);
     td.textContent = S.brush === ' ' ? '' : S.brush; td.style.background = symColor(S.brush, st); td.classList.toggle('anchor', S.brush === anchor);
-    drawIso(iso, st, S.rot, S.hi ? S.layer : -1); changed();
+    changed();
   };
   const rows = n ? getRows(st.layers[S.layer]) : [];
   const table = h('table', { class: 'paint', oncontextmenu: e => e.preventDefault() },
@@ -1832,35 +1912,70 @@ function renderShape(card, st) {
     }))));
 
   const iso = h('canvas', { class: 'iso', width: 340, height: 280, title: t('isoHint') });
-  // Horizontal drag turns the view a quarter at a time; a click without a drag paints the block under it.
-  iso.addEventListener('mousedown', e => { S.isoDrag = { x: e.offsetX, moved: false }; });
-  iso.addEventListener('mousemove', e => {
-    const d = S.isoDrag; if (!d || !(e.buttons & 1)) return;
-    if (Math.abs(e.offsetX - d.x) > 40) { S.rot = (S.rot + (e.offsetX > d.x ? 1 : 3)) & 3; d.x = e.offsetX; d.moved = true; drawIso(iso, st, S.rot, S.hi ? S.layer : -1); }
+  // Left drag turns, right or middle drag (or Shift + left) moves, the wheel zooms and Ctrl + wheel hides
+  // layers from the top. A click without a drag paints the block under it.
+  const view = orbitView(), hiNow = () => (S.hi ? S.layer : -1);
+  const at = e => { const r = iso.getBoundingClientRect(); return [(e.clientX - r.left) * iso.width / (r.width || iso.width), (e.clientY - r.top) * iso.height / (r.height || iso.height)]; };
+  const repaint = fast => paintOrbit(iso, iso._scene, view, fast);
+  let frame = 0;
+  const repaintSoon = () => { if (!frame) frame = requestAnimationFrame(() => { frame = 0; repaint(true); }); };
+  const home = () => { Object.assign(view, VIEW_HOME); drawIso(iso, st, hiNow()); };
+  iso.addEventListener('contextmenu', e => e.preventDefault());
+  iso.addEventListener('mousedown', e => { if (e.button === 1) e.preventDefault(); });
+  iso.addEventListener('pointerdown', e => {
+    if (e.button > 2) return;
+    if (e.button === 1) e.preventDefault();
+    S.isoDrag = { p: at(e), pan: e.button !== 0 || e.shiftKey, button: e.button, moved: false };
+    try { iso.setPointerCapture(e.pointerId); } catch (_) { /* a synthetic pointer has nothing to capture */ }
   });
-  iso.addEventListener('mouseup', e => {
+  iso.addEventListener('pointermove', e => {
+    const d = S.isoDrag; if (!d || !e.buttons) return;
+    const p = at(e), dx = p[0] - d.p[0], dy = p[1] - d.p[1];
+    if (!d.moved && Math.hypot(dx, dy) < 4) return;
+    d.moved = true; d.p = p;
+    if (d.pan) { view.px += dx; view.py += dy; } else { view.yaw -= dx * 0.01; view.pitch = clampPitch(view.pitch + dy * 0.01); }
+    repaintSoon();
+  });
+  iso.addEventListener('pointerup', e => {
     const d = S.isoDrag; S.isoDrag = null;
-    if (!d || d.moved) return;
-    const hit = isoHit(iso, [e.offsetX * iso.width / (iso.clientWidth || iso.width), e.offsetY * iso.height / (iso.clientHeight || iso.height)]);
+    if (!d) return;
+    if (d.moved) { if (frame) { cancelAnimationFrame(frame); frame = 0; } repaint(false); return; }
+    if (d.button !== 0 || d.pan) return;
+    const hit = isoHit(iso, at(e));
     if (hit) { S.layer = hit.li; setCell(hit.li, hit.x, hit.z, S.brush); redraw(); }
   });
+  iso.addEventListener('dblclick', e => { if (!isoHit(iso, at(e))) home(); });
+  iso.addEventListener('wheel', e => {
+    e.preventDefault();
+    if (e.ctrlKey) {
+      const cut = Math.min(Math.max(0, view.cut + (e.deltaY > 0 ? 1 : -1)), Math.max(0, expandedLayers(st).length - 1));
+      if (cut !== view.cut) { view.cut = cut; drawIso(iso, st, hiNow()); }
+      return;
+    }
+    const zoom = Math.min(12, Math.max(0.2, view.zoom * Math.exp(-e.deltaY * 0.0015))), f = zoom / view.zoom, [mx, my] = at(e);
+    // The point under the cursor stays put.
+    view.px = mx - iso.width / 2 - (mx - iso.width / 2 - view.px) * f; view.py = my - iso.height / 2 - (my - iso.height / 2 - view.py) * f;
+    view.zoom = zoom; repaint(false);
+  }, { passive: false });
   const reps = slicesOf(st);
   const isoBox = h('div', null, iso, h('div', { class: 'row' },
-    h('button', { class: 'mini', onclick: () => { S.rot = (S.rot + 1) & 3; drawIso(iso, st, S.rot, S.hi ? S.layer : -1); } }, t('rotate')),
-    h('label', { class: 'small' }, h('input', { type: 'checkbox', checked: !!S.hi, onchange: e => { S.hi = e.target.checked; drawIso(iso, st, S.rot, S.hi ? S.layer : -1); } }), t('highlightLayer'))),
+    h('button', { class: 'mini', title: t('resetViewTip'), onclick: home }, t('resetView')),
+    h('label', { class: 'small' }, h('input', { type: 'checkbox', checked: !!S.hi, onchange: e => { S.hi = e.target.checked; drawIso(iso, st, hiNow()); } }), t('highlightLayer'))),
     reps.length ? h('div', { class: 'row small' }, t('repeatView'), ' ', reps.map(rep => h('span', null, reps.length > 1 ? rep.name + ' ' : '',
       h('input', { type: 'number', min: rep.min, max: rep.max, value: sliceViewCount(rep), style: 'width:48px',
         oninput: e => {
           if (e.target.value === '') return;
-          S.sliceViews = { ...(S.sliceViews || {}), [rep.name]: +e.target.value }; drawIso(iso, st, S.rot, S.hi ? S.layer : -1);
+          S.sliceViews = { ...(S.sliceViews || {}), [rep.name]: +e.target.value }; drawIso(iso, st, hiNow());
           const mc = $('#editor [data-sec="materials"]'); if (mc) mc.replaceWith(materialsCard(st));
         } }), ' '))) : null);
+  // Edits outside the shape card (the JSON, other cards) reach the view here.
+  iso._redraw = () => drawIso(iso, st, hiNow());
 
   card.append(h('h2', null, t('shape'), h('span', { class: 'hint' }, t('shapeHint2'))),
     h('div', { class: 'shape' }, layerList, h('div', null, palette,
       h('div', { style: 'display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap' },
         n ? table : h('div', { class: 'mute' }, t('noLayers')), isoBox))));
-  drawIso(iso, st, S.rot, S.hi ? S.layer : -1);
+  drawIso(iso, st, S.hi ? S.layer : -1);
 }
 function renderPattern(ed, p) {
   if (!p.mappings) p.mappings = {};
