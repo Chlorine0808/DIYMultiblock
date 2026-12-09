@@ -1,9 +1,10 @@
 package chlorine.diymultiblock.api.condition;
 
-import net.minecraft.util.StatCollector;
 import net.minecraft.world.World;
 
 import com.google.gson.JsonObject;
+
+import chlorine.diymultiblock.api.text.LangText;
 
 /**
  * Condition that checks the current weather.
@@ -40,12 +41,12 @@ public class WeatherCondition implements ICondition {
     }
 
     @Override
-    public String getDescription() {
+    public LangText describe() {
         // Upper case, matching the enum constant and the lang entries. It used to lower
         // case the name, so it asked for a key nobody had written and the GUI showed
         // "diymultiblock.condition.weather.rain" verbatim. The rest of this mod keys enums by
         // their constant name too - gui.port_type.ITEM, gui.port_color.RED.
-        return StatCollector.translateToLocal("diymultiblock.condition.weather." + weather.name());
+        return LangText.key("diymultiblock.condition.weather." + weather.name());
     }
 
     @Override

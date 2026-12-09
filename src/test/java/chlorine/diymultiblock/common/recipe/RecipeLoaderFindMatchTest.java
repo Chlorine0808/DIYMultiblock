@@ -15,6 +15,7 @@ import chlorine.diymultiblock.api.condition.ICondition;
 import chlorine.diymultiblock.api.modular.IModularPort;
 import chlorine.diymultiblock.api.recipe.core.IModularRecipe;
 import chlorine.diymultiblock.api.recipe.core.ModularRecipe;
+import chlorine.diymultiblock.api.text.LangText;
 
 /**
  * The machine searched for the first recipe whose inputs were there and stopped, without
@@ -35,8 +36,8 @@ class RecipeLoaderFindMatchTest {
         }
 
         @Override
-        public String getDescription() {
-            return "never";
+        public LangText describe() {
+            return LangText.literal("never");
         }
 
         @Override

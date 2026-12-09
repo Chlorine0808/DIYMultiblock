@@ -7,6 +7,8 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 
+import chlorine.diymultiblock.api.text.LangText;
+
 /**
  * Logical NAND operator for conditions.
  * Returns false if all conditions are met, true otherwise.
@@ -30,7 +32,7 @@ public class OpNand implements ICondition {
     }
 
     @Override
-    public String getDescription() {
+    public LangText describe() {
         return LogicDescription.call("nand", children);
     }
 

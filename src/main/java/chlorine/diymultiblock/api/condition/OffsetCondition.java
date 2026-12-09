@@ -3,6 +3,7 @@ package chlorine.diymultiblock.api.condition;
 import com.google.gson.JsonObject;
 
 import chlorine.diymultiblock.api.recipe.expression.ExpressionParser;
+import chlorine.diymultiblock.api.text.LangText;
 
 /**
  * A condition that evaluates another condition at a relative offset.
@@ -39,8 +40,8 @@ public class OffsetCondition implements ICondition {
     }
 
     @Override
-    public String getDescription() {
-        return String.format("offset(%d, %d, %d): %s", dx, dy, dz, condition.getDescription());
+    public LangText describe() {
+        return LangText.concat(String.format("offset(%d, %d, %d): ", dx, dy, dz), condition.describe());
     }
 
     @Override

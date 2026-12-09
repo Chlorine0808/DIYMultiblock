@@ -2,10 +2,10 @@ package chlorine.diymultiblock.api.condition;
 
 import net.minecraft.block.Block;
 import net.minecraft.item.ItemStack;
-import net.minecraft.util.StatCollector;
 
 import com.google.gson.JsonObject;
 
+import chlorine.diymultiblock.api.text.LangText;
 import chlorine.diymultiblock.json.ItemJson;
 
 /**
@@ -47,8 +47,8 @@ public class BlockCondition implements ICondition {
     }
 
     @Override
-    public String getDescription() {
-        return StatCollector.translateToLocalFormatted("diymultiblock.condition.block", targetBlockName);
+    public LangText describe() {
+        return LangText.key("diymultiblock.condition.block", LangText.item(targetBlockName, targetMeta));
     }
 
     @Override

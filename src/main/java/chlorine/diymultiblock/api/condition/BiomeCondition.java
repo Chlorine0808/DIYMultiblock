@@ -3,7 +3,6 @@ package chlorine.diymultiblock.api.condition;
 import java.util.ArrayList;
 import java.util.List;
 
-import net.minecraft.util.StatCollector;
 import net.minecraft.world.biome.BiomeGenBase;
 import net.minecraftforge.common.BiomeDictionary;
 
@@ -11,6 +10,8 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonPrimitive;
+
+import chlorine.diymultiblock.api.text.LangText;
 
 /**
  * Condition that checks the current biome.
@@ -101,8 +102,8 @@ public class BiomeCondition implements ICondition {
     }
 
     @Override
-    public String getDescription() {
-        StringBuilder sb = new StringBuilder(StatCollector.translateToLocal("diymultiblock.condition.biome.base"));
+    public LangText describe() {
+        StringBuilder sb = new StringBuilder();
         for (String biome : allowedBiomes) sb.append(' ')
             .append(biome);
         for (String tag : allowedTags) sb.append(' ')
@@ -111,7 +112,7 @@ public class BiomeCondition implements ICondition {
             .append(range(minTemp, maxTemp));
         if (minHumid != null || maxHumid != null) sb.append(" humid")
             .append(range(minHumid, maxHumid));
-        return sb.toString();
+        return LangText.concat(LangText.key("diymultiblock.condition.biome.base"), sb.toString());
     }
 
     private static String range(Double min, Double max) {

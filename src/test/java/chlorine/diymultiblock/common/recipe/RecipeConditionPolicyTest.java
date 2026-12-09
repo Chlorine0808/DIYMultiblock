@@ -19,6 +19,7 @@ import chlorine.diymultiblock.api.condition.ICondition;
 import chlorine.diymultiblock.api.modular.IModularPort;
 import chlorine.diymultiblock.api.recipe.core.ModularRecipe;
 import chlorine.diymultiblock.api.structure.core.ConditionPolicy;
+import chlorine.diymultiblock.api.text.LangText;
 
 /**
  * レシピ自身の `conditions` が、開始時と稼働中にどう効くか。
@@ -72,8 +73,8 @@ public class RecipeConditionPolicyTest {
         }
 
         @Override
-        public String getDescription() {
-            return "switchable";
+        public LangText describe() {
+            return LangText.literal("switchable");
         }
 
         @Override

@@ -17,6 +17,7 @@ import com.google.gson.JsonObject;
 import chlorine.diymultiblock.api.recipe.context.IRecipeContext;
 import chlorine.diymultiblock.api.recipe.expression.ExpressionParser;
 import chlorine.diymultiblock.api.recipe.expression.StubMachineContext;
+import chlorine.diymultiblock.api.text.LangText;
 
 /**
  * 別の座標で条件を評価するために作り直す文脈が、何を引き継ぐか。
@@ -76,8 +77,8 @@ public class DerivedContextTest {
         }
 
         @Override
-        public String getDescription() {
-            return "recording";
+        public LangText describe() {
+            return LangText.literal("recording");
         }
 
         @Override

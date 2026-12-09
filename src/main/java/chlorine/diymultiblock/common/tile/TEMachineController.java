@@ -69,6 +69,7 @@ import chlorine.diymultiblock.integration.waila.IWailaNBTProvider;
 import chlorine.diymultiblock.integration.waila.ProgressLine;
 import chlorine.diymultiblock.integration.waila.TierLine;
 import chlorine.diymultiblock.structure.StructureManager;
+import chlorine.diymultiblock.util.GameTranslator;
 import chlorine.diymultiblock.util.Logger;
 
 /**
@@ -623,7 +624,7 @@ public class TEMachineController extends AbstractTE implements IWailaNBTProvider
             .evaluate(entry.getConditions(), this::getConditionContext);
         if (verdict.isMet()) return true;
 
-        setProcessError(ErrorReason.CONDITION_NOT_MET, verdict.getFailedDescription());
+        setProcessError(ErrorReason.CONDITION_NOT_MET, GameTranslator.resolve(verdict.getFailedText()));
 
         // The one place this mod aborts a recipe that may already have eaten its inputs.
         // abort() resets the process without giving anything back, and that is what the

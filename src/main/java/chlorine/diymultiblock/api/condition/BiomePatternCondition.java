@@ -10,6 +10,8 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonPrimitive;
 
+import chlorine.diymultiblock.api.text.LangText;
+
 /**
  * A condition that checks a 2D pattern of conditions around the target
  * position.
@@ -63,8 +65,9 @@ public class BiomePatternCondition implements ICondition {
     }
 
     @Override
-    public String getDescription() {
-        return "pattern(" + pattern.length + "x" + (pattern.length > 0 ? pattern[0].length() : 0) + ")";
+    public LangText describe() {
+        return LangText
+            .literal("pattern(" + pattern.length + "x" + (pattern.length > 0 ? pattern[0].length() : 0) + ")");
     }
 
     @Override

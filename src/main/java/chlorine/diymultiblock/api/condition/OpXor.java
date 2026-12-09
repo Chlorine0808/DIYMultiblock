@@ -7,6 +7,8 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 
+import chlorine.diymultiblock.api.text.LangText;
+
 /**
  * Logical XOR operator for conditions.
  * Returns true if exactly one of the conditions is met.
@@ -35,7 +37,7 @@ public class OpXor implements ICondition {
     }
 
     @Override
-    public String getDescription() {
+    public LangText describe() {
         return LogicDescription.call("xor", children);
     }
 

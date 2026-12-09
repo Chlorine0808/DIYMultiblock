@@ -39,6 +39,7 @@ import chlorine.diymultiblock.api.recipe.io.ManaOutput;
 import chlorine.diymultiblock.api.recipe.io.StructureInput;
 import chlorine.diymultiblock.api.recipe.io.StructureOutput;
 import chlorine.diymultiblock.api.structure.core.IStructureEntry;
+import chlorine.diymultiblock.api.text.LangText;
 import chlorine.diymultiblock.client.gui.DMBGuiTextures;
 import chlorine.diymultiblock.client.nei.base.PositionedFluidTank;
 import chlorine.diymultiblock.client.nei.base.PositionedStackAdv;
@@ -60,6 +61,7 @@ import chlorine.diymultiblock.structure.StructureManager;
 import chlorine.diymultiblock.structure.StructurePreviewPlan;
 import chlorine.diymultiblock.structure.pattern.StructurePattern;
 import chlorine.diymultiblock.structure.pattern.StructurePatternLoader;
+import chlorine.diymultiblock.util.GameTranslator;
 import chlorine.diymultiblock.util.Mods;
 import codechicken.lib.gui.GuiDraw;
 import codechicken.nei.PositionedStack;
@@ -556,13 +558,14 @@ public final class NeiRecipePage {
             String icon = ids.isEmpty() ? null : dimensions.icon(ids.get(0));
             ItemStack stack = NeiIcons.stack(icon);
             Line line = new Line(stack, stack == null, String.join(", ", names), TEXT);
-            line.tooltip.add(condition.getDescription());
+            line.tooltip.add(GameTranslator.resolve(condition.describe()));
             return line;
         }
         Boolean met = preview.isMet(condition);
         int color = met == null ? TEXT : met ? MET : UNMET;
-        Line line = new Line(NeiIcons.stack(conditionIcon(condition)), false, condition.getDescription(), color);
-        line.tooltip.add(condition.getDescription());
+        String text = GameTranslator.resolve(condition.describe());
+        Line line = new Line(NeiIcons.stack(conditionIcon(condition)), false, text, color);
+        line.tooltip.add(text);
         if (met != null) {
             line.tooltip.add(grey(met ? "diymultiblock.nei.condition_met" : "diymultiblock.nei.condition_unmet", tier));
         }
@@ -866,6 +869,7 @@ public final class NeiRecipePage {
         Object[] args = description.getArgs();
         for (int i = 0; i < args.length; i++) {
             if (args[i] instanceof DecoratorDescription nested) args[i] = format(nested);
+            else if (args[i] instanceof LangText text) args[i] = GameTranslator.resolve(text);
         }
         return StatCollector.translateToLocalFormatted(description.getKey(), args);
     }

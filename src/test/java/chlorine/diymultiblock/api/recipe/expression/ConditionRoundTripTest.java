@@ -35,15 +35,15 @@ import chlorine.diymultiblock.testsupport.JavaSource;
  * 読めなくなる**。ロード時に断られるのではないので、書いた人には理由が分からない。
  *
  * ============================================
- * getDescription() があったのに直っていなかった理由
+ * describe() があったのに直っていなかった理由
  * ============================================
  *
- * `getDescription()` は存在した。ただし出すのは `(a AND b)` / `NOT (x)` で、
+ * `describe()` は存在した。ただし出すのは `(a AND b)` / `NOT (x)` で、
  * **`AND` も `NOT` も文法のトークンではない**。読み物用の文と、読み戻せるソースは別物。
  * `ComparisonCondition` だけが両者が一致する（`tier >= 5`）ので気づかれていなかった。
  *
  * 2 つの読み手が別のものを欲しがっているので、メソッドも別にしてある:
- * `getDescription()` はプレイヤーに見せる文（`MachineConditionGate` が使う）、
+ * `describe()` はプレイヤーに見せる文（`MachineConditionGate` が使う）、
  * `toString()` は読み戻せるソース。
  *
  * ============================================
@@ -94,9 +94,9 @@ public class ConditionRoundTripTest {
             String written = ExpressionParser.parseExpression(source)
                 .toString();
 
-            assertFalse(written.contains(" AND "), "\"" + source + "\" が getDescription() の綴りを吐いている: " + written);
-            assertFalse(written.contains(" OR "), "\"" + source + "\" が getDescription() の綴りを吐いている: " + written);
-            assertFalse(written.contains("NOT "), "\"" + source + "\" が getDescription() の綴りを吐いている: " + written);
+            assertFalse(written.contains(" AND "), "\"" + source + "\" が describe() の綴りを吐いている: " + written);
+            assertFalse(written.contains(" OR "), "\"" + source + "\" が describe() の綴りを吐いている: " + written);
+            assertFalse(written.contains("NOT "), "\"" + source + "\" が describe() の綴りを吐いている: " + written);
         }
     }
 

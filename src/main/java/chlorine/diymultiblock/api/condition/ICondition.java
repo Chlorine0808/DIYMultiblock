@@ -2,6 +2,8 @@ package chlorine.diymultiblock.api.condition;
 
 import com.google.gson.JsonObject;
 
+import chlorine.diymultiblock.api.text.LangText;
+
 /**
  * Interface for conditions that must be met for a process (e.g., breeding,
  * recipe) to execute.
@@ -17,11 +19,10 @@ public interface ICondition {
     boolean isMet(ConditionContext context);
 
     /**
-     * Returns a localized description of the condition for tooltips and GUIs.
-     * 
-     * @return Localized description.
+     * What the condition asks for, as lang keys and arguments: the side that shows it
+     * puts it into words, so a client reads it in its own language.
      */
-    String getDescription();
+    LangText describe();
 
     /**
      * Serializes this condition to a JsonObject.

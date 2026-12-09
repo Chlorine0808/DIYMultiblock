@@ -3,7 +3,10 @@ package chlorine.diymultiblock.api.recipe.decorator;
 import java.util.Arrays;
 import java.util.Objects;
 
-/** One line describing a decorator: a lang key and its format arguments, any of which may be a description too. */
+/**
+ * One line describing a decorator: a lang key and its format arguments, any of which may be a description or a LangText
+ * too.
+ */
 public final class DecoratorDescription {
 
     private final String key;

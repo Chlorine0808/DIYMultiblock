@@ -91,7 +91,9 @@ class LangTextTest {
 
     @Test
     void numbersKeepTheirShapeAcrossTheWire() {
-        LangText back = LangText.fromWire(LangText.key("k", 3, 2.5).toWire());
+        LangText back = LangText.fromWire(
+            LangText.key("k", 3, 2.5)
+                .toWire());
         assertEquals("3 2.5", back.resolve(table("k", "%s %s")));
     }
 }

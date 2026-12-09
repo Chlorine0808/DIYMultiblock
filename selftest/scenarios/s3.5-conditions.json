@@ -27,7 +27,7 @@
     "id": "s3.5-block-false",
     "section": "3.5",
     "title": "A block condition naming another block refuses the recipe and says why",
-    "source": "run/TESTING.md §3.5 世界の状態を読む条件 `block / block_below` (両方踏むには); docs/jp/recipes/CONDITIONS.md §1 条件の種類 `block`; the controller's position does not hold stone; reason text src/main/resources/assets/diymultiblock/lang/en_US.lang diymultiblock.condition.block",
+    "source": "run/TESTING.md §3.5 世界の状態を読む条件 `block / block_below` (両方踏むには); docs/jp/recipes/CONDITIONS.md §1 条件の種類 `block`; the controller's position does not hold stone; reason text src/main/resources/assets/diymultiblock/lang/en_US.lang diymultiblock.condition.block with the block's display name",
     "machine": {
       "structure": "selftest_cond_block"
     },
@@ -47,7 +47,7 @@
       },
       {
         "kind": "conditionFailure",
-        "contains": "Requires block: minecraft:stone"
+        "contains": "Requires block: Stone"
       }
     ]
   },
@@ -463,7 +463,7 @@
       },
       {
         "kind": "conditionFailure",
-        "contains": "offset(0, 2, 0): Requires block: minecraft:gold_block"
+        "contains": "offset(0, 2, 0): Requires block: Block of Gold"
       }
     ]
   },

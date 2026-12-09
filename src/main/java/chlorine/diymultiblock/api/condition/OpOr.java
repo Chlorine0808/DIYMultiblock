@@ -7,6 +7,8 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 
+import chlorine.diymultiblock.api.text.LangText;
+
 /**
  * Logical OR operator for conditions.
  * Mimics IDs module naming style.
@@ -30,7 +32,7 @@ public class OpOr implements ICondition {
     }
 
     @Override
-    public String getDescription() {
+    public LangText describe() {
         return LogicDescription.joined(children, "diymultiblock.condition.or");
     }
 

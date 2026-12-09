@@ -3,12 +3,12 @@ package chlorine.diymultiblock.api.condition;
 import java.util.ArrayList;
 import java.util.List;
 
-import net.minecraft.util.StatCollector;
-
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonPrimitive;
+
+import chlorine.diymultiblock.api.text.LangText;
 
 /**
  * Condition that checks the current dimension ID.
@@ -31,9 +31,8 @@ public class DimensionCondition implements ICondition {
     }
 
     @Override
-    public String getDescription() {
-        return StatCollector
-            .translateToLocalFormatted("diymultiblock.condition.dimension", allowedDimensions.toString());
+    public LangText describe() {
+        return LangText.key("diymultiblock.condition.dimension", allowedDimensions.toString());
     }
 
     @Override

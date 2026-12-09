@@ -31,6 +31,7 @@ import chlorine.diymultiblock.api.recipe.visitor.RecipeExecutionVisitor;
 import chlorine.diymultiblock.api.structure.core.ConditionPolicy;
 import chlorine.diymultiblock.api.structure.core.IStructureEntry;
 import chlorine.diymultiblock.common.tile.MachineConditionGate;
+import chlorine.diymultiblock.util.GameTranslator;
 
 public class ProcessAgent extends AbstractRecipeProcess {
 
@@ -591,7 +592,7 @@ public class ProcessAgent extends AbstractRecipeProcess {
 
         conditionBlocked = true;
         MachineConditionGate.Verdict verdict = MachineConditionGate.evaluate(recipe.getConditions(), () -> context);
-        conditionFailure = verdict.isMet() ? null : verdict.getFailedDescription();
+        conditionFailure = verdict.isMet() ? null : GameTranslator.resolve(verdict.getFailedText());
         return false;
     }
 

@@ -8,6 +8,9 @@ import org.junit.jupiter.api.Test;
 
 import com.google.gson.JsonObject;
 
+import chlorine.diymultiblock.api.text.LangText;
+import chlorine.diymultiblock.util.GameTranslator;
+
 /**
  * How the logic conditions word themselves in NEI, matching the editor's preview (C14):
  * "(A) and (B)", "(A) or (B)", "not (A)", "nand(A, B)". Outside the game the joining
@@ -24,8 +27,8 @@ class LogicDescriptionTest {
             }
 
             @Override
-            public String getDescription() {
-                return name;
+            public LangText describe() {
+                return LangText.literal(name);
             }
 
             @Override
@@ -37,25 +40,27 @@ class LogicDescriptionTest {
     void andWrapsEachSideAndJoinsWithTheTranslatedWord() {
         assertEquals(
             "(a) diymultiblock.condition.and (b) diymultiblock.condition.and (c)",
-            new OpAnd(Arrays.asList(named("a"), named("b"), named("c"))).getDescription());
+            GameTranslator.resolve(new OpAnd(Arrays.asList(named("a"), named("b"), named("c"))).describe()));
     }
 
     @Test
     void orJoinsTheSameWay() {
         assertEquals(
             "(a) diymultiblock.condition.or (b)",
-            new OpOr(Arrays.asList(named("a"), named("b"))).getDescription());
+            GameTranslator.resolve(new OpOr(Arrays.asList(named("a"), named("b"))).describe()));
     }
 
     @Test
     void notPutsTheTranslatedWordInFront() {
-        assertEquals("diymultiblock.condition.not (a)", new OpNot(named("a")).getDescription());
+        assertEquals("diymultiblock.condition.not (a)", GameTranslator.resolve(new OpNot(named("a")).describe()));
     }
 
     @Test
     void theRestReadAsFunctionCalls() {
-        assertEquals("nand(a, b)", new OpNand(Arrays.asList(named("a"), named("b"))).getDescription());
-        assertEquals("nor(a, b)", new OpNor(Arrays.asList(named("a"), named("b"))).getDescription());
-        assertEquals("xor(a, b)", new OpXor(Arrays.asList(named("a"), named("b"))).getDescription());
+        assertEquals(
+            "nand(a, b)",
+            GameTranslator.resolve(new OpNand(Arrays.asList(named("a"), named("b"))).describe()));
+        assertEquals("nor(a, b)", GameTranslator.resolve(new OpNor(Arrays.asList(named("a"), named("b"))).describe()));
+        assertEquals("xor(a, b)", GameTranslator.resolve(new OpXor(Arrays.asList(named("a"), named("b"))).describe()));
     }
 }

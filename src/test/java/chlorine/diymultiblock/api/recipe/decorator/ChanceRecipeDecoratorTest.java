@@ -17,6 +17,7 @@ import chlorine.diymultiblock.api.condition.ICondition;
 import chlorine.diymultiblock.api.recipe.core.IModularRecipe;
 import chlorine.diymultiblock.api.recipe.core.ModularRecipe;
 import chlorine.diymultiblock.api.recipe.expression.ConstantExpression;
+import chlorine.diymultiblock.api.text.LangText;
 
 /**
  * `{"chance": 0.6}` デコレータが**何を**左右するか。
@@ -86,8 +87,8 @@ public class ChanceRecipeDecoratorTest {
             }
 
             @Override
-            public String getDescription() {
-                return "never";
+            public LangText describe() {
+                return LangText.literal("never");
             }
 
             @Override

@@ -7,6 +7,8 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 
+import chlorine.diymultiblock.api.text.LangText;
+
 /**
  * Logical NOR operator for conditions.
  * Returns true if none of the conditions are met, false otherwise.
@@ -30,7 +32,7 @@ public class OpNor implements ICondition {
     }
 
     @Override
-    public String getDescription() {
+    public LangText describe() {
         return LogicDescription.call("nor", children);
     }
 

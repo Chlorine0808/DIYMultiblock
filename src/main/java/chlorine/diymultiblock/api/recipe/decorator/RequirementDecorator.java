@@ -114,7 +114,7 @@ public class RequirementDecorator extends RecipeDecorator {
             lines.add(
                 new DecoratorDescription(
                     "diymultiblock.nei.decorator.requirement.condition",
-                    extraCondition.getDescription()));
+                    extraCondition.describe()));
         }
         if (!requirements.isEmpty())
             lines.add(new DecoratorDescription("diymultiblock.nei.decorator.requirement.catalysts"));

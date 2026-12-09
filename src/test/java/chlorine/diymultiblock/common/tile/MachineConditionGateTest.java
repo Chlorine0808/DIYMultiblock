@@ -19,6 +19,7 @@ import com.google.gson.JsonObject;
 
 import chlorine.diymultiblock.api.condition.ConditionContext;
 import chlorine.diymultiblock.api.condition.ICondition;
+import chlorine.diymultiblock.api.text.LangText;
 
 /**
  * 機械そのものの稼働条件の判定。
@@ -53,7 +54,7 @@ import chlorine.diymultiblock.api.condition.ICondition;
  *
  * - 最初に落ちた条件で**短絡**する（後続は評価しない）
  * - `ConditionContext` は**1 回だけ**作って条件間で使い回す（同一 tick の同一機械なので同じ文脈）
- * - `getDescription()` は**呼ばれるまで呼ばない**。`StatCollector` を引くので毎 tick やる意味がない
+ * - `describe()` は**呼ばれるまで呼ばない**。画面に出すときにしか要らないので毎 tick 作る意味がない
  *
  * ============================================
  */
@@ -81,15 +82,15 @@ public class MachineConditionGateTest {
         }
 
         @Override
-        public String getDescription() {
-            return description;
+        public LangText describe() {
+            return LangText.literal(description);
         }
 
         @Override
         public void write(JsonObject json) {}
     }
 
-    /** `getDescription()` を呼ばれたら落ちる条件。遅延評価の確認用。 */
+    /** `describe()` を呼ばれたら落ちる条件。遅延評価の確認用。 */
     private static final class DescriptionExplodes implements ICondition {
 
         @Override
@@ -98,8 +99,8 @@ public class MachineConditionGateTest {
         }
 
         @Override
-        public String getDescription() {
-            throw new AssertionError("getDescription() は必要になるまで呼んではいけない");
+        public LangText describe() {
+            throw new AssertionError("describe() は必要になるまで呼んではいけない");
         }
 
         @Override
@@ -150,7 +151,7 @@ public class MachineConditionGateTest {
             .evaluate(Collections.emptyList(), mustNotBeCalled());
 
         assertNull(verdict.getFailedCondition());
-        assertNull(verdict.getFailedDescription());
+        assertNull(verdict.getFailedText());
     }
 
     // ========== 満たしているとき ==========
@@ -201,7 +202,7 @@ public class MachineConditionGateTest {
 
         assertFalse(verdict.isMet());
         assertSame(failing, verdict.getFailedCondition(), "落ちた条件そのものを返すこと");
-        assertEquals("雨が必要", verdict.getFailedDescription());
+        assertEquals(LangText.literal("雨が必要"), verdict.getFailedText());
     }
 
     @Test
@@ -224,21 +225,21 @@ public class MachineConditionGateTest {
         StubCondition second = new StubCondition(false, "2 つ目");
 
         assertEquals(
-            "1 つ目",
+            LangText.literal("1 つ目"),
             MachineConditionGate.evaluate(Arrays.asList(first, second), new CountingSupplier())
-                .getFailedDescription());
+                .getFailedText());
     }
 
     // ========== 遅延評価 ==========
 
     @Test
-    @DisplayName("getDescription は聞かれるまで呼ばれない")
+    @DisplayName("describe は聞かれるまで呼ばれない")
     public void test説明は遅延して読む() {
-        // 毎 tick 走るので、通っている間に StatCollector を引く理由がない。
+        // 毎 tick 走るので、通っている間に説明を作る理由がない。
         MachineConditionGate.Verdict verdict = MachineConditionGate
             .evaluate(Collections.singletonList(new DescriptionExplodes()), new CountingSupplier());
 
-        assertTrue(verdict.isMet()); // ここまでで getDescription() が呼ばれていたら落ちている
+        assertTrue(verdict.isMet()); // ここまでで describe() が呼ばれていたら落ちている
     }
 
     // ========== null 要素 ==========

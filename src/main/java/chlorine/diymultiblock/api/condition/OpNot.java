@@ -3,6 +3,8 @@ package chlorine.diymultiblock.api.condition;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 
+import chlorine.diymultiblock.api.text.LangText;
+
 /**
  * Logical NOT operator for conditions.
  * Mimics IDs module naming style.
@@ -21,7 +23,7 @@ public class OpNot implements ICondition {
     }
 
     @Override
-    public String getDescription() {
+    public LangText describe() {
         return LogicDescription.not(child);
     }
 

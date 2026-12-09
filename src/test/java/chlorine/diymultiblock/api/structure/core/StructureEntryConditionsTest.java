@@ -16,6 +16,7 @@ import com.google.gson.JsonObject;
 
 import chlorine.diymultiblock.api.condition.ConditionContext;
 import chlorine.diymultiblock.api.condition.ICondition;
+import chlorine.diymultiblock.api.text.LangText;
 
 /**
  * 構造エントリが持つ「機械そのものの稼働条件」と、条件が崩れたときの方針。
@@ -67,8 +68,8 @@ public class StructureEntryConditionsTest {
         }
 
         @Override
-        public String getDescription() {
-            return name;
+        public LangText describe() {
+            return LangText.literal(name);
         }
 
         @Override

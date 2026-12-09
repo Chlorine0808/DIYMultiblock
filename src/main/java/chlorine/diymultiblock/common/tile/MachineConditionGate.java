@@ -5,6 +5,7 @@ import java.util.function.Supplier;
 
 import chlorine.diymultiblock.api.condition.ConditionContext;
 import chlorine.diymultiblock.api.condition.ICondition;
+import chlorine.diymultiblock.api.text.LangText;
 
 /**
  * Decides whether a machine is allowed to run at all.
@@ -35,9 +36,8 @@ public final class MachineConditionGate {
     /**
      * The outcome, and which condition stopped the machine.
      * <p>
-     * Holds the condition rather than its text: {@link ICondition#getDescription()} goes
-     * through {@code StatCollector}, and the caller only needs it when it is about to put
-     * something on screen.
+     * Holds the condition rather than its text: the caller only needs
+     * {@link ICondition#describe()} when it is about to put something on screen.
      */
     public static final class Verdict {
 
@@ -57,9 +57,9 @@ public final class MachineConditionGate {
             return failed;
         }
 
-        /** Localized text for the failing condition, or null if none failed. */
-        public String getFailedDescription() {
-            return failed == null ? null : failed.getDescription();
+        /** What the failing condition asks for, or null if none failed. */
+        public LangText getFailedText() {
+            return failed == null ? null : failed.describe();
         }
     }
 

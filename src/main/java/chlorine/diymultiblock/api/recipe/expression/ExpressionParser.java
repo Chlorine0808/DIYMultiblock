@@ -11,6 +11,7 @@ import chlorine.diymultiblock.api.condition.ICondition;
 import chlorine.diymultiblock.api.condition.OpAnd;
 import chlorine.diymultiblock.api.condition.OpNot;
 import chlorine.diymultiblock.api.condition.OpOr;
+import chlorine.diymultiblock.api.text.LangText;
 
 /**
  * A simple recursive descent parser for expressions and conditions.
@@ -175,8 +176,8 @@ public class ExpressionParser {
                 }
 
                 @Override
-                public String getDescription() {
-                    return expr.toString();
+                public LangText describe() {
+                    return LangText.literal(expr.toString());
                 }
 
                 @Override
@@ -587,8 +588,8 @@ public class ExpressionParser {
                 }
 
                 @Override
-                public String getDescription() {
-                    return expr.toString();
+                public LangText describe() {
+                    return LangText.literal(expr.toString());
                 }
 
                 @Override

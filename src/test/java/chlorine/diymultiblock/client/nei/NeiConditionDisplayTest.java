@@ -20,6 +20,6 @@ class NeiConditionDisplayTest {
         String handler = JavaSource
             .stripComments(JavaSource.read(JavaSource.MAIN.resolve("client/nei/NeiRecipePage.java")));
         assertTrue(handler.contains(".getConditions()"), "NeiRecipePage never reads a recipe's conditions");
-        assertTrue(handler.contains(".getDescription()"), "the conditions are read but not described");
+        assertTrue(handler.contains(".describe()"), "the conditions are read but not described");
     }
 }

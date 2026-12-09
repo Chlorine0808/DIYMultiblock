@@ -12,6 +12,7 @@ import com.google.gson.JsonObject;
 
 import chlorine.diymultiblock.api.condition.ConditionContext;
 import chlorine.diymultiblock.api.condition.ICondition;
+import chlorine.diymultiblock.api.text.LangText;
 
 /**
  * `StructureEntry.serialize()` が書き出す値の検証。
@@ -150,8 +151,8 @@ public class StructureEntrySerializeTest {
         }
 
         @Override
-        public String getDescription() {
-            return mark;
+        public LangText describe() {
+            return LangText.literal(mark);
         }
 
         @Override

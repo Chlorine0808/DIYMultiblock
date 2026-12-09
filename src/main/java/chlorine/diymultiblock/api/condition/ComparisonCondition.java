@@ -5,6 +5,7 @@ import com.google.gson.JsonObject;
 import chlorine.diymultiblock.api.recipe.expression.EvaluationValue;
 import chlorine.diymultiblock.api.recipe.expression.ExpressionsParser;
 import chlorine.diymultiblock.api.recipe.expression.IExpression;
+import chlorine.diymultiblock.api.text.LangText;
 
 /**
  * Condition that compares two expressions.
@@ -51,7 +52,11 @@ public class ComparisonCondition implements ICondition {
     }
 
     @Override
-    public String getDescription() {
+    public LangText describe() {
+        return LangText.literal(text());
+    }
+
+    private String text() {
         return left.toString() + " " + operator + " " + right.toString();
     }
 
@@ -63,7 +68,7 @@ public class ComparisonCondition implements ICondition {
 
     @Override
     public String toString() {
-        return getDescription();
+        return text();
     }
 
     public static ICondition fromJson(JsonObject json) {

@@ -18,6 +18,8 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 
+import chlorine.diymultiblock.util.GameTranslator;
+
 /**
  * 条件の説明文が、実際に lang にあるキーを引いていることの検証。
  *
@@ -25,7 +27,7 @@ import org.junit.jupiter.params.provider.MethodSource;
  * なぜこのテストがあるか
  * ============================================
  *
- * `ICondition.getDescription()` の文は**プレイヤーが読む唯一の手がかり**になる。
+ * `ICondition.describe()` の文は**プレイヤーが読む唯一の手がかり**になる。
  * B8 で機械の稼働条件を入れたので、条件を満たさない機械の GUI にこの文が出る
  * （`稼働条件を満たしていません: <条件>`）。**キーが無ければそこに生のキーが出る。**
  *
@@ -43,7 +45,7 @@ import org.junit.jupiter.params.provider.MethodSource;
  * `WeatherCondition` は `weather.name().toLowerCase()` で**小文字のキー**を引いていた。
  * **テストは誰も要求しないキーの存在を確かめていた。**
  *
- * だから今の版は**キーを組み立てない**。`getDescription()` を呼び、
+ * だから今の版は**キーを組み立てない**。`describe()` を `StatCollector` で訳し、
  * **返ってきた文字列がそのまま lang にあるか**を見る。
  * ゲーム外では `StatCollector` が訳を持たないキーを**そのまま返す**ので、
  * 戻り値 = 本番が要求したキーそのものになる。これで**コードと lang が食い違えなくなる。**
@@ -54,7 +56,7 @@ import org.junit.jupiter.params.provider.MethodSource;
  * 覆えないもの
  * ============================================
  *
- * `getDescription()` が**キー以外の文字を足す**条件は、この方法では見られない
+ * `describe()` が**キー以外の文字を足す**条件は、この方法では見られない
  * （`BiomeCondition` はバイオーム名を連結し、`ComparisonCondition` は式をそのまま返す）。
  * ブロック系（`BlockCondition` / `BlockBelowCondition`）は純粋にキーを返すが、
  * **組み立てに実ブロックと `ItemStack` が要るのでゲーム外で作れない。**
@@ -67,7 +69,7 @@ public class ConditionLangCoverageTest {
     private static final String[] LANGUAGES = { "en_US", "ja_JP" };
 
     /**
-     * `getDescription()` が**キーだけ**を返す条件。
+     * `describe()` が**キーだけ**を返す条件。
      * <p>
      * ゲーム外では訳が無いのでキーがそのまま返る。それを lang と突き合わせる。
      */
@@ -86,7 +88,7 @@ public class ConditionLangCoverageTest {
                         language,
                         condition.getClass()
                             .getSimpleName(),
-                        condition.getDescription())));
+                        GameTranslator.resolve(condition.describe()))));
     }
 
     @ParameterizedTest(name = "{0} / {1} -> {2}")

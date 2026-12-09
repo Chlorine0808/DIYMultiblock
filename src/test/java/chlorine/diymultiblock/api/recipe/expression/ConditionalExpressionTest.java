@@ -11,6 +11,7 @@ import com.google.gson.JsonObject;
 
 import chlorine.diymultiblock.api.condition.ConditionContext;
 import chlorine.diymultiblock.api.condition.ICondition;
+import chlorine.diymultiblock.api.text.LangText;
 
 /**
  * 三項演算子 `c ? x : y` と、条件を含む式が保存を越えられること。
@@ -159,8 +160,8 @@ public class ConditionalExpressionTest {
             }
 
             @Override
-            public String getDescription() {
-                return String.valueOf(answer ? 1 : 0);
+            public LangText describe() {
+                return LangText.literal(String.valueOf(answer ? 1 : 0));
             }
 
             @Override
@@ -168,7 +169,7 @@ public class ConditionalExpressionTest {
 
             @Override
             public String toString() {
-                return getDescription();
+                return String.valueOf(answer ? 1 : 0);
             }
         };
     }
