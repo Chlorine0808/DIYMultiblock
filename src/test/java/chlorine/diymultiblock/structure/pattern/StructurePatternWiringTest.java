@@ -65,7 +65,10 @@ public class StructurePatternWiringTest {
     public void testレシピより先() {
         String source = read(MODULE);
 
-        assertOrder(methodBody(source, "public void postInit("), "postInit");
+        // At startup the recipes load in loadComplete, which FML runs after every postInit
+        assertOrder(
+            methodBody(source, "public void postInit(") + methodBody(source, "public void loadComplete("),
+            "postInit + loadComplete");
         assertOrder(methodBody(source, "public void reload("), "reload");
     }
 

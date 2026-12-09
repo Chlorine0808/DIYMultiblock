@@ -132,7 +132,7 @@ public class StructureInputTest {
     //
     // 実行時に静かに一致しないだけだと、書いた人には「レシピが動かない」としか見えないので、
     // レシピを読む時点で断ります。パターンはレシピより先に読まれるので、ここで判定できます
-    // （`MachineryModule.postInit` にその順序の理由が書いてあります）。
+    // （`MachineryModule.postInit` にその順序の理由が書いてあります。レシピは loadComplete で読みます）。
 
     @TempDir
     File patternDir;
