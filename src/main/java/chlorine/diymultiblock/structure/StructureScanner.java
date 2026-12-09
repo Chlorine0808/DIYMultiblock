@@ -164,7 +164,8 @@ public class StructureScanner {
             return new ScanResult(true, message, outputFile);
         } catch (IOException e) {
             Logger.error("Failed to save scanned structure", e);
-            return new ScanResult(false, "Failed to save: " + e.getMessage(), null);
+            // The I/O message can hold the server's absolute path; it stays in the log above.
+            return new ScanResult(false, "could not write the file; see the server log", null);
         }
     }
 
