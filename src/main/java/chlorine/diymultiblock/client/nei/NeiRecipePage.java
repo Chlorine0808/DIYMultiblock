@@ -19,6 +19,7 @@ import net.minecraft.util.StatCollector;
 import net.minecraftforge.fluids.FluidStack;
 
 import chlorine.diymultiblock.MachineryModule;
+import chlorine.diymultiblock.api.condition.DescribedCondition;
 import chlorine.diymultiblock.api.condition.DimensionCondition;
 import chlorine.diymultiblock.api.condition.ICondition;
 import chlorine.diymultiblock.api.recipe.core.IModularRecipe;
@@ -573,7 +574,8 @@ public final class NeiRecipePage {
     }
 
     private static String conditionIcon(ICondition condition) {
-        switch (condition.getClass()
+        switch (DescribedCondition.unwrap(condition)
+            .getClass()
             .getSimpleName()) {
             case "WeatherCondition":
                 return "minecraft:water_bucket";

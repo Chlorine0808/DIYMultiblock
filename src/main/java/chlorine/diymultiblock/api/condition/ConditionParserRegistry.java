@@ -49,10 +49,26 @@ public class ConditionParserRegistry {
     /**
      * Parse a JsonObject into an ICondition.
      * 
+     * A string "description" beside the condition is the author's own text for it; see
+     * {@link DescribedCondition}. It is taken off before the condition is read.
+     *
      * @param json The JsonObject representing the condition.
      * @return The parsed ICondition, or null if parsing failed.
      */
     public static ICondition parse(JsonObject json) {
+        JsonElement description = json.get("description");
+        if (description == null || !description.isJsonPrimitive()) return parseBare(json);
+
+        JsonObject bare = new JsonObject();
+        for (Map.Entry<String, JsonElement> entry : json.entrySet()) {
+            if (!entry.getKey()
+                .equals("description")) bare.add(entry.getKey(), entry.getValue());
+        }
+        ICondition inner = parseBare(bare);
+        return inner == null ? null : new DescribedCondition(inner, description.getAsString());
+    }
+
+    private static ICondition parseBare(JsonObject json) {
         // 1. Explicit "type" field
         if (json.has("type")) {
             ConditionEntry target = registry.get(

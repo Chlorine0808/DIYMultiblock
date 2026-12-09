@@ -15,6 +15,7 @@ import net.minecraftforge.common.util.ForgeDirection;
 
 import chlorine.diymultiblock.api.condition.ComparisonCondition;
 import chlorine.diymultiblock.api.condition.ConditionContext;
+import chlorine.diymultiblock.api.condition.DescribedCondition;
 import chlorine.diymultiblock.api.condition.ICondition;
 import chlorine.diymultiblock.api.recipe.context.IRecipeContext;
 import chlorine.diymultiblock.api.recipe.core.IMachineState;
@@ -93,7 +94,7 @@ public final class NeiTierPreview implements IRecipeContext, ITieredMachine {
     }
 
     public static boolean isTierOnly(ICondition condition) {
-        return condition instanceof ComparisonCondition && isTierOnly(condition.toString());
+        return DescribedCondition.unwrap(condition) instanceof ComparisonCondition && isTierOnly(condition.toString());
     }
 
     private static boolean isTierOnly(String text) {
