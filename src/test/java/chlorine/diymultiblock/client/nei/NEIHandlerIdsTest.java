@@ -31,4 +31,10 @@ class NEIHandlerIdsTest {
         // The old ids were modular_structure_<s> and modular_<group>, so group structure_x equalled structure x.
         assertNotEquals(NEIHandlerIds.structure("x"), NEIHandlerIds.recipe("structure_x"));
     }
+
+    @Test
+    @DisplayName("構造 IO のページの ID は、io という名前の構造体と重ならない")
+    void structureIoCannotPoseAsAStructure() {
+        assertNotEquals(NEIHandlerIds.structure("io"), NEIHandlerIds.structureIo());
+    }
 }

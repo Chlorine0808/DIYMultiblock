@@ -14,4 +14,9 @@ public final class NEIHandlerIds {
     public static String recipe(String recipeGroup) {
         return Reference.MOD_ID + "_recipe_" + recipeGroup;
     }
+
+    /** The page that shows structure IO patterns (N11). */
+    public static String structureIo() {
+        return Reference.MOD_ID + "_structureio";
+    }
 }
