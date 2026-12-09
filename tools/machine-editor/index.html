@@ -715,7 +715,7 @@ const MSG = {
   moveTo: ['手書きファイル {0} へ移す', 'Move to the hand-written file {0}'],
   anchorMark: ['アンカー', 'anchor'], anchorMarkTip: ['アンカー：レシピが名指ししたブロックに重なるセル（anchor，書かなければ Q）', 'Anchor: the cell placed on the block the recipe names (anchor, Q when unset)'],
   rotShape: ['↻ 90° 回す', '↻ Turn 90°'], rotShapeTip: ['上から見て時計回りに 90° 回す（全層）', 'Turn a quarter clockwise, seen from above (every layer)'],
-  group: ['グループ', 'Group'], newGroupOpt: ['＋ 新しいグループ…', '+ New group…'], newGroupAsk: ['新しいグループの名前', 'Name of the new group'], noGroup: ['（グループ無し）', '(no group)'], groupFromFile: ['既定（{0}）', 'default ({0})'], groupFromFileTip: ['ファイル先頭の group．このレシピに group を書けば，このレシピだけ上書きする', 'The group at the top of the file. A group written on this recipe overrides it for this recipe only'], groupOwn: ['このレシピだけ', 'this recipe only'], groupOwnTip: ['このレシピに書いた group．ファイル先頭の group（{0}）より優先する', 'The group written on this recipe. It wins over the group at the top of the file ({0})'], andMore: ['ほか {0}', '+{0} more'], runsOn: ['{0} で動く', 'runs on {0}'], runsOnBtn: ['動かす機械:', 'Runs on:'], goMachineTip: ['この機械（構造体）を開く', 'Open this machine (structure)'],
+  group: ['グループ', 'Group'], newGroupOpt: ['＋ 新しいグループ…', '+ New group…'], newGroupAsk: ['新しいグループの名前', 'Name of the new group'], noGroup: ['（グループ無し）', '(no group)'], potionDuration: ['Duration {0} tick = {1} 秒', 'Duration {0} ticks = {1} s'], groupFromFile: ['既定（{0}）', 'default ({0})'], groupFromFileTip: ['ファイル先頭の group．このレシピに group を書けば，このレシピだけ上書きする', 'The group at the top of the file. A group written on this recipe overrides it for this recipe only'], groupOwn: ['このレシピだけ', 'this recipe only'], groupOwnTip: ['このレシピに書いた group．ファイル先頭の group（{0}）より優先する', 'The group written on this recipe. It wins over the group at the top of the file ({0})'], andMore: ['ほか {0}', '+{0} more'], runsOn: ['{0} で動く', 'runs on {0}'], runsOnBtn: ['動かす機械:', 'Runs on:'], goMachineTip: ['この機械（構造体）を開く', 'Open this machine (structure)'],
   recipesOfMachine: ['レシピ', 'Recipes'], goRecipeTip: ['{0} の最初のレシピを開く', 'Open the first recipe of {0}'], nRecipes: ['{0} 件', '{0}'], regNamePh: ['継承で参照する名前', 'name used by parent'],
   durationLabel: ['作業量 duration', 'Work (duration)'], durationPh: ['100 / 例: 200 - tier * 20', '100 / e.g. 200 - tier * 20'], priority: ['優先度', 'Priority'],
   parent: ['継承元', 'Parent'], none: ['なし', 'none'], otherFile: ['{0}（別ファイル）', '{0} (other file)'], abstractLabel: ['継承専用（これ自体は動かない）', 'Base only (does not run itself)'],
@@ -2216,13 +2216,21 @@ function potionName(id) {
   const d = S.reg && S.reg.potions.get(id); if (d) return d.name || d.key;
   const p = POTIONS.find(([n]) => n === id); return p && tx(p[1]);
 }
+// Seconds for a tick count (20 ticks a second, one decimal at most), keeping a leading operator such as ">=" or "+".
+function ticksToSeconds(v) {
+  const m = /^([<>=!+*-]*)(\d+(?:\.\d+)?)$/.exec(String(v).trim()); if (!m) return null;
+  return m[1] + String(Number((Number(m[2]) / 20).toFixed(1)));
+}
 // "id=16 → Sharpness" for each element whose id names an enchantment or a potion, by the list it is in.
+// A potion effect also gives its Duration in seconds.
 function nbtOpNames(nl) {
   const potion = NBT_KIND.potions.paths.includes(nl.path);
   return (nl.ops || []).map(op => {
-    const id = Number(op.id ?? op.Id); if (!Number.isInteger(id)) return null;
-    const name = potion ? potionName(id) : (e => e && (e.name || e.key))(S.reg && S.reg.enchants.get(id));
-    return name ? `${'id' in op ? 'id' : 'Id'}=${id} → ${name}` : null;
+    const id = Number(op.id ?? op.Id);
+    const name = !Number.isInteger(id) ? null : potion ? potionName(id) : (e => e && (e.name || e.key))(S.reg && S.reg.enchants.get(id));
+    const secs = potion && op.Duration != null ? ticksToSeconds(op.Duration) : null;
+    const parts = [name ? `${'id' in op ? 'id' : 'Id'}=${id} → ${name}` : null, secs != null ? t('potionDuration', op.Duration, secs) : null].filter(Boolean);
+    return parts.length ? parts.join(' · ') : null;
   }).filter(Boolean);
 }
 function nbtListField(o, onStructural) {
