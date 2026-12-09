@@ -2208,10 +2208,15 @@ const NBT_KIND = {
 };
 const NBT_PATH_EXAMPLES = [['ench', ['エンチャント', 'enchantments']], ['StoredEnchantments', ['エンチャントの本', 'enchanted book']],
   ['CustomPotionEffects', ['ポーション効果', 'potion effects']], ['Items', ['中のアイテム', 'items inside']]];
-// nbtList operation lines, each with what it does.
-const NBT_OP_EXAMPLES = [['id=16, lvl=>=5', ['条件: ダメージ増加が 5 以上', 'condition: Sharpness 5 or more']],
-  ['id=34, lvl=+1', ['耐久力を 1 上げる', 'raise Unbreaking by 1']], ['id=20, lvl=0', ['火属性を消す', 'remove Fire Aspect']],
-  ['Id=1, Amplifier=0, Duration=3600', ['移動速度上昇 I を 3 分', 'Speed I for 3 minutes']], ['Slot=0, Count=+1', ['スロット 0 の数を 1 増やす', 'one more in slot 0']]];
+// nbtList operation lines, each with what it does and the list paths it fits.
+const NBT_OP_EXAMPLES = [['id=16, lvl=>=5', ['条件: ダメージ増加が 5 以上', 'condition: Sharpness 5 or more'], NBT_KIND.enchants.paths],
+  ['id=34, lvl=+1', ['耐久力を 1 上げる', 'raise Unbreaking by 1'], NBT_KIND.enchants.paths], ['id=20, lvl=0', ['火属性を消す', 'remove Fire Aspect'], NBT_KIND.enchants.paths],
+  ['Id=1, Amplifier=0, Duration=3600', ['移動速度上昇 I を 3 分', 'Speed I for 3 minutes'], NBT_KIND.potions.paths], ['Slot=0, Count=+1', ['スロット 0 の数を 1 増やす', 'one more in slot 0'], ['Items']]];
+// The examples for a list path; a path none of them fits gets them all.
+function nbtOpExamples(path) {
+  const fit = NBT_OP_EXAMPLES.filter(([, , paths]) => paths.includes(path));
+  return fit.length ? fit : NBT_OP_EXAMPLES;
+}
 const NBT_ASSIGN_EXAMPLES = ["nbt('display.Name') = 'Ticket'", "nbt('RepairCost') = 0", "nbt('Unbreakable') = 1", "nbt('display.color') = 16711680"];
 // Appends an element for an enchantment or potion; an empty list of another kind takes the path of this one.
 // A new effect's length in ticks: 1 for the instant ones, a vanilla potion's for the brewed ones, else 3 minutes.
@@ -2245,7 +2250,9 @@ function nbtOpNames(nl) {
 }
 function nbtListField(o, onStructural) {
   const nl = o.nbtList;
-  const ta = h('textarea', { class: 'nbtops', rows: Math.max(2, (nl.ops || []).length), value: opsToText(nl.ops), placeholder: 'id=16, lvl=>=5\nid=34, lvl=+1',
+  // The format, the value rules and the drag help sit in the tooltip so the card stays short.
+  const tip = [t('nbtListOps'), t('nbtListHint'), NBT_KIND.potions.paths.includes(nl.path) ? t('nbtPotionHint') : null, t('nbtDragHint')].filter(Boolean).join('\n');
+  const ta = h('textarea', { class: 'nbtops', rows: Math.max(2, (nl.ops || []).length), value: opsToText(nl.ops), placeholder: 'id=16, lvl=>=5\nid=34, lvl=+1', title: tip,
     oninput: e => { nl.ops = textToOps(e.target.value); changed(); names.textContent = nbtOpNames(nl).join('　'); },
     onfocus: () => { S.lastNbt = { ta, nl, redraw: onStructural }; },
     ondragover: e => e.preventDefault(),
@@ -2260,12 +2267,9 @@ function nbtListField(o, onStructural) {
     h('span', { class: 'nbtex ctxbox exs', style: 'padding:0 4px;margin:0;border:0;background:none' }, NBT_PATH_EXAMPLES.map(([p, l]) => h('code', { title: tx(l),
       onmousedown: e => { e.preventDefault(); nl.path = p; onStructural(); } }, p))),
     h('button', { class: 'mini del', onclick: () => { delete o.nbtList; onStructural(); } }, '×')),
-    h('div', { class: 'mute small' }, t('nbtListOps')),
     ta, names,
     h('div', { class: 'nbtasgex ctxbox exs', style: 'padding:0;margin:0;border:0;background:none' }, h('span', { class: 'mute small' }, t('nbtAssignEx')),
-      NBT_OP_EXAMPLES.map(([x, l]) => h('code', { title: tx(l), onmousedown: e => { e.preventDefault(); (nl.ops = nl.ops || []).push(...textToOps(x)); onStructural(); } }, x))),
-    NBT_KIND.potions.paths.includes(nl.path) ? h('div', { class: 'mute small' }, t('nbtPotionHint')) : null,
-    h('div', { class: 'mute small' }, t('nbtListHint')), h('div', { class: 'mute small' }, t('nbtDragHint')));
+      nbtOpExamples(nl.path).map(([x, l]) => h('code', { title: tx(l), onmousedown: e => { e.preventDefault(); (nl.ops = nl.ops || []).push(...textToOps(x)); onStructural(); } }, x))));
 }
 
 function ioCard(o, list, j, dir, group, onStructural) {
