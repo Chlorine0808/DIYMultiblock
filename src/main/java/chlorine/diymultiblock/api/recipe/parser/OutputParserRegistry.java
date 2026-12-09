@@ -24,6 +24,8 @@ public class OutputParserRegistry {
 
     static {
         register("item", ItemOutput::fromJson);
+        // The first item registered under the name; ItemJson resolves it
+        register("ore", ItemOutput::fromJson);
         register("fluid", FluidOutput::fromJson);
         register("mana", ManaOutput::fromJson);
         register("gas", GasOutput::fromJson);
