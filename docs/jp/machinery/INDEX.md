@@ -81,9 +81,9 @@ DIY Multiblock! の技術ドキュメントの一覧です。
 対象者: オリジナルマシンを作りたい人
 
 #### [液体ポートとガスポート](./FLUID_GAS_PORTS.md)
-液体ポートとガスポートの容器のスロットと，複数の液体やガスを貯める多種ポート．
+液体ポートとガスポートの容器のスロットと、複数の液体やガスを貯める多種ポート
 
-**対象**: プレイヤー，Modpacker
+対象者: プレイヤー、Modpacker
 
 #### [ポートの色分け](./PORT_COLORS.md)
 機械のポートを色で塗り分け、同じ色のポートだけを 1 つのまとまりとして扱う仕組み
@@ -99,9 +99,9 @@ DIY Multiblock! の技術ドキュメントの一覧です。
 構造体とレシピをフォームで編集する 1 枚の HTML
 
 #### [レジストリの書き出し](./REGISTRY_DUMP.md)
-`/dmb dump` が `config/diymultiblock/dump/` に書く，エディタの ID 補完用ファイル
+`/dmb dump` が `config/diymultiblock/dump/` に書く、エディタの ID 補完用ファイル
 
-対象者: エディタを使う人，Modpacker
+対象者: エディタを使う人、Modpacker
 
 ## 4. OK Modular からの改名
 
