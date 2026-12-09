@@ -43,6 +43,7 @@ public final class ExpectationJudge {
                 "outputMatchesPayout",
                 "chunkReloaded",
                 "conditionFailure",
+                "conditionWire",
                 "fileContains",
                 "logContains",
                 "chatContains")));
@@ -124,6 +125,13 @@ public final class ExpectationJudge {
                     "condition failure",
                     "no condition failure",
                     o.conditionFailure,
+                    str(a, "contains"));
+            case "conditionWire":
+                return containing(
+                    e.kind,
+                    "condition sent as keys",
+                    "no condition failure",
+                    o.conditionWire,
                     str(a, "contains"));
             case "fileContains":
                 return fileContains(e, o);

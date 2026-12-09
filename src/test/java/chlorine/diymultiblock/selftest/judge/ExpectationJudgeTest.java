@@ -84,6 +84,7 @@ class ExpectationJudgeTest {
                     "outputMatchesPayout",
                     "chunkReloaded",
                     "conditionFailure",
+                    "conditionWire",
                     "fileContains",
                     "logContains",
                     "chatContains")),

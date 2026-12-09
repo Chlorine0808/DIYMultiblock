@@ -26,6 +26,7 @@ import chlorine.diymultiblock.api.recipe.io.IRecipeInput;
 import chlorine.diymultiblock.api.recipe.io.IRecipeOutput;
 import chlorine.diymultiblock.api.recipe.io.StructureInput;
 import chlorine.diymultiblock.api.recipe.io.StructureOutput;
+import chlorine.diymultiblock.api.text.LangText;
 import chlorine.diymultiblock.common.recipe.ProcessAgent;
 import chlorine.diymultiblock.common.recipe.RecipeLoader;
 import chlorine.diymultiblock.common.tile.TEMachineController;
@@ -36,6 +37,7 @@ import chlorine.diymultiblock.selftest.judge.MachineSample;
 import chlorine.diymultiblock.selftest.judge.Observation;
 import chlorine.diymultiblock.selftest.scenario.Region;
 import chlorine.diymultiblock.structure.StructureManager;
+import chlorine.diymultiblock.util.GameTranslator;
 
 /** Reads the machine and the world around a site into the selftest's Observation. */
 final class Observer {
@@ -45,7 +47,7 @@ final class Observer {
     static MachineSample sample(MachineRig rig, int tick) {
         TEMachineController c = rig.controller();
         ProcessAgent p = c.getProcessAgent();
-        String failure = conditionFailure(c);
+        LangText failure = conditionFailure(c);
         if (failure != null) rig.lastConditionFailure = failure;
         String recipe = null;
         if (p.isRunning() || p.isWaitingForOutput()) {
@@ -109,18 +111,21 @@ final class Observer {
             countPorts(rig, false, obs.outputItems);
             countPorts(rig, true, obs.inputItems);
             obs.componentTiers.putAll(c.getComponentTiers());
-            String error = c.getStructureAgent()
-                .getLastValidationError();
-            obs.validationError = error == null || error.isEmpty() ? null : error;
-            String failure = conditionFailure(c);
-            obs.conditionFailure = failure != null ? failure : rig.lastConditionFailure;
+            obs.validationError = GameTranslator.resolve(
+                c.getStructureAgent()
+                    .getLastValidationError());
+            LangText failure = conditionFailure(c);
+            if (failure == null) failure = rig.lastConditionFailure;
+            // Through the wire form the GUI sync uses, then put into words as the client would.
+            obs.conditionWire = failure == null ? null : failure.toWire();
+            obs.conditionFailure = GameTranslator.resolve(LangText.fromWire(obs.conditionWire));
         }
         countDrops(site, obs.droppedItems);
         readCheckedFiles(obs.files);
     }
 
-    private static String conditionFailure(TEMachineController c) {
-        String recipeLevel = c.getProcessAgent()
+    private static LangText conditionFailure(TEMachineController c) {
+        LangText recipeLevel = c.getProcessAgent()
             .getConditionFailure();
         if (recipeLevel != null) return recipeLevel;
         // The machine's own conditions report through the process error instead.

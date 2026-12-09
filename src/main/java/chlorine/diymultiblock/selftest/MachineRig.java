@@ -27,6 +27,7 @@ import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
 import chlorine.diymultiblock.api.modular.IModularPort;
 import chlorine.diymultiblock.api.modular.IPortType;
 import chlorine.diymultiblock.api.structure.core.IStructureEntry;
+import chlorine.diymultiblock.api.text.LangText;
 import chlorine.diymultiblock.common.init.MachineryBlocks;
 import chlorine.diymultiblock.common.init.MachineryItems;
 import chlorine.diymultiblock.common.integration.structurelib.MachineControllerInfoContainer;
@@ -60,7 +61,7 @@ final class MachineRig {
     final MachineSpec spec;
     private TEMachineController controller;
     /** The last condition failure seen while sampling; the machine forgets it once a recipe runs. */
-    String lastConditionFailure;
+    LangText lastConditionFailure;
     /** Port positions seen while formed, so ports can still be read after a recipe breaks the structure. */
     private final Map<String, List<int[]>> portCells = new HashMap<>();
 

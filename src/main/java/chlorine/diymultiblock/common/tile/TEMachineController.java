@@ -56,6 +56,7 @@ import chlorine.diymultiblock.api.recipe.expression.WorldReadCache;
 import chlorine.diymultiblock.api.recipe.visitor.IRecipeVisitor;
 import chlorine.diymultiblock.api.structure.core.ConditionPolicy;
 import chlorine.diymultiblock.api.structure.core.IStructureEntry;
+import chlorine.diymultiblock.api.text.LangText;
 import chlorine.diymultiblock.client.gui.handler.ItemStackHandlerBase;
 import chlorine.diymultiblock.common.block.BlockMachineController;
 import chlorine.diymultiblock.common.item.ItemMachineBlueprint;
@@ -69,7 +70,6 @@ import chlorine.diymultiblock.integration.waila.IWailaNBTProvider;
 import chlorine.diymultiblock.integration.waila.ProgressLine;
 import chlorine.diymultiblock.integration.waila.TierLine;
 import chlorine.diymultiblock.structure.StructureManager;
-import chlorine.diymultiblock.util.GameTranslator;
 import chlorine.diymultiblock.util.Logger;
 
 /**
@@ -417,7 +417,7 @@ public class TEMachineController extends AbstractTE implements IWailaNBTProvider
         RecipeRunner.RecipeFinder.LOADER);
     private final WorldReadCache worldReadCache = new WorldReadCache();
 
-    public String getLastProcessErrorDetail() {
+    public LangText getLastProcessErrorDetail() {
         return processError.getDetail();
     }
 
@@ -624,7 +624,7 @@ public class TEMachineController extends AbstractTE implements IWailaNBTProvider
             .evaluate(entry.getConditions(), this::getConditionContext);
         if (verdict.isMet()) return true;
 
-        setProcessError(ErrorReason.CONDITION_NOT_MET, GameTranslator.resolve(verdict.getFailedText()));
+        setProcessError(ErrorReason.CONDITION_NOT_MET, verdict.getFailedText());
 
         // The one place this mod aborts a recipe that may already have eaten its inputs.
         // abort() resets the process without giving anything back, and that is what the
@@ -1052,7 +1052,7 @@ public class TEMachineController extends AbstractTE implements IWailaNBTProvider
         processError.set(reason);
     }
 
-    public void setLastProcessErrorDetail(String detail) {
+    public void setLastProcessErrorDetail(LangText detail) {
         processError.setDetail(detail);
     }
 
@@ -1060,7 +1060,7 @@ public class TEMachineController extends AbstractTE implements IWailaNBTProvider
         processError.set(reason);
     }
 
-    public void setProcessError(ErrorReason reason, String detail) {
+    public void setProcessError(ErrorReason reason, LangText detail) {
         processError.set(reason, detail);
     }
 

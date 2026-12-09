@@ -1,20 +1,23 @@
 package chlorine.diymultiblock.common.tile;
 
 import chlorine.diymultiblock.api.recipe.error.ErrorReason;
+import chlorine.diymultiblock.api.text.LangText;
 
 /**
  * Why the machine is not making progress, and the text that fills the reason's {@code %s}.
+ * <p>
+ * The text stays keys and arguments: the client that shows it puts it into words.
  */
 public final class ProcessErrorState {
 
     private ErrorReason reason = ErrorReason.NONE;
-    private String detail = null;
+    private LangText detail = null;
 
     public ErrorReason getReason() {
         return reason;
     }
 
-    public String getDetail() {
+    public LangText getDetail() {
         return detail;
     }
 
@@ -22,12 +25,12 @@ public final class ProcessErrorState {
         set(reason, null);
     }
 
-    public void set(ErrorReason reason, String detail) {
+    public void set(ErrorReason reason, LangText detail) {
         this.reason = reason;
         this.detail = detail;
     }
 
-    public void setDetail(String detail) {
+    public void setDetail(LangText detail) {
         this.detail = detail;
     }
 }

@@ -7,6 +7,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import chlorine.diymultiblock.api.recipe.error.ErrorReason;
+import chlorine.diymultiblock.api.text.LangText;
 
 /**
  * GUI に出す「止まっている理由」と、その `%s` に入る詳細の組。
@@ -36,17 +37,17 @@ public class ProcessErrorStateTest {
     public void test理由と詳細() {
         ProcessErrorState state = new ProcessErrorState();
 
-        state.set(ErrorReason.CONDITION_NOT_MET, "tier >= 2");
+        state.set(ErrorReason.CONDITION_NOT_MET, LangText.literal("tier >= 2"));
 
         assertEquals(ErrorReason.CONDITION_NOT_MET, state.getReason());
-        assertEquals("tier >= 2", state.getDetail());
+        assertEquals(LangText.literal("tier >= 2"), state.getDetail());
     }
 
     @Test
     @DisplayName("理由だけを書くと詳細は消える")
     public void test理由だけなら詳細を消す() {
         ProcessErrorState state = new ProcessErrorState();
-        state.set(ErrorReason.CONDITION_NOT_MET, "tier >= 2");
+        state.set(ErrorReason.CONDITION_NOT_MET, LangText.literal("tier >= 2"));
 
         state.set(ErrorReason.OUTPUT_FULL);
 
@@ -60,9 +61,9 @@ public class ProcessErrorStateTest {
         ProcessErrorState state = new ProcessErrorState();
         state.set(ErrorReason.PAUSED);
 
-        state.setDetail("redstone");
+        state.setDetail(LangText.literal("redstone"));
 
         assertEquals(ErrorReason.PAUSED, state.getReason());
-        assertEquals("redstone", state.getDetail());
+        assertEquals(LangText.literal("redstone"), state.getDetail());
     }
 }

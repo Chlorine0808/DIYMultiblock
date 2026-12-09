@@ -18,6 +18,7 @@ import chlorine.diymultiblock.api.modular.PortColor;
 import chlorine.diymultiblock.api.recipe.core.IModularRecipe;
 import chlorine.diymultiblock.api.recipe.core.ModularRecipe;
 import chlorine.diymultiblock.api.recipe.error.ErrorReason;
+import chlorine.diymultiblock.api.text.LangText;
 import chlorine.diymultiblock.common.recipe.ProcessAgent;
 import chlorine.diymultiblock.common.tile.ProcessErrorState;
 
@@ -133,12 +134,12 @@ public class RecipeRunnerTest {
     public void test実行中の条件停止() {
         agent.running = true;
         agent.tickResult = ProcessAgent.TickResult.PAUSED;
-        agent.conditionFailure = "tier >= 2";
+        agent.conditionFailure = LangText.literal("tier >= 2");
 
         runner.process();
 
         assertEquals(ErrorReason.PAUSED, errors.getReason());
-        assertEquals("tier >= 2", errors.getDetail());
+        assertEquals(LangText.literal("tier >= 2"), errors.getDetail());
     }
 
     @Test
@@ -192,12 +193,12 @@ public class RecipeRunnerTest {
     public void test条件で開始できない() {
         finder.answer = recipe();
         agent.blockedByCondition = true;
-        agent.conditionFailure = "dimension == 1";
+        agent.conditionFailure = LangText.literal("dimension == 1");
 
         runner.process();
 
         assertEquals(ErrorReason.CONDITION_NOT_MET, errors.getReason());
-        assertEquals("dimension == 1", errors.getDetail());
+        assertEquals(LangText.literal("dimension == 1"), errors.getDetail());
     }
 
     @Test
@@ -322,7 +323,7 @@ public class RecipeRunnerTest {
         boolean outputSucceeds;
         boolean startSucceeds;
         boolean blockedByCondition;
-        String conditionFailure;
+        LangText conditionFailure;
         IModularRecipe current;
         ConditionContext startContext;
         TickResult tickResult = TickResult.CONTINUE;
@@ -383,7 +384,7 @@ public class RecipeRunnerTest {
         }
 
         @Override
-        public String getConditionFailure() {
+        public LangText getConditionFailure() {
             return conditionFailure;
         }
     }

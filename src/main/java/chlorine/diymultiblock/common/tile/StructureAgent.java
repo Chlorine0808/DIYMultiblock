@@ -30,13 +30,13 @@ import chlorine.diymultiblock.api.structure.core.IStructureEntry;
 import chlorine.diymultiblock.api.structure.core.ISymbolMapping;
 import chlorine.diymultiblock.api.structure.core.TierStructureRef;
 import chlorine.diymultiblock.api.structure.core.TieredBlockMapping;
+import chlorine.diymultiblock.api.text.LangText;
 import chlorine.diymultiblock.common.network.PacketHandler;
 import chlorine.diymultiblock.common.network.PacketStructureTint;
 import chlorine.diymultiblock.structure.CustomStructureRegistry;
 import chlorine.diymultiblock.structure.StructureCellLocator;
 import chlorine.diymultiblock.structure.StructureManager;
 import chlorine.diymultiblock.structure.StructureSlices;
-import chlorine.diymultiblock.util.LangHelpers;
 import chlorine.diymultiblock.util.Logger;
 
 /**
@@ -54,7 +54,8 @@ public class StructureAgent {
     /** Slice name to how many times it stood at the last formation, in slice order. */
     private final Map<String, Integer> sliceCounts = new LinkedHashMap<>();
     private final Set<ChunkCoordinates> structureBlockPositions = new HashSet<>();
-    private String lastValidationError = "";
+    /** Why the structure did not form, as keys; null when nothing is wrong. */
+    private LangText lastValidationError = null;
     private boolean isPhysicallyValid = false;
 
     private final Map<Character, List<ChunkCoordinates>> symbolPositions = new HashMap<>();
@@ -256,7 +257,7 @@ public class StructureAgent {
     // ========== Structure Validation ==========
 
     public boolean structureCheck(String piece, int ox, int oy, int oz) {
-        lastValidationError = "";
+        lastValidationError = null;
 
         Set<ChunkCoordinates> oldPositions = new HashSet<>(structureBlockPositions);
 
@@ -303,7 +304,7 @@ public class StructureAgent {
 
             // Perform additional requirements check (IO ports count, etc.)
             if (!checkRequirements()) {
-                lastValidationError = LangHelpers.localize("gui.status.requirements_not_met");
+                lastValidationError = LangText.key("gui.status.requirements_not_met");
                 controller.setFormed(false);
             } else {
                 controller.setFormed(true);
@@ -336,10 +337,7 @@ public class StructureAgent {
 
             if (customStructureName != null) {
                 // Perform detailed scan to find the first error
-                lastValidationError = checkStructureDetails(ox, oy, oz);
-                if (lastValidationError.isEmpty()) {
-                    lastValidationError = LangHelpers.localize("gui.status.block_mismatch");
-                }
+                lastValidationError = checkStructureDetails();
             }
         }
 
@@ -366,19 +364,18 @@ public class StructureAgent {
             false);
     }
 
-    private String checkStructureDetails(int ox, int oy, int oz) {
-        if (customStructureName == null) return "";
+    private LangText checkStructureDetails() {
 
         IStructureEntry entry = StructureManager.getInstance()
             .getCustomStructure(customStructureName);
-        if (entry == null || entry.getLayers() == null) return LangHelpers.localize("gui.status.invalid_definition");
+        if (entry == null || entry.getLayers() == null) return LangText.key("gui.status.invalid_definition");
 
         // Retrieve definition to get mapped elements
         // This is a bit redundant but we need the exact elements used in validation
         IStructureDefinition<IMachineController> def = getStructureDefinition();
-        if (def == null) return LangHelpers.localize("gui.status.missing_definition");
+        if (def == null) return LangText.key("gui.status.missing_definition");
 
-        return LangHelpers.localize("gui.status.block_mismatch");
+        return LangText.key("gui.status.block_mismatch");
     }
 
     /**
@@ -713,11 +710,11 @@ public class StructureAgent {
             .markBlockForUpdate(controller.xCoord, controller.yCoord, controller.zCoord);
     }
 
-    public String getLastValidationError() {
+    public LangText getLastValidationError() {
         return lastValidationError;
     }
 
-    public void setLastValidationError(String error) {
+    public void setLastValidationError(LangText error) {
         this.lastValidationError = error;
     }
 

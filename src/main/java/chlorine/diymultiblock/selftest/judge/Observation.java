@@ -27,4 +27,6 @@ public final class Observation {
     /** Relative path to file content. */
     public Map<String, String> files = new HashMap<>();
     public String conditionFailure;
+    /** The condition text as the GUI sync sends it: JSON keys and arguments. */
+    public String conditionWire;
 }

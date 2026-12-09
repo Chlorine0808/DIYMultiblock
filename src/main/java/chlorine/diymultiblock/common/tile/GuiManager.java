@@ -33,12 +33,14 @@ import chlorine.diymultiblock.api.recipe.error.ErrorReason;
 import chlorine.diymultiblock.api.recipe.io.IModularRecipeOutput;
 import chlorine.diymultiblock.api.recipe.io.IRecipeOutput;
 import chlorine.diymultiblock.api.recipe.visitor.RecipeExecutionVisitor;
+import chlorine.diymultiblock.api.text.LangText;
 import chlorine.diymultiblock.client.gui.widget.RedstoneModeWidget;
 import chlorine.diymultiblock.client.gui.widget.TileWidget;
 import chlorine.diymultiblock.common.item.ItemMachineBlueprint;
 import chlorine.diymultiblock.common.recipe.ProcessAgent;
 import chlorine.diymultiblock.common.recipe.ProgressTime;
 import chlorine.diymultiblock.common.recipe.RecipeLoader;
+import chlorine.diymultiblock.util.GameTranslator;
 import chlorine.diymultiblock.util.LangHelpers;
 
 /**
@@ -124,15 +126,19 @@ public class GuiManager {
             controller::setLastProcessErrorReason);
         syncManager.syncValue("lastErrorReason", errorReasonSyncer);
 
+        // Keys and arguments, not text: the client puts them into its own language.
         StringSyncValue errorDetailSyncer = new StringSyncValue(
-            controller::getLastProcessErrorDetail,
-            controller::setLastProcessErrorDetail);
-        syncManager.syncValue("lastErrorDetail", errorDetailSyncer);
+            () -> LangText.toWire(controller.getLastProcessErrorDetail()),
+            wire -> controller.setLastProcessErrorDetail(LangText.fromWire(wire)));
+        syncManager.syncValue("lastErrorText", errorDetailSyncer);
 
         StringSyncValue validationErrorSyncer = new StringSyncValue(
-            controller.getStructureAgent()::getLastValidationError,
-            controller.getStructureAgent()::setLastValidationError);
-        syncManager.syncValue("lastValidationError", validationErrorSyncer);
+            () -> LangText.toWire(
+                controller.getStructureAgent()
+                    .getLastValidationError()),
+            wire -> controller.getStructureAgent()
+                .setLastValidationError(LangText.fromWire(wire)));
+        syncManager.syncValue("lastValidationText", validationErrorSyncer);
 
         StringSyncValue recipeNameSyncer = new StringSyncValue(
             controller.getProcessAgent()::getCurrentRecipeName,
@@ -278,8 +284,8 @@ public class GuiManager {
         if (reason == ErrorReason.OUTPUT_FULL || reason == ErrorReason.BLOCK_OUTPUT_FULL) {
             return diagnoseBlockedOutputs(controller.getOutputPorts());
         }
-        String detail = controller.getLastProcessErrorDetail();
-        return detail == null ? "" : detail;
+        LangText detail = controller.getLastProcessErrorDetail();
+        return detail == null ? "" : GameTranslator.resolve(detail);
     }
 
     /**
@@ -301,8 +307,9 @@ public class GuiManager {
             // do not, and a text that wants one but is localized without it comes out as
             // "Format error: ..." - which is what an idle OUTPUT_FULL used to render as.
             // An extra argument is ignored, a missing one is not.
-            String detail = controller.getLastProcessErrorDetail();
-            return LangHelpers.localize(lastError.getUnlocalizedName(), detail == null ? "" : detail);
+            LangText detail = controller.getLastProcessErrorDetail();
+            return LangHelpers
+                .localize(lastError.getUnlocalizedName(), detail == null ? "" : GameTranslator.resolve(detail));
         }
 
         // Default idle state
@@ -317,8 +324,9 @@ public class GuiManager {
         if (!hasBlueprint()) return "";
         if (controller.isFormed()) return "";
         if (!hasValidationError()) return "";
-        return controller.getStructureAgent()
-            .getLastValidationError();
+        return GameTranslator.resolve(
+            controller.getStructureAgent()
+                .getLastValidationError());
     }
 
     private boolean hasBlueprint() {
@@ -327,9 +335,8 @@ public class GuiManager {
     }
 
     private boolean hasValidationError() {
-        String error = controller.getStructureAgent()
-            .getLastValidationError();
-        return error != null && !error.isEmpty();
+        return controller.getStructureAgent()
+            .getLastValidationError() != null;
     }
 
     private String getRecipeNameText() {

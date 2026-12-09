@@ -184,7 +184,7 @@ public class RecipeConditionPolicyTest {
         agent.startRecipe(recipe(new Switchable(false), null), NO_PORTS, NO_PORTS, context());
 
         assertTrue(agent.wasBlockedByCondition());
-        assertEquals("switchable", agent.getConditionFailure());
+        assertEquals(LangText.literal("switchable"), agent.getConditionFailure());
     }
 
     @Test
@@ -205,7 +205,7 @@ public class RecipeConditionPolicyTest {
         condition.answer = false;
         agent.tick(NO_PORTS, NO_PORTS, context());
 
-        assertEquals("switchable", agent.getConditionFailure());
+        assertEquals(LangText.literal("switchable"), agent.getConditionFailure());
     }
 
     @Test

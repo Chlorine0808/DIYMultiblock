@@ -30,8 +30,8 @@ import chlorine.diymultiblock.api.recipe.parser.OutputNBTRegistry;
 import chlorine.diymultiblock.api.recipe.visitor.RecipeExecutionVisitor;
 import chlorine.diymultiblock.api.structure.core.ConditionPolicy;
 import chlorine.diymultiblock.api.structure.core.IStructureEntry;
+import chlorine.diymultiblock.api.text.LangText;
 import chlorine.diymultiblock.common.tile.MachineConditionGate;
-import chlorine.diymultiblock.util.GameTranslator;
 
 public class ProcessAgent extends AbstractRecipeProcess {
 
@@ -56,7 +56,7 @@ public class ProcessAgent extends AbstractRecipeProcess {
 
     /** Whether the last condition check refused, and which condition said so. */
     private boolean conditionBlocked;
-    private String conditionFailure;
+    private LangText conditionFailure;
 
     /** This run's success draw: whether it has been made, and what it said. See {@link #payoutSucceeds}. */
     private boolean payoutDecided;
@@ -560,7 +560,7 @@ public class ProcessAgent extends AbstractRecipeProcess {
     }
 
     /**
-     * The description of the condition that refused, or null.
+     * What the condition that refused asks for, or null.
      * <p>
      * The GUI has always had a slot for this - "conditions not met: %s" - and the machine's
      * own conditions filled it. A recipe's conditions left it empty, so all a player saw was
@@ -569,7 +569,7 @@ public class ProcessAgent extends AbstractRecipeProcess {
      * Null when a decorator refused rather than a named condition - {@code requirement}
      * carries a condition of its own that is not in {@link IModularRecipe#getConditions()}.
      */
-    public String getConditionFailure() {
+    public LangText getConditionFailure() {
         return conditionFailure;
     }
 
@@ -592,7 +592,7 @@ public class ProcessAgent extends AbstractRecipeProcess {
 
         conditionBlocked = true;
         MachineConditionGate.Verdict verdict = MachineConditionGate.evaluate(recipe.getConditions(), () -> context);
-        conditionFailure = verdict.isMet() ? null : GameTranslator.resolve(verdict.getFailedText());
+        conditionFailure = verdict.isMet() ? null : verdict.getFailedText();
         return false;
     }
 

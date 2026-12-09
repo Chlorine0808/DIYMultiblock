@@ -11,11 +11,11 @@ import chlorine.diymultiblock.api.modular.PortColorGrouping;
 import chlorine.diymultiblock.api.recipe.core.IModularRecipe;
 import chlorine.diymultiblock.api.recipe.error.ErrorReason;
 import chlorine.diymultiblock.api.recipe.io.IRecipeInput;
+import chlorine.diymultiblock.api.text.LangText;
 import chlorine.diymultiblock.common.recipe.ColoredRecipeSearch;
 import chlorine.diymultiblock.common.recipe.ProcessAgent;
 import chlorine.diymultiblock.common.recipe.RecipeLoader;
 import chlorine.diymultiblock.common.tile.ProcessErrorState;
-import chlorine.diymultiblock.util.LangHelpers;
 
 /**
  * Drives a machine's recipes tick by tick: output retries, progress, look-ahead and the
@@ -278,7 +278,7 @@ public class RecipeRunner {
             if (selection.getInsufficientType() != null) {
                 errors.set(
                     ErrorReason.OUTPUT_CAPACITY_INSUFFICIENT,
-                    LangHelpers.localize(
+                    LangText.key(
                         "gui.port_type." + selection.getInsufficientType()
                             .name()));
             } else {
