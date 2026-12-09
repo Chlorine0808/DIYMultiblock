@@ -195,10 +195,10 @@ public enum EnumMaterial {
     PERFECT(1500, "perfect", "Perfect"),
 
     // EGYPTIAN
-    SOLARIUM(1600, "solarium", "Solarium", "ingot"),
-    OSIRIUM(1601, "osirium", "Osirium", "ingot"),
-    KHEPHRITE(1602, "khephrite", "Khephrite", "ingot"),
-    ANUBIUM(1603, "anubium", "Anubium", "ingot"),
+    // SOLARIUM(1600, "solarium", "Solarium", "ingot"),
+    // OSIRIUM(1601, "osirium", "Osirium", "ingot"),
+    // KHEPHRITE(1602, "khephrite", "Khephrite", "ingot"),
+    // ANUBIUM(1603, "anubium", "Anubium", "ingot"),
 
     ;
 
