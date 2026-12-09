@@ -51,4 +51,19 @@ class CommandPermissionTest {
             dmb().getChild("reload")
                 .canUse(new NonOperator()));
     }
+
+    // Both write a file on the server, while the reading they save stays open to everyone.
+    @Test
+    void nonOperatorCanReadButNotSaveToAFile() {
+        CommandNode<ICommandSender> hand = dmb().getChild("nbt")
+            .getChild("hand");
+        assertTrue(hand.canUse(new NonOperator()));
+        assertFalse(
+            hand.getChild("save")
+                .canUse(new NonOperator()));
+        assertFalse(
+            dmb().getChild("scan")
+                .getChild("save")
+                .canUse(new NonOperator()));
+    }
 }

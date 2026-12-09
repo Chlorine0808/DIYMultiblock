@@ -56,6 +56,16 @@ Tighter than `*` and `/`, looser than a leading minus, and **right-associative**
 ### World Variables
 Retrieve information about the world where the machine is located.
 
+> [!TIP]
+> The **Scanner** shows these values where you stand: right-click into the air with it (not at a
+> block) and the chat lists every world variable below as `name = value`, plus the biome's name
+> and id for the [biome condition](./CONDITIONS.md). Numbers and booleans are written the way an
+> expression takes them (`temp = 0.8`, `is_raining = 0`). The variables that read a running
+> machine (`recipe_tick`, `progress_tick`, `redstone_signal`, `seed`, `random_seed`) are left out.
+> Click **[Save to a file]** under the list, or run `/diymultiblock scan save` (operators only),
+> to write your last reading to `config/diymultiblock/scans/environment_<n>.txt`, one
+> `name = value` a line.
+
 #### Time & Calendar
 - `day` / `total_days`: Cumulative elapsed days
 - `time`: Current time of day (0 - 23999)

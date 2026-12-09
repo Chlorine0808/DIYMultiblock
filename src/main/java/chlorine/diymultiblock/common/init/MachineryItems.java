@@ -6,6 +6,7 @@ import chlorine.diymultiblock.common.item.ItemFluidCanister;
 import chlorine.diymultiblock.common.item.ItemMachineBlueprint;
 import chlorine.diymultiblock.common.item.ItemMaterialPart;
 import chlorine.diymultiblock.common.item.ItemPortPainter;
+import chlorine.diymultiblock.common.item.ItemScanner;
 import chlorine.diymultiblock.common.item.ItemStructureWand;
 import chlorine.diymultiblock.common.item.ItemWrench;
 import chlorine.diymultiblock.core.item.ItemDMB;
@@ -24,7 +25,8 @@ public enum MachineryItems {
     WRENCH(new ItemWrench()),
     STRUCTURE_WAND(new ItemStructureWand()),
     FLUID_CANISTER(new ItemFluidCanister()),
-    PORT_PAINTER(new ItemPortPainter()),;
+    PORT_PAINTER(new ItemPortPainter()),
+    SCANNER(new ItemScanner()),;
     // spotless: on
 
     public static final MachineryItems[] VALUES = values();
