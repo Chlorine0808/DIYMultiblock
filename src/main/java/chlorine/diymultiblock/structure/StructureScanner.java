@@ -61,8 +61,7 @@ public class StructureScanner {
         Map<Character, String> symbolToBlock = new LinkedHashMap<>();
         int symbolIndex = 0;
 
-        StructureEntryBuilder builder = new StructureEntryBuilder();
-        builder.setName(name);
+        List<List<String>> layers = new ArrayList<>();
 
         int overflowCount = 0;
 
@@ -136,15 +135,10 @@ public class StructureScanner {
                 rows.add(row.toString());
             }
 
-            builder.addLayer(new StructureLayer("y" + y, rows));
+            layers.add(rows);
         }
 
-        // Add mappings to builder
-        for (Map.Entry<Character, String> entry : symbolToBlock.entrySet()) {
-            builder.addMapping(entry.getKey(), new BlockMapping(entry.getKey(), entry.getValue()));
-        }
-
-        IStructureEntry entry = builder.build();
+        IStructureEntry entry = toEntry(name, layers, symbolToBlock);
         JsonArray array = new JsonArray();
         array.add(entry.serialize());
 
@@ -172,6 +166,22 @@ public class StructureScanner {
             Logger.error("Failed to save scanned structure", e);
             return new ScanResult(false, "Failed to save: " + e.getMessage(), null);
         }
+    }
+
+    /**
+     * The structure a scan writes, layers top to bottom. Layers carry no name: the author names one
+     * when a repeat or a slice needs it.
+     */
+    static IStructureEntry toEntry(String name, List<List<String>> layers, Map<Character, String> symbolToBlock) {
+        StructureEntryBuilder builder = new StructureEntryBuilder();
+        builder.setName(name);
+        for (List<String> rows : layers) {
+            builder.addLayer(new StructureLayer(null, rows));
+        }
+        for (Map.Entry<Character, String> mapping : symbolToBlock.entrySet()) {
+            builder.addMapping(mapping.getKey(), new BlockMapping(mapping.getKey(), mapping.getValue()));
+        }
+        return builder.build();
     }
 
     /**

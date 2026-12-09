@@ -450,9 +450,9 @@ one definition.
 {
   "name": "tall_furnace",
   "layers": [
-    { "name": "cap",  "rows": ["CCC", "CCC", "CCC"] },
+    { "rows": ["CCC", "CCC", "CCC"] },
     { "name": "body", "rows": ["CCC", "C_C", "CCC"], "repeat": { "min": 1, "max": 8 } },
-    { "name": "base", "rows": ["CIC", "OQE", "CCC"] }
+    { "rows": ["CIC", "OQE", "CCC"] }
   ],
   "speedMultiplier": "1 + 0.5 * (slice_count - 1)"
 }
@@ -485,18 +485,20 @@ a set with `name`, `repeat` and `layers` inside `layers`. The set stands its lay
 
 ```json
 "layers": [
-  { "name": "cap",  "rows": ["CCC", "CCC", "CCC"] },
+  { "rows": ["CCC", "CCC", "CCC"] },
   { "name": "body", "rows": ["CCC", "C_C", "CCC"], "repeat": { "min": 1, "max": 4 } },
   { "name": "coil", "repeat": { "min": 0, "max": 3 }, "layers": [
     { "rows": ["GGG", "G_G", "GGG"] },
     { "rows": ["CCC", "C_C", "CCC"] }
   ] },
-  { "name": "base", "rows": ["CIC", "OQE", "CCC"] }
+  { "rows": ["CIC", "OQE", "CCC"] }
 ]
 ```
 
 - Repeating layers and sets are both called repeats, told apart by name. An unnamed repeat is
   `layer <index>`, the index counting layers from 0.
+- A layer's `name` is optional. Give one only where a repeat, a set or `slice_count('...')` needs
+  it. The structure wand writes its scans without layer names.
 - `slice_count('body')` reads one repeat's count; the bare `slice_count` is the total of all
   repeats.
 - Counts are taken greedily from the front: the first repeat is tried from its `max` down, and
