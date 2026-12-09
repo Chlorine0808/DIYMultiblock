@@ -43,7 +43,7 @@ public class ItemInput extends AbstractModularRecipeInput {
     private IExpression countExpr;
     private IExpression metaExpr;
     private List<IExpression> nbtExpressions;
-    private NBTListOperation nbtListOp;
+    private List<NBTListOperation> nbtListOps = Collections.emptyList();
     private NBTMatchMode nbtMatchMode = NBTMatchMode.IGNORE;
     /** The tag the nbt assignments build, for exact matching; built on first use. */
     private NBTTagCompound exactReference;
@@ -162,7 +162,7 @@ public class ItemInput extends AbstractModularRecipeInput {
      * Apply NBT write operations to the ItemStack.
      */
     private void applyNBTModifications(ItemStack stack, ConditionContext context) {
-        if (nbtExpressions == null && nbtListOp == null) {
+        if (nbtExpressions == null && nbtListOps.isEmpty()) {
             return; // No modifications
         }
 
@@ -184,8 +184,8 @@ public class ItemInput extends AbstractModularRecipeInput {
         }
 
         // Apply NBT list operations
-        if (nbtListOp != null) {
-            nbtListOp.apply(nbt);
+        if (!nbtListOps.isEmpty()) {
+            NBTListOperation.applyAll(nbtListOps, nbt);
         }
     }
 
@@ -228,14 +228,14 @@ public class ItemInput extends AbstractModularRecipeInput {
      * This is the original checkNBTConditions logic for expression-based matching.
      */
     private boolean checkNBTConditions(ItemStack stack, ConditionContext context) {
-        if (nbtExpressions == null && nbtListOp == null) {
+        if (nbtExpressions == null && nbtListOps.isEmpty()) {
             return true; // No NBT conditions
         }
 
         NBTTagCompound nbt = stack.getTagCompound();
         if (nbt == null) {
             // No NBT on item - only matches if no NBT requirements
-            return (nbtExpressions == null || nbtExpressions.isEmpty()) && (nbtListOp == null);
+            return (nbtExpressions == null || nbtExpressions.isEmpty()) && nbtListOps.isEmpty();
         }
 
         // Check expression-based NBT conditions
@@ -251,8 +251,8 @@ public class ItemInput extends AbstractModularRecipeInput {
         }
 
         // Check NBT list conditions
-        if (nbtListOp != null) {
-            if (!nbtListOp.matches(nbt)) {
+        if (!nbtListOps.isEmpty()) {
+            if (!NBTListOperation.matchesAll(nbtListOps, nbt)) {
                 return false;
             }
         }
@@ -262,17 +262,17 @@ public class ItemInput extends AbstractModularRecipeInput {
 
     /**
      * Determine the effective NBT match mode based on configuration.
-     * If nbtExpressions or nbtListOp are present, PARTIAL mode takes precedence.
+     * If nbtExpressions or nbtListOps are present, PARTIAL mode takes precedence.
      *
      * @return The effective NBT match mode to use
      */
     private NBTMatchMode determineEffectiveMatchMode() {
         // exact with only assignments names the whole tag: the one the assignments build
-        if (nbtMatchMode == NBTMatchMode.EXACT && nbtListOp == null && onlyAssignments()) {
+        if (nbtMatchMode == NBTMatchMode.EXACT && nbtListOps.isEmpty() && onlyAssignments()) {
             return NBTMatchMode.EXACT;
         }
         // If expression-based NBT conditions exist, use PARTIAL mode
-        if ((nbtExpressions != null && !nbtExpressions.isEmpty()) || nbtListOp != null) {
+        if ((nbtExpressions != null && !nbtExpressions.isEmpty()) || !nbtListOps.isEmpty()) {
             return NBTMatchMode.PARTIAL;
         }
         // Otherwise use the explicitly set mode
@@ -489,7 +489,7 @@ public class ItemInput extends AbstractModularRecipeInput {
         // Read NBT list operation
         if (json.has("nbtList")) {
             try {
-                this.nbtListOp = NBTListOperation.fromJson(json);
+                this.nbtListOps = NBTListOperation.listFromJson(json);
             } catch (Exception e) {
                 Logger.error("Failed to parse NBT list operation: " + e.getMessage());
             }
@@ -542,7 +542,7 @@ public class ItemInput extends AbstractModularRecipeInput {
         }
 
         // Write NBT list operation
-        if (nbtListOp != null) {
+        if (!nbtListOps.isEmpty()) {
             // NBTListOperation should implement its own write method
             // For now, just indicate it exists
             json.addProperty("_has_nbtlist", true);
@@ -584,7 +584,7 @@ public class ItemInput extends AbstractModularRecipeInput {
         result.consume = this.consume;
         result.interval = this.interval;
         result.nbtExpressions = this.nbtExpressions;
-        result.nbtListOp = this.nbtListOp;
+        result.nbtListOps = this.nbtListOps;
         result.nbtMatchMode = this.nbtMatchMode;
         result.index = this.index;
         return result;
@@ -622,12 +622,8 @@ public class ItemInput extends AbstractModularRecipeInput {
             nbt.setTag("nbtExpressions", exprList);
         }
 
-        // Save NBT list operation
-        if (nbtListOp != null) {
-            NBTTagCompound opTag = new NBTTagCompound();
-            nbtListOp.writeToNBT(opTag);
-            nbt.setTag("nbtListOp", opTag);
-        }
+        // Save NBT list operations
+        NBTListOperation.writeListToNBT(nbtListOps, nbt);
     }
 
     @Override
@@ -683,10 +679,8 @@ public class ItemInput extends AbstractModularRecipeInput {
             }
         }
 
-        // Restore NBT list operation
-        if (nbt.hasKey("nbtListOp")) {
-            this.nbtListOp = NBTListOperation.readFromNBT(nbt.getCompoundTag("nbtListOp"));
-        }
+        // Restore NBT list operations (older saves hold a single nbtListOp tag)
+        this.nbtListOps = NBTListOperation.readListFromNBT(nbt);
     }
 
     @Override

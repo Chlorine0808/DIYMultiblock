@@ -1,6 +1,7 @@
 package chlorine.diymultiblock.api.recipe.io;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 import net.minecraft.block.Block;
@@ -58,7 +59,7 @@ public class BlockInput extends AbstractRecipeInput implements IModularRecipeInp
     private boolean consume;
     private boolean optional;
     private List<IExpression> nbtExpressions;
-    private NBTListOperation nbtListOp;
+    private List<NBTListOperation> nbtListOps = Collections.emptyList();
     private NBTMatchMode nbtMatchMode = NBTMatchMode.IGNORE;
 
     public BlockInput(char symbol, String block, String replace, int amount, boolean consume, boolean optional) {
@@ -177,7 +178,7 @@ public class BlockInput extends AbstractRecipeInput implements IModularRecipeInp
             case EXACT:
                 // EXACT mode for blocks requires expression/listOp to define what to match
                 // If no expressions, treat as NONE
-                if (nbtExpressions != null || nbtListOp != null) {
+                if (nbtExpressions != null || !nbtListOps.isEmpty()) {
                     return checkNBTConditionsPartial(world, pos, context);
                 } else {
                     TileEntity teExact = world.getTileEntity(pos.posX, pos.posY, pos.posZ);
@@ -199,7 +200,7 @@ public class BlockInput extends AbstractRecipeInput implements IModularRecipeInp
      * Determine the effective NBT match mode.
      */
     private NBTMatchMode determineEffectiveMatchMode() {
-        if ((nbtExpressions != null && !nbtExpressions.isEmpty()) || nbtListOp != null) {
+        if ((nbtExpressions != null && !nbtExpressions.isEmpty()) || !nbtListOps.isEmpty()) {
             return NBTMatchMode.PARTIAL;
         }
         return nbtMatchMode;
@@ -209,13 +210,13 @@ public class BlockInput extends AbstractRecipeInput implements IModularRecipeInp
      * Check NBT conditions using the existing expression system (PARTIAL mode).
      */
     private boolean checkNBTConditionsPartial(World world, ChunkCoordinates pos, IRecipeContext context) {
-        if (nbtExpressions == null && nbtListOp == null) {
+        if (nbtExpressions == null && nbtListOps.isEmpty()) {
             return true;
         }
 
         TileEntity te = world.getTileEntity(pos.posX, pos.posY, pos.posZ);
         if (te == null) {
-            return (nbtExpressions == null || nbtExpressions.isEmpty()) && (nbtListOp == null);
+            return (nbtExpressions == null || nbtExpressions.isEmpty()) && nbtListOps.isEmpty();
         }
 
         NBTTagCompound nbt = new NBTTagCompound();
@@ -233,8 +234,8 @@ public class BlockInput extends AbstractRecipeInput implements IModularRecipeInp
         }
 
         // Check NBT list conditions
-        if (nbtListOp != null) {
-            if (!nbtListOp.matches(nbt)) {
+        if (!nbtListOps.isEmpty()) {
+            if (!NBTListOperation.matchesAll(nbtListOps, nbt)) {
                 return false;
             }
         }
@@ -269,7 +270,7 @@ public class BlockInput extends AbstractRecipeInput implements IModularRecipeInp
      * Apply NBT write operations to the TileEntity.
      */
     private void applyNBTModifications(World world, ChunkCoordinates pos, IRecipeContext context) {
-        if (nbtExpressions == null && nbtListOp == null) {
+        if (nbtExpressions == null && nbtListOps.isEmpty()) {
             return; // No modifications
         }
 
@@ -293,8 +294,8 @@ public class BlockInput extends AbstractRecipeInput implements IModularRecipeInp
         }
 
         // Apply NBT list operations
-        if (nbtListOp != null) {
-            nbtListOp.apply(nbt);
+        if (!nbtListOps.isEmpty()) {
+            NBTListOperation.applyAll(nbtListOps, nbt);
         }
 
         // Write back to TileEntity
@@ -359,7 +360,7 @@ public class BlockInput extends AbstractRecipeInput implements IModularRecipeInp
             consume,
             optional);
         result.nbtExpressions = this.nbtExpressions;
-        result.nbtListOp = this.nbtListOp;
+        result.nbtListOps = this.nbtListOps;
         result.nbtMatchMode = this.nbtMatchMode;
         result.interval = this.interval;
         result.amountExpr = ArithmeticExpression.scaled(this.amountExpr, multiplier);
@@ -393,12 +394,8 @@ public class BlockInput extends AbstractRecipeInput implements IModularRecipeInp
             nbt.setTag("nbtExpressions", exprList);
         }
 
-        // Save NBT list operation
-        if (nbtListOp != null) {
-            NBTTagCompound opTag = new NBTTagCompound();
-            nbtListOp.writeToNBT(opTag);
-            nbt.setTag("nbtListOp", opTag);
-        }
+        // Save NBT list operations
+        NBTListOperation.writeListToNBT(nbtListOps, nbt);
     }
 
     @Override
@@ -429,10 +426,8 @@ public class BlockInput extends AbstractRecipeInput implements IModularRecipeInp
             }
         }
 
-        // Restore NBT list operation
-        if (nbt.hasKey("nbtListOp")) {
-            this.nbtListOp = NBTListOperation.readFromNBT(nbt.getCompoundTag("nbtListOp"));
-        }
+        // Restore NBT list operations (older saves hold a single nbtListOp tag)
+        this.nbtListOps = NBTListOperation.readListFromNBT(nbt);
 
         // Restore amount expression
         this.amount = nbt.getInteger("amount");
@@ -510,7 +505,7 @@ public class BlockInput extends AbstractRecipeInput implements IModularRecipeInp
         }
 
         // Write NBT list operation
-        if (nbtListOp != null) {
+        if (!nbtListOps.isEmpty()) {
             json.addProperty("_has_nbtlist", true);
         }
     }
@@ -575,7 +570,7 @@ public class BlockInput extends AbstractRecipeInput implements IModularRecipeInp
         // Read NBT list operation
         if (json.has("nbtList")) {
             try {
-                input.nbtListOp = NBTListOperation.fromJson(json);
+                input.nbtListOps = NBTListOperation.listFromJson(json);
             } catch (Exception e) {
                 Logger.error("Failed to parse NBT list operation: " + e.getMessage());
             }

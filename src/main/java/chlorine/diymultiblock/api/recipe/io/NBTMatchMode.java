@@ -35,7 +35,7 @@ public enum NBTMatchMode {
 
     /**
      * Use existing expression/listOp system for partial matching.
-     * This mode is implicit when nbtExpressions or nbtListOp are specified.
+     * This mode is implicit when nbtExpressions or nbtListOps are specified.
      * Not directly settable via JSON - it's automatically determined.
      */
     PARTIAL;

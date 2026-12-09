@@ -101,8 +101,7 @@ class NBTListOperationListTest {
         // The second removes what the first adds, so only the written order leaves the list empty.
         List<NBTListOperation> ops = NBTListOperation.listFromJson(
             json(
-                "{ \"nbtList\": ["
-                    + " { \"path\": \"ench\", \"ops\": [ { \"id\": 34, \"lvl\": 3 } ] },"
+                "{ \"nbtList\": [" + " { \"path\": \"ench\", \"ops\": [ { \"id\": 34, \"lvl\": 3 } ] },"
                     + " { \"path\": \"ench\", \"ops\": [ { \"id\": 34, \"lvl\": 0 } ] } ] }"));
         NBTTagCompound nbt = new NBTTagCompound();
 
@@ -151,7 +150,8 @@ class NBTListOperationListTest {
     void readsTheOldSingleTag() {
         NBTTagCompound old = new NBTTagCompound();
         NBTTagCompound opTag = new NBTTagCompound();
-        NBTListOperation.fromJson(json("{ \"nbtList\": { \"path\": \"ench\", \"ops\": [ { \"id\": 16, \"lvl\": 1 } ] } }"))
+        NBTListOperation
+            .fromJson(json("{ \"nbtList\": { \"path\": \"ench\", \"ops\": [ { \"id\": 16, \"lvl\": 1 } ] } }"))
             .writeToNBT(opTag);
         old.setTag("nbtListOp", opTag);
 

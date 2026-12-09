@@ -1,6 +1,7 @@
 package chlorine.diymultiblock.api.recipe.io;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -49,7 +50,7 @@ public class BlockOutput extends AbstractRecipeOutput implements IModularRecipeO
     private boolean optional;
     private final Map<String, IExpression> dynamicNbt; // Legacy NBT system
     private List<IExpression> nbtExpressions; // New NBT system
-    private NBTListOperation nbtListOp; // New NBT list system
+    private List<NBTListOperation> nbtListOps = Collections.emptyList();
     private NBTMatchMode nbtMatchMode = NBTMatchMode.IGNORE;
     private int index = -1;
 
@@ -214,7 +215,7 @@ public class BlockOutput extends AbstractRecipeOutput implements IModularRecipeO
             optional,
             dynamicNbt);
         result.nbtExpressions = this.nbtExpressions;
-        result.nbtListOp = this.nbtListOp;
+        result.nbtListOps = this.nbtListOps;
         result.nbtMatchMode = this.nbtMatchMode;
         // These were being dropped: a copy lost its amount expression, its per-tick
         // interval and its port index, so a batched or per-tick block output silently
@@ -251,12 +252,8 @@ public class BlockOutput extends AbstractRecipeOutput implements IModularRecipeO
             nbt.setTag("nbtExpressions", exprList);
         }
 
-        // Save NBT list operation
-        if (nbtListOp != null) {
-            NBTTagCompound opTag = new NBTTagCompound();
-            nbtListOp.writeToNBT(opTag);
-            nbt.setTag("nbtListOp", opTag);
-        }
+        // Save NBT list operations
+        NBTListOperation.writeListToNBT(nbtListOps, nbt);
     }
 
     @Override
@@ -293,10 +290,8 @@ public class BlockOutput extends AbstractRecipeOutput implements IModularRecipeO
             }
         }
 
-        // Restore NBT list operation
-        if (nbt.hasKey("nbtListOp")) {
-            this.nbtListOp = NBTListOperation.readFromNBT(nbt.getCompoundTag("nbtListOp"));
-        }
+        // Restore NBT list operations (older saves hold a single nbtListOp tag)
+        this.nbtListOps = NBTListOperation.readListFromNBT(nbt);
 
         // Restore amount expression
         this.amount = nbt.getInteger("amount");
@@ -390,7 +385,7 @@ public class BlockOutput extends AbstractRecipeOutput implements IModularRecipeO
         }
 
         // Write NBT list operation
-        if (nbtListOp != null) {
+        if (!nbtListOps.isEmpty()) {
             json.addProperty("_has_nbtlist", true);
         }
     }
@@ -421,7 +416,7 @@ public class BlockOutput extends AbstractRecipeOutput implements IModularRecipeO
 
         Map<String, IExpression> dynamicNbt = new HashMap<>();
         List<IExpression> nbtExpressions = null;
-        NBTListOperation nbtListOp = null;
+        List<NBTListOperation> nbtListOps = Collections.emptyList();
 
         // Check NBT format: array (new) vs object (legacy)
         if (json.has("nbt")) {
@@ -466,7 +461,7 @@ public class BlockOutput extends AbstractRecipeOutput implements IModularRecipeO
         // Read NBT list operation
         if (json.has("nbtList")) {
             try {
-                nbtListOp = NBTListOperation.fromJson(json);
+                nbtListOps = NBTListOperation.listFromJson(json);
             } catch (Exception e) {
                 Logger.error("Failed to parse NBT list operation: " + e.getMessage());
             }
@@ -476,17 +471,17 @@ public class BlockOutput extends AbstractRecipeOutput implements IModularRecipeO
         // read() takes the amount (an expression too), index, perTick and nbtMatch, as the other kinds do.
         output.read(json);
         output.nbtExpressions = nbtExpressions;
-        output.nbtListOp = nbtListOp;
+        output.nbtListOps = nbtListOps;
         return output;
     }
 
     /**
      * Evaluate dynamic NBT once per apply.
-     * Supports both legacy dynamicNbt and new nbtExpressions/nbtListOp systems.
+     * Supports both legacy dynamicNbt and new nbtExpressions/nbtListOps systems.
      */
     private NBTTagCompound getNbt(IRecipeContext context, ConditionContext condContext) {
         boolean hasLegacy = !dynamicNbt.isEmpty();
-        boolean hasNew = (nbtExpressions != null && !nbtExpressions.isEmpty()) || nbtListOp != null;
+        boolean hasNew = (nbtExpressions != null && !nbtExpressions.isEmpty()) || !nbtListOps.isEmpty();
 
         if (!hasLegacy && !hasNew) return null;
 
@@ -511,9 +506,9 @@ public class BlockOutput extends AbstractRecipeOutput implements IModularRecipeO
             }
         }
 
-        // New system: nbtListOp
-        if (nbtListOp != null) {
-            nbtListOp.apply(nbtResult);
+        // New system: nbtListOps
+        if (!nbtListOps.isEmpty()) {
+            NBTListOperation.applyAll(nbtListOps, nbtResult);
         }
 
         return nbtResult.hasNoTags() ? null : nbtResult;

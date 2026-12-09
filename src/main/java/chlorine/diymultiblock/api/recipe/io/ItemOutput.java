@@ -37,7 +37,7 @@ public class ItemOutput extends AbstractModularRecipeOutput {
     private String rawItemName;
     private String rawOreName;
     private List<IExpression> nbtExpressions;
-    private NBTListOperation nbtListOp;
+    private List<NBTListOperation> nbtListOps = Collections.emptyList();
     private NBTMatchMode nbtMatchMode = NBTMatchMode.IGNORE;
 
     public ItemOutput(ItemStack output) {
@@ -145,7 +145,7 @@ public class ItemOutput extends AbstractModularRecipeOutput {
         newStack.stackSize = stackSize;
 
         // Apply NBT modifications
-        if (nbtExpressions != null || nbtListOp != null) {
+        if (nbtExpressions != null || !nbtListOps.isEmpty()) {
             NBTTagCompound nbt = newStack.getTagCompound();
             boolean hadNBT = (nbt != null);
 
@@ -163,8 +163,8 @@ public class ItemOutput extends AbstractModularRecipeOutput {
             }
 
             // Apply NBT list operations
-            if (nbtListOp != null) {
-                nbtListOp.apply(nbt);
+            if (!nbtListOps.isEmpty()) {
+                NBTListOperation.applyAll(nbtListOps, nbt);
             }
 
             if (!nbt.hasNoTags() || hadNBT) {
@@ -353,7 +353,7 @@ public class ItemOutput extends AbstractModularRecipeOutput {
         // Read NBT list operation
         if (json.has("nbtList")) {
             try {
-                this.nbtListOp = NBTListOperation.fromJson(json);
+                this.nbtListOps = NBTListOperation.listFromJson(json);
             } catch (Exception e) {
                 Logger.error("Failed to parse NBT list operation: " + e.getMessage());
             }
@@ -393,7 +393,7 @@ public class ItemOutput extends AbstractModularRecipeOutput {
         }
 
         // Write NBT list operation
-        if (nbtListOp != null) {
+        if (!nbtListOps.isEmpty()) {
             json.addProperty("_has_nbtlist", true);
         }
     }
@@ -443,7 +443,7 @@ public class ItemOutput extends AbstractModularRecipeOutput {
 
         result.interval = this.interval;
         result.nbtExpressions = this.nbtExpressions;
-        result.nbtListOp = this.nbtListOp;
+        result.nbtListOps = this.nbtListOps;
         result.nbtMatchMode = this.nbtMatchMode;
         result.index = this.index;
         result.amountExpr = ArithmeticExpression.scaled(this.amountExpr, multiplier);
@@ -476,12 +476,8 @@ public class ItemOutput extends AbstractModularRecipeOutput {
             nbt.setTag("nbtExpressions", exprList);
         }
 
-        // Save NBT list operation
-        if (nbtListOp != null) {
-            NBTTagCompound opTag = new NBTTagCompound();
-            nbtListOp.writeToNBT(opTag);
-            nbt.setTag("nbtListOp", opTag);
-        }
+        // Save NBT list operations
+        NBTListOperation.writeListToNBT(nbtListOps, nbt);
     }
 
     @Override
@@ -525,10 +521,8 @@ public class ItemOutput extends AbstractModularRecipeOutput {
             }
         }
 
-        // Restore NBT list operation
-        if (nbt.hasKey("nbtListOp")) {
-            this.nbtListOp = NBTListOperation.readFromNBT(nbt.getCompoundTag("nbtListOp"));
-        }
+        // Restore NBT list operations (older saves hold a single nbtListOp tag)
+        this.nbtListOps = NBTListOperation.readListFromNBT(nbt);
     }
 
     @Override
