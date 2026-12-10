@@ -73,7 +73,9 @@ public class MachineryJsonReader extends AbstractJsonReader<List<JsonObject>> {
                 for (int i = 0; i < recipesArr.size(); i++) {
                     JsonObject m = parseEntry(recipesArr.get(i), file, i);
                     if (m != null) {
-                        if (!m.has("group")) {
+                        // A recipe's own group wins; a header without one leaves the recipe to "default".
+                        // addProperty with null would stamp a JSON null that later reads fail on.
+                        if (group != null && !m.has("group")) {
                             m.addProperty("group", group);
                         }
                         list.add(m);
