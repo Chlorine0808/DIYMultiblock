@@ -1534,11 +1534,21 @@ function paintOrbit(cv, scene, view, fast) {
       // The letter sits on the top face, or on the face most turned to the camera when looking from the side.
       const best = textOn === 0 && faces.includes(0) ? 0 : faces.reduce((a, i) => (a < 0 || dotN(i, basis.toward) > dotN(a, basis.toward) ? i : a), -1);
       const q = corners(o, ORBIT_FACES[best]), cx = q.reduce((a, p) => a + p[0], 0) / 4, cy = q.reduce((a, p) => a + p[1], 0) / 4;
-      ctx.globalAlpha = 1; ctx.fillStyle = '#0009'; ctx.fillText(o.c, cx, cy);
+      ctx.globalAlpha = 1; ctx.fillStyle = letterOn(colour(o, best)); ctx.fillText(o.c, cx, cy);
     }
   }
   ctx.globalAlpha = 1;
-  if (view.cut) { ctx.fillStyle = '#0008'; ctx.font = '12px sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'top'; ctx.fillText(t('cutNote', view.cut), 6, 6); }
+  if (view.cut) { ctx.fillStyle = themeInk(); ctx.font = '12px sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'top'; ctx.fillText(t('cutNote', view.cut), 6, 6); }
+}
+// Canvas text follows the theme: the page's ink for text on the background, and black or white by the face for a letter on a block.
+function themeInk() { return getComputedStyle(document.documentElement).getPropertyValue('--ink').trim() || '#2b2a27'; }
+function letterOn(face) {
+  let r, g, b, m;
+  if ((m = /^#([0-9a-f]{6})$/i.exec(face))) { const v = parseInt(m[1], 16); r = v >> 16; g = (v >> 8) & 255; b = v & 255; }
+  else if ((m = /rgb\((\d+),\s*(\d+),\s*(\d+)/.exec(face))) [r, g, b] = m.slice(1).map(Number);
+  else if ((m = /hsl\((\d+) (\d+)% (\d+)%\)/.exec(face))) return +m[3] >= 55 ? '#000a' : '#fffd';
+  else return '#000a';
+  return 0.299 * r + 0.587 * g + 0.114 * b >= 140 ? '#000a' : '#fffd';
 }
 function dotN(i, v) { const m = ORBIT_FACES[i].n; return m[0] * v[0] + m[1] * v[1] + m[2] * v[2]; }
 // The view of the structure being edited. Another structure starts from home; a redraw keeps it.
