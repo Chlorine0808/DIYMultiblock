@@ -318,6 +318,25 @@ public class StructureManager {
             }
         }
 
+        // Side structures may come from any file, so their anchors are checked once all have loaded.
+        for (Map.Entry<File, StructureJsonReader.FileData> e : read.entrySet()) {
+            for (IStructureEntry entry : e.getValue().structures.values()) {
+                if (structureEntries.get(entry.getName()) != entry) continue;
+                for (StructureSlices.Problem note : SideAnchor.missingAnchors(entry, structureEntries::get)) {
+                    errorCollector.collect(
+                        new StructureException(
+                            StructureException.ErrorType.VALIDATION_ERROR,
+                            "custom:" + entry.getName(),
+                            note.message).at(
+                                STRUCTURES_DIR_NAME + "/"
+                                    + e.getKey()
+                                        .getName(),
+                                entry.getName(),
+                                note.key));
+                }
+            }
+        }
+
         if (successCount > 0 || errorCount > 0) {
             Logger.info(
                 "Custom structures: " + successCount + " loaded successfully, " + errorCount + " failed validation");

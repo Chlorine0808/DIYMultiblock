@@ -86,6 +86,27 @@ public class StructureValidationVisitor implements IStructureVisitor {
     public void visit(IStructureEntry entry) {
         this.currentEntry = entry;
         validateShape(entry);
+        validateTierStructures(entry);
+    }
+
+    /** An offsets anchor names one symbol of the side structure; the old {@code [x, y, z]} is refused. */
+    private void validateTierStructures(IStructureEntry entry) {
+        List<TierStructureRef> refs = entry.getTierStructures();
+        if (refs == null) return;
+        for (int i = 0; i < refs.size(); i++) {
+            List<TierStructureRef.OffsetPair> pairs = refs.get(i)
+                .getOffsetPairs();
+            for (int j = 0; j < pairs.size(); j++) {
+                if (!pairs.get(j)
+                    .hasBadAnchor()) continue;
+                addError(
+                    "tierStructures[" + i + "].offsets[" + j + "].anchor",
+                    msg(
+                        "side_anchor_symbol",
+                        "tierStructures anchor %s must be one symbol of the side structure, such as \"anchor\": \"C\"",
+                        pairs.get(j).anchor));
+            }
+        }
     }
 
     @Override

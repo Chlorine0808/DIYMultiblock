@@ -68,7 +68,7 @@ public class MachineControllerInfoContainer implements IMultiblockInfoContainer<
             sideDef.buildOrHints(
                 ctx,
                 triggerStack,
-                side.structure,
+                side.piece,
                 ctx.getWorldObj(),
                 ctx.getExtendedFacing(),
                 ctx.xCoord,
@@ -122,7 +122,7 @@ public class MachineControllerInfoContainer implements IMultiblockInfoContainer<
                 () -> sideDef.survivalBuild(
                     ctx,
                     triggerStack,
-                    side.structure,
+                    side.piece,
                     ctx.getWorldObj(),
                     ctx.getExtendedFacing(),
                     ctx.xCoord,

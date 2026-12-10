@@ -45,25 +45,32 @@ public class TierStructureRef {
     }
 
     /**
-     * A pair of target (base machine relative) and anchor (sub-structure relative)
-     * coordinates.
+     * One spot: {@code target} counts {@code [right, up, back]} from the controller as seen from its
+     * front, and {@code anchor} names the side structure's symbol that stands there.
      */
     public static class OffsetPair {
 
         public final int[] target;
-        public final int[] anchor;
+        /** As written; null when absent. Only a single character names a symbol. */
+        public final String anchor;
 
-        public OffsetPair(int[] target, int[] anchor) {
+        public OffsetPair(int[] target, String anchor) {
             this.target = target != null ? target.clone() : new int[] { 0, 0, 0 };
-            this.anchor = anchor != null ? anchor.clone() : new int[] { 0, 0, 0 };
+            this.anchor = anchor;
         }
 
         public int[] getTarget() {
             return target.clone();
         }
 
-        public int[] getAnchor() {
-            return anchor.clone();
+        /** The anchor symbol, or null for the default (Q, else the bottom-left-front corner). */
+        public Character getAnchorSymbol() {
+            return anchor != null && anchor.length() == 1 ? anchor.charAt(0) : null;
+        }
+
+        /** Whether an anchor was written that is not one symbol, such as the old {@code [x, y, z]}. */
+        public boolean hasBadAnchor() {
+            return anchor != null && anchor.length() != 1;
         }
     }
 }

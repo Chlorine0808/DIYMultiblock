@@ -1,0 +1,522 @@
+[
+  {
+    "id": "sO10-spots-north",
+    "section": "O10",
+    "title": "Side structures stand right, up and back as seen from the controller's front, facing north",
+    "source": "docs/jp/structures/JSON_FORMAT.md tierStructures の offsets; selftest/config/diymultiblock/structures/selftest_tier_spots.json",
+    "machine": {
+      "structure": "selftest_tier_spots",
+      "facing": "NORTH"
+    },
+    "steps": [
+      {
+        "at": 1,
+        "action": "setBlock",
+        "pos": [
+          -3,
+          1,
+          0
+        ],
+        "block": "minecraft:glowstone"
+      },
+      {
+        "at": 1,
+        "action": "setBlock",
+        "pos": [
+          -3,
+          0,
+          0
+        ],
+        "block": "minecraft:glass"
+      },
+      {
+        "at": 1,
+        "action": "setBlock",
+        "pos": [
+          -3,
+          -1,
+          0
+        ],
+        "block": "minecraft:stone"
+      },
+      {
+        "at": 1,
+        "action": "setBlock",
+        "pos": [
+          3,
+          2,
+          0
+        ],
+        "block": "minecraft:glowstone"
+      },
+      {
+        "at": 1,
+        "action": "setBlock",
+        "pos": [
+          3,
+          1,
+          0
+        ],
+        "block": "minecraft:glass"
+      },
+      {
+        "at": 1,
+        "action": "setBlock",
+        "pos": [
+          3,
+          0,
+          0
+        ],
+        "block": "minecraft:stone"
+      },
+      {
+        "at": 1,
+        "action": "setBlock",
+        "pos": [
+          0,
+          1,
+          4
+        ],
+        "block": "minecraft:glowstone"
+      }
+    ],
+    "ticks": 20,
+    "expect": [
+      {
+        "kind": "formed",
+        "value": true
+      },
+      {
+        "kind": "componentTier",
+        "component": "symbol",
+        "value": 1
+      },
+      {
+        "kind": "componentTier",
+        "component": "corner",
+        "value": 1
+      },
+      {
+        "kind": "componentTier",
+        "component": "marked",
+        "value": 1
+      }
+    ]
+  },
+  {
+    "id": "sO10-spots-east",
+    "section": "O10",
+    "title": "Side structures stand right, up and back as seen from the controller's front, facing east",
+    "source": "docs/jp/structures/JSON_FORMAT.md tierStructures の offsets; selftest/config/diymultiblock/structures/selftest_tier_spots.json",
+    "machine": {
+      "structure": "selftest_tier_spots",
+      "facing": "EAST"
+    },
+    "steps": [
+      {
+        "at": 1,
+        "action": "setBlock",
+        "pos": [
+          0,
+          1,
+          -3
+        ],
+        "block": "minecraft:glowstone"
+      },
+      {
+        "at": 1,
+        "action": "setBlock",
+        "pos": [
+          0,
+          0,
+          -3
+        ],
+        "block": "minecraft:glass"
+      },
+      {
+        "at": 1,
+        "action": "setBlock",
+        "pos": [
+          0,
+          -1,
+          -3
+        ],
+        "block": "minecraft:stone"
+      },
+      {
+        "at": 1,
+        "action": "setBlock",
+        "pos": [
+          0,
+          2,
+          3
+        ],
+        "block": "minecraft:glowstone"
+      },
+      {
+        "at": 1,
+        "action": "setBlock",
+        "pos": [
+          0,
+          1,
+          3
+        ],
+        "block": "minecraft:glass"
+      },
+      {
+        "at": 1,
+        "action": "setBlock",
+        "pos": [
+          0,
+          0,
+          3
+        ],
+        "block": "minecraft:stone"
+      },
+      {
+        "at": 1,
+        "action": "setBlock",
+        "pos": [
+          -4,
+          1,
+          0
+        ],
+        "block": "minecraft:glowstone"
+      }
+    ],
+    "ticks": 20,
+    "expect": [
+      {
+        "kind": "formed",
+        "value": true
+      },
+      {
+        "kind": "componentTier",
+        "component": "symbol",
+        "value": 1
+      },
+      {
+        "kind": "componentTier",
+        "component": "corner",
+        "value": 1
+      },
+      {
+        "kind": "componentTier",
+        "component": "marked",
+        "value": 1
+      }
+    ]
+  },
+  {
+    "id": "sO10-spots-south",
+    "section": "O10",
+    "title": "Side structures stand right, up and back as seen from the controller's front, facing south",
+    "source": "docs/jp/structures/JSON_FORMAT.md tierStructures の offsets; selftest/config/diymultiblock/structures/selftest_tier_spots.json",
+    "machine": {
+      "structure": "selftest_tier_spots",
+      "facing": "SOUTH"
+    },
+    "steps": [
+      {
+        "at": 1,
+        "action": "setBlock",
+        "pos": [
+          3,
+          1,
+          0
+        ],
+        "block": "minecraft:glowstone"
+      },
+      {
+        "at": 1,
+        "action": "setBlock",
+        "pos": [
+          3,
+          0,
+          0
+        ],
+        "block": "minecraft:glass"
+      },
+      {
+        "at": 1,
+        "action": "setBlock",
+        "pos": [
+          3,
+          -1,
+          0
+        ],
+        "block": "minecraft:stone"
+      },
+      {
+        "at": 1,
+        "action": "setBlock",
+        "pos": [
+          -3,
+          2,
+          0
+        ],
+        "block": "minecraft:glowstone"
+      },
+      {
+        "at": 1,
+        "action": "setBlock",
+        "pos": [
+          -3,
+          1,
+          0
+        ],
+        "block": "minecraft:glass"
+      },
+      {
+        "at": 1,
+        "action": "setBlock",
+        "pos": [
+          -3,
+          0,
+          0
+        ],
+        "block": "minecraft:stone"
+      },
+      {
+        "at": 1,
+        "action": "setBlock",
+        "pos": [
+          0,
+          1,
+          -4
+        ],
+        "block": "minecraft:glowstone"
+      }
+    ],
+    "ticks": 20,
+    "expect": [
+      {
+        "kind": "formed",
+        "value": true
+      },
+      {
+        "kind": "componentTier",
+        "component": "symbol",
+        "value": 1
+      },
+      {
+        "kind": "componentTier",
+        "component": "corner",
+        "value": 1
+      },
+      {
+        "kind": "componentTier",
+        "component": "marked",
+        "value": 1
+      }
+    ]
+  },
+  {
+    "id": "sO10-spots-west",
+    "section": "O10",
+    "title": "Side structures stand right, up and back as seen from the controller's front, facing west",
+    "source": "docs/jp/structures/JSON_FORMAT.md tierStructures の offsets; selftest/config/diymultiblock/structures/selftest_tier_spots.json",
+    "machine": {
+      "structure": "selftest_tier_spots",
+      "facing": "WEST"
+    },
+    "steps": [
+      {
+        "at": 1,
+        "action": "setBlock",
+        "pos": [
+          0,
+          1,
+          3
+        ],
+        "block": "minecraft:glowstone"
+      },
+      {
+        "at": 1,
+        "action": "setBlock",
+        "pos": [
+          0,
+          0,
+          3
+        ],
+        "block": "minecraft:glass"
+      },
+      {
+        "at": 1,
+        "action": "setBlock",
+        "pos": [
+          0,
+          -1,
+          3
+        ],
+        "block": "minecraft:stone"
+      },
+      {
+        "at": 1,
+        "action": "setBlock",
+        "pos": [
+          0,
+          2,
+          -3
+        ],
+        "block": "minecraft:glowstone"
+      },
+      {
+        "at": 1,
+        "action": "setBlock",
+        "pos": [
+          0,
+          1,
+          -3
+        ],
+        "block": "minecraft:glass"
+      },
+      {
+        "at": 1,
+        "action": "setBlock",
+        "pos": [
+          0,
+          0,
+          -3
+        ],
+        "block": "minecraft:stone"
+      },
+      {
+        "at": 1,
+        "action": "setBlock",
+        "pos": [
+          4,
+          1,
+          0
+        ],
+        "block": "minecraft:glowstone"
+      }
+    ],
+    "ticks": 20,
+    "expect": [
+      {
+        "kind": "formed",
+        "value": true
+      },
+      {
+        "kind": "componentTier",
+        "component": "symbol",
+        "value": 1
+      },
+      {
+        "kind": "componentTier",
+        "component": "corner",
+        "value": 1
+      },
+      {
+        "kind": "componentTier",
+        "component": "marked",
+        "value": 1
+      }
+    ]
+  },
+  {
+    "id": "sO10-spots-mirrored",
+    "section": "O10",
+    "title": "The same side structures built mirrored (left, front) give no tier",
+    "source": "docs/jp/structures/JSON_FORMAT.md tierStructures の offsets; selftest/config/diymultiblock/structures/selftest_tier_spots.json",
+    "machine": {
+      "structure": "selftest_tier_spots",
+      "facing": "NORTH"
+    },
+    "steps": [
+      {
+        "at": 1,
+        "action": "setBlock",
+        "pos": [
+          3,
+          1,
+          0
+        ],
+        "block": "minecraft:glowstone"
+      },
+      {
+        "at": 1,
+        "action": "setBlock",
+        "pos": [
+          3,
+          0,
+          0
+        ],
+        "block": "minecraft:glass"
+      },
+      {
+        "at": 1,
+        "action": "setBlock",
+        "pos": [
+          3,
+          -1,
+          0
+        ],
+        "block": "minecraft:stone"
+      },
+      {
+        "at": 1,
+        "action": "setBlock",
+        "pos": [
+          -3,
+          2,
+          0
+        ],
+        "block": "minecraft:glowstone"
+      },
+      {
+        "at": 1,
+        "action": "setBlock",
+        "pos": [
+          -3,
+          1,
+          0
+        ],
+        "block": "minecraft:glass"
+      },
+      {
+        "at": 1,
+        "action": "setBlock",
+        "pos": [
+          -3,
+          0,
+          0
+        ],
+        "block": "minecraft:stone"
+      },
+      {
+        "at": 1,
+        "action": "setBlock",
+        "pos": [
+          0,
+          1,
+          -4
+        ],
+        "block": "minecraft:glowstone"
+      }
+    ],
+    "ticks": 20,
+    "expect": [
+      {
+        "kind": "formed",
+        "value": true
+      },
+      {
+        "kind": "componentTier",
+        "component": "symbol",
+        "value": 0
+      },
+      {
+        "kind": "componentTier",
+        "component": "corner",
+        "value": 0
+      },
+      {
+        "kind": "componentTier",
+        "component": "marked",
+        "value": 0
+      }
+    ]
+  }
+]

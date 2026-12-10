@@ -514,7 +514,7 @@ public class StructureJsonReader extends AbstractJsonReader<StructureJsonReader.
                             } else if (offEl.isJsonObject()) {
                                 JsonObject offObj = offEl.getAsJsonObject();
                                 int[] target = null;
-                                int[] anchor = null;
+                                String anchor = null;
                                 if (offObj.has("target")) {
                                     JsonArray ja = offObj.getAsJsonArray("target");
                                     if (ja.size() >= 3) {
@@ -527,15 +527,11 @@ public class StructureJsonReader extends AbstractJsonReader<StructureJsonReader.
                                     }
                                 }
                                 if (offObj.has("anchor")) {
-                                    JsonArray ja = offObj.getAsJsonArray("anchor");
-                                    if (ja.size() >= 3) {
-                                        anchor = new int[] { ja.get(0)
-                                            .getAsInt(),
-                                            ja.get(1)
-                                                .getAsInt(),
-                                            ja.get(2)
-                                                .getAsInt() };
-                                    }
+                                    // A symbol of the side structure. Anything else is kept as
+                                    // written so validation can say how to write it.
+                                    JsonElement anchorEl = offObj.get("anchor");
+                                    anchor = anchorEl.isJsonPrimitive() && anchorEl.getAsJsonPrimitive()
+                                        .isString() ? anchorEl.getAsString() : anchorEl.toString();
                                 }
                                 if (target != null) {
                                     offsetPairs.add(new TierStructureRef.OffsetPair(target, anchor));

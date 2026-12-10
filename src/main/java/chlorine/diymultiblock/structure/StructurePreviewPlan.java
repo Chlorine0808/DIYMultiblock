@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Function;
 
 import chlorine.diymultiblock.api.structure.core.IStructureEntry;
 import chlorine.diymultiblock.api.structure.core.IStructureLayer;
@@ -21,14 +22,16 @@ import chlorine.diymultiblock.api.structure.core.TieredBlockMapping;
  */
 public final class StructurePreviewPlan {
 
-    /** A side structure to build, with the base offset handed to StructureLib. */
+    /** A side structure to build, with the piece and base offset handed to StructureLib. */
     public static final class Placement {
 
         public final String structure;
+        public final String piece;
         public final int[] baseOffset;
 
         Placement(String structure, int[] baseOffset) {
             this.structure = structure;
+            this.piece = SideAnchor.sidePiece(structure);
             this.baseOffset = baseOffset;
         }
     }
@@ -87,6 +90,15 @@ public final class StructurePreviewPlan {
      * the highest reached ref at all its spots; a count component fills spots in order.
      */
     public static List<Placement> sidePlacements(IStructureEntry entry, Map<String, Integer> values) {
+        return sidePlacements(entry, values, StructureManager.getInstance()::getStructureEntry);
+    }
+
+    /**
+     * {@link #sidePlacements(IStructureEntry, Map)} with {@code structures} finding a side structure
+     * by name. A spot whose side structure is missing or lacks the anchor symbol is left out.
+     */
+    public static List<Placement> sidePlacements(IStructureEntry entry, Map<String, Integer> values,
+        Function<String, IStructureEntry> structures) {
         List<Placement> out = new ArrayList<>();
         for (Map.Entry<String, List<TierStructureRef>> e : byComponent(entry).entrySet()) {
             Integer v = values.get(componentChannel(entry, e.getKey()));
@@ -96,7 +108,7 @@ public final class StructurePreviewPlan {
                 for (TierStructureRef ref : e.getValue()) {
                     for (OffsetPair pair : ref.getOffsetPairs()) {
                         if (left-- <= 0) break;
-                        out.add(new Placement(ref.getStructureName(), baseOffset(pair)));
+                        add(out, ref.getStructureName(), pair, structures);
                     }
                 }
             } else {
@@ -110,7 +122,7 @@ public final class StructurePreviewPlan {
                 }
                 if (best != null) {
                     for (OffsetPair pair : best.getOffsetPairs()) {
-                        out.add(new Placement(best.getStructureName(), baseOffset(pair)));
+                        add(out, best.getStructureName(), pair, structures);
                     }
                 }
             }
@@ -118,11 +130,12 @@ public final class StructurePreviewPlan {
         return out;
     }
 
-    /** The base offset StructureLib checks a side structure at: the target less the anchor. */
-    public static int[] baseOffset(OffsetPair pair) {
-        int[] target = pair.getTarget();
-        int[] anchor = pair.getAnchor();
-        return new int[] { target[0] - anchor[0], target[1] - anchor[1], target[2] - anchor[2] };
+    private static void add(List<Placement> out, String structure, OffsetPair pair,
+        Function<String, IStructureEntry> structures) {
+        IStructureEntry side = structures.apply(structure);
+        if (side == null) return;
+        int[] base = SideAnchor.baseOffset(side, pair);
+        if (base != null) out.add(new Placement(structure, base));
     }
 
     /** The most tiers any tiered block mapping has; at least 1. Sizes the blueprint-tier slider. */

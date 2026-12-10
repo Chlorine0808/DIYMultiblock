@@ -28,7 +28,7 @@ public final class StructureSlices {
         public final String key;
         public final String message;
 
-        Problem(String key, String message) {
+        public Problem(String key, String message) {
             this.key = key;
             this.message = message;
         }

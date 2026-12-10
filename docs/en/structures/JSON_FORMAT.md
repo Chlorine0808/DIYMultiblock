@@ -306,7 +306,7 @@ Sub-structures built around the machine raise a component's tier, or count towar
     "mode": "tier",
     "offsets": [
       [3, 0, 0],
-      { "target": [-3, 0, 0], "anchor": [0, 1, 0] }
+      { "target": [-3, 0, 0], "anchor": "C" }
     ]
   }
 ]
@@ -314,7 +314,7 @@ Sub-structures built around the machine raise a component's tier, or count towar
 
 | Key | Default | Meaning |
 |---|---|---|
-| `name` | **required** | The sub-structure's name. Entries without one are skipped silently. A structure named here loads without a controller `Q` |
+| `name` | **required** | The sub-structure's name. Entries without one are skipped silently. A structure named here loads without a controller `Q`; a `Q` it does draw only marks the cell that stands on the spot |
 | `tier` | `1` | Tier granted when it stands (the unit counted when `mode` is `"count"`) |
 | `component` | `"structure"` | Which component's tier this raises |
 | `mode` | `"tier"` | `"tier"` raises a tier, `"count"` counts instances |
@@ -322,11 +322,28 @@ Sub-structures built around the machine raise a component's tier, or count towar
 
 An `offsets` entry may be written two ways.
 
-- **Array** `[a, b, c]` — where the sub-structure sits relative to the machine
-- **Object** `{ "target": [...], "anchor": [...] }` — also says which point of the
-  sub-structure lines up
+- **Array** `[right, up, back]` — the spot, counted from the controller as seen standing in front
+  of it. The machine's facing turns it with the machine
+- **Object** `{ "target": [right, up, back], "anchor": "C" }` — also names the symbol of the
+  sub-structure that stands on the spot. When the symbol appears more than once, the first one
+  counts (top layer first, then front row first, then left column first), as with structure IO's
+  `anchor`
 
-Either form with fewer than three entries is **skipped silently, that entry only**.
+Which cell of the sub-structure stands on the spot:
+
+1. The `anchor` symbol, when written
+2. Otherwise the sub-structure's `Q`. That `Q` is only a mark: the formation check skips its cell,
+   and NEI and the blueprint build nothing there
+3. Otherwise the corner in the bottom layer, left column and front row
+
+With `coolant_tower` drawn as `G` over `C` over `B` (one cell per layer), `[3, 0, 0]` stands `B`
+three to the right of `Q` and the tower rises from `Q`'s height. `{ "target": [-3, 0, 0], "anchor": "C" }`
+stands `C` three to the left of `Q`, so the tower starts one block lower.
+
+Either form with fewer than three numbers is **skipped silently, that entry only**. An `anchor`
+that is not one symbol, such as the old `[0, 1, 0]`, is a load error and the structure does not
+load. An `anchor` symbol the sub-structure does not draw is noted in the load errors; that spot
+never stands.
 
 How side structures show:
 

@@ -50,6 +50,12 @@ class BuildSettingsTest {
             .build();
     }
 
+    private static IStructureEntry oneCell(String name) {
+        return new StructureEntryBuilder().setName(name)
+            .addLayer(new StructureLayer("only", Arrays.asList("S"), null))
+            .build();
+    }
+
     @Test
     void anEmptyBlueprintBuildsTheSmallestLowestForm() {
         BuildSettings s = BuildSettings.fromNbt(null)
@@ -154,7 +160,7 @@ class BuildSettingsTest {
         assertEquals("Tall#4", StructurePreviewPlan.piece(machine(), values));
         assertEquals(
             "Booster",
-            StructurePreviewPlan.sidePlacements(machine(), values)
+            StructurePreviewPlan.sidePlacements(machine(), values, BuildSettingsTest::oneCell)
                 .get(0).structure);
     }
 
@@ -165,7 +171,7 @@ class BuildSettingsTest {
             .planValues(machine());
 
         assertTrue(
-            StructurePreviewPlan.sidePlacements(machine(), values)
+            StructurePreviewPlan.sidePlacements(machine(), values, BuildSettingsTest::oneCell)
                 .isEmpty());
     }
 }

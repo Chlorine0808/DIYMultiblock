@@ -577,3 +577,4 @@ diymultiblock.structure.error.no_controller=No controller 'Q' found
 diymultiblock.structure.error.many_controllers=Multiple controllers 'Q' found (%s), must be exactly 1
 diymultiblock.structure.error.invalid_block=Invalid block ID for symbol '%s': %s
 diymultiblock.structure.error.duplicate_name=Structure name '%s' is used more than once (%s); none is registered
+diymultiblock.structure.error.side_anchor_symbol=tierStructures anchor %s must be one symbol of the side structure, such as "anchor": "C"

@@ -63,6 +63,16 @@ public class StructurePreviewPlanTest {
             .build();
     }
 
+    /** Side placements with every side structure a single cell, so the base is the spot mirrored on A and C. */
+    private static List<StructurePreviewPlan.Placement> sides(IStructureEntry entry, Map<String, Integer> values) {
+        return StructurePreviewPlan.sidePlacements(
+            entry,
+            values,
+            name -> new StructureEntryBuilder().setName(name)
+                .addLayer(layer("only", null, "S"))
+                .build());
+    }
+
     private static Map<String, Integer> values(Object... pairs) {
         Map<String, Integer> m = new HashMap<>();
         for (int i = 0; i < pairs.length; i += 2) m.put((String) pairs[i], (Integer) pairs[i + 1]);
@@ -177,19 +187,15 @@ public class StructurePreviewPlanTest {
     @Test
     @DisplayName("tier モード：スライダーが 0 なら副構造を建てず，Tier に届けばすべての場所に建てる")
     public void testSideTierPlacements() {
-        assertTrue(
-            StructurePreviewPlan.sidePlacements(sample9(), values())
-                .isEmpty());
-        assertTrue(
-            StructurePreviewPlan.sidePlacements(sample9(), values("booster", 1))
-                .isEmpty());
+        assertTrue(sides(sample9(), values()).isEmpty());
+        assertTrue(sides(sample9(), values("booster", 1)).isEmpty());
 
-        List<StructurePreviewPlan.Placement> two = StructurePreviewPlan.sidePlacements(sample9(), values("booster", 2));
+        List<StructurePreviewPlan.Placement> two = sides(sample9(), values("booster", 2));
         assertEquals(2, two.size());
         assertEquals("TierStructureDemoBooster", two.get(0).structure);
-        assertArrayEquals(new int[] { 2, 0, 0 }, two.get(0).baseOffset);
+        assertArrayEquals(new int[] { -2, 0, 0 }, two.get(0).baseOffset);
         assertEquals("TierStructureDemoBooster", two.get(1).structure);
-        assertArrayEquals(new int[] { -2, 0, 0 }, two.get(1).baseOffset);
+        assertArrayEquals(new int[] { 2, 0, 0 }, two.get(1).baseOffset);
     }
 
     @Test
@@ -200,14 +206,8 @@ public class StructurePreviewPlanTest {
             .addTierStructure(new TierStructureRef("Low", 2, "grade", Arrays.asList(at(2, 0, 0)), false))
             .addTierStructure(new TierStructureRef("High", 4, "grade", Arrays.asList(at(-2, 0, 0)), false))
             .build();
-        assertEquals(
-            "Low",
-            StructurePreviewPlan.sidePlacements(e, values("grade", 3))
-                .get(0).structure);
-        assertEquals(
-            "High",
-            StructurePreviewPlan.sidePlacements(e, values("grade", 4))
-                .get(0).structure);
+        assertEquals("Low", sides(e, values("grade", 3)).get(0).structure);
+        assertEquals("High", sides(e, values("grade", 4)).get(0).structure);
     }
 
     @Test
@@ -218,20 +218,10 @@ public class StructurePreviewPlanTest {
             .addTierStructure(new TierStructureRef("Coil", 1, "coil", Arrays.asList(at(1, 0, 0), at(-1, 0, 0)), true))
             .addTierStructure(new TierStructureRef("Coil", 1, "coil", Arrays.asList(at(0, 0, 1)), true))
             .build();
-        List<StructurePreviewPlan.Placement> p = StructurePreviewPlan.sidePlacements(e, values("coil", 3));
+        List<StructurePreviewPlan.Placement> p = sides(e, values("coil", 3));
         assertEquals(3, p.size());
-        assertArrayEquals(new int[] { 0, 0, 1 }, p.get(2).baseOffset);
-        assertEquals(
-            2,
-            StructurePreviewPlan.sidePlacements(e, values("coil", 2))
-                .size());
-    }
-
-    @Test
-    @DisplayName("副構造を置く基準は target から anchor を引いたもの（形成の判定と同じ）")
-    public void testBaseOffset() {
-        OffsetPair p = new OffsetPair(new int[] { 3, 1, 2 }, new int[] { 1, 0, 1 });
-        assertArrayEquals(new int[] { 2, 1, 1 }, StructurePreviewPlan.baseOffset(p));
+        assertArrayEquals(new int[] { 0, 0, -1 }, p.get(2).baseOffset);
+        assertEquals(2, sides(e, values("coil", 2)).size());
     }
 
     @Test

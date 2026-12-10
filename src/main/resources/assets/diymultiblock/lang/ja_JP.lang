@@ -580,3 +580,4 @@ diymultiblock.structure.error.no_controller=コントローラ 'Q' がありま�
 diymultiblock.structure.error.many_controllers=コントローラ 'Q' が %s 個あります（1 個だけにしてください）
 diymultiblock.structure.error.invalid_block=記号 '%s' のブロック ID が見つかりません: %s
 diymultiblock.structure.error.duplicate_name=構造の名前 '%s' が複数のファイルで使われています（%s）。どれも登録しません
+diymultiblock.structure.error.side_anchor_symbol=tierStructures の anchor %s は副構造の記号 1 文字で書いてください（例 "anchor": "C"）

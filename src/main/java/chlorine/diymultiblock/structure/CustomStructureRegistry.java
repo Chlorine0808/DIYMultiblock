@@ -78,6 +78,11 @@ public class CustomStructureRegistry {
             // The plain name keeps the shortest form, so the hologram, the auto-build, NEI and
             // sub-structure checks, which all look the structure up by name, show the minimum.
             addPiece(builder, entry, entry.getName(), StructureSlices.expand(layers, StructureSlices.mins(slices)));
+            // As a tierStructures side structure it is matched and built in the min form too, and a
+            // Q there only marks which cell stands on the spot.
+            builder.addShape(
+                SideAnchor.sidePiece(entry.getName()),
+                transpose(SideAnchor.sideShape(SideAnchor.processedMinShape(entry))));
             if (!slices.isEmpty()) {
                 for (int[] counts : StructureSlices.combinationsToTry(slices)) {
                     addPiece(

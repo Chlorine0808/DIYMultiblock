@@ -34,6 +34,7 @@ import chlorine.diymultiblock.api.text.LangText;
 import chlorine.diymultiblock.common.network.PacketHandler;
 import chlorine.diymultiblock.common.network.PacketStructureTint;
 import chlorine.diymultiblock.structure.CustomStructureRegistry;
+import chlorine.diymultiblock.structure.SideAnchor;
 import chlorine.diymultiblock.structure.StructureCellLocator;
 import chlorine.diymultiblock.structure.StructureManager;
 import chlorine.diymultiblock.structure.StructureSlices;
@@ -545,30 +546,22 @@ public class StructureAgent {
         IStructureDefinition<IMachineController> def = CustomStructureRegistry.getDefinition(subDef.getName());
         if (def == null) return false;
 
-        // target is relative to base machine controller in world coordinates
-        // anchor is sub-structure's origin point to match at target
-        int[] target = offsetPair.getTarget();
-        int[] anchor = offsetPair.getAnchor();
+        // The anchor cell stands on the target, which counts [right, up, back] from the
+        // controller's front; the machine's facing turns both together.
+        int[] base = SideAnchor.baseOffset(subDef, offsetPair);
+        if (base == null) return false;
 
-        // Calculate final offset: we want sub-structure to match such that its 'anchor'
-        // is at 'target'
-        int ox = target[0] - anchor[0];
-        int oy = target[1] - anchor[1];
-        int oz = target[2] - anchor[2];
-
-        // We check the sub-structure definition using the same world pos and facing as
-        // the base machine
         return def.check(
             controller,
-            subDef.getName(),
+            SideAnchor.sidePiece(subDef.getName()),
             controller.getWorldObj(),
             controller.getExtendedFacing(),
             controller.xCoord,
             controller.yCoord,
             controller.zCoord,
-            ox,
-            oy,
-            oz,
+            base[0],
+            base[1],
+            base[2],
             false);
     }
 

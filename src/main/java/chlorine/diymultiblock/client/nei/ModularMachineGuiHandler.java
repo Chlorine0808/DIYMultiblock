@@ -259,7 +259,7 @@ public class ModularMachineGuiHandler extends GuiMultiblockHandler {
             side.buildOrHints(
                 controller,
                 getBuildTriggerStack(),
-                p.structure,
+                p.piece,
                 renderer.world,
                 facing,
                 MB_PLACE_POS.x,

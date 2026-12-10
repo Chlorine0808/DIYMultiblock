@@ -54,12 +54,13 @@ public final class BlueprintPlan {
         BuildSettings s = settings.clampTo(entry);
         Map<String, Integer> out = new LinkedHashMap<>();
         count(entry, s, shape(entry, s), controllerId, out);
-        for (StructurePreviewPlan.Placement side : StructurePreviewPlan.sidePlacements(entry, s.planValues(entry))) {
+        for (StructurePreviewPlan.Placement side : StructurePreviewPlan
+            .sidePlacements(entry, s.planValues(entry), structures)) {
             IStructureEntry sideEntry = structures.apply(side.structure);
             if (sideEntry == null) continue;
-            // A side structure is matched in its min form.
+            // A side structure is matched in its min form, and its Q only marks the anchor.
             BuildSettings sideSettings = s.clampTo(sideEntry);
-            count(sideEntry, sideSettings, shape(sideEntry, BuildSettings.fromNbt(null)), controllerId, out);
+            count(sideEntry, sideSettings, shape(sideEntry, BuildSettings.fromNbt(null)), null, out);
         }
         return out;
     }
