@@ -174,8 +174,8 @@ fluid_f_out("lava")   item_f_in("minecraft:coal")
 > 一方、`fluid_f`（方向なし）は「容量 - 保持量」です。
 
 ### 統計・状態
-- `recipe_count` / `count_recipe`: 機械が処理したレシピの累計回数
-- `recipe_types_count` / `count_recipe_type`: 処理したレシピの種類の数
+- `recipe_count` / `count_recipe` / `recipeprocessed`: 機械が処理したレシピの累計回数
+- `recipe_types_count` / `count_recipe_type` / `count_recipe_types` / `recipeprocessedtype`: 処理したレシピの種類の数
 - `progress` / `progress_percent`: 現在のレシピの進行度（0.0 ~ 1.0）
 - `tier`: 機械の現在の Tier（完成時の払い出しでは開始時の Tier。[5. 評価タイミング](#5-式が書けるフィールドと評価タイミング)を参照）
 - `is_running`: 機械がレシピを動かしているか（1 か 0）。赤石や機械の `conditions` でレシピが一時停止している間は 0 です
@@ -189,9 +189,9 @@ fluid_f_out("lava")   item_f_in("minecraft:coal")
 ### 構造プロパティ
 構造体の定義が決める性能係数です。
 
-- `batch`: 現在のバッチサイズ
-- `speed_multi`: 速度倍率
-- `energy_multi`: エネルギー倍率
+- `batch` / `batch_size` / `current_batch`: 現在のバッチサイズ
+- `speed_multi` / `speed_multiplier` / `multiplier_speed`: 速度倍率
+- `energy_multi` / `energy_multiplier` / `multiplier_energy`: エネルギー倍率
 - `slice_count`: 構造の繰り返す層が、形成したときに何回並んでいたか。繰り返しが複数ある構造ではすべての回数の合計。繰り返す層の無い構造では 0（[繰り返す層](../structures/JSON_FORMAT.md#10-繰り返す層repeat)）
 - `slice_count('body')`: 名前で指した繰り返し（層またはセット）が、形成したときに何回並んでいたか。構造に無い名前は 0
 

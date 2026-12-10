@@ -179,8 +179,8 @@ means something where the kind holds more than one:
 > for the input tanks only. `fluid_f`, with no direction, is capacity minus held.
 
 ### Statistics & State
-- `recipe_count` / `count_recipe`: Cumulative number of recipes processed by the machine
-- `recipe_types_count` / `count_recipe_type`: Number of distinct recipes processed
+- `recipe_count` / `count_recipe` / `recipeprocessed`: Cumulative number of recipes processed by the machine
+- `recipe_types_count` / `count_recipe_type` / `count_recipe_types` / `recipeprocessedtype`: Number of distinct recipes processed
 - `progress` / `progress_percent`: Current recipe progress (0.0 ~ 1.0)
 - `tier`: Current machine Tier (on completion, the Tier the recipe started at; see [5. Where Expressions Are Accepted](#5-where-expressions-are-accepted-and-when-they-are-evaluated))
 - `is_running`: Whether the machine is running a recipe (1 or 0). It reads 0 while redstone or the machine's `conditions` hold a recipe paused
@@ -194,9 +194,9 @@ means something where the kind holds more than one:
 ### Structural Properties
 Performance multipliers provided by the structure definition.
 
-- `batch`: Current batch size
-- `speed_multi`: Speed multiplier
-- `energy_multi`: Energy multiplier
+- `batch` / `batch_size` / `current_batch`: Current batch size
+- `speed_multi` / `speed_multiplier` / `multiplier_speed`: Speed multiplier
+- `energy_multi` / `energy_multiplier` / `multiplier_energy`: Energy multiplier
 - `slice_count`: How many times the structure's repeating layer stood when the machine formed; with several repeats, the total of all; 0 without one ([repeating layers](../structures/JSON_FORMAT.md#10-repeating-layers-repeat))
 - `slice_count('body')`: How many times the named repeat (a layer or a set) stood when the machine formed; 0 for a name the structure does not have
 
