@@ -1530,19 +1530,21 @@ function paintOrbit(cv, scene, view, fast) {
     return v;
   };
   const corners = (o, f) => f.q.map(([a, b, c]) => P(o.x + a, o.y + b, o.z + c));
-  const textOn = basis.toward[1] >= 0.3 ? 0 : -1, litSpot = S.sideHi ? S.sideHi.j + ':' + S.sideHi.k : null;
-  ctx.font = `600 ${Math.round(s * 0.42)}px Consolas`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  const litSpot = S.sideHi ? S.sideHi.j + ':' + S.sideHi.k : null;
+  ctx.font = '600 62px Consolas'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   for (const { cell: o, faces } of orbitOrder(scene, basis)) {
     if (o.air) { poly(corners(o, ORBIT_FACES[0]), null, o.alpha * 0.7, '#7a9aa6'); continue; }
     const polys = faces.map(i => corners(o, ORBIT_FACES[i]));
     faces.forEach((i, k) => poly(polys[k], colour(o, i), o.alpha, o.side ? (o.at === litSpot ? SIDE_LIT : SIDE_OUTLINE) : null));
     hits.push(o.side ? { faces: polys, side: o.side } : { faces: polys, li: o.li, x: o.x, z: o.z });
-    if (!fast && !o.side && s >= 14 && o.alpha === 1) {
-      // The letter sits on the top face, or on the face most turned to the camera when looking from the side.
-      const best = textOn === 0 && faces.includes(0) ? 0 : faces.reduce((a, i) => (a < 0 || dotN(i, basis.toward) > dotN(a, basis.toward) ? i : a), -1);
-      const q = corners(o, ORBIT_FACES[best]), cx = q.reduce((a, p) => a + p[0], 0) / 4, cy = q.reduce((a, p) => a + p[1], 0) / 4;
-      ctx.globalAlpha = 1; ctx.fillStyle = letterOn(colour(o, best)); ctx.fillText(o.c, cx, cy);
-    }
+    // The letter is painted on every face turned to the camera, as a texture would be, so it turns and leans with the block.
+    if (!fast && !o.side && s >= 14 && o.alpha === 1) faces.forEach((i, k) => {
+      const m = faceFrame(polys[k]);
+      if (m[6] < s * s * 0.15) return;
+      ctx.globalAlpha = 1; ctx.fillStyle = letterOn(colour(o, i));
+      ctx.setTransform(m[0] / 100, m[1] / 100, m[2] / 100, m[3] / 100, m[4], m[5]); ctx.fillText(o.c, 50, 54);
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+    });
   }
   ctx.globalAlpha = 1;
   if (view.cut) { ctx.fillStyle = themeInk(); ctx.font = '12px sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'top'; ctx.fillText(t('cutNote', view.cut), 6, 6); }
@@ -1558,6 +1560,20 @@ function letterOn(face) {
   return 0.299 * r + 0.587 * g + 0.114 * b >= 140 ? '#000a' : '#fffd';
 }
 const SIDE_OUTLINE = '#e08a00', SIDE_LIT = '#ff2d55';
+// The screen map of a face for its letter: a 100-unit square onto the face's parallelogram, as [a, b, c, d, e, f, area].
+// Of the four turns, the one not mirrored whose down points most down on screen and whose right points most right.
+function faceFrame(q) {
+  let best = null, bestScore = -Infinity;
+  for (let r = 0; r < 4; r++) {
+    const a = q[r], b = q[(r + 1) % 4], d = q[(r + 3) % 4];
+    let u = [b[0] - a[0], b[1] - a[1]], v = [d[0] - a[0], d[1] - a[1]];
+    const det = u[0] * v[1] - u[1] * v[0];
+    if (det < 0) [u, v] = [v, u];
+    const score = v[1] / (Math.hypot(v[0], v[1]) || 1) + u[0] / (Math.hypot(u[0], u[1]) || 1);
+    if (score > bestScore) { bestScore = score; best = [u[0], u[1], v[0], v[1], a[0], a[1], Math.abs(det)]; }
+  }
+  return best;
+}
 function dotN(i, v) { const m = ORBIT_FACES[i].n; return m[0] * v[0] + m[1] * v[1] + m[2] * v[2]; }
 // The view of the structure being edited. Another structure starts from home; a redraw keeps it.
 function orbitView() {
