@@ -1843,8 +1843,9 @@ function groupSelect(f, r) {
   return h('select', { class: 'groupsel', onchange: e => {
     let g = e.target.value;
     if (g === '\u0000new') { g = (prompt(t('newGroupAsk')) || '').trim(); if (!g) { e.target.value = cur; return; } }
-    // A recipe that names its own group keeps it on itself; otherwise the file's header changes.
-    if (r && (r.group != null || r.machine != null)) { delete r.machine; r.group = g; } else f.data.group = g;
+    // A recipe that names its own group keeps it on itself; otherwise the file's header changes. A file with no header
+    // (a bare array or one recipe) is saved in the shape it came in, so there the choice goes on the recipe too.
+    if (r && (r.group != null || r.machine != null || f.form === 'array' || f.form === 'single')) { delete r.machine; r.group = g; } else f.data.group = g;
     changed({ editor: true });
   } }, [...names].sort((a, b) => a[0].localeCompare(b[0])).map(([g, m]) => h('option', { value: g, selected: g === cur, title: m.join(', ') },
     (g || t('noGroup')) + (m.length ? `（${m.slice(0, 2).join(', ')}${m.length > 2 ? ' ' + t('andMore', m.length - 2) : ''}）` : ''))),
@@ -1867,7 +1868,7 @@ function recipeLinks(st) {
   for (const [f, r] of recipesOfGroups(groups)) byFile.set(f, [...(byFile.get(f) || []), r]);
   if (!byFile.size) return [];
   return [h('label', null, t('recipesOfMachine')), h('span', { class: 'row' }, [...byFile].map(([f, rs]) => h('button', { class: 'mini gorecipe', title: t('goRecipeTip', f.path),
-    onclick: () => openObject(rs[0]) }, `→ ${f.data.group || recipeGroupOf(f, rs[0])}${f.captured ? ' (capture)' : ''}　${t('nRecipes', rs.length)}`)))];
+    onclick: () => openObject(rs[0]) }, `→ ${recipeGroupOf(f, rs[0])}${f.captured ? ' (capture)' : ''}　${t('nRecipes', rs.length)}`)))];
 }
 function renderStructure(ed, st) {
   if (!st.layers) st.layers = [];
