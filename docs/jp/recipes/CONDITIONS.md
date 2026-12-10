@@ -154,7 +154,7 @@ lang ファイルは `config/diymultiblock/lang/` に、言語の名前で置き
 
 ```properties
 # config/diymultiblock/lang/ja_JP.lang
-mypack.cond.rain=屋根に雨が要る
+mypack.cond.rain=雨が降っていること
 ```
 
 - クライアントの言語のファイルは、この Mod 自身の訳も含め、ほかのどの訳よりも優先されます
