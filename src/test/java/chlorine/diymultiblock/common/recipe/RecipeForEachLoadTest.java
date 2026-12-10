@@ -40,7 +40,7 @@ class RecipeForEachLoadTest {
             .sorted()
             .collect(Collectors.toList());
 
-        assertEquals(Arrays.asList("melt_gold", "melt_iron", "press_gold", "press_iron"), names);
+        assertEquals(Arrays.asList("melt_Gold", "melt_Iron", "press_Gold", "press_Iron"), names);
     }
 
     @Test

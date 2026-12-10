@@ -2840,7 +2840,7 @@ function neiCard(r) {
 
 // ---------------------------------------------------------------- forEach: the game's expansion (RecipeForEach.java) as far as the page can follow it
 const FE_REF = /\{([A-Za-z_][A-Za-z0-9_]*)\}/g, FE_HAS = /\{[A-Za-z_][A-Za-z0-9_]*\}/;
-const feSafe = s => String(s).toLowerCase().replace(/\s+/g, '_').replace(/[^\p{L}\p{N}_]/gu, '');
+const feSafe = s => String(s).replace(/\s+/g, '_').replace(/[^\p{L}\p{N}_]/gu, '');
 const feTexts = v => (Array.isArray(v) ? v : v == null ? [] : [v]).filter(x => x !== null && typeof x !== 'object').map(String);
 function recipeByRegistryName(name) {
   for (const f of S.files) if (f.kind === 'recipe') { const r = f.data.recipes.find(x => x.registryName === name); if (r) return r; }

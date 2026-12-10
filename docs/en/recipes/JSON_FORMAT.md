@@ -431,7 +431,7 @@ plate from every ingot the ore dictionary knows.
 ```
 
 With `ingotIron`, `ingotGold` and `ingotCopper` in the ore dictionary and `plateGold` and `plateCopper`
-beside them, this loads `press_plate_copper` (100 ticks) and `press_plate_gold` (400 ticks). Iron is left
+beside them, this loads `press_plate_Copper` (100 ticks) and `press_plate_Gold` (400 ticks). Iron is left
 out by `except`.
 
 Each key of `forEach` is a variable. Its value is one of three things:
@@ -444,7 +444,7 @@ Each key of `forEach` is a variable. Its value is one of three things:
 
 - Write `{m}` inside any string of the recipe to put in the variable's value. A string that is only `"{t}"` and a number value gives a number, so `"duration": "{t}"` works
 - Several variables make every combination: `"forEach": { "m": ["Iron", "Gold"], "t": [1, 2] }` makes four recipes
-- Each recipe is named `<registryName>_<values>`, the values lower-cased and joined with `_` in the order the variables are written: `press_plate_gold`, `r_iron_2`
+- Each recipe is named `<registryName>_<values>`, the values kept as written (spaces become `_`, other symbols are dropped) and joined with `_` in the order the variables are written: `press_plate_Gold`, `r_Iron_2`
 - When a combination builds an `ore` name that the ore dictionary does not have (`plateIron` above), that combination is skipped and the log says so. It is not an error, because the materials differ from pack to pack
 - `except` lists values to leave out. A combination is left out when any of its values is in the list
 - `overrides` replaces keys for some values. Each entry names its values in `for` (one or a list); its other keys replace the recipe's keys. A combination takes every entry that names any of its values, later entries winning. `"overrides": { "Gold": { "duration": 400 } }` is the short form for one value per entry

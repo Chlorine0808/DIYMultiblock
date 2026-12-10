@@ -52,7 +52,7 @@ class RecipeForEachTest {
                 "{ 'registryName': 'press', 'forEach': { 'm': ['Iron', 'Gold'] }, 'inputs': [ { 'ore': 'plate{m}' } ] }"),
             ORES);
 
-        assertEquals(Arrays.asList("press_iron", "press_gold"), names(result));
+        assertEquals(Arrays.asList("press_Iron", "press_Gold"), names(result));
         assertEquals("plateGold", ore(result.recipes.get(1)));
         assertFalse(
             result.recipes.get(0)
@@ -65,7 +65,7 @@ class RecipeForEachTest {
         RecipeForEach.Result result = RecipeForEach
             .expand(obj("{ 'registryName': 'r', 'forEach': { 'm': ['Iron', 'Gold'], 't': [1, 2] } }"), ORES);
 
-        assertEquals(Arrays.asList("r_iron_1", "r_iron_2", "r_gold_1", "r_gold_2"), names(result));
+        assertEquals(Arrays.asList("r_Iron_1", "r_Iron_2", "r_Gold_1", "r_Gold_2"), names(result));
     }
 
     @Test
@@ -75,7 +75,7 @@ class RecipeForEachTest {
         RecipeForEach.Result materials = RecipeForEach
             .expand(obj("{ 'registryName': 'r', 'forEach': { 'm': { 'material': 'ingot*' } }, 'name': '{m}' }"), ORES);
 
-        assertEquals(Arrays.asList("r_ingotcopper", "r_ingotgold", "r_ingotiron"), names(names));
+        assertEquals(Arrays.asList("r_ingotCopper", "r_ingotGold", "r_ingotIron"), names(names));
         assertEquals(
             "Copper",
             materials.recipes.get(0)
@@ -91,7 +91,7 @@ class RecipeForEachTest {
                     + " 'inputs': [ { 'ore': 'plate{m}' } ] }"),
             ORES);
 
-        assertEquals(Arrays.asList("r_gold", "r_iron"), names(result));
+        assertEquals(Arrays.asList("r_Gold", "r_Iron"), names(result));
         assertEquals(1, result.skipped.size());
         assertTrue(
             result.skipped.get(0)
@@ -107,7 +107,7 @@ class RecipeForEachTest {
                 "{ 'registryName': 'r', 'forEach': { 'm': ['Iron', 'Gold'] }, 'inputs': [ { 'ore': 'gear{m}|dust{m}' } ] }"),
             ORES);
 
-        assertEquals(Arrays.asList("r_iron"), names(result));
+        assertEquals(Arrays.asList("r_Iron"), names(result));
     }
 
     @Test
@@ -126,7 +126,7 @@ class RecipeForEachTest {
                 "{ 'registryName': 'r', 'forEach': { 'm': ['Iron', 'Gold', 'Tin'], 't': [1, 2] }, 'except': ['Gold', 2] }"),
             ORES);
 
-        assertEquals(Arrays.asList("r_iron_1", "r_tin_1"), names(result));
+        assertEquals(Arrays.asList("r_Iron_1", "r_Tin_1"), names(result));
     }
 
     @Test

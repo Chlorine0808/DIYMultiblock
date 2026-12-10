@@ -325,7 +325,6 @@ public final class RecipeForEach {
         for (JsonPrimitive value : combination.values()) {
             parts.add(
                 value.getAsString()
-                    .toLowerCase()
                     .replaceAll("\\s+", "_")
                     .replaceAll("[^\\p{L}\\p{N}_]", ""));
         }
