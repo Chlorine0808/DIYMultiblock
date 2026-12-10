@@ -819,7 +819,11 @@ const MSG = {
   nbtAssignEx: ['例（押すと足す）:', 'Examples (click to add):'],
   tierStructs: ['増設で Tier を上げる', 'Tier from add-on structures'], tierStructsHint: ['tierStructures．副構造を周りに建てると部品の Tier や個数が上がる', 'tierStructures: building a sub-structure nearby raises a component\'s tier or count'],
   tsName: ['副構造', 'Sub-structure'], tsComponent: ['部品', 'Component'], tsMode: ['数え方', 'Mode'], tsModeTier: ['Tier を上げる', 'raise the tier'], tsModeCount: ['個数を数える', 'count them'],
-  tsOffsets: ['位置（1 行に 1 か所．"3 0 0"，合わせる点まで書くなら "3 0 0 @ 0 1 0"）', 'Positions (one per line: "3 0 0", or "3 0 0 @ 0 1 0" to give the point to align)'],
+  tsOffsets: ['置き場所（offsets）．副構造を建てる所を 1 行に 1 か所書く．x y z はコントローラ（Q）からのずれで，どちらへ動くかは 3D の下の説明のとおり．行にカーソルを載せると，3D のその置き場所が赤く光る', 'Spots (offsets): one row per place a sub-structure is built. x y z are the shift from the controller (Q); which way each one moves is told under the 3D view. Pointing at a row lights that spot red in the 3D view'],
+  tsSpot: ['置き場所 {0}', 'Spot {0}'], tsAddSpot: ['+ 置き場所', '+ Spot'], tsAnchor: ['合わせる点', 'Align point'],
+  tsAnchorTip: ['副構造の中のどの点を置き場所に合わせるか（anchor）．省くと 0 0 0．置く位置は x y z − 合わせる点', 'Which point of the sub-structure meets the spot (anchor). 0 0 0 when left out. It stands at x y z − align point'],
+  tsNoOffsets: ['置き場所が無いので，コントローラの位置に 1 か所として読む', 'No spots, so it is read as one spot at the controller'],
+  tsOffBad: ['置き場所 {0} の形が読めない（ゲームは読み飛ばす）:', 'Spot {0} has a shape the game skips:'],
   addTierStruct: ['+ 副構造', '+ Sub-structure'], pNoTsName: ['tierStructures の {0} 番目に name が無い（読み飛ばされる）', 'tierStructures entry {0} has no name (it is skipped)'],
   pTsUnknown: ['tierStructures の {0} は構造体に無い', 'tierStructures: {0} is not a structure'],
   patterns: ['構造 IO', 'Structure IO'], patternIdPh: ['レシピから参照する名前（必須・一意）', 'name recipes refer to (required, unique)'],
@@ -1517,7 +1521,7 @@ function paintOrbit(cv, scene, view, fast) {
   const poly = (pts, fill, alpha, stroke) => {
     ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]); for (let k = 1; k < pts.length; k++) ctx.lineTo(pts[k][0], pts[k][1]); ctx.closePath();
     ctx.globalAlpha = alpha; if (fill) { ctx.fillStyle = fill; ctx.fill(); }
-    if (outline || !fill) { ctx.strokeStyle = stroke || '#0004'; ctx.lineWidth = stroke === SIDE_OUTLINE ? 2 : 1; ctx.stroke(); }
+    if (outline || !fill) { ctx.strokeStyle = stroke || '#0004'; ctx.lineWidth = stroke === SIDE_LIT ? 3 : stroke === SIDE_OUTLINE ? 2 : 1; ctx.stroke(); }
   };
   const colour = (o, i) => {
     const key = o.c + (o.side || '') + i;
@@ -1526,12 +1530,12 @@ function paintOrbit(cv, scene, view, fast) {
     return v;
   };
   const corners = (o, f) => f.q.map(([a, b, c]) => P(o.x + a, o.y + b, o.z + c));
-  const textOn = basis.toward[1] >= 0.3 ? 0 : -1;
+  const textOn = basis.toward[1] >= 0.3 ? 0 : -1, litSpot = S.sideHi ? S.sideHi.j + ':' + S.sideHi.k : null;
   ctx.font = `600 ${Math.round(s * 0.42)}px Consolas`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   for (const { cell: o, faces } of orbitOrder(scene, basis)) {
     if (o.air) { poly(corners(o, ORBIT_FACES[0]), null, o.alpha * 0.7, '#7a9aa6'); continue; }
     const polys = faces.map(i => corners(o, ORBIT_FACES[i]));
-    faces.forEach((i, k) => poly(polys[k], colour(o, i), o.alpha, o.side ? SIDE_OUTLINE : null));
+    faces.forEach((i, k) => poly(polys[k], colour(o, i), o.alpha, o.side ? (o.at === litSpot ? SIDE_LIT : SIDE_OUTLINE) : null));
     hits.push(o.side ? { faces: polys, side: o.side } : { faces: polys, li: o.li, x: o.x, z: o.z });
     if (!fast && !o.side && s >= 14 && o.alpha === 1) {
       // The letter sits on the top face, or on the face most turned to the camera when looking from the side.
@@ -1553,7 +1557,7 @@ function letterOn(face) {
   else return '#000a';
   return 0.299 * r + 0.587 * g + 0.114 * b >= 140 ? '#000a' : '#fffd';
 }
-const SIDE_OUTLINE = '#e08a00';
+const SIDE_OUTLINE = '#e08a00', SIDE_LIT = '#ff2d55';
 function dotN(i, v) { const m = ORBIT_FACES[i].n; return m[0] * v[0] + m[1] * v[1] + m[2] * v[2]; }
 // The view of the structure being edited. Another structure starts from home; a redraw keeps it.
 function orbitView() {
@@ -1572,11 +1576,12 @@ function drawIso(cv, st, hi) {
 // fewer than three numbers skips that offset, and no offsets means one spot at the controller.
 function tierRefs(st) {
   const xyz = a => (Array.isArray(a) && a.length >= 3 ? a.slice(0, 3).map(v => Math.trunc(+v) || 0) : null);
-  return (st.tierStructures || []).filter(ts => ts && typeof ts.name === 'string').map(ts => {
-    const pairs = !Array.isArray(ts.offsets) ? [{ target: [0, 0, 0], anchor: [0, 0, 0] }]
-      : ts.offsets.map(o => Array.isArray(o) ? (xyz(o) && { target: xyz(o), anchor: [0, 0, 0] })
-        : o && typeof o === 'object' && xyz(o.target) ? { target: xyz(o.target), anchor: xyz(o.anchor) || [0, 0, 0] } : null).filter(Boolean);
-    return { name: ts.name, tier: ts.tier ?? 1, component: ts.component || 'structure', count: String(ts.mode).toLowerCase() === 'count', pairs };
+  // j and k keep the entry's and the offset's index in the JSON, for lighting a spot from its row.
+  return (st.tierStructures || []).map((ts, j) => [ts, j]).filter(([ts]) => ts && typeof ts.name === 'string').map(([ts, j]) => {
+    const pairs = !Array.isArray(ts.offsets) ? [{ target: [0, 0, 0], anchor: [0, 0, 0], k: -1 }]
+      : ts.offsets.map((o, k) => Array.isArray(o) ? (xyz(o) && { target: xyz(o), anchor: [0, 0, 0], k })
+        : o && typeof o === 'object' && xyz(o.target) ? { target: xyz(o.target), anchor: xyz(o.anchor) || [0, 0, 0], k } : null).filter(Boolean);
+    return { j, name: ts.name, tier: ts.tier ?? 1, component: ts.component || 'structure', count: String(ts.mode).toLowerCase() === 'count', pairs };
   });
 }
 function refsByComponent(refs) { const m = new Map(); for (const r of refs) { if (!m.has(r.component)) m.set(r.component, []); m.get(r.component).push(r); } return m; }
@@ -1636,7 +1641,7 @@ function sideCells(st, values) {
       const c = row[x]; if (c === ' ') continue;
       const [a, b, cc] = shapeToProcessed(subShape, sub.defaultFacing, x, layer, rz);
       const [col, ml, mr] = shapeToAuthored(shape, st.defaultFacing, a - p.base[0] + q[0], b - p.base[1] + q[1], cc - p.base[2] + q[2]);
-      out.push({ x: col, y: n - 1 - ml, z: mr, c, li: -1, st: sub, side: p.structure, spot: k });
+      out.push({ x: col, y: n - 1 - ml, z: mr, c, li: -1, st: sub, side: p.structure, spot: k, at: p.ref.j + ':' + p.pair.k });
     } }));
   });
   return out;
@@ -2365,13 +2370,30 @@ function portsCard(st) {
       ? h('div', { class: 'st warn' }, t('pinnedNotExternal')) : null);
 }
 
-function offsetsToText(offs) { return (offs || []).map(o => Array.isArray(o) ? o.join(' ') : `${(o.target || []).join(' ')} @ ${(o.anchor || []).join(' ')}`).join('\n'); }
-function textToOffsets(text) {
-  return text.split('\n').map(l => l.trim()).filter(Boolean).map(l => {
-    const [a, b] = l.split('@').map(p => (p.match(/-?\d+/g) || []).map(Number));
-    return b ? { target: a, anchor: b } : a;
+// One row per spot: x y z of the target, and the point to align only when asked for. Pointing at a row lights that spot in the 3D view.
+function offsetsEditor(ts, j) {
+  const offs = Array.isArray(ts.offsets) ? ts.offsets : [];
+  const light = k => { S.sideHi = k == null ? null : { j, k }; const iso = $('#editor canvas.iso'); if (iso && iso._redraw) iso._redraw(); };
+  const xyzInputs = vec => [0, 1, 2].map(i => h('span', { class: 'f' }, h('span', null, 'xyz'[i]),
+    h('input', { type: 'number', step: 1, value: vec[i] ?? 0, style: 'width:52px', oninput: e => { vec[i] = Math.trunc(+e.target.value) || 0; changed(); } })));
+  const rows = offs.map((o, k) => {
+    const pair = Array.isArray(o) ? { target: o } : o && typeof o === 'object' && Array.isArray(o.target) ? o : null;
+    if (!pair) return h('div', { class: 'row small reperr' }, t('tsOffBad', k + 1), ' ', h('code', null, JSON.stringify(o)),
+      h('button', { class: 'mini del', onclick: () => { offs.splice(k, 1); syncOffsets(ts); } }, '×'));
+    const anchor = Array.isArray(o) ? null : pair.anchor || (pair.anchor = [0, 0, 0]);
+    return h('div', { class: 'row tsoff', 'data-off': k, onmouseenter: () => light(k), onmouseleave: () => light(null), onfocusin: () => light(k) },
+      h('b', { class: 'small' }, t('tsSpot', k + 1)), ...xyzInputs(pair.target),
+      anchor ? [h('span', { class: 'small mute' }, t('tsAnchor')), ...xyzInputs(anchor)] : null,
+      h('label', { class: 'small', title: t('tsAnchorTip') }, h('input', { type: 'checkbox', checked: !!anchor, onchange: e => {
+        offs[k] = e.target.checked ? { target: pair.target, anchor: [0, 0, 0] } : pair.target; syncOffsets(ts);
+      } }), t('tsAnchor')),
+      h('button', { class: 'mini del', onclick: () => { offs.splice(k, 1); syncOffsets(ts); } }, '×'));
   });
+  return h('div', { style: 'width:100%' }, h('div', { class: 'mute small' }, t('tsOffsets')), rows,
+    offs.length ? null : h('div', { class: 'small mute' }, t('tsNoOffsets')),
+    h('button', { class: 'mini', onclick: () => { const last = offs.filter(Array.isArray).pop(); ts.offsets = [...offs, last ? last.map(v => -v) : [3, 0, 0]]; syncOffsets(ts); } }, t('tsAddSpot')));
 }
+function syncOffsets(ts) { if (Array.isArray(ts.offsets) && !ts.offsets.length) delete ts.offsets; S.sideHi = null; changed({ editor: true }); }
 function tierStructuresCard(st) {
   const arr = st.tierStructures || [];
   const sync = () => { if (arr.length) st.tierStructures = arr; else delete st.tierStructures; changed({ editor: true }); };
@@ -2382,9 +2404,7 @@ function tierStructuresCard(st) {
       h('span', { class: 'f' }, h('span', null, t('tsComponent')), textField(ts, 'component', { w: 110, ph: 'structure' })),
       h('span', { class: 'f' }, h('span', null, t('tsMode')), selectField(ts, 'mode', [['', t('tsModeTier')], ['count', t('tsModeCount')]])),
       h('div', { class: 'tail' }, h('button', { class: 'mini del', onclick: () => { arr.splice(j, 1); sync(); } }, '×')),
-      h('div', { style: 'width:100%' }, h('div', { class: 'mute small' }, t('tsOffsets')),
-        h('textarea', { rows: Math.max(2, (ts.offsets || []).length), value: offsetsToText(ts.offsets), placeholder: '3 0 0\n-3 0 0 @ 0 1 0',
-          oninput: e => { const v = textToOffsets(e.target.value); if (v.length) ts.offsets = v; else delete ts.offsets; changed(); } }))), arr, j, sync)),
+      offsetsEditor(ts, j)), arr, j, sync)),
     h('button', { class: 'mini', onclick: () => { arr.push({ name: '', tier: 2, component: 'structure', offsets: [[3, 0, 0]] }); sync(); } }, t('addTierStruct')));
 }
 function variablesCard(st) {
