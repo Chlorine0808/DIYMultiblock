@@ -44,7 +44,8 @@ class RecipeGroupPerRecipeTest {
 
     @Test
     void aRecipeGroupOverridesTheFileGroupInAHeaderFile() throws Exception {
-        Map<String, String> g = groups("{\"group\":\"File\",\"recipes\":[" + recipe("a", null) + "," + recipe("b", "Own") + "]}");
+        Map<String, String> g = groups(
+            "{\"group\":\"File\",\"recipes\":[" + recipe("a", null) + "," + recipe("b", "Own") + "]}");
         assertEquals("File", g.get("a"));
         assertEquals("Own", g.get("b"));
     }
