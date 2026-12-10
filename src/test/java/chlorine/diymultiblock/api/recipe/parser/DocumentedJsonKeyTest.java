@@ -91,11 +91,10 @@ public class DocumentedJsonKeyTest {
         "m");
 
     /**
-     * パーサが読むのに docs に一言も無いキー。**今は 2 つだけで、どちらも書く必要が無い。**
+     * パーサが読むのに docs に一言も無いキー。**今は空。**
      *
-     * `recipeprocessed` / `recipeprocessedtype` は正規名だが、
-     * **別名の `recipe_count` / `recipe_types_count` が docs に載っている**ので書く人には届いている。
-     * 正規名を載せる理由が無いので、ここに残す。
+     * 最後まで残っていた `recipeprocessed` / `recipeprocessedtype` は、
+     * EXPRESSION_REFERENCE が別名をすべて並べるようになって docs に載った。
      *
      * ============================================
      * 一覧は 26 件あった
@@ -113,7 +112,7 @@ public class DocumentedJsonKeyTest {
      *
      * **docs に書けるかどうかは、その機能が動くかの検査になる。**
      */
-    private static final List<String> UNDOCUMENTED = Arrays.asList("recipeprocessed", "recipeprocessedtype");
+    private static final List<String> UNDOCUMENTED = Collections.emptyList();
 
     @Test
     @DisplayName("docs の JSON 例に出るキーを実装が読んでいる")
