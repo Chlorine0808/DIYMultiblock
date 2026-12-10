@@ -29,7 +29,7 @@ standard JSON errors; ignore those. A file under `captured/` with comments is re
 `/dmb recipe save`, though (see [Recipe Capture](./RECIPE_CAPTURE.md)).
 The machine editor cannot open a file with such comments. For a note it keeps, write a `"_comment"` key at the top of the file, as the example machines do; loading ignores it.
 
-The `group` at the top of the file is the group of every recipe in it. A recipe that writes its own `group` overrides it for that recipe only. A recipe with neither is in the group `"default"`, which a structure without `recipeGroup` serves.
+The `group` at the top of the file is the group of every recipe in it. A recipe that writes its own `group` overrides it for that recipe only. A recipe with neither is in the group `"default"`, which a structure without `recipeGroup` serves. The same order holds in a file that is a bare array of recipes or a single recipe object, which have no top `group`.
 
 ## 2. Recipe properties
 
