@@ -110,7 +110,7 @@ For an assignment, it shows the variable's value after the assignment.
 
 ## Search across files
 
-The "Find" tab on the right (Ctrl+Shift+F) searches every field of every file. You can search for an ID, a variable name or part of an expression. Keys such as the variable names in `variables` are searched too.
+The "Find" tab on the right (Ctrl+Shift+F) searches every field of every file. You can search for an ID, a variable name or part of an expression. Keys such as the variable names in `variables` are searched too. A file name (for example `check_e1_no_group.json`, or part of it) finds the file, and clicking the hit opens its first object.
 With "Whole field" ticked, only fields whose whole content matches are listed. Clicking a result opens that structure or recipe and moves to the field.
 
 ## Biome scatter

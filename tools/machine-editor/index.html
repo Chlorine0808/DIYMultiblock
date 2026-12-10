@@ -853,8 +853,8 @@ const MSG = {
   shapeHint2: ['左クリックで塗る・Shift＋ドラッグで四角に塗る・右クリックで色を拾う．Q はちょうど 1 個', 'Left click paints, Shift+drag fills a rectangle, right click picks. Exactly one Q'],
   isoHint: ['左ドラッグで回す・右ドラッグ（中ドラッグ・Shift＋左ドラッグ）で動かす・ホイールで拡大縮小・Ctrl＋ホイールで上の層を隠す・クリックでそのブロックを塗る・何も無い所のダブルクリックで視点を戻す', 'Left drag turns, right drag (middle drag, Shift + left drag) moves, the wheel zooms, Ctrl + wheel hides layers from the top, a click paints the block, a double-click on an empty spot resets the view'],
   dragToMove: ['ドラッグで並べ替え', 'Drag to reorder'],
-  tabFind: ['全体検索', 'Find'], tabFindTip: ['全ファイルの全欄から探す（Ctrl+Shift+F）', 'Search every field of every file (Ctrl+Shift+F)'],
-  findPh: ['ID・変数名・文字（2 文字から）', 'ID, variable name, text (2 characters or more)'], findExact: ['欄全体が一致', 'Whole field'],
+  findFile: ['ファイル名', 'File name'], tabFind: ['全体検索', 'Find'], tabFindTip: ['全ファイルのファイル名と全欄から探す（Ctrl+Shift+F）', 'Search the file names and every field of every file (Ctrl+Shift+F)'],
+  findPh: ['ファイル名・ID・変数名・文字（2 文字から）', 'File name, ID, variable name, text (2 characters or more)'], findExact: ['欄全体が一致', 'Whole field'],
   findCount: ['{0} 件', '{0} hits'], findNone: ['見つからない', 'Nothing found'], findHint: ['押すとその欄へ飛ぶ', 'Click to jump to the field'],
   biomeTag: ['タグ', 'Tag'], scatterBtn: ['気温×湿度で選ぶ', 'Pick by temperature × humidity'], scatterClear: ['範囲を消す', 'Clear the range'],
   scatterHint: ['ドラッグで囲むと気温と湿度の範囲が入る．横が気温，縦が湿度', 'Drag a box to set the temperature and humidity range. Across is temperature, up is humidity'],
@@ -3355,7 +3355,14 @@ function findAll(files, q, exact) {
     }
     if (hit(v)) out.push({ ...at, path, value: String(v) });
   };
-  files.forEach((f, fi) => (f.kind === 'recipe' ? f.data.recipes : f.data).forEach((o, i) => walk(o, '', { fi, i })));
+  files.forEach((f, fi) => {
+    const objs = f.kind === 'recipe' ? f.data.recipes : f.data;
+    // The file name (with or without the folder) finds the file; the hit opens its first object.
+    const name = String(f.path || '').split('/').pop();
+    if (objs.length && (hit(f.path) || hit(name) || hit(name.replace(/\.json$/i, ''))))
+      out.push({ fi, i: 0, path: '', value: f.path, file: true });
+    objs.forEach((o, i) => walk(o, '', { fi, i }));
+  });
   return out;
 }
 function objLabel(fi, i) {
@@ -3372,7 +3379,7 @@ function renderFind() {
   const mark = v => { const k = v.toLowerCase().indexOf(q.toLowerCase()); return k < 0 ? [v] : [v.slice(0, k), h('mark', null, v.slice(k, k + q.length)), v.slice(k + q.length)]; };
   box.replaceChildren(search, exact, h('div', { class: 'small mute' }, hits.length ? t('findCount', hits.length) + '．' + t('findHint') : t('findNone')),
     h('div', { class: 'flist' }, hits.slice(0, LIMIT).map(x => h('div', { class: 'fh', onclick: () => jumpTo(x) },
-      h('div', { class: 'where' }, `${S.files[x.fi].path} › ${objLabel(x.fi, x.i)} › ${x.path}`), h('code', null, ...mark(x.value))))),
+      h('div', { class: 'where' }, x.file ? t('findFile') : `${S.files[x.fi].path} › ${objLabel(x.fi, x.i)} › ${x.path}`), h('code', null, ...mark(x.value))))),
     ...(hits.length > LIMIT ? [h('div', { class: 'small mute' }, t('itemsMore', hits.length - LIMIT))] : []));
 }
 // Opens the object, scrolls to the card the key belongs to and focuses the field that shows the value, if any.
