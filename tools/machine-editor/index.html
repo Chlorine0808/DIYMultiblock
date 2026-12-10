@@ -650,7 +650,7 @@ const MSG = {
   layerName: ['層の名前', 'Layer name'], size: ['広さ（横 × 奥）', 'Size (width × depth)'], addSymbol: ['+ 記号', '+ Symbol'],
   resetView: ['視点を戻す', 'Reset view'], resetViewTip: ['向き・拡大・位置・断面を最初に戻す（何も無い所のダブルクリックでも戻る）', 'Turn, zoom, move and cut back to the start (or double-click an empty spot)'],
   cutNote: ['上の {0} 層を隠している（Ctrl＋ホイール）', 'Top {0} layers hidden (Ctrl + wheel)'],
-  sideView: ['副構造を重ねる', 'Side structures shown'], sideViewTip: ['tierStructures の副構造を薄く重ねる．数は部品の Tier（count なら個数）で，NEI の構造ページのつまみと同じ選び方．0 で隠す', 'Lays the tierStructures side structures faintly over the view. The number is the component tier (the count for count mode), chosen as the slider on the NEI structure page does. 0 hides them'],
+  sideView: ['副構造を重ねる', 'Side structures shown'], sideViewTip: ['tierStructures の副構造を，橙の輪郭を付けて重ねる．数は部品の Tier（count なら個数）で，NEI の構造ページのつまみと同じ選び方．0 で隠す', 'Lays the tierStructures side structures over the view, outlined in orange. The number is the component tier (the count for count mode), chosen as the slider on the NEI structure page does. 0 hides them'],
   sideCount: ['count（建つごとに +1）', 'count (+1 each standing)'], sideMissing: ['（その名前の構造体が無い）', '(no structure by that name)'],
   sideDir: ['offsets の数を増やすと副構造は動く．1 つ目で左へ・2 つ目で上へ・3 つ目で手前へ（target − anchor の分だけ）', 'Raising an offset number moves the side structure: the first to the left, the second up, the third to the front (by target − anchor)'],
   highlightLayer: ['選んだ層を強調', 'Highlight the selected layer'],
@@ -1470,7 +1470,10 @@ function orbitScene(st, opt = {}) {
     if (y >= top) return;
     rows.forEach((row, z) => { for (let x = 0; x < row.length; x++) { const c = row[x]; if (c !== ' ') all.push({ x, y, z, c, li, st, air: c === '_', alpha: hi >= 0 && li !== hi ? 0.18 : 1 }); } });
   });
-  for (const o of opt.side || []) if (o.y < top) all.push({ ...o, air: o.c === '_', alpha: 0.35 });
+  // Side structures are drawn as solid as the structure (a faint overlay was hard to read) and told apart by their outline.
+  // A side block where the structure already has one is left out, so the two never fight over a cell.
+  const own = new Set(all.filter(o => !o.air).map(o => orbitKey(o.x, o.y, o.z)));
+  for (const o of opt.side || []) if (o.y < top && !(o.c !== '_' && own.has(orbitKey(o.x, o.y, o.z)))) all.push({ ...o, air: o.c === '_', alpha: hi >= 0 ? 0.18 : 1 });
   const grid = new Map();
   for (const o of all) { const key = orbitKey(o.x, o.y, o.z), had = grid.get(key); if (!o.air && (!had || had.side)) grid.set(key, o); }
   const cells = [];
@@ -1514,7 +1517,7 @@ function paintOrbit(cv, scene, view, fast) {
   const poly = (pts, fill, alpha, stroke) => {
     ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]); for (let k = 1; k < pts.length; k++) ctx.lineTo(pts[k][0], pts[k][1]); ctx.closePath();
     ctx.globalAlpha = alpha; if (fill) { ctx.fillStyle = fill; ctx.fill(); }
-    if (outline || !fill) { ctx.strokeStyle = stroke || '#0004'; ctx.stroke(); }
+    if (outline || !fill) { ctx.strokeStyle = stroke || '#0004'; ctx.lineWidth = stroke === SIDE_OUTLINE ? 2 : 1; ctx.stroke(); }
   };
   const colour = (o, i) => {
     const key = o.c + (o.side || '') + i;
@@ -1528,8 +1531,8 @@ function paintOrbit(cv, scene, view, fast) {
   for (const { cell: o, faces } of orbitOrder(scene, basis)) {
     if (o.air) { poly(corners(o, ORBIT_FACES[0]), null, o.alpha * 0.7, '#7a9aa6'); continue; }
     const polys = faces.map(i => corners(o, ORBIT_FACES[i]));
-    faces.forEach((i, k) => poly(polys[k], colour(o, i), o.alpha));
-    if (!o.side) hits.push({ faces: polys, li: o.li, x: o.x, z: o.z });
+    faces.forEach((i, k) => poly(polys[k], colour(o, i), o.alpha, o.side ? SIDE_OUTLINE : null));
+    hits.push(o.side ? { faces: polys, side: o.side } : { faces: polys, li: o.li, x: o.x, z: o.z });
     if (!fast && !o.side && s >= 14 && o.alpha === 1) {
       // The letter sits on the top face, or on the face most turned to the camera when looking from the side.
       const best = textOn === 0 && faces.includes(0) ? 0 : faces.reduce((a, i) => (a < 0 || dotN(i, basis.toward) > dotN(a, basis.toward) ? i : a), -1);
@@ -1550,6 +1553,7 @@ function letterOn(face) {
   else return '#000a';
   return 0.299 * r + 0.587 * g + 0.114 * b >= 140 ? '#000a' : '#fffd';
 }
+const SIDE_OUTLINE = '#e08a00';
 function dotN(i, v) { const m = ORBIT_FACES[i].n; return m[0] * v[0] + m[1] * v[1] + m[2] * v[2]; }
 // The view of the structure being edited. Another structure starts from home; a redraw keeps it.
 function orbitView() {
@@ -1665,7 +1669,8 @@ function insidePoly([px, py], pts) {
   return inside;
 }
 // The front-most drawn block under a canvas point, or null.
-function isoHit(cv, pt) { const hs = cv._hits || []; for (let k = hs.length - 1; k >= 0; k--) if (hs[k].faces.some(f => insidePoly(pt, f))) return hs[k]; return null; }
+// A side block in front answers nothing: it covers the structure's block behind it.
+function isoHit(cv, pt) { const hs = cv._hits || []; for (let k = hs.length - 1; k >= 0; k--) if (hs[k].faces.some(f => insidePoly(pt, f))) return hs[k].side ? null : hs[k]; return null; }
 function shade(col, k) {
   const m = /hsl\((\d+) (\d+)% (\d+)%\)/.exec(col);
   if (m) return `hsl(${m[1]} ${m[2]}% ${Math.round(m[3] * k)}%)`;
