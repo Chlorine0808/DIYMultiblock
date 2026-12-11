@@ -31,6 +31,7 @@ final class ReplaceableSchema implements ISchema {
     private BiPredicate<BlockPos, BlockInfo> renderFilter;
     private BlockPos origin = new BlockPos(0, 0, 0);
     private Vector3d focus = new Vector3d();
+    private int extent = 1;
 
     void replace(Map<BlockPos, BlockInfo> next) {
         for (BlockPos pos : blocks.keySet()) {
@@ -54,6 +55,12 @@ final class ReplaceableSchema implements ISchema {
         }
         origin = min;
         focus = BlockPosUtil.getCenterD(min, max);
+        extent = 1 + Math.max(max.getX() - min.getX(), Math.max(max.getY() - min.getY(), max.getZ() - min.getZ()));
+    }
+
+    /** The most blocks the form spans along any axis. */
+    int extent() {
+        return extent;
     }
 
     @Override

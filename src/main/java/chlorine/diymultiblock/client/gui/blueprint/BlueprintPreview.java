@@ -11,7 +11,6 @@ import com.cleanroommc.modularui.api.widget.IWidget;
 import com.cleanroommc.modularui.utils.fakeworld.BlockInfo;
 import com.cleanroommc.modularui.widget.ParentWidget;
 import com.cleanroommc.modularui.widgets.ButtonWidget;
-import com.cleanroommc.modularui.widgets.SchemaWidget;
 import com.gtnewhorizon.gtnhlib.blockpos.BlockPos;
 
 import chlorine.diymultiblock.api.structure.core.IStructureEntry;
@@ -37,10 +36,8 @@ public final class BlueprintPreview {
         String[] shown = { null };
         schema.setRenderFilter((pos, info) -> pos.getY() <= top[0]);
 
-        SchemaWidget view = new SchemaWidget(schema).size(width, height)
-            .pos(0, 0)
-            .enableDragRotation(true)
-            .enableScrollScaling(true);
+        BlueprintSceneWidget view = new BlueprintSceneWidget(schema).size(width, height)
+            .pos(0, 0);
         view.onUpdateListener(w -> {
             ItemStack stack = blueprint.get();
             String key = key(stack);
@@ -48,6 +45,7 @@ public final class BlueprintPreview {
             shown[0] = key;
             top[1] = fill(schema, stack);
             top[0] = Integer.MAX_VALUE;
+            view.fit(schema.extent());
         });
 
         ButtonWidget<?> lower = new ButtonWidget<>().size(12, 12)
