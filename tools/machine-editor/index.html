@@ -731,7 +731,7 @@ const MSG = {
   moveTo: ['手書きファイル {0} へ移す', 'Move to the hand-written file {0}'],
   anchorMark: ['アンカー', 'anchor'], anchorMarkTip: ['アンカー：レシピが名指ししたブロックに重なるセル（anchor，書かなければ Q）', 'Anchor: the cell placed on the block the recipe names (anchor, Q when unset)'],
   rotShape: ['↻ 90° 回す', '↻ Turn 90°'], rotShapeTip: ['上から見て時計回りに 90° 回す（全層）', 'Turn a quarter clockwise, seen from above (every layer)'],
-  group: ['グループ', 'Group'], newGroupOpt: ['＋ 新しいグループ…', '+ New group…'], newGroupAsk: ['新しいグループの名前', 'Name of the new group'], noGroup: ['（グループ無し）', '(no group)'], potionDuration: ['Duration {0} tick = {1} 秒', 'Duration {0} ticks = {1} s'], groupFromFile: ['既定（{0}）', 'default ({0})'], groupFromFileTip: ['ファイル先頭の group．このレシピに group を書けば，このレシピだけ上書きする', 'The group at the top of the file. A group written on this recipe overrides it for this recipe only'], groupOwn: ['このレシピだけ', 'this recipe only'], groupOwnTip: ['このレシピに書いた group．ファイル先頭の group（{0}）より優先する', 'The group written on this recipe. It wins over the group at the top of the file ({0})'], andMore: ['ほか {0}', '+{0} more'], runsOn: ['{0} で動く', 'runs on {0}'], runsOnBtn: ['動かす機械:', 'Runs on:'], goMachineTip: ['この機械（構造体）を開く', 'Open this machine (structure)'],
+  group: ['グループ', 'Group'], newGroupOpt: ['＋ 新しいグループ…', '+ New group…'], newGroupAsk: ['新しいグループの名前', 'Name of the new group'], noGroup: ['（グループ無し）', '(no group)'], potionDuration: ['Duration {0} tick = {1} 秒', 'Duration {0} ticks = {1} s'], groupFromFile: ['既定（{0}）', 'default ({0})'], groupFromFileTip: ['ファイル先頭の group．このレシピに group を書けば，このレシピだけ上書きする', 'The group at the top of the file. A group written on this recipe overrides it for this recipe only'], groupOwn: ['このレシピだけ', 'this recipe only'], fileGroup: ['ファイルのグループ', 'File group'], fileGroupNote: ['このファイルの {0} 件のうち，自分の group の無いレシピ全部', 'every recipe of the {0} in this file without a group of its own'], fileGroupTip: ['ファイル先頭の group を変える', 'Changes the group at the top of the file'], groupOwnTip: ['このレシピに書いた group．ファイル先頭の group（{0}）より優先する', 'The group written on this recipe. It wins over the group at the top of the file ({0})'], andMore: ['ほか {0}', '+{0} more'], runsOn: ['{0} で動く', 'runs on {0}'], runsOnBtn: ['動かす機械:', 'Runs on:'], goMachineTip: ['この機械（構造体）を開く', 'Open this machine (structure)'],
   recipesOfMachine: ['レシピ', 'Recipes'], goRecipeTip: ['{0} の最初のレシピを開く', 'Open the first recipe of {0}'], nRecipes: ['{0} 件', '{0}'], regNamePh: ['継承で参照する名前', 'name used by parent'],
   durationLabel: ['作業量 duration', 'Work (duration)'], durationPh: ['100 / 例: 200 - tier * 20', '100 / e.g. 200 - tier * 20'], priority: ['優先度', 'Priority'],
   parent: ['継承元', 'Parent'], none: ['なし', 'none'], otherFile: ['{0}（別ファイル）', '{0} (other file)'], abstractLabel: ['継承専用（これ自体は動かない）', 'Base only (does not run itself)'],
@@ -1863,18 +1863,19 @@ function refreshGuide() {
   slot.replaceChildren(...(g ? [g] : []));
 }
 // The recipe group as a choice among the groups machines and recipe files name, with a last entry to type a new one.
-function groupSelect(f, r) {
+// With whole, the box is the file's header group; otherwise it is the recipe's own group.
+function groupSelect(f, r, whole) {
   const names = new Map();
   for (const st of allStructures()) if (st.name !== 'default') for (const g of (machineGroupsOf(st)).filter(g => typeof g === 'string')) names.set(g, [...(names.get(g) || []), st.displayName || st.name]);
   for (const x of S.files) if (x.kind === 'recipe') for (const g of [fileGroupOf(x), ...x.data.recipes.map(y => recipeGroupOf(x, y))]) if (!names.has(g)) names.set(g, []);
-  const cur = recipeGroupOf(f, r);
+  const cur = whole ? fileGroupOf(f) : recipeGroupOf(f, r);
   if (!names.has(cur)) names.set(cur, []);
-  return h('select', { class: 'groupsel', onchange: e => {
+  return h('select', { class: 'groupsel' + (whole ? ' filegroup' : ''), title: whole ? t('fileGroupTip') : null, onchange: e => {
     let g = e.target.value;
     if (g === '\u0000new') { g = (prompt(t('newGroupAsk')) || '').trim(); if (!g) { e.target.value = cur; return; } }
-    // A recipe that names its own group keeps it on itself; otherwise the file's header changes. A file with no header
-    // (a bare array or one recipe) is saved in the shape it came in, so there the choice goes on the recipe too.
-    if (r && (r.group != null || r.machine != null || f.form === 'array' || f.form === 'single')) { delete r.machine; r.group = g; } else f.data.group = g;
+    // A group on the recipe overrides the header for that recipe only; picking the header's group again drops it.
+    if (whole) f.data.group = g;
+    else { delete r.machine; if (f.data.group && g === f.data.group) delete r.group; else r.group = g; }
     changed({ editor: true });
   } }, [...names].sort((a, b) => a[0].localeCompare(b[0])).map(([g, m]) => h('option', { value: g, selected: g === cur, title: m.join(', ') },
     (g || t('noGroup')) + (m.length ? `（${m.slice(0, 2).join(', ')}${m.length > 2 ? ' ' + t('andMore', m.length - 2) : ''}）` : ''))),
@@ -3025,6 +3026,7 @@ function renderRecipe(ed, f, r) {
   const parents = f.data.recipes.filter(x => x.abstract && x !== r && x.registryName).map(x => [x.registryName]);
   if (r.parent && !parents.some(([p]) => p === r.parent)) parents.push([r.parent, t('otherFile', r.parent)]);
   ed.append(h('section', { class: 'card', 'data-sec': 'basics' }, h('h2', null, t('basics')), h('div', { class: 'grid2' },
+    ...(f.form === 'array' || f.form === 'single' ? [] : [h('label', null, t('fileGroup')), h('span', { class: 'groupcell' }, groupSelect(f, r, true), h('span', { class: 'mute small' }, t('fileGroupNote', f.data.recipes.length)))]),
     h('label', null, t('group')), h('span', { class: 'groupcell' }, groupSelect(f, r), groupSource(f, r),
       structuresForGroup(group).length ? h('div', { class: 'mute small', style: 'margin-top:4px' }, t('runsOnBtn') + ' ', ...structuresForGroup(group).map(s => h('button', { class: 'mini gomachine', title: t('goMachineTip'), onclick: () => openObject(s) }, '→ ' + (s.displayName || s.name)))) : null),
     h('label', null, t('displayName')), textField(r, 'name'),
