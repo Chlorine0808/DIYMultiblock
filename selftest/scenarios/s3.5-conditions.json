@@ -225,7 +225,7 @@
     "id": "s3.5-biome-false",
     "section": "3.5",
     "title": "A biome condition for Desert refuses on the superflat world's Plains",
-    "source": "run/TESTING.md §3.5 世界の状態を読む条件 `biome / pattern` (両方踏むには); docs/jp/recipes/CONDITIONS.md §1 条件の種類 `biome`; reason text src/main/resources/assets/diymultiblock/lang/en_US.lang diymultiblock.condition.biome.base + BiomeCondition#getDescription ' Biomes:[...]'",
+    "source": "run/TESTING.md §3.5 世界の状態を読む条件 `biome / pattern` (両方踏むには); docs/jp/recipes/CONDITIONS.md §1 条件の種類 `biome`; reason text src/main/resources/assets/diymultiblock/lang/en_US.lang diymultiblock.condition.biome.base + BiomeCondition#describe, which adds each allowed biome after a space",
     "machine": {
       "structure": "selftest_cond_biome"
     },
@@ -245,7 +245,7 @@
       },
       {
         "kind": "conditionFailure",
-        "contains": "Biomes:[Desert]"
+        "contains": "Biome condition Desert"
       }
     ]
   },
