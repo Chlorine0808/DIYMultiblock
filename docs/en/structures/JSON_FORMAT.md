@@ -183,7 +183,8 @@ structures built with `minecraft:stained_glass:1`.
 
 Right-clicking the machine blueprint in the air opens a screen that chooses the form to build. It does
 not open while sneaking (sneak-right-clicking a controller builds).
-Each tiered part gets a tier from its own < > buttons, and the hologram and the build use it. A part
+Each tiered part gets a tier from its own slider, and the hologram and the build use it. Layer counts
+and side structures use < > buttons, which stop at the ends of the range. A part
 with no choice uses its lowest tier. Tiers are counted in the order of their numbers, so in the
 example above the second glass tier builds `minecraft:stained_glass:1`. The stack size no longer
 matters. The blueprint keeps the choices and lists them in its tooltip; they stay after the screen

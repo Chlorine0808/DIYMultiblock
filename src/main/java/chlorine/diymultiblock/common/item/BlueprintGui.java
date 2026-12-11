@@ -12,9 +12,11 @@ import net.minecraft.util.EnumChatFormatting;
 import com.cleanroommc.modularui.api.drawable.IKey;
 import com.cleanroommc.modularui.factory.PlayerInventoryGuiData;
 import com.cleanroommc.modularui.screen.ModularPanel;
+import com.cleanroommc.modularui.value.DoubleValue;
 import com.cleanroommc.modularui.value.sync.IntSyncValue;
 import com.cleanroommc.modularui.value.sync.PanelSyncManager;
 import com.cleanroommc.modularui.widgets.ButtonWidget;
+import com.cleanroommc.modularui.widgets.SliderWidget;
 
 import chlorine.diymultiblock.api.structure.core.IStructureEntry;
 import chlorine.diymultiblock.client.gui.blueprint.BlueprintPreview;
@@ -24,8 +26,9 @@ import chlorine.diymultiblock.structure.StructureManager;
 import chlorine.diymultiblock.util.LangHelpers;
 
 /**
- * The blueprint's build GUI (C6): the 3D view on the left, a ◀ ▶ row per choice on the right and the
- * material list below. Every click writes the blueprint's NBT on both sides, so closing keeps it.
+ * The blueprint's build GUI (C6): the 3D view on the left, a slider per tier and a ◀ ▶ row per repeat
+ * and side structure on the right, and the material list below. Every change writes the blueprint's
+ * NBT on both sides, so closing keeps it.
  */
 final class BlueprintGui {
 
@@ -55,44 +58,26 @@ final class BlueprintGui {
         int y = 18;
         for (Map.Entry<String, Integer> e : ranges.tiers.entrySet()) {
             String c = e.getKey();
-            row(
-                panel,
-                sync,
-                data,
-                entry,
-                "tier_" + c,
-                IKey.lang("gui.diymultiblock.blueprint.tier", c),
-                y,
-                s -> s.tier(c),
-                (s, v) -> s.setTier(c, v));
+            IntSyncValue value = value(sync, data, entry, "tier_" + c, s -> s.tier(c), (s, v) -> s.setTier(c, v));
+            sliderRow(panel, value, IKey.lang("gui.diymultiblock.blueprint.tier", c), y, 1, e.getValue());
             y += ROW;
         }
         for (Map.Entry<String, int[]> e : ranges.repeats.entrySet()) {
             String l = e.getKey();
-            row(
+            IntSyncValue value = value(sync, data, entry, "repeat_" + l, s -> s.repeat(l), (s, v) -> s.setRepeat(l, v));
+            buttonRow(
                 panel,
-                sync,
-                data,
-                entry,
-                "repeat_" + l,
+                value,
                 IKey.lang("gui.diymultiblock.blueprint.repeat", l),
                 y,
-                s -> s.repeat(l),
-                (s, v) -> s.setRepeat(l, v));
+                e.getValue()[0],
+                e.getValue()[1]);
             y += ROW;
         }
         for (Map.Entry<String, Integer> e : ranges.sides.entrySet()) {
             String c = e.getKey();
-            row(
-                panel,
-                sync,
-                data,
-                entry,
-                "side_" + c,
-                IKey.lang("gui.diymultiblock.blueprint.side", c),
-                y,
-                s -> s.side(c),
-                (s, v) -> s.setSide(c, v));
+            IntSyncValue value = value(sync, data, entry, "side_" + c, s -> s.side(c), (s, v) -> s.setSide(c, v));
+            buttonRow(panel, value, IKey.lang("gui.diymultiblock.blueprint.side", c), y, 0, e.getValue());
             y += ROW;
         }
 
@@ -118,10 +103,9 @@ final class BlueprintGui {
         return panel;
     }
 
-    /** One choice: its name, ◀, the value and ▶. The setter clamps, so the buttons need not. */
-    private static void row(ModularPanel panel, PanelSyncManager sync, PlayerInventoryGuiData data,
-        IStructureEntry entry, String key, IKey label, int y, ToIntFunction<BuildSettings> get,
-        BiConsumer<BuildSettings, Integer> set) {
+    /** One choice synced both ways; the setter clamps, so a stale client value cannot leave the range. */
+    private static IntSyncValue value(PanelSyncManager sync, PlayerInventoryGuiData data, IStructureEntry entry,
+        String key, ToIntFunction<BuildSettings> get, BiConsumer<BuildSettings, Integer> set) {
         IntSyncValue value = new IntSyncValue(() -> get.applyAsInt(settings(data, entry)), v -> {
             BuildSettings s = settings(data, entry);
             set.accept(s, v);
@@ -129,7 +113,31 @@ final class BlueprintGui {
         });
         value.allowC2S();
         sync.syncValue(key, value);
+        return value;
+    }
 
+    /** A tier: its name, a slider with a stop per tier and the value (BG1 request). */
+    private static void sliderRow(ModularPanel panel, IntSyncValue value, IKey label, int y, int min, int max) {
+        panel.child(
+            label.asWidget()
+                .pos(RIGHT, y + 2));
+        panel.child(
+            new SliderWidget().size(52, 10)
+                .pos(WIDTH - 82, y + 1)
+                .bounds(min, max)
+                .stopper(1)
+                .value(new DoubleValue.Dynamic(value::getIntValue, v -> {
+                    int next = fromSlider(v, min, max);
+                    if (next != value.getIntValue()) value.setValue(next);
+                })));
+        panel.child(
+            IKey.dynamic(() -> String.valueOf(value.getIntValue()))
+                .asWidget()
+                .pos(WIDTH - 24, y + 2));
+    }
+
+    /** A repeat or side structure: its name, ◀, the value and ▶, which stop at the ends of the range. */
+    private static void buttonRow(ModularPanel panel, IntSyncValue value, IKey label, int y, int min, int max) {
         panel.child(
             label.asWidget()
                 .pos(RIGHT, y + 2));
@@ -137,10 +145,7 @@ final class BlueprintGui {
             new ButtonWidget<>().size(12, 12)
                 .pos(WIDTH - 50, y)
                 .overlay(IKey.str("<"))
-                .onMousePressed(b -> {
-                    value.setValue(value.getIntValue() - 1);
-                    return true;
-                }));
+                .onMousePressed(b -> step(value, -1, min, max)));
         panel.child(
             IKey.dynamic(() -> String.valueOf(value.getIntValue()))
                 .asWidget()
@@ -149,10 +154,23 @@ final class BlueprintGui {
             new ButtonWidget<>().size(12, 12)
                 .pos(WIDTH - 19, y)
                 .overlay(IKey.str(">"))
-                .onMousePressed(b -> {
-                    value.setValue(value.getIntValue() + 1);
-                    return true;
-                }));
+                .onMousePressed(b -> step(value, 1, min, max)));
+    }
+
+    private static boolean step(IntSyncValue value, int delta, int min, int max) {
+        int next = stepped(value.getIntValue(), delta, min, max);
+        if (next != value.getIntValue()) value.setValue(next);
+        return true;
+    }
+
+    /** The value one step from {@code value}, kept inside {@code min..max}. */
+    static int stepped(int value, int delta, int min, int max) {
+        return Math.max(min, Math.min(max, value + delta));
+    }
+
+    /** The whole value nearest a slider position, kept inside {@code min..max}. */
+    static int fromSlider(double position, int min, int max) {
+        return Math.max(min, Math.min(max, (int) Math.round(position)));
     }
 
     private static BuildSettings settings(PlayerInventoryGuiData data, IStructureEntry entry) {
