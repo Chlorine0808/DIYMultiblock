@@ -179,8 +179,13 @@ public final class ScenarioParser {
         boolean survival = m.has("survival");
         Map<String, String> standing = new LinkedHashMap<String, String>();
         List<InputSpec> carry = new ArrayList<InputSpec>();
+        int standingTier = 0;
         if (survival) {
             JsonObject sv = obj(m.get("survival"), "survival");
+            standingTier = intOr(sv, "standingTier", 0);
+            if (standingTier < 0) {
+                throw new ScenarioParseException("standingTier must not be negative, not " + standingTier);
+            }
             if (sv.has("standing")) {
                 for (Map.Entry<String, JsonElement> e : obj(sv.get("standing"), "standing").entrySet()) {
                     standing.put(
@@ -209,6 +214,7 @@ public final class ScenarioParser {
             survival,
             standing,
             carry,
+            standingTier,
             slices);
     }
 

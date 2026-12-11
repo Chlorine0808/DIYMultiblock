@@ -116,6 +116,22 @@ class ScenarioParserTest {
     }
 
     @Test
+    void survivalCanStartFromAMachineStandingAtAnotherTier() {
+        Scenario plain = parse("[" + scen("a", ",\"machine\":{\"structure\":\"x\",\"survival\":{}}") + "]").get(0);
+        assertEquals(0, plain.machine.standingTier);
+
+        String m = ",\"machine\":{\"structure\":\"x\",\"slices\":6,\"survival\":{\"standingTier\":1}}";
+        Scenario s = parse("[" + scen("a", m) + "]").get(0);
+        assertNull(s.parseError);
+        assertEquals(1, s.machine.standingTier);
+        assertArrayEquals(new int[] { 6 }, s.machine.slices);
+
+        Scenario bad = parse(
+            "[" + scen("b", ",\"machine\":{\"structure\":\"x\",\"survival\":{\"standingTier\":-1}}") + "]").get(0);
+        assertNotNull(bad.parseError);
+    }
+
+    @Test
     void survivalCarriesItemsOnly() {
         String m = ",\"machine\":{\"structure\":\"x\",\"survival\":{\"carry\":[{\"fluid\":\"water\",\"amount\":1000}]}}";
         Scenario s = parse("[" + scen("a", m) + "]").get(0);

@@ -87,11 +87,17 @@ final class MachineRig {
             .setStackInSlot(TEMachineController.BLUEPRINT_SLOT, blueprint);
         ItemStack trigger = blueprint.copy();
         chooseTierEverywhere(trigger, entry, spec.blueprintCount);
-        if (spec.slices.length > 0) {
-            buildSlices(te, trigger, spec);
-        } else if (spec.survival) {
+        if (spec.survival) {
+            if (spec.standingTier > 0) {
+                ItemStack earlier = blueprint.copy();
+                chooseTierEverywhere(earlier, entry, spec.standingTier);
+                new MachineControllerInfoContainer().construct(earlier, false, te, facing);
+            }
+            chooseRepeats(trigger, entry, spec.slices);
             placeCells(site, spec, entry, facing, spec.standing);
             survivalBuild(site, te, trigger, facing, spec.carry);
+        } else if (spec.slices.length > 0) {
+            buildSlices(te, trigger, spec);
         } else {
             new MachineControllerInfoContainer().construct(trigger, false, te, facing);
         }
@@ -116,6 +122,17 @@ final class MachineRig {
                 BuildSettings.NBT_KEY,
                 settings.clampTo(entry)
                     .toNbt());
+    }
+
+    /** Chooses each repeat's count, in slice order, in the blueprint's build NBT, as its GUI would. */
+    private static void chooseRepeats(ItemStack blueprint, IStructureEntry entry, int[] counts) {
+        if (counts.length == 0) return;
+        BuildSettings settings = ItemMachineBlueprint.getBuildSettings(blueprint);
+        List<StructureSlices.Slice> slices = StructureSlices.slices(entry.getLayers());
+        for (int i = 0; i < slices.size() && i < counts.length; i++) {
+            settings.setRepeat(slices.get(i).name, counts[i]);
+        }
+        ItemMachineBlueprint.setBuildSettings(blueprint, settings.clampTo(entry));
     }
 
     /**
