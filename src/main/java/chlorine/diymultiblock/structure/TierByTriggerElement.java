@@ -61,7 +61,7 @@ public class TierByTriggerElement<T> implements IStructureElementChain<T> {
         this.tiers = tiersAscending.toArray(new IStructureElement[0]);
     }
 
-    private static boolean isBlueprint(ItemStack trigger) {
+    static boolean isBlueprint(ItemStack trigger) {
         return trigger != null && trigger.hasTagCompound()
             && trigger.getTagCompound()
                 .hasKey(BLUEPRINT_KEY);
@@ -165,7 +165,7 @@ public class TierByTriggerElement<T> implements IStructureElementChain<T> {
     }
 
     /** Puts the removed block into the actor's inventory, or drops it where it stood. */
-    private static void giveToActor(World world, int x, int y, int z, EntityPlayer actor) {
+    static void giveToActor(World world, int x, int y, int z, EntityPlayer actor) {
         Block block = world.getBlock(x, y, z);
         Item item = Item.getItemFromBlock(block);
         ItemStack removed = item == null ? null

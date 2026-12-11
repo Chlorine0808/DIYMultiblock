@@ -190,9 +190,13 @@ matters. The blueprint keeps the choices and lists them in its tooltip; they sta
 closes and are dropped when the blueprint is given another structure. The screen also shows the
 chosen form in 3D (drag to turn, scroll to zoom, the buttons below hide layers from the top) and the
 materials it needs next to what the player carries.
-The blueprint is not used up. A survival build keeps a block of
-another tier that already stands in place. A structure built from any tier
-still forms the machine.
+The blueprint is not used up. A survival build swaps a block of another tier that already stands in
+place for the chosen one, but only when the player carries the chosen one; the block taken out goes
+into the inventory, or drops at the player's feet when it is full. A block of the structure that stands
+where another block now belongs, such as the old cap when the layer count grows, is swapped the same
+way when the player carries the block for that cell. Ports and other blocks that hold contents are
+never moved. Cells whose block the player does not carry are left as they are, and the chat lists the
+missing materials. A structure built from any tier still forms the machine.
 
 > [!WARNING]
 > This used to be described as a top-level `tierMap`. No such field exists and nothing reads

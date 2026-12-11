@@ -4,6 +4,7 @@ import static com.gtnewhorizon.structurelib.structure.StructureUtility.isAir;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.ofBlock;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.transpose;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -104,7 +105,10 @@ public class CustomStructureRegistry {
             // The controller's cell and the empty ones are wrapped like any other symbol.
             // Neither holds a block worth taking, which is why they were left bare, but an
             // effect placed at a cell wants the position whatever the cell holds.
-            builder.addElement(StructureSymbols.AIR, wrapTracking(StructureSymbols.AIR, isAir()));
+            OwnBlockSwapElement.OwnBlock own = ownBlocks(entry);
+            builder.addElement(
+                StructureSymbols.AIR,
+                wrapTracking(StructureSymbols.AIR, new OwnBlockSwapElement<>(isAir(), true, own)));
 
             // Add dynamic mappings
             for (Map.Entry<Character, ISymbolMapping> mapEntry : entry.getMappings()
@@ -114,7 +118,7 @@ public class CustomStructureRegistry {
 
                 IStructureElement<IMachineController> element = createElementFromMapping(mapEntry.getValue());
                 if (element != null) {
-                    builder.addElement(symbol, wrapTracking(symbol, element));
+                    builder.addElement(symbol, wrapTracking(symbol, new OwnBlockSwapElement<>(element, false, own)));
                 } else {
                     Logger.warn(
                         "CustomStructureRegistry: Failed to create element for symbol '" + symbol
@@ -206,6 +210,42 @@ public class CustomStructureRegistry {
             public IStructureElement<IMachineController>[] fallbacks() {
                 return new IStructureElement[] { element };
             }
+        };
+    }
+
+    /**
+     * The blocks the structure is built from, ports and other blocks with a TileEntity left out, so a
+     * blueprint's survival build may move them aside (BG11) but never takes a port's contents apart.
+     */
+    private static OwnBlockSwapElement.OwnBlock ownBlocks(IStructureEntry entry) {
+        Map<Block, Set<Integer>> metas = new HashMap<>();
+        Set<Block> anyMeta = new HashSet<>();
+        for (ISymbolMapping mapping : entry.getMappings()
+            .values()) {
+            List<String> ids = new ArrayList<>();
+            if (mapping instanceof TieredBlockMapping tiered) {
+                ids.addAll(
+                    tiered.getTiers()
+                        .keySet());
+            } else if (mapping instanceof BlockMapping block) {
+                if (block.getBlockId() != null) ids.add(block.getBlockId());
+                if (block.getBlockIds() != null) ids.addAll(block.getBlockIds());
+            }
+            for (String id : ids) {
+                BlockResolver.ResolvedBlock resolved = BlockResolver.resolve(id);
+                if (resolved == null || resolved.block == null || resolved.isAir || resolved.isAny) continue;
+                if (resolved.anyMeta) anyMeta.add(resolved.block);
+                else metas.computeIfAbsent(resolved.block, b -> new HashSet<>())
+                    .add(resolved.meta);
+            }
+        }
+        return (world, x, y, z) -> {
+            Block block = world.getBlock(x, y, z);
+            int meta = world.getBlockMetadata(x, y, z);
+            if (block.hasTileEntity(meta)) return false;
+            if (anyMeta.contains(block)) return true;
+            Set<Integer> known = metas.get(block);
+            return known != null && known.contains(meta);
         };
     }
 
