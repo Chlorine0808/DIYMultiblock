@@ -4418,7 +4418,7 @@ function renderDict() {
       }));
   });
   if (info) ctx.append(h('div', { class: 'mute small', style: 'margin-top:4px' }, t('trialBelow')));
-  box.replaceChildren(search, ctx, ...groups);
+  box.replaceChildren(search, ctx, ...groups.filter(Boolean)); // a null argument would print as "null"
 }
 function renderCook() {
   const box = $('#tab-cook'), q = (S.cookQ || '').toLowerCase();
@@ -4446,7 +4446,7 @@ function renderCook() {
       }));
   });
   const no = CANNOT.filter(([a, b]) => !q || (tx(a) + tx(b)).toLowerCase().includes(q));
-  box.replaceChildren(search, ...sections,
+  box.replaceChildren(search, ...sections.filter(Boolean),
     no.length ? h('details', { open: !!q }, h('summary', null, t('cannot')),
       no.map(([a, b]) => h('div', { class: 'cook no' }, h('h4', null, '✕ ' + tx(a)), h('p', null, tx(b))))) : '');
 }
