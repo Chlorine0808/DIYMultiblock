@@ -1720,7 +1720,15 @@ function insidePoly([px, py], pts) {
 }
 // The front-most drawn block under a canvas point, or null.
 // A side block in front answers nothing: it covers the structure's block behind it.
-function isoHit(cv, pt) { const hs = cv._hits || []; for (let k = hs.length - 1; k >= 0; k--) if (hs[k].faces.some(f => insidePoly(pt, f))) return hs[k].side ? null : hs[k]; return null; }
+// only >= 0: skip the faces of other layers (a highlighted layer is the only one that can be painted).
+function isoHit(cv, pt, only = -1) {
+  const hs = cv._hits || [];
+  for (let k = hs.length - 1; k >= 0; k--) {
+    if (only >= 0 && !hs[k].side && hs[k].li !== only) continue;
+    if (hs[k].faces.some(f => insidePoly(pt, f))) return hs[k].side ? null : hs[k];
+  }
+  return null;
+}
 function shade(col, k) {
   const m = /hsl\((\d+) (\d+)% (\d+)%\)/.exec(col);
   if (m) return `hsl(${m[1]} ${m[2]}% ${Math.round(m[3] * k)}%)`;
@@ -2114,7 +2122,7 @@ function renderShape(card, st) {
     if (!d) return;
     if (d.moved) { if (frame) { cancelAnimationFrame(frame); frame = 0; } repaint(false); return; }
     if (d.button !== 0 || d.pan) return;
-    const hit = isoHit(iso, at(e));
+    const hit = isoHit(iso, at(e), hiNow());
     if (hit) { S.layer = hit.li; setCell(hit.li, hit.x, hit.z, S.brush); redraw(); }
   });
   iso.addEventListener('dblclick', e => { if (!isoHit(iso, at(e))) home(); });
