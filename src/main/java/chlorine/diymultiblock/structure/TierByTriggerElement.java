@@ -159,6 +159,7 @@ public class TierByTriggerElement<T> implements IStructureElementChain<T> {
                     .takeOne(need.getPredicate(), true) == null) {
                 return PlaceResult.SKIP;
             }
+            if (SurvivalPhases.current() == SurvivalPhases.Phase.NO_SWAPS) return PlaceResult.REJECT_CONTINUE;
             remover.remove(world, x, y, z, env.getActor());
         }
         return picked.survivalPlaceBlock(t, world, x, y, z, trigger, env);

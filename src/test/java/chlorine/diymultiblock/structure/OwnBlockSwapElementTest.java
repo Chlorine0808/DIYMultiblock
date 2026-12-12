@@ -98,6 +98,55 @@ class OwnBlockSwapElementTest {
         assertEquals(Arrays.asList("rejected", "remove", "placed"), log);
     }
 
+    /** BG11-2: the phases split a click between swapping and placing. */
+    @Test
+    void aCellToPlaceIntoWaitsOutTheSwapsPhase() {
+        List<String> log = new ArrayList<>();
+        PlaceResult result = inPhase(
+            SurvivalPhases.Phase.SWAPS_ONLY,
+            () -> over(new Cell(log, false), false, false)
+                .survivalPlaceBlock(null, null, 0, 0, 0, blueprint(), carrying(true)));
+        assertEquals(PlaceResult.REJECT_CONTINUE, result);
+        assertEquals(Arrays.asList(), log);
+    }
+
+    @Test
+    void aSwapWaitsOutThePlacingPhase() {
+        List<String> log = new ArrayList<>();
+        PlaceResult result = inPhase(
+            SurvivalPhases.Phase.NO_SWAPS,
+            () -> over(new Cell(log, true), true, false)
+                .survivalPlaceBlock(null, null, 0, 0, 0, blueprint(), carrying(true)));
+        assertEquals(PlaceResult.REJECT_CONTINUE, result);
+        assertEquals(Arrays.asList("rejected"), log);
+    }
+
+    @Test
+    void aSwapGoesAheadInTheSwapsPhase() {
+        List<String> log = new ArrayList<>();
+        PlaceResult result = inPhase(
+            SurvivalPhases.Phase.SWAPS_ONLY,
+            () -> over(new Cell(log, true), true, false)
+                .survivalPlaceBlock(null, null, 0, 0, 0, blueprint(), carrying(true)));
+        assertEquals(PlaceResult.ACCEPT, result);
+        assertEquals(Arrays.asList("rejected", "remove", "placed"), log);
+    }
+
+    /** Runs {@code body} inside a phase of a one-step build. */
+    private static <R> R inPhase(SurvivalPhases.Phase phase, java.util.function.Supplier<R> body) {
+        Object[] out = new Object[1];
+        SurvivalPhases.run(1, budget -> {
+            if (SurvivalPhases.current() == phase) {
+                out[0] = body.get();
+                return 1;
+            }
+            return -1;
+        });
+        @SuppressWarnings("unchecked")
+        R result = (R) out[0];
+        return result;
+    }
+
     @Test
     void nothingIsTakenAwayWhenTheWantedBlockIsNotCarried() {
         List<String> log = new ArrayList<>();

@@ -47,6 +47,9 @@ public final class OwnBlockSwapElement<T> implements IStructureElement<T> {
     @SuppressWarnings("deprecation")
     public PlaceResult survivalPlaceBlock(T t, World world, int x, int y, int z, ItemStack trigger,
         AutoPlaceEnvironment env) {
+        SurvivalPhases.Phase phase = SurvivalPhases.current();
+        // A cell to place into waits for the placing phase (BG11-2).
+        if (phase == SurvivalPhases.Phase.SWAPS_ONLY && !own.at(world, x, y, z)) return PlaceResult.REJECT_CONTINUE;
         PlaceResult first = inner.survivalPlaceBlock(t, world, x, y, z, trigger, env);
         if (first != PlaceResult.REJECT || env == null
             || !TierByTriggerElement.isBlueprint(trigger)
@@ -61,6 +64,7 @@ public final class OwnBlockSwapElement<T> implements IStructureElement<T> {
                 return first;
             }
         }
+        if (phase == SurvivalPhases.Phase.NO_SWAPS) return PlaceResult.REJECT_CONTINUE;
         remover.remove(world, x, y, z, env.getActor());
         return inner.survivalPlaceBlock(t, world, x, y, z, trigger, env);
     }

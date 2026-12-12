@@ -202,6 +202,7 @@ where another block now belongs, such as the old cap when the layer count grows,
 way when the player carries the block for that cell. Ports and other blocks that hold contents are
 never moved. Cells whose block the player does not carry are left as they are, and the chat lists the
 missing materials. A structure built from any tier still forms the machine.
+One click builds at most StructureLib's `autoPlaceBudget` blocks (25 by default; swaps count too). A click swaps for half of that at most, places into empty cells with the rest, and uses what placing leaves for swaps again, so a tier or layer increase moves both on every click.
 
 > [!WARNING]
 > This used to be described as a top-level `tierMap`. No such field exists and nothing reads

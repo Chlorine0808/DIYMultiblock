@@ -23,6 +23,7 @@ import chlorine.diymultiblock.structure.BuildSettings;
 import chlorine.diymultiblock.structure.CustomStructureRegistry;
 import chlorine.diymultiblock.structure.StructureManager;
 import chlorine.diymultiblock.structure.StructurePreviewPlan;
+import chlorine.diymultiblock.structure.SurvivalPhases;
 import chlorine.diymultiblock.structure.SurvivalSteps;
 import chlorine.diymultiblock.util.Logger;
 
@@ -95,21 +96,23 @@ public class MachineControllerInfoContainer implements IMultiblockInfoContainer<
         Plan plan = plan(triggerStack, structureName, ctx);
         int machine;
         try {
-            machine = def.survivalBuild(
-                ctx,
-                triggerStack,
-                plan.piece,
-                ctx.getWorldObj(),
-                ctx.getExtendedFacing(),
-                ctx.xCoord,
-                ctx.yCoord,
-                ctx.zCoord,
-                plan.offset[0],
-                plan.offset[1],
-                plan.offset[2],
+            machine = SurvivalPhases.run(
                 elementBudget,
-                env,
-                false);
+                budget -> def.survivalBuild(
+                    ctx,
+                    triggerStack,
+                    plan.piece,
+                    ctx.getWorldObj(),
+                    ctx.getExtendedFacing(),
+                    ctx.xCoord,
+                    ctx.yCoord,
+                    ctx.zCoord,
+                    plan.offset[0],
+                    plan.offset[1],
+                    plan.offset[2],
+                    budget,
+                    env,
+                    false));
         } catch (NoSuchElementException e) {
             notifyStructureNotFound(ctx, plan.piece);
             return 0;
@@ -119,21 +122,23 @@ public class MachineControllerInfoContainer implements IMultiblockInfoContainer<
             IStructureDefinition<IMachineController> sideDef = CustomStructureRegistry.getDefinition(side.structure);
             if (sideDef == null) continue;
             sides.add(
-                () -> sideDef.survivalBuild(
-                    ctx,
-                    triggerStack,
-                    side.piece,
-                    ctx.getWorldObj(),
-                    ctx.getExtendedFacing(),
-                    ctx.xCoord,
-                    ctx.yCoord,
-                    ctx.zCoord,
-                    side.baseOffset[0],
-                    side.baseOffset[1],
-                    side.baseOffset[2],
+                () -> SurvivalPhases.run(
                     elementBudget,
-                    env,
-                    false));
+                    budget -> sideDef.survivalBuild(
+                        ctx,
+                        triggerStack,
+                        side.piece,
+                        ctx.getWorldObj(),
+                        ctx.getExtendedFacing(),
+                        ctx.xCoord,
+                        ctx.yCoord,
+                        ctx.zCoord,
+                        side.baseOffset[0],
+                        side.baseOffset[1],
+                        side.baseOffset[2],
+                        budget,
+                        env,
+                        false)));
         }
         return SurvivalSteps.combine(machine, sides);
     }

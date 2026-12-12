@@ -56,5 +56,37 @@
       { "kind": "formed", "value": true },
       { "kind": "blockCount", "snapshot": "shape", "block": "diymultiblock:casing_plain", "min": 21, "max": 21 }
     ]
+  },
+  {
+    "id": "sBG11-one-click-swaps-and-places",
+    "section": "BG",
+    "title": "One click of a survival build (a budget of 8) swaps the standing blocks and places into the empty cells together",
+    "source": "run/ingame_check_release.html BG11-2; SurvivalPhases (a click swaps for half its budget, then places; before the phases a click of this budget placed 8 blocks and swapped none); selftest_tall.json",
+    "machine": {
+      "structure": "selftest_tall",
+      "blueprintCount": 6,
+      "slices": 6,
+      "survival": {
+        "standingTier": 1,
+        "budget": 8,
+        "rounds": 1,
+        "carry": [
+          { "item": "diymultiblock:casing_plain:5", "amount": 64 },
+          { "item": "minecraft:glass", "amount": 64 }
+        ]
+      }
+    },
+    "ticks": 10,
+    "snapshots": {
+      "shape": {
+        "from": [-3, -2, -3],
+        "to": [3, 9, 3]
+      }
+    },
+    "expect": [
+      { "kind": "blockCount", "snapshot": "shape", "block": "diymultiblock:casing_plain", "min": 17, "max": 17 },
+      { "kind": "blockCount", "snapshot": "shape", "block": "diymultiblock:casing_plain:5", "min": 7, "max": 7 },
+      { "kind": "blockCount", "snapshot": "shape", "block": "minecraft:glass", "min": 5, "max": 5 }
+    ]
   }
 ]

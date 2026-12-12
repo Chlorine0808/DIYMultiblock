@@ -222,6 +222,22 @@ class TierByTriggerElementTest {
         assertEquals(Arrays.asList("remove", "survival t1"), log);
     }
 
+    /** BG11-2: the placing phase of a click leaves standing blocks for the swaps phase. */
+    @Test
+    void aTierSwapWaitsOutThePlacingPhase() {
+        List<String> log = new ArrayList<>();
+        Object[] out = new Object[1];
+        SurvivalPhases.run(2, budget -> {
+            if (SurvivalPhases.current() == SurvivalPhases.Phase.NO_SWAPS) {
+                out[0] = overT2(log).survivalPlaceBlock(null, null, 0, 0, 0, blueprint(1, "casing", 1), carrying(true));
+                return 1;
+            }
+            return -1;
+        });
+        assertEquals(PlaceResult.REJECT_CONTINUE, out[0]);
+        assertEquals(Arrays.asList(), log);
+    }
+
     @Test
     void noBlockIsTakenAwayWhenTheChosenOneIsNotCarried() {
         List<String> log = new ArrayList<>();
