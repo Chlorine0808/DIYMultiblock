@@ -26,6 +26,8 @@ public final class RecipePageLayout {
     public static final int LINE_HEIGHT = 10;
 
     private static final int GAP = 2;
+    /** Extra room above the mana bar: Botania's bar and its amount reached up over the slots (NR-14). */
+    private static final int MANA_TEXT_ROOM = 5;
     private static final int MIN_NAME_WIDTH = 60;
 
     private RecipePageLayout() {}
@@ -235,8 +237,8 @@ public final class RecipePageLayout {
         if (side.manaBar) {
             int manaWidth = Math.max(gridWidth, 2 * SLOT);
             int manaX = left ? gridX : WIDTH - barRoom - manaWidth;
-            side.manaBarAt = new Rectangle(manaX, top + gridHeight + GAP, manaWidth, MANA_HEIGHT);
-            height = gridHeight + GAP + MANA_HEIGHT;
+            side.manaBarAt = new Rectangle(manaX, top + gridHeight + GAP + MANA_TEXT_ROOM, manaWidth, MANA_HEIGHT);
+            height = gridHeight + GAP + MANA_TEXT_ROOM + MANA_HEIGHT;
         }
         int width = barRoom + Math.max(gridWidth, side.manaBar ? side.manaBarAt.width : 0);
         side.bounds = left ? new Rectangle(0, top, width, height) : new Rectangle(WIDTH - width, top, width, height);
