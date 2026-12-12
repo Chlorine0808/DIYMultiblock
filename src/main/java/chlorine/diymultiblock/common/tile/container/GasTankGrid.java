@@ -32,7 +32,12 @@ public final class GasTankGrid {
         for (int i = 0; i < count; i++) {
             final int index = i;
             SmartGasTank tank = tanks.apply(i);
-            StringSyncValue name = new StringSyncValue(() -> tank.getGas() == null ? "" : tank.getGasName());
+            // The registry name, not the localized one: the client looks the gas up by it.
+            StringSyncValue name = new StringSyncValue(
+                () -> tank.getGas() == null ? ""
+                    : tank.getGas()
+                        .getGas()
+                        .getName());
             IntSyncValue stored = new IntSyncValue(tank::getStored);
             IntSyncValue capacity = new IntSyncValue(tank::getMaxGas);
             syncManager.syncValue("gasName" + i, name);
