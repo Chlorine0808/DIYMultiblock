@@ -16,6 +16,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.StatCollector;
+import net.minecraftforge.common.DimensionManager;
 import net.minecraftforge.fluids.FluidStack;
 
 import org.lwjgl.opengl.GL11;
@@ -25,6 +26,7 @@ import chlorine.diymultiblock.api.condition.DescribedCondition;
 import chlorine.diymultiblock.api.condition.DimensionCondition;
 import chlorine.diymultiblock.api.condition.ICondition;
 import chlorine.diymultiblock.api.recipe.core.IModularRecipe;
+import chlorine.diymultiblock.api.recipe.decorator.BonusOutputDecorator;
 import chlorine.diymultiblock.api.recipe.decorator.DecoratorDescription;
 import chlorine.diymultiblock.api.recipe.decorator.RecipeDecorator;
 import chlorine.diymultiblock.api.recipe.decorator.RequirementDecorator;
@@ -304,7 +306,8 @@ public final class NeiRecipePage {
             }
             RecipeDecorator decorator = addedBy.get(out);
             if (decorator == null && chance != null) decorator = chance.source;
-            if (decorator != null) {
+            // The badge already states a bonus's chance; its own sentence would repeat the number (NR-12)
+            if (decorator != null && !(decorator instanceof BonusOutputDecorator)) {
                 for (DecoratorDescription line : decorator.describe()) {
                     slot.tooltip.add(EnumChatFormatting.DARK_AQUA + format(line));
                 }
@@ -506,6 +509,17 @@ public final class NeiRecipePage {
     }
 
     private void buildInfo(NeiTierPreview preview, List<Line> ioLines) {
+        // Energy leads the information lines (NR-2)
+        for (String energy : energyIn) {
+            Line line = new Line(null, false, energy, TEXT);
+            line.tooltip.add(EnumChatFormatting.RED + StatCollector.translateToLocal("diymultiblock.nei.energy_in"));
+            lines.add(line);
+        }
+        for (String energy : energyOut) {
+            Line line = new Line(null, false, energy, TEXT);
+            line.tooltip.add(EnumChatFormatting.RED + StatCollector.translateToLocal("diymultiblock.nei.energy_out"));
+            lines.add(line);
+        }
         for (Map.Entry<String, Integer> required : recipe.getRequiredComponentTiers()
             .entrySet()) {
             // Components are named by the author, so most have no lang entry and come back as the key
@@ -529,16 +543,6 @@ public final class NeiRecipePage {
         for (ICondition condition : recipe.getConditions()) {
             lines.add(conditionLine(condition, preview, dimensions));
         }
-        for (String energy : energyIn) {
-            Line line = new Line(null, false, energy, TEXT);
-            line.tooltip.add(EnumChatFormatting.RED + StatCollector.translateToLocal("diymultiblock.nei.energy_in"));
-            lines.add(line);
-        }
-        for (String energy : energyOut) {
-            Line line = new Line(null, false, energy, TEXT);
-            line.tooltip.add(EnumChatFormatting.RED + StatCollector.translateToLocal("diymultiblock.nei.energy_out"));
-            lines.add(line);
-        }
         lines.addAll(ioLines);
         // A decorator with outputs explains itself in their tooltips; the rest get a line
         for (RecipeDecorator decorator : NeiRecipeOutputs.decorators(recipe)) {
@@ -560,11 +564,12 @@ public final class NeiRecipePage {
         if (condition instanceof DimensionCondition dimension) {
             List<Integer> ids = dimension.getAllowedDimensions();
             List<String> names = new ArrayList<>();
-            for (int id : ids) names.add(dimensions.name(id));
+            for (int id : ids) names.add(dimensions.name(id, NeiRecipePage::forgeDimensionName));
             String icon = ids.isEmpty() ? null : dimensions.icon(ids.get(0));
             ItemStack stack = NeiIcons.stack(icon);
             Line line = new Line(stack, stack == null, String.join(", ", names), TEXT);
-            line.tooltip.add(GameTranslator.resolve(condition.describe()));
+            line.tooltip.add(
+                GameTranslator.resolve(LangText.key("diymultiblock.condition.dimension", String.join(", ", names))));
             return line;
         }
         Boolean met = preview.isMet(condition);
@@ -576,6 +581,17 @@ public final class NeiRecipePage {
             line.tooltip.add(grey(met ? "diymultiblock.nei.condition_met" : "diymultiblock.nei.condition_unmet", tier));
         }
         return line;
+    }
+
+    /** Forge's own name for a dimension this client has registered, else null. */
+    private static String forgeDimensionName(int id) {
+        try {
+            if (!DimensionManager.isDimensionRegistered(id)) return null;
+            return DimensionManager.createProviderFor(id)
+                .getDimensionName();
+        } catch (RuntimeException e) {
+            return null;
+        }
     }
 
     private static String conditionIcon(ICondition condition) {
@@ -711,8 +727,8 @@ public final class NeiRecipePage {
         }
         for (Slot slot : slots) {
             Rectangle at = slot.cell.bounds();
-            if (slot.badge != null) NeiIcons.drawSmallText(slot.badge, at.x + 1, at.y + 1, BADGE);
-            if (slot.catalyst) NeiIcons.drawSmallText("C", at.x + 2, at.y + at.height - 6, 0x88FF88);
+            if (slot.badge != null) NeiIcons.drawFittedText(slot.badge, at.x + 1, at.y + 1, at.width - 2, BADGE);
+            if (slot.catalyst) NeiIcons.drawFittedText("C", at.x + 1, at.y + at.height - 8, at.width - 2, 0x88FF88);
             if (slot.amountText != null) {
                 NeiIcons.drawSmallText(
                     slot.amountText,

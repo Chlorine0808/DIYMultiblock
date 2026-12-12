@@ -21,6 +21,14 @@ class NeiDimensionIconsTest {
     }
 
     @Test
+    void aDimensionTheFileDoesNotNameTakesForgesName() {
+        NeiDimensionIcons icons = NeiDimensionIcons.builtIn();
+        assertEquals("Twilight Forest", icons.name(7, id -> "Twilight Forest"));
+        assertEquals("Overworld", icons.name(0, id -> "Forge name"), "the file wins");
+        assertEquals("Dim 7", icons.name(7, id -> null), "no Forge name either");
+    }
+
+    @Test
     void anUnknownDimensionHasNoIconAndANumberedName() {
         NeiDimensionIcons icons = NeiDimensionIcons.builtIn();
         assertNull(icons.icon(7), "null means the globe");

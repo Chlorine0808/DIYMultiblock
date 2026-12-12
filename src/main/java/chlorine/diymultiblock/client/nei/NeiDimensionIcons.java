@@ -6,6 +6,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.function.IntFunction;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
@@ -77,7 +78,13 @@ public final class NeiDimensionIcons {
     }
 
     public String name(int dimension) {
+        return name(dimension, null);
+    }
+
+    /** The file's name, else {@code fallback}'s (Forge's name for the dimension), else "Dim N". */
+    public String name(int dimension, IntFunction<String> fallback) {
         String name = names.get(dimension);
+        if (name == null && fallback != null) name = fallback.apply(dimension);
         return name != null ? name : "Dim " + dimension;
     }
 

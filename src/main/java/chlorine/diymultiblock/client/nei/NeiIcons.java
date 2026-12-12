@@ -67,9 +67,18 @@ public final class NeiIcons {
 
     /** Text at half size, its top-left at (x, y). */
     public static void drawSmallText(String text, int x, int y, int color) {
+        drawScaledText(text, x, y, NeiBadgeScale.SMALL, color);
+    }
+
+    /** Badge text, larger than {@link #drawSmallText} but kept inside {@code room} pixels of width. */
+    public static void drawFittedText(String text, int x, int y, int room, int color) {
+        drawScaledText(text, x, y, NeiBadgeScale.fitted(width(text), room), color);
+    }
+
+    private static void drawScaledText(String text, int x, int y, float scale, int color) {
         GL11.glPushMatrix();
         GL11.glTranslatef(x, y, 300);
-        GL11.glScalef(0.5f, 0.5f, 1);
+        GL11.glScalef(scale, scale, 1);
         GL11.glDisable(GL11.GL_LIGHTING);
         GL11.glDisable(GL11.GL_DEPTH_TEST);
         GuiDraw.drawString(text, 0, 0, color, true);

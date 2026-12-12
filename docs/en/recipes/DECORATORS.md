@@ -293,8 +293,8 @@ recipe.
 | type name | Shown as (example) | In the tooltip of |
 |---|---|---|
 | `chance` | 25% on every output the recipe always produces | Succeeds 25% of the time; a miss produces nothing |
-| `bonus` | 10% on each of its `outputs` | 10% chance of these extra outputs: |
-| `weighted_random` | Each of its `outputs` with its share of the weights (70% / 30%) | Picks 1 of these by weight (70 / 30): |
+| `bonus` | 10% on each of its `outputs` | (nothing extra: the badge already says the chance) |
+| `weighted_random` | Each of its `outputs` with its share of the weights (70% / 30%) | 1 of these, picked in proportion to weight (70 / 30): |
 | `requirement` | Catalysts among the inputs, in a dashed frame marked "C"; a condition as a book line "Also needs: *condition*" | - |
 | `harvest_block` | A book line "Mines the blocks it removes and outputs the drops (Fortune III, harvest level 2)" | - |
 | `per_position_probability` | 5% on its `output` | Each L cell becomes this with 5% chance: |
