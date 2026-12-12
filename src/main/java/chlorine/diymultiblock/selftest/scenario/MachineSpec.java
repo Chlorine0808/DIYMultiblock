@@ -6,6 +6,9 @@ import java.util.Map;
 /** Which structure to build and how to place it. */
 public final class MachineSpec {
 
+    /** A survival build places what it can per call; a few calls finish any selftest structure. */
+    public static final int DEFAULT_SURVIVAL_ROUNDS = 16;
+
     public final String structure;
     public final String facing;
     public final String rotation;
@@ -32,6 +35,10 @@ public final class MachineSpec {
      * a survival build these are the blueprint's chosen counts.
      */
     public final int[] slices;
+    /** Survival only: how many elements one round may place; StructureLib's autoPlaceBudget is 25 in a real game. */
+    public final int survivalBudget;
+    /** Survival only: how many rounds the player clicks. */
+    public final int survivalRounds;
 
     public MachineSpec(String structure, String facing, String rotation, String flip, Map<String, String> cells,
         int blueprintCount, boolean survival, Map<String, String> standing, List<InputSpec> carry, int[] slices) {
@@ -41,6 +48,27 @@ public final class MachineSpec {
     public MachineSpec(String structure, String facing, String rotation, String flip, Map<String, String> cells,
         int blueprintCount, boolean survival, Map<String, String> standing, List<InputSpec> carry, int standingTier,
         int[] slices) {
+        this(
+            structure,
+            facing,
+            rotation,
+            flip,
+            cells,
+            blueprintCount,
+            survival,
+            standing,
+            carry,
+            standingTier,
+            slices,
+            Integer.MAX_VALUE,
+            DEFAULT_SURVIVAL_ROUNDS);
+    }
+
+    public MachineSpec(String structure, String facing, String rotation, String flip, Map<String, String> cells,
+        int blueprintCount, boolean survival, Map<String, String> standing, List<InputSpec> carry, int standingTier,
+        int[] slices, int survivalBudget, int survivalRounds) {
+        this.survivalBudget = survivalBudget;
+        this.survivalRounds = survivalRounds;
         this.standingTier = standingTier;
         this.structure = structure;
         this.facing = facing;

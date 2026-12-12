@@ -54,9 +54,6 @@ import thaumcraft.api.aspects.Aspect;
 /** Builds a scenario's machine at its site with the controller on the origin, and fills or empties its ports. */
 final class MachineRig {
 
-    /** A survival build places what it can per call; a few calls finish any selftest structure. */
-    private static final int SURVIVAL_ROUNDS = 16;
-
     final TestSites.Site site;
     final MachineSpec spec;
     private TEMachineController controller;
@@ -95,7 +92,7 @@ final class MachineRig {
             }
             chooseRepeats(trigger, entry, spec.slices);
             placeCells(site, spec, entry, facing, spec.standing);
-            survivalBuild(site, te, trigger, facing, spec.carry);
+            survivalBuild(site, te, trigger, facing, spec);
         } else if (spec.slices.length > 0) {
             buildSlices(te, trigger, spec);
         } else {
@@ -174,7 +171,8 @@ final class MachineRig {
 
     /** Builds as a survival player does: a fake player places blocks taken from a bag of the carried items. */
     private static void survivalBuild(TestSites.Site site, TEMachineController te, ItemStack trigger,
-        ExtendedFacing facing, List<InputSpec> carry) {
+        ExtendedFacing facing, MachineSpec spec) {
+        List<InputSpec> carry = spec.carry;
         List<ItemStack> stacks = new ArrayList<>();
         for (InputSpec in : carry) {
             ItemStack proto = stack(in.id, 1);
@@ -189,8 +187,8 @@ final class MachineRig {
         EntityPlayerMP actor = FakePlayerFactory.getMinecraft((WorldServer) site.world);
         ISurvivalBuildEnvironment env = ISurvivalBuildEnvironment.create(IItemSource.fromInventory(bag), actor);
         MachineControllerInfoContainer info = new MachineControllerInfoContainer();
-        for (int round = 0; round < SURVIVAL_ROUNDS; round++) {
-            if (info.survivalConstruct(trigger, Integer.MAX_VALUE, env, te, facing) <= 0) break;
+        for (int round = 0; round < spec.survivalRounds; round++) {
+            if (info.survivalConstruct(trigger, spec.survivalBudget, env, te, facing) <= 0) break;
         }
     }
 

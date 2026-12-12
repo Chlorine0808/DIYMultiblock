@@ -180,9 +180,16 @@ public final class ScenarioParser {
         Map<String, String> standing = new LinkedHashMap<String, String>();
         List<InputSpec> carry = new ArrayList<InputSpec>();
         int standingTier = 0;
+        int survivalBudget = Integer.MAX_VALUE;
+        int survivalRounds = MachineSpec.DEFAULT_SURVIVAL_ROUNDS;
         if (survival) {
             JsonObject sv = obj(m.get("survival"), "survival");
             standingTier = intOr(sv, "standingTier", 0);
+            survivalBudget = intOr(sv, "budget", Integer.MAX_VALUE);
+            survivalRounds = intOr(sv, "rounds", MachineSpec.DEFAULT_SURVIVAL_ROUNDS);
+            if (survivalBudget < 1 || survivalRounds < 1) {
+                throw new ScenarioParseException("survival budget and rounds must be at least 1");
+            }
             if (standingTier < 0) {
                 throw new ScenarioParseException("standingTier must not be negative, not " + standingTier);
             }
@@ -215,7 +222,9 @@ public final class ScenarioParser {
             standing,
             carry,
             standingTier,
-            slices);
+            slices,
+            survivalBudget,
+            survivalRounds);
     }
 
     /** The "inputs" array of an insert step's args, read exactly like a scenario's own inputs. */
