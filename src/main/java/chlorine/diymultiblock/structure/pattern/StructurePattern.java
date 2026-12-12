@@ -73,6 +73,7 @@ public final class StructurePattern {
     }
 
     private final String name;
+    private String displayName;
     private final char anchor;
     private final String[][] shape;
     private final Map<Character, CellMapping> mappings;
@@ -128,6 +129,15 @@ public final class StructurePattern {
 
     public String getName() {
         return name;
+    }
+
+    /** The optional {@code displayName}, else the name. */
+    public String getDisplayName() {
+        return displayName != null && !displayName.isEmpty() ? displayName : name;
+    }
+
+    void setDisplayName(String displayName) {
+        this.displayName = displayName;
     }
 
     public boolean hasAlternatives() {

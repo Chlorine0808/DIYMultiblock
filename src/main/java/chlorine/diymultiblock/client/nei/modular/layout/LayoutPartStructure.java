@@ -80,9 +80,16 @@ public final class LayoutPartStructure {
     }
 
     private static String text(String key, String pattern, char symbol, boolean optional, String extra) {
-        String text = StatCollector.translateToLocalFormatted(key, pattern, String.valueOf(symbol)) + extra;
+        String text = StatCollector.translateToLocalFormatted(key, shownName(pattern), String.valueOf(symbol)) + extra;
         if (optional) text += " " + StatCollector.translateToLocal("diymultiblock.nei.optional");
         return text;
+    }
+
+    /** A pattern's display name, else its name (NR-15). */
+    public static String shownName(String patternName) {
+        StructurePattern pattern = StructurePatternLoader.getInstance()
+            .get(patternName);
+        return pattern != null ? pattern.getDisplayName() : patternName;
     }
 
     private static RecipeLayoutPart<?> line(String text) {

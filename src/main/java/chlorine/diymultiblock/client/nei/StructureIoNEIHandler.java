@@ -11,6 +11,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.util.StatCollector;
 
 import chlorine.diymultiblock.client.nei.base.RecipeHandlerBase;
+import chlorine.diymultiblock.client.nei.modular.layout.LayoutPartStructure;
 import chlorine.diymultiblock.structure.BlockResolver;
 import chlorine.diymultiblock.structure.pattern.StructurePattern;
 import chlorine.diymultiblock.structure.pattern.StructurePatternLoader;
@@ -117,7 +118,7 @@ public class StructureIoNEIHandler extends RecipeHandlerBase {
     @Override
     public void drawForeground(int recipe) {
         CachedPattern pattern = (CachedPattern) arecipes.get(recipe);
-        GuiDraw.drawString(NeiIcons.fit(pattern.name, 160), 2, 2, 0x222222, false);
+        GuiDraw.drawString(NeiIcons.fit(LayoutPartStructure.shownName(pattern.name), 160), 2, 2, 0x222222, false);
         GuiDraw.drawString(pattern.summary, 2, PICTURE_TOP + PICTURE_HEIGHT + 2, 0x444444, false);
     }
 

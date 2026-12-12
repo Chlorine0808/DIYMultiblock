@@ -50,6 +50,14 @@ public final class StructurePatternParser {
      * @throws StructureException when the pattern cannot be used as written
      */
     public static StructurePattern parse(JsonObject json, String fileName) {
+        StructurePattern pattern = parseCells(json, fileName);
+        if (json.has("displayName")) pattern.setDisplayName(
+            json.get("displayName")
+                .getAsString());
+        return pattern;
+    }
+
+    private static StructurePattern parseCells(JsonObject json, String fileName) {
         String name = readName(json, fileName);
         if (json.has("alternatives")) return readAlternatives(json, fileName, name);
         String[][] shape = readShape(json, fileName, name);
