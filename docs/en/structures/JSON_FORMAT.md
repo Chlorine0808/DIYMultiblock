@@ -127,6 +127,10 @@ Mappings link the characters in `layers` to block IDs.
 `redstoneOutputs` entry's `index` can pick them out; it is also accepted on the `blocks` and tiered forms below, but not on a
 string or an array. There is no `max` limit: it is not read.
 
+A port is accepted only at a symbol that lists its block, whichever form the mapping takes. A single fluid port
+(`diymultiblock:fluid_output`) does not stand in for a mapped multi fluid port (`diymultiblock:fluid_output_x2`), and an item port
+does not stand in for a fluid port.
+
 ### Multiple Choices
 ```json
 "A": {

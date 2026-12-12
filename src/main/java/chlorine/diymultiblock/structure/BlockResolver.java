@@ -233,7 +233,10 @@ public class BlockResolver {
         // TileAdder uses IMachineController; safe to cast since T extends IMachineController
         elements.add(
             new NoHintStructureElement<>(
-                (IStructureElement<T>) (IStructureElement<?>) ofTileAdder(BlockResolver::collectPort, hintBlock, 0)));
+                (IStructureElement<T>) (IStructureElement<?>) ofTileAdder(
+                    BlockResolver::collectExternalPort,
+                    hintBlock,
+                    0)));
 
         // Then add block checks for each valid block type
         for (String blockString : blockStrings) {
@@ -310,6 +313,19 @@ public class BlockResolver {
         // 1. Direct Modular Ports
         if (tile instanceof IModularPort port) {
             return registerPort(controller, port, tile.xCoord, tile.yCoord, tile.zCoord);
+        }
+
+        return collectExternalPort(controller, tile);
+    }
+
+    /**
+     * The tile adder of a mapping's chain. It takes only the external blocks the player turned into ports. A port
+     * of this mod goes through the block elements behind it instead, so that it passes only where the mapping lists
+     * its block (a single fluid port at a multi fluid port's place is not accepted).
+     */
+    static boolean collectExternalPort(IMachineController controller, TileEntity tile) {
+        if (tile == null || tile instanceof IModularPort) {
+            return false;
         }
 
         // 2. Proxy Ports (External Blocks)

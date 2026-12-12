@@ -79,5 +79,33 @@
       { "kind": "nbtValue", "label": "picked", "key": "tank1.lava", "value": 200 },
       { "kind": "nbtValue", "label": "picked", "key": "tank0.water", "value": 2000 }
     ]
+  },
+  {
+    "id": "sMF-multi-single-port-refused",
+    "section": "MF",
+    "title": "A single fluid output port at the multi fluid output port's place does not form the structure",
+    "source": "run/ingame_check_release.html MF11 (a mapping's tile adder took any port of this mod); BlockResolver.collectExternalPort",
+    "machine": {
+      "structure": "selftest_multi_fluid",
+      "cells": { "P#0": "diymultiblock:fluid_output:1" }
+    },
+    "ticks": 10,
+    "expect": [
+      { "kind": "formed", "value": false }
+    ]
+  },
+  {
+    "id": "sMF-multi-wrong-kind-refused",
+    "section": "MF",
+    "title": "An item output port at the multi fluid output port's place does not form the structure",
+    "source": "run/ingame_check_release.html MF11; BlockResolver.collectExternalPort",
+    "machine": {
+      "structure": "selftest_multi_fluid",
+      "cells": { "P#0": "diymultiblock:item_output:0" }
+    },
+    "ticks": 10,
+    "expect": [
+      { "kind": "formed", "value": false }
+    ]
   }
 ]
