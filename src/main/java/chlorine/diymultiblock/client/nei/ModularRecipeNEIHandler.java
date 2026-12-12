@@ -115,7 +115,9 @@ public class ModularRecipeNEIHandler extends RecipeHandlerBase {
             Point pos = GuiDraw.getMousePosition();
             Point relMouse = new Point(pos.x - gui.guiLeft - offset.x, pos.y - gui.guiTop - offset.y);
 
-            Boolean handled = follow(page, page.click(relMouse, button));
+            NeiRecipePage.Click click = page.click(relMouse, button);
+            if (click == NeiRecipePage.Click.REDRAWN) NeiWidgetRefresh.now(gui, this, recipe);
+            Boolean handled = follow(page, click);
             if (handled != null) return handled;
         }
         return super.mouseClicked(gui, button, recipe);
