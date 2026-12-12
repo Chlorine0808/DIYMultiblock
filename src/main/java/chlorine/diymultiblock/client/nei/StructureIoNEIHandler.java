@@ -94,7 +94,7 @@ public class StructureIoNEIHandler extends RecipeHandlerBase {
         boolean drawn = false;
         if (Mods.BlockRenderer6343.isLoaded()) {
             int[] origin = NeiIcons.screenOrigin();
-            float yaw = (System.currentTimeMillis() / 40L) % 360L;
+            float yaw = NeiIcons.turningYaw(pattern.openedAt);
             drawn = NeiStructurePicture
                 .draw(pattern.name, origin[0] + 2, origin[1] + PICTURE_TOP, 162, PICTURE_HEIGHT, yaw);
         }
@@ -127,6 +127,7 @@ public class StructureIoNEIHandler extends RecipeHandlerBase {
         final String name;
         final String summary;
         final int cleared;
+        final long openedAt = System.currentTimeMillis();
         final List<PositionedStack> blocks = new ArrayList<>();
 
         CachedPattern(String name) {

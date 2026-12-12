@@ -159,6 +159,9 @@ public final class NeiRecipePage {
     private final List<PositionedStack> outputStacks = new ArrayList<>();
     private final List<PositionedFluidTank> tanks = new ArrayList<>();
 
+    /** When NEI built this page, which is when the player opened it. */
+    private final long openedAt = System.currentTimeMillis();
+
     public NeiRecipePage(IModularRecipe recipe, List<String> machines) {
         this.recipe = recipe;
         this.machines = machines;
@@ -645,7 +648,7 @@ public final class NeiRecipePage {
         boolean drawn = false;
         if (Mods.BlockRenderer6343.isLoaded()) {
             int[] origin = NeiIcons.screenOrigin();
-            float yaw = (System.currentTimeMillis() / 40L) % 360L;
+            float yaw = NeiIcons.turningYaw(openedAt);
             drawn = NeiStructurePicture
                 .draw(slot.pattern, origin[0] + at.x + 1, origin[1] + at.y + 1, at.width - 2, at.height - 2, yaw);
         }

@@ -24,6 +24,7 @@ public final class NeiIcons {
     private static final ResourceLocation GLOBE = new ResourceLocation(Reference.MOD_ID, "textures/gui/nei/globe.png");
     private static final Map<String, ItemStack> RESOLVED = new HashMap<>();
     private static final FloatBuffer MATRIX = BufferUtils.createFloatBuffer(16);
+    private static final long START_YAW = 45;
 
     private NeiIcons() {}
 
@@ -82,6 +83,14 @@ public final class NeiIcons {
         if (font.getStringWidth(text) <= width) return text;
         String ellipsis = "...";
         return font.trimStringToWidth(text, width - font.getStringWidth(ellipsis)) + ellipsis;
+    }
+
+    /**
+     * The angle a page opened at {@code openedAt} has turned its 3D picture to: the same start on every opening
+     * (NR-10).
+     */
+    public static float turningYaw(long openedAt) {
+        return (START_YAW + (System.currentTimeMillis() - openedAt) / 40L) % 360L;
     }
 
     public static int width(String text) {
