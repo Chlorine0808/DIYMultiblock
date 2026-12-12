@@ -1,5 +1,6 @@
 package chlorine.diymultiblock.structure;
 
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -7,6 +8,8 @@ import java.util.Arrays;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.Map;
+
+import net.minecraftforge.common.util.ForgeDirection;
 
 import org.junit.jupiter.api.Test;
 
@@ -101,5 +104,33 @@ class BlueprintPlanTest {
         assertTrue(
             BlueprintPlan.missing(map("a:low", 4), map("a:low", 4))
                 .isEmpty());
+    }
+
+    /**
+     * The GUI draws the column on x, the layer counted from the bottom on y and the row on z. One
+     * step from Q toward {@link BlueprintPlan#previewFront} must be one step toward the built
+     * machine's front in StructureLib's terms (C - 1, A and B unchanged), where the player stands.
+     */
+    private static void assertPreviewFrontIsTheBuiltFront(String defaultFacing) {
+        String[][] shape = { { "___", "___", "___" }, { "___", "_Q_", "___" }, { "___", "___", "___" } };
+        ForgeDirection front = BlueprintPlan.previewFront(defaultFacing);
+        int col = 1, layer = 1, row = 1;
+        int[] q = StructureShape.toProcessed(shape, defaultFacing, col, layer, row);
+        int[] step = StructureShape
+            .toProcessed(shape, defaultFacing, col + front.offsetX, layer - front.offsetY, row + front.offsetZ);
+
+        assertArrayEquals(new int[] { q[0], q[1], q[2] - 1 }, step, defaultFacing + " faces " + front);
+    }
+
+    @Test
+    void theControllerInThePreviewFacesTheFrontOfAHorizontalMachine() {
+        assertPreviewFrontIsTheBuiltFront(null);
+        assertPreviewFrontIsTheBuiltFront("NORTH");
+    }
+
+    @Test
+    void theControllerInThePreviewFacesTheFrontOfAnUprightMachine() {
+        assertPreviewFrontIsTheBuiltFront("UP");
+        assertPreviewFrontIsTheBuiltFront("DOWN");
     }
 }

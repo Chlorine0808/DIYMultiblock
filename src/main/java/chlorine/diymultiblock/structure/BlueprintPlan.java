@@ -5,6 +5,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
 
+import net.minecraftforge.common.util.ForgeDirection;
+
 import chlorine.diymultiblock.api.structure.core.BlockMapping;
 import chlorine.diymultiblock.api.structure.core.IStructureEntry;
 import chlorine.diymultiblock.api.structure.core.ISymbolMapping;
@@ -24,6 +26,19 @@ public final class BlueprintPlan {
     public static String[][] shape(IStructureEntry entry, BuildSettings settings) {
         BuildSettings s = settings.clampTo(entry);
         return StructureSlices.expand(entry.getLayers(), StructurePreviewPlan.buildCounts(entry, s.planValues(entry)));
+    }
+
+    /**
+     * The face the controller turns to in {@link #shape} drawn with the column on x, the layer
+     * counted from the bottom on y and the row on z: the built machine's front, where the player
+     * stands.
+     */
+    public static ForgeDirection previewFront(String defaultFacing) {
+        // The last row is the front of a lying machine; an upright one fronts with its first
+        // layer (UP) or its last (DOWN), as StructureShape.toProcessed lays them.
+        if ("UP".equalsIgnoreCase(defaultFacing)) return ForgeDirection.UP;
+        if ("DOWN".equalsIgnoreCase(defaultFacing)) return ForgeDirection.DOWN;
+        return ForgeDirection.SOUTH;
     }
 
     /** The block a cell holds, or null for an empty cell, the controller or an unmapped symbol. */
