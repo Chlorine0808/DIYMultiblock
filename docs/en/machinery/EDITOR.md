@@ -16,7 +16,7 @@ It needs no server; open it in a browser.
 - The language menu at the top right switches between Japanese and English, including the dictionary and the "How do I" tab.
 - ◐ switches between the light and dark themes.
 - The JSON tab on the right colours brackets in three colours by depth and draws a vertical line for each indent step. Keys, strings, and numbers and booleans have their own colours too. What gets copied stays the same.
-- "Edit" on the JSON tab rewrites the shown JSON in place. It reaches the form as soon as it is valid JSON. Invalid JSON is not applied, and the line and column of the mistake are shown. "Selected only" takes an object in `{ … }` and nothing else.
+- "Edit" on the JSON tab rewrites the shown JSON in place. It reaches the form as soon as it is valid JSON. Invalid JSON is not applied, and the line and column of the mistake are shown. "Selected only" takes an object in `{ … }` and nothing else. A pasted JSON is applied at once. In a recipe file, pasting the whole-file form (`{"recipes": [...]}`) or an array of recipes into "Selected only" switches to editing the whole file.
 - Both choices are remembered by the browser. The first time, the editor follows the browser language and the system colour scheme.
 
 ## Completion and checks from the registry
@@ -160,7 +160,7 @@ Hovering an icon shows it enlarged with its display name and ID.
 
 ## Deleting
 
-- Press Delete or Backspace outside a text field to delete the structure, structure IO or recipe selected in the list on the left. Ctrl+Z brings it back.
+- Press Delete or Backspace outside a text field, or the Delete button at the bottom of the editor (it asks first), to delete the structure, structure IO or recipe selected in the list on the left. Ctrl+Z brings it back.
 - To delete a whole file, use the × that appears when you hover over its name in the list. The file is removed from disk when you save, and until then Ctrl+Z brings it back. The diff before saving lists it as "deleted".
 - A zip cannot delete files. Delete the files listed in the `DELETE_THESE_FILES.txt` inside the zip by hand.
 - A file with unsaved changes shows ↺ next to its name. Pressing it throws away that file's changes and goes back to the file on disk. A new file that was never saved is taken out. Ctrl+Z brings either back.
@@ -193,7 +193,8 @@ for how it works.
   layer in a set repeating on its own, and a set inside a set. max has no upper bound. A range
   outside this also shows why under the repeat boxes.
 - It also shows the game's warnings: more than 1024 count combinations, and two combinations that
-  make the same shape.
+  make the same shape. When the game writes the same note in English, the checks list shows only the
+  editor's line in the editor language.
 - The 3D view draws the min form. With repeats, a "Times shown in 3D" box per repeat changes the
-  count within min to max. Painting any copy of a repeated layer in 3D changes the one layer it came from.
+  count within min to max. Painting any copy of a repeated layer in 3D changes the one layer it came from. With "Highlight the selected layer" on, only the blocks of the highlighted layer can be painted.
 - The material list counts each repeat as many times as "Times shown in 3D" (min by default, the shape the blueprint builds), so it gives what a longer build needs. It counts again as soon as the number in a box changes.
