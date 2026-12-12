@@ -284,15 +284,16 @@ An output of `minecraft:potion` takes its effects from `CustomPotionEffects`, on
 `Amplifier` and `Duration` (in ticks) for each:
 
 ```json
-{ "item": "minecraft:potion", "amount": 1, "nbtList": {
+{ "item": "minecraft:potion", "meta": 8194, "amount": 1, "nbtList": {
   "path": "CustomPotionEffects",
   "ops": [ { "Id": 1, "Amplifier": 0, "Duration": 3600 } ] } }
 ```
 
-A drunk potion gives these effects whatever its damage value (meta). The colour and the lines of
-description in the tooltip come from the meta, though (Minecraft 1.7.10 has no `CustomPotionColor`): at
-meta 0 the bottle is a water bottle in colour and its tooltip lists no effect. Give the item the meta
-of a potion with the colour and description you want, for example `"meta": 8194` for the speed potion.
+A drunk potion gives these effects whatever its damage value (meta); the meta only sets its looks. At
+meta 0 the item is named "Water Bottle" and its tooltip lists no effect. At any other meta it takes the
+name of its first effect's potion and the tooltip lists the effects in `CustomPotionEffects`. The colour
+is that of the meta's potion (Minecraft 1.7.10 has no `CustomPotionColor`), so give the meta of a potion
+in the colour you want. The 8194 above is the speed potion.
 
 #### Several lists
 
