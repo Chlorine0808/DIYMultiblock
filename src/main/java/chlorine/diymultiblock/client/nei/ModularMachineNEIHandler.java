@@ -106,6 +106,12 @@ public class ModularMachineNEIHandler extends MultiblockHandler {
         return INSTANCES.get(structureName);
     }
 
+    /** Drops the handlers of structures a reload took away, so their old pages stop answering. */
+    static void retainOnly(Set<String> structureNames) {
+        INSTANCES.keySet()
+            .retainAll(structureNames);
+    }
+
     public CustomStructureConstructable getConstructable() {
         return constructable;
     }
@@ -235,6 +241,8 @@ public class ModularMachineNEIHandler extends MultiblockHandler {
             return;
         }
 
+        // A structure removed by a reload keeps its handler in NEI, which cannot unregister one.
+        if (!INSTANCES.containsKey(structureName)) return;
         ObjectSet<IConstructable> multiblocks = tryLoadingMultiblocks(ingredient);
         if (!multiblocks.isEmpty()) {
             // Call parent's loadUsageRecipes which properly sets lastStack
@@ -320,11 +328,13 @@ public class ModularMachineNEIHandler extends MultiblockHandler {
 
     @Override
     public TemplateRecipeHandler newInstance() {
+        // NEI keeps the handler it was first given; after a reload the newest one holds the definition.
+        ModularMachineNEIHandler latest = INSTANCES.getOrDefault(structureName, this);
         return new ModularMachineNEIHandler(
             structureName,
             new ModularMachineGuiHandler(),
-            constructable,
-            getComponentBlocks());
+            latest.constructable,
+            latest.getComponentBlocks());
     }
 
     @Override

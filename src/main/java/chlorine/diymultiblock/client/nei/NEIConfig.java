@@ -1,13 +1,18 @@
 package chlorine.diymultiblock.client.nei;
 
-import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 
+import net.minecraft.client.Minecraft;
+import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.util.ChatComponentTranslation;
+import net.minecraft.util.ChatStyle;
+import net.minecraft.util.EnumChatFormatting;
 
 import chlorine.diymultiblock.MachineryModule;
 import chlorine.diymultiblock.Reference;
@@ -16,18 +21,19 @@ import chlorine.diymultiblock.api.structure.core.IStructureEntry;
 import chlorine.diymultiblock.api.structure.visitor.StructureValidationVisitor;
 import chlorine.diymultiblock.client.nei.base.IRecipeHandlerBase;
 import chlorine.diymultiblock.common.init.MachineryBlocks;
-import chlorine.diymultiblock.common.init.MachineryItems;
-import chlorine.diymultiblock.common.item.ItemMachineBlueprint;
 import chlorine.diymultiblock.common.recipe.RecipeLoader;
 import chlorine.diymultiblock.structure.CustomStructureRegistry;
 import chlorine.diymultiblock.structure.StructureManager;
 import chlorine.diymultiblock.structure.StructurePreviewPlan;
 import chlorine.diymultiblock.util.Logger;
 import chlorine.diymultiblock.util.Mods;
+import codechicken.nei.ItemList;
 import codechicken.nei.api.API;
 import codechicken.nei.api.IConfigureNEI;
 import codechicken.nei.event.NEIRegisterHandlerInfosEvent;
+import codechicken.nei.recipe.GuiRecipeTab;
 import codechicken.nei.recipe.HandlerInfo;
+import codechicken.nei.recipe.RecipeCatalysts;
 import cpw.mods.fml.common.FMLCommonHandler;
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 import cpw.mods.fml.common.registry.GameRegistry;
@@ -52,26 +58,22 @@ public class NEIConfig implements IConfigureNEI {
         if (!Mods.BlockRenderer6343.isLoaded()) return;
 
         // Register icon for the generic preview handler
-        event.registerHandlerInfo(
-            new HandlerInfo.Builder(ModularMachineNEIHandler.class.getName(), Reference.MOD_NAME, Reference.MOD_ID)
-                .setDisplayStack(getStructureLibTrigger())
-                .setHeight(168)
-                .setWidth(192)
-                .setShiftY(6)
-                .build());
+        event.registerHandlerInfo(structureInfo(ModularMachineNEIHandler.class.getName()));
 
         // Register icons for EACH structure (because they use separate IDs in
         // getOverlayIdentifier)
         for (String structureName : CustomStructureRegistry.getRegisteredNames()) {
-            String handlerID = NEIHandlerIds.structure(structureName);
-            event.registerHandlerInfo(
-                new HandlerInfo.Builder(handlerID, Reference.MOD_NAME, Reference.MOD_ID)
-                    .setDisplayStack(getStructureLibTrigger())
-                    .setHeight(168)
-                    .setWidth(192)
-                    .setShiftY(6)
-                    .build());
+            event.registerHandlerInfo(structureInfo(NEIHandlerIds.structure(structureName)));
         }
+    }
+
+    private static HandlerInfo structureInfo(String handlerId) {
+        return new HandlerInfo.Builder(handlerId, Reference.MOD_NAME, Reference.MOD_ID)
+            .setDisplayStack(getStructureLibTrigger())
+            .setHeight(168)
+            .setWidth(192)
+            .setShiftY(6)
+            .build();
     }
 
     /**
@@ -128,7 +130,6 @@ public class NEIConfig implements IConfigureNEI {
      * Register ModularMachineNEIHandler instances for each known structure.
      * Must be called AFTER CustomStructureRegistry.registerAll() (see DIYMultiblock.postInit).
      *
-     * TODO: Fix catalyst blueprints appear briefly in left tab then disappear.
      * TODO: Enable 'P' button in structure preview (Name is currently null)
      */
     public static void registerStructurePreviews() {
@@ -137,6 +138,20 @@ public class NEIConfig implements IConfigureNEI {
             .getEffectiveSide()
             .isClient()) return;
 
+        Set<String> pages = structuresWithPages();
+        for (String structureName : pages) {
+            ModularMachineNEIHandler handler = new ModularMachineNEIHandler(structureName);
+            API.registerUsageHandler(handler);
+            for (ItemStack catalyst : structureCatalysts(structureName)) {
+                API.addRecipeCatalyst(catalyst, handler.getHandlerId());
+            }
+        }
+
+        Logger.info("NEIConfig: registered {} structure preview handler(s)", pages.size());
+    }
+
+    /** The structures that get a preview page of their own: side structures show on their owner's. */
+    private static Set<String> structuresWithPages() {
         StructureManager manager = StructureManager.getInstance();
         Set<String> sideStructures = StructureValidationVisitor.sideStructureNames(
             manager.getCustomStructureNames()
@@ -144,25 +159,20 @@ public class NEIConfig implements IConfigureNEI {
                 .map(manager::getCustomStructure)
                 .filter(java.util.Objects::nonNull)
                 .collect(java.util.stream.Collectors.toList()));
+        Set<String> pages = new LinkedHashSet<>();
         for (String structureName : CustomStructureRegistry.getRegisteredNames()) {
             IStructureEntry entry = manager.getCustomStructure(structureName);
             if (entry != null && !StructurePreviewPlan.hasOwnPage(entry, sideStructures)) continue;
-            ModularMachineNEIHandler handler = new ModularMachineNEIHandler(structureName);
-            API.registerUsageHandler(handler);
-
-            String recipeID = handler.getHandlerId();
-            ItemStack blueprint = ItemMachineBlueprint
-                .createBlueprint(MachineryItems.MACHINE_BLUEPRINT.getItem(), structureName);
-            ItemStack controller = new ItemStack(MachineryBlocks.MACHINE_CONTROLLER.getBlock());
-
-            API.addRecipeCatalyst(blueprint, recipeID);
-            API.addRecipeCatalyst(controller, recipeID);
+            pages.add(structureName);
         }
+        return pages;
+    }
 
-        Logger.info(
-            "NEIConfig: registered {} structure preview handler(s)",
-            CustomStructureRegistry.getRegisteredNames()
-                .size());
+    private static List<ItemStack> structureCatalysts(String structureName) {
+        List<ItemStack> catalysts = new ArrayList<>();
+        catalysts.add(NeiRecipePage.blueprint(structureName));
+        catalysts.add(new ItemStack(MachineryBlocks.MACHINE_CONTROLLER.getBlock()));
+        return catalysts;
     }
 
     private static Set<String> registeredModularGroups = new HashSet<>();
@@ -171,84 +181,83 @@ public class NEIConfig implements IConfigureNEI {
         if (FMLCommonHandler.instance()
             .getEffectiveSide()
             .isServer()) return;
-        List<String> groups = new ArrayList<>(MachineryModule.getCachedGroupNames());
-
-        List<IModularRecipe> allRecipes = RecipeLoader.getInstance()
-            .getAllRecipes();
-        for (IModularRecipe recipe : allRecipes) {
-            String group = recipe.getRecipeGroup();
-            if (!groups.contains(group)) {
-                groups.add(group);
-            }
-        }
-
-        for (String group : groups) {
-            if (registeredModularGroups.contains(group)) continue;
-            registeredModularGroups.add(group);
-
+        for (String group : groupNames()) {
+            if (!registeredModularGroups.add(group)) continue;
             ModularRecipeNEIHandler handler = new ModularRecipeNEIHandler(group);
             registerHandler(handler);
-
-            ItemStack catalyst = new ItemStack(MachineryBlocks.MACHINE_CONTROLLER.getBlock());
-            API.addRecipeCatalyst(catalyst, handler.getRecipeID());
-            for (String structureName : CustomStructureRegistry.getRegisteredNames()) {
-                IStructureEntry entry = StructureManager.getInstance()
-                    .getCustomStructure(structureName);
-                if (entry != null && entry.runsRecipeGroup(group)) {
-                    ItemStack blueprint = ItemMachineBlueprint
-                        .createBlueprint(MachineryItems.MACHINE_BLUEPRINT.getItem(), structureName);
-                    API.addRecipeCatalyst(blueprint, handler.getRecipeID());
-                }
+            for (ItemStack catalyst : groupCatalysts(group)) {
+                API.addRecipeCatalyst(catalyst, handler.getRecipeID());
             }
         }
     }
 
+    /** The groups scanned before the recipes loaded, then any group only a loaded recipe names. */
+    private static List<String> groupNames() {
+        List<String> groups = new ArrayList<>(MachineryModule.getCachedGroupNames());
+        for (IModularRecipe recipe : RecipeLoader.getInstance()
+            .getAllRecipes()) {
+            String group = recipe.getRecipeGroup();
+            if (!groups.contains(group)) groups.add(group);
+        }
+        return groups;
+    }
+
+    /** The controller, then the blueprint of every structure that runs the group. */
+    private static List<ItemStack> groupCatalysts(String group) {
+        List<ItemStack> catalysts = new ArrayList<>();
+        catalysts.add(new ItemStack(MachineryBlocks.MACHINE_CONTROLLER.getBlock()));
+        for (String structureName : CustomStructureRegistry.getRegisteredNames()) {
+            IStructureEntry entry = StructureManager.getInstance()
+                .getCustomStructure(structureName);
+            if (entry != null && entry.runsRecipeGroup(group)) catalysts.add(NeiRecipePage.blueprint(structureName));
+        }
+        return catalysts;
+    }
+
+    /**
+     * Brings NEI up to date after /dmb reload. NEI reads its tab icons and catalysts once at
+     * start, so each of ours is written over in place; a new group or structure gets its handler.
+     */
     public static void reloadModularMachineryRecipes() {
         if (FMLCommonHandler.instance()
             .getEffectiveSide()
             .isServer()) return;
         NeiRecipePage.forgetCaches();
-        if (!Mods.BlockRenderer6343.isLoaded()) return;
-
-        List<String> groups = new ArrayList<>(MachineryModule.getCachedGroupNames());
-        List<IModularRecipe> allRecipes = RecipeLoader.getInstance()
-            .getAllRecipes();
-
-        for (IModularRecipe recipe : allRecipes) {
-            String group = recipe.getRecipeGroup();
-            if (!groups.contains(group)) {
-                groups.add(group);
-            }
+        try {
+            refreshRecipeGroups();
+            if (Mods.BlockRenderer6343.isLoaded()) refreshStructurePreviews();
+            // New structures bring new blueprints into the item list.
+            ItemList.loadItems.restart();
+        } catch (RuntimeException | LinkageError e) {
+            // A different NEI build may lack the fields written above.
+            Logger.error("NEIConfig: could not bring NEI up to date after the reload", e);
+            EntityPlayer player = Minecraft.getMinecraft().thePlayer;
+            if (player != null) player.addChatMessage(
+                new ChatComponentTranslation("command.diymultiblock.reload_nei_partial")
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW)));
         }
+    }
 
-        for (String group : groups) {
-            if (registeredModularGroups.contains(group)) continue;
-            registeredModularGroups.add(group);
+    private static void refreshRecipeGroups() {
+        for (String group : groupNames()) {
+            String id = NEIHandlerIds.recipe(group);
+            if (registeredModularGroups.add(group)) registerHandler(new ModularRecipeNEIHandler(group));
+            GuiRecipeTab.handlerMap.put(id, recipeGroupInfo(id, group));
+            RecipeCatalysts.putRecipeCatalysts(id, groupCatalysts(group));
+        }
+    }
 
-            ModularRecipeNEIHandler handler = new ModularRecipeNEIHandler(group);
-            registerHandler(handler);
-
-            ItemStack catalyst = new ItemStack(MachineryBlocks.MACHINE_CONTROLLER.getBlock());
-            API.addRecipeCatalyst(catalyst, handler.getRecipeID());
-
-            try {
-                Class<?> guiRecipeClass = Class.forName("codechicken.nei.recipe.GuiRecipe");
-                Method method = guiRecipeClass.getMethod("registerHandlerInfo", HandlerInfo.class);
-                method.invoke(null, recipeGroupInfo(handler.getRecipeID(), group));
-            } catch (Throwable t) {
-                Logger.error("Failed to register handler info for group " + group);
-                Logger.info("Maybe incompatible NEI version is used");
-            }
-
-            for (String structureName : CustomStructureRegistry.getRegisteredNames()) {
-                IStructureEntry entry = StructureManager.getInstance()
-                    .getCustomStructure(structureName);
-                if (entry != null && entry.runsRecipeGroup(group)) {
-                    ItemStack blueprint = ItemMachineBlueprint
-                        .createBlueprint(MachineryItems.MACHINE_BLUEPRINT.getItem(), structureName);
-                    API.addRecipeCatalyst(blueprint, handler.getRecipeID());
-                }
-            }
+    /** A fresh handler per structure, since each holds the structure definition it was built from. */
+    private static void refreshStructurePreviews() {
+        Set<String> pages = structuresWithPages();
+        ModularMachineNEIHandler.retainOnly(pages);
+        for (String structureName : pages) {
+            ModularMachineNEIHandler handler = new ModularMachineNEIHandler(structureName);
+            // Ignored for a structure NEI already knows; that handler defers to this one.
+            API.registerUsageHandler(handler);
+            String id = handler.getHandlerId();
+            GuiRecipeTab.handlerMap.put(id, structureInfo(id));
+            RecipeCatalysts.putRecipeCatalysts(id, structureCatalysts(structureName));
         }
     }
 

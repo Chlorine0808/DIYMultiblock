@@ -404,6 +404,10 @@ While a world or server is running, the game watches `config/diymultiblock` and 
 so saving several files at once reloads once. Changes under `dump/` and files that are not `.json` are ignored.
 The reload runs on the server thread. Because it is the same reload, it also writes `dump/load_errors.json`.
 
+The reload also brings NEI up to date on each client: the recipe tabs and their icons, the machine buttons and catalysts,
+the structure pages and the blueprints in the item list. If the installed NEI cannot take a change in,
+chat says so in yellow, and those parts show after a restart.
+
 | Option (`config/diymultiblock/modular.cfg`) | Default | Meaning |
 |---|---|---|
 | `autoReload` | `true` | Reload by itself when a JSON file changes. When `false`, use `/dmb reload` |

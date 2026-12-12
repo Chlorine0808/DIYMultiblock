@@ -381,6 +381,7 @@ command.diymultiblock.reload_part.recipes=レシピ
 command.diymultiblock.reload_part.lang=パックの lang ファイル
 command.diymultiblock.reload_part_done=  [DIY Multiblock!] %sを読み直しました
 command.diymultiblock.reload_part_failed=  [DIY Multiblock!] %sの読み直しに失敗しました。詳しくはサーバーのログを見てください。
+command.diymultiblock.reload_nei_partial=  [DIY Multiblock!] NEI に一部の変更を反映できませんでした。新しいタブ・タブの絵・機械のボタンは再起動で反映されます。詳しくはクライアントのログを見てください。
 command.diymultiblock.autoreload=[DIY Multiblock!] %s の変更を受けて読み直しました。
 command.diymultiblock.autoreload_errors=[DIY Multiblock!] %s の変更を受けて読み直しました。読み込みエラーが %s 件あります。エディタか errors.txt を見てください。
 command.diymultiblock.autoreload_failed=[DIY Multiblock!] %s の変更を受けた読み直しに失敗しました。詳しくはサーバーのログを見てください。
