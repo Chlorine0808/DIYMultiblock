@@ -1,9 +1,11 @@
 package chlorine.diymultiblock.structure;
 
 import java.io.File;
-import java.io.FileWriter;
+import java.io.FileOutputStream;
 import java.io.IOException;
+import java.io.OutputStreamWriter;
 import java.io.PrintWriter;
+import java.nio.charset.StandardCharsets;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
@@ -102,7 +104,8 @@ public class StructureErrorCollector {
         if (errors.isEmpty() || configDir == null) return;
 
         File errorsFile = new File(configDir, "structures/errors.txt");
-        try (PrintWriter writer = new PrintWriter(new FileWriter(errorsFile))) {
+        try (PrintWriter writer = new PrintWriter(
+            new OutputStreamWriter(new FileOutputStream(errorsFile), StandardCharsets.UTF_8))) {
             SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
 
             writer.println("=== DIY Multiblock! Structure Errors ===");

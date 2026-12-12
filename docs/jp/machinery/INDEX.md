@@ -2,6 +2,7 @@
 
 DIY Multiblock! の技術ドキュメントの一覧です。
 構造体・レシピ・機械の 3 つに分けて、各ドキュメントの内容と対象者を示します。
+`config/diymultiblock/` の JSON と lang ファイルは UTF-8 で書いてください。Mod は OS の文字コードにかかわらず UTF-8 で読み書きします。
 
 ---
 

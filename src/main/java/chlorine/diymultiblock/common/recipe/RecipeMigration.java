@@ -1,9 +1,14 @@
 package chlorine.diymultiblock.common.recipe;
 
 import java.io.File;
-import java.io.FileReader;
-import java.io.FileWriter;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
 import java.io.IOException;
+import java.io.InputStreamReader;
+import java.io.OutputStreamWriter;
+import java.io.Reader;
+import java.io.Writer;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -44,7 +49,7 @@ public class RecipeMigration {
 
     private static void migrateFile(File file) throws IOException {
         JsonElement root;
-        try (FileReader fr = new FileReader(file)) {
+        try (Reader fr = new InputStreamReader(new FileInputStream(file), StandardCharsets.UTF_8)) {
             JsonReader reader = new JsonReader(fr);
             reader.setLenient(true);
             root = new JsonParser().parse(reader);
@@ -68,7 +73,7 @@ public class RecipeMigration {
 
         if (!changed) return;
 
-        try (FileWriter fw = new FileWriter(file)) {
+        try (Writer fw = new OutputStreamWriter(new FileOutputStream(file), StandardCharsets.UTF_8)) {
             GSON.toJson(toWrite, fw);
         }
         Logger.info("[RecipeMigration] Migrated recipe file: {}", file.getName());

@@ -2,6 +2,7 @@
 
 Technical documentation for DIY Multiblock!.
 It is split into structures, recipes and machines, with what each document covers and who it is for.
+Write the JSON and lang files in `config/diymultiblock/` in UTF-8. The mod reads and writes them as UTF-8 whatever the system's charset is.
 
 ---
 

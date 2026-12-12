@@ -3,8 +3,11 @@
 package chlorine.diymultiblock.json;
 
 import java.io.File;
-import java.io.FileReader;
+import java.io.FileInputStream;
 import java.io.IOException;
+import java.io.InputStreamReader;
+import java.io.Reader;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -89,7 +92,7 @@ public abstract class AbstractJsonReader<T> {
      */
     protected JsonElement readJsonElement(File file) throws IOException {
         LegacyIds.tryRewriteFile(file);
-        try (FileReader fileReader = new FileReader(file)) {
+        try (Reader fileReader = new InputStreamReader(new FileInputStream(file), StandardCharsets.UTF_8)) {
             JsonReader reader = new JsonReader(fileReader);
             reader.setLenient(true);
             JsonElement root = new JsonParser().parse(reader);

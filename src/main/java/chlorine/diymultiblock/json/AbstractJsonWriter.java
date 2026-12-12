@@ -3,9 +3,11 @@
 package chlorine.diymultiblock.json;
 
 import java.io.File;
-import java.io.FileWriter;
+import java.io.FileOutputStream;
 import java.io.IOException;
+import java.io.OutputStreamWriter;
 import java.io.Writer;
+import java.nio.charset.StandardCharsets;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.Map;
@@ -88,7 +90,7 @@ public abstract class AbstractJsonWriter<T> {
     protected void writeObjectToFile(File target, Object data) throws IOException {
         File parent = target.getParentFile();
         if (parent != null && !parent.exists()) parent.mkdirs();
-        try (Writer writer = new FileWriter(target)) {
+        try (Writer writer = new OutputStreamWriter(new FileOutputStream(target), StandardCharsets.UTF_8)) {
             gson.toJson(data, writer);
         }
     }
