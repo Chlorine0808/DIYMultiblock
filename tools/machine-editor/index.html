@@ -2170,6 +2170,7 @@ function renderPattern(ed, p) {
   ed.append(problemsCard());
   ed.append(h('section', { class: 'card', 'data-sec': 'basics' }, h('h2', null, t('basics')), h('div', { class: 'grid2' },
     h('label', null, 'name'), textField(p, 'name', { ph: t('patternIdPh') }),
+    h('label', null, t('displayName')), textField(p, 'displayName'),
     ...patternUserLinks(p),
     h('label', null, t('anchor')), h('span', { class: 'row' }, textField(p, 'anchor', { w: 40, ph: 'Q' }), h('span', { class: 'mute small' }, t('anchorHint'))),
     h('label', null, t('shapeHow')), h('select', { onchange: e => {
