@@ -134,6 +134,18 @@ NBT を条件にするには、`expression` の中で `nbt(...)` を使います
 サーバーはこの文を lang のキーとその値の形で送り、各クライアントが自分の言語に訳します。
 文の中のブロック名は、クライアントが知っているブロックの表示名です。
 
+式の条件は、ふつう式のまま出ます。ただし、世界の値 1 つと数の比較は言葉で出ます。
+
+| 式 | 出る文 |
+|---|---|
+| `is_night == 1`、`is_night != 0` | 夜 |
+| `is_night == 0`、`is_night != 1` | 夜でない |
+| `time > 13000` | 時刻 > 13000 |
+
+- 言葉になる真偽の値は `is_day`・`is_night`・`is_raining`・`is_thundering`・`can_see_sky`・`can_see_void` です。`==` か `!=` で 0 か 1 と比べたときだけ言葉になります
+- 言葉になる数の値は `day`・`total_days`・`time`・`tick`・`moon_phase`（`moon`）・`dimension`・`x`・`y`・`z`・`light`・`light_block`・`light_sky`・`temp`・`humidity` です。値の名前だけが言葉になり、比べ方と数はそのまま出ます
+- 値が 2 つある式、関数を使う式、機械の状態を読む式（`tier`・`redstone_signal` など）は式のまま出ます
+
 条件の文を自分で書くときは、条件のほかのキーと並べて `"description"` を書きます。
 
 ```json

@@ -53,7 +53,8 @@ public class ComparisonCondition implements ICondition {
 
     @Override
     public LangText describe() {
-        return LangText.literal(text());
+        LangText words = WorldValueWords.of(left, operator, right);
+        return words != null ? words : LangText.literal(text());
     }
 
     private String text() {
