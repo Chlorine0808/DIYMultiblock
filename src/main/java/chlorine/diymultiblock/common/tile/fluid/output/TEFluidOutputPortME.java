@@ -26,10 +26,15 @@ import appeng.me.helpers.AENetworkProxy;
 import appeng.me.helpers.IGridProxyable;
 import appeng.util.Platform;
 import appeng.util.item.AEFluidStack;
+import chlorine.diymultiblock.Reference;
+import chlorine.diymultiblock.RegistryNames;
 import chlorine.diymultiblock.api.enums.EnumIO;
 import chlorine.diymultiblock.client.util.IconRegistry;
 import chlorine.diymultiblock.common.block.AbstractPortBlock;
 import chlorine.diymultiblock.common.tile.fluid.AbstractFluidPortTE;
+import chlorine.diymultiblock.integration.waila.IWailaNBTProvider;
+import chlorine.diymultiblock.integration.waila.MeStatusLine;
+import chlorine.diymultiblock.util.LangHelpers;
 import chlorine.diymultiblock.util.Logger;
 
 /**
@@ -41,9 +46,13 @@ import chlorine.diymultiblock.util.Logger;
  * 2. Periodically flushes internal tank to ME cache
  * 3. Then flushes ME cache to ME Network
  */
-public class TEFluidOutputPortME extends AbstractFluidPortTE implements IGridProxyable, IActionHost {
+public class TEFluidOutputPortME extends AbstractFluidPortTE implements IGridProxyable, IActionHost, IWailaNBTProvider {
 
     private static final int TANK_CAPACITY = 16000; // 16 buckets
+
+    /** The key the port's item name uses; the tile entity's inherited name key has no entry for an ME port. */
+    private static final String NAME_KEY = "tile." + Reference.unlocalizedName(RegistryNames.FLUID_OUTPUT_ME.name)
+        + ".me.name";
 
     private AENetworkProxy gridProxy;
     private BaseActionSource requestSource;
@@ -55,10 +64,6 @@ public class TEFluidOutputPortME extends AbstractFluidPortTE implements IGridPro
 
     // Cached fluid amount for fast lookup (avoid iterating fluidCache every tick)
     private long cachedFluidAmount = 0;
-
-    // Client-synced status for Waila
-    private boolean clientIsActive = false;
-    private boolean clientIsPowered = false;
 
     public TEFluidOutputPortME() {
         super(TANK_CAPACITY);
@@ -206,17 +211,14 @@ public class TEFluidOutputPortME extends AbstractFluidPortTE implements IGridPro
 
     @Override
     public boolean isActive() {
-        if (worldObj != null && worldObj.isRemote) {
-            return clientIsActive; // Use synced value on client
-        }
+        // The grid lives on the server; WAILA gets the state from getData.
+        if (worldObj != null && worldObj.isRemote) return false;
         AENetworkProxy proxy = getProxy();
         return proxy != null && proxy.isActive();
     }
 
     public boolean isPowered() {
-        if (worldObj != null && worldObj.isRemote) {
-            return clientIsPowered; // Use synced value on client
-        }
+        if (worldObj != null && worldObj.isRemote) return false;
         AENetworkProxy proxy = getProxy();
         return proxy != null && proxy.isPowered();
     }
@@ -254,15 +256,23 @@ public class TEFluidOutputPortME extends AbstractFluidPortTE implements IGridPro
 
         return false;
     }
+
+    /** WAILA reads the link state from the server, where the grid is. */
+    @Override
+    public void getData(NBTTagCompound tag) {
+        MeStatusLine.write(tag, isActive(), isPowered());
+    }
+
+    @Override
+    public String getLocalizedName() {
+        return LangHelpers.localize(NAME_KEY);
+    }
+
     // ========== NBT Handling ==========
 
     @Override
     public void writeCommon(NBTTagCompound root) {
         super.writeCommon(root);
-
-        // Sync ME status to client (for Waila) - use cached values to avoid AE2 calls
-        root.setBoolean("meActive", proxyReady);
-        root.setBoolean("mePowered", proxyReady);
 
         // Only save cached fluids that have content
         if (cachedFluidAmount > 0) {
@@ -287,10 +297,6 @@ public class TEFluidOutputPortME extends AbstractFluidPortTE implements IGridPro
     @Override
     public void readCommon(NBTTagCompound root) {
         super.readCommon(root);
-
-        // Read synced ME status (for Waila on client)
-        clientIsActive = root.getBoolean("meActive");
-        clientIsPowered = root.getBoolean("mePowered");
 
         // Load cached fluids
         fluidCache.resetStatus();

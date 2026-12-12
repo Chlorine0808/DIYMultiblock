@@ -27,10 +27,15 @@ import appeng.me.helpers.AENetworkProxy;
 import appeng.me.helpers.IGridProxyable;
 import appeng.util.Platform;
 import appeng.util.item.AEItemStack;
+import chlorine.diymultiblock.Reference;
+import chlorine.diymultiblock.RegistryNames;
 import chlorine.diymultiblock.api.enums.EnumIO;
 import chlorine.diymultiblock.client.util.IconRegistry;
 import chlorine.diymultiblock.common.block.AbstractPortBlock;
+import chlorine.diymultiblock.integration.waila.IWailaNBTProvider;
+import chlorine.diymultiblock.integration.waila.MeStatusLine;
 import chlorine.diymultiblock.util.InventoryHelpers;
+import chlorine.diymultiblock.util.LangHelpers;
 import chlorine.diymultiblock.util.Logger;
 
 /**
@@ -42,9 +47,13 @@ import chlorine.diymultiblock.util.Logger;
  * 2. Periodically flushes internal slots to ME cache
  * 3. Then flushes ME cache to ME Network
  */
-public class TEItemOutputPortME extends TEItemOutputPort implements IGridProxyable, IActionHost {
+public class TEItemOutputPortME extends TEItemOutputPort implements IGridProxyable, IActionHost, IWailaNBTProvider {
 
     private static final int BUFFER_SLOTS = 63;
+
+    /** The key the port's item name uses; the tile entity's inherited name key has no entry for an ME port. */
+    private static final String NAME_KEY = "tile." + Reference.unlocalizedName(RegistryNames.ITEM_OUTPUT_ME.name)
+        + ".me.name";
 
     private AENetworkProxy gridProxy;
     private BaseActionSource requestSource;
@@ -56,10 +65,6 @@ public class TEItemOutputPortME extends TEItemOutputPort implements IGridProxyab
 
     // Cached item count for fast lookup (avoid iterating itemCache every tick)
     private long cachedItemCount = 0;
-
-    // Client-synced status for Waila
-    private boolean clientIsActive = false;
-    private boolean clientIsPowered = false;
 
     public TEItemOutputPortME() {
         super(BUFFER_SLOTS); // Has physical buffer slots for receiving items
@@ -191,17 +196,14 @@ public class TEItemOutputPortME extends TEItemOutputPort implements IGridProxyab
     }
 
     public boolean isActive() {
-        if (worldObj != null && worldObj.isRemote) {
-            return clientIsActive; // Use synced value on client
-        }
+        // The grid lives on the server; WAILA gets the state from getData.
+        if (worldObj != null && worldObj.isRemote) return false;
         AENetworkProxy proxy = getProxy();
         return proxy != null && proxy.isActive();
     }
 
     public boolean isPowered() {
-        if (worldObj != null && worldObj.isRemote) {
-            return clientIsPowered; // Use synced value on client
-        }
+        if (worldObj != null && worldObj.isRemote) return false;
         AENetworkProxy proxy = getProxy();
         return proxy != null && proxy.isPowered();
     }
@@ -240,16 +242,22 @@ public class TEItemOutputPortME extends TEItemOutputPort implements IGridProxyab
         return false;
     }
 
+    /** WAILA reads the link state from the server, where the grid is. */
+    @Override
+    public void getData(NBTTagCompound tag) {
+        MeStatusLine.write(tag, isActive(), isPowered());
+    }
+
+    @Override
+    public String getLocalizedName() {
+        return LangHelpers.localize(NAME_KEY);
+    }
+
     // ========== NBT Handling ==========
 
     @Override
     public void writeCommon(NBTTagCompound root) {
         super.writeCommon(root);
-
-        // Sync ME status to client (for Waila) - use cached values to avoid AE2 calls
-        // These are updated in processTasks, not here
-        root.setBoolean("meActive", proxyReady);
-        root.setBoolean("mePowered", proxyReady);
 
         // Only save cached items that have content
         if (cachedItemCount > 0) {
@@ -274,10 +282,6 @@ public class TEItemOutputPortME extends TEItemOutputPort implements IGridProxyab
     @Override
     public void readCommon(NBTTagCompound root) {
         super.readCommon(root);
-
-        // Read synced ME status (for Waila on client)
-        clientIsActive = root.getBoolean("meActive");
-        clientIsPowered = root.getBoolean("mePowered");
 
         // Load cached items
         itemCache.resetStatus();

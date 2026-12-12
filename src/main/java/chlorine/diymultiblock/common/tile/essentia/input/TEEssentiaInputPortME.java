@@ -17,9 +17,12 @@ import appeng.api.util.AECableType;
 import appeng.api.util.DimensionalCoord;
 import appeng.me.helpers.AENetworkProxy;
 import appeng.me.helpers.IGridProxyable;
+import chlorine.diymultiblock.Reference;
+import chlorine.diymultiblock.RegistryNames;
 import chlorine.diymultiblock.api.enums.EnumIO;
 import chlorine.diymultiblock.client.util.IconRegistry;
 import chlorine.diymultiblock.common.block.AbstractPortBlock;
+import chlorine.diymultiblock.util.LangHelpers;
 import thaumcraft.api.aspects.Aspect;
 import thaumicenergistics.api.grid.IEssentiaGrid;
 import thaumicenergistics.api.storage.IAspectStack;
@@ -35,6 +38,13 @@ public class TEEssentiaInputPortME extends TEEssentiaInputPort implements IGridP
 
     public TEEssentiaInputPortME() {
         super();
+    }
+
+    /** The port's own name key; the inherited one has no entry for an ME port. */
+    @Override
+    public String getLocalizedName() {
+        return LangHelpers
+            .localize("tile." + Reference.unlocalizedName(RegistryNames.ESSENTIA_INPUT_ME.name) + ".me.name");
     }
 
     @Override

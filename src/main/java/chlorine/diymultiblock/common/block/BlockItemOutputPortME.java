@@ -8,6 +8,7 @@ import net.minecraft.creativetab.CreativeTabs;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.IIcon;
 import net.minecraft.util.StatCollector;
@@ -18,6 +19,7 @@ import chlorine.diymultiblock.RegistryNames;
 import chlorine.diymultiblock.client.util.IconRegistry;
 import chlorine.diymultiblock.common.item.AbstractPortItemBlock;
 import chlorine.diymultiblock.common.tile.item.output.TEItemOutputPortME;
+import chlorine.diymultiblock.integration.waila.MeStatusLine;
 import mcp.mobius.waila.api.IWailaConfigHandler;
 import mcp.mobius.waila.api.IWailaDataAccessor;
 
@@ -75,14 +77,10 @@ public class BlockItemOutputPortME extends AbstractPortBlock<TEItemOutputPortME>
         IWailaConfigHandler config) {
         super.getWailaInfo(tooltip, itemStack, accessor, config);
         TileEntity te = accessor.getTileEntity();
-        if (te instanceof TEItemOutputPortME meTile) {
-            if (meTile.isActive()) {
-                tooltip.add("§a" + StatCollector.translateToLocal("waila.me.online"));
-            } else if (meTile.isPowered()) {
-                tooltip.add("§c" + StatCollector.translateToLocal("waila.me.no_channel"));
-            } else {
-                tooltip.add("§c" + StatCollector.translateToLocal("waila.me.offline"));
-            }
+        if (te instanceof TEItemOutputPortME) {
+            NBTTagCompound server = accessor.getNBTData();
+            String color = MeStatusLine.online(server) ? "§a" : "§c";
+            tooltip.add(color + StatCollector.translateToLocal(MeStatusLine.langKey(server)));
         }
     }
 
