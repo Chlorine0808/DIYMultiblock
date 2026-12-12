@@ -4035,6 +4035,12 @@ function applyPreviewEdit() {
     const before = text.slice(0, +p[1]).split('\n');
     return bad(t('pvBadJson', before.length, before[before.length - 1].length + 1));
   }
+  // A whole recipe file (or its array of recipes) pasted into the one-recipe view is the file, not one recipe.
+  const radio = document.querySelector('input[name=pvmode]:checked');
+  if (radio.value === 'obj' && f.kind === 'recipe' && v && typeof v === 'object' && (Array.isArray(v) || Array.isArray(v.recipes))) {
+    v = Array.isArray(v) ? { group: f.data.group, recipes: v } : v;
+    document.querySelector('input[name=pvmode][value=file]').checked = true;
+  }
   if (document.querySelector('input[name=pvmode]:checked').value === 'file') {
     if (v === null || typeof v !== 'object') return bad(t('pvNeedObj'));
     Object.assign(f, fileModel(f.path, v));
@@ -4681,6 +4687,8 @@ setInterval(() => { if (!document.hidden) syncFromDisk(); }, 2000);
 window.addEventListener('focus', () => syncFromDisk());
 $('#b-edit').onclick = () => { S.pvEdit = !S.pvEdit; renderPreview(); if (S.pvEdit) $('#pv-ed').focus(); };
 $('#pv-ed').oninput = () => { clearTimeout(S.pvTimer); S.pvTimer = setTimeout(applyPreviewEdit, 350); };
+// A paste is one finished edit: apply it as soon as the text has landed instead of waiting for typing to stop.
+$('#pv-ed').onpaste = () => { clearTimeout(S.pvTimer); S.pvTimer = setTimeout(applyPreviewEdit, 0); };
 window.addEventListener('beforeunload', e => { if (S.files.some(f => f.dirty) && (S.root || S.readOnlyName)) { e.preventDefault(); e.returnValue = ''; } });
 
 applyLang();
