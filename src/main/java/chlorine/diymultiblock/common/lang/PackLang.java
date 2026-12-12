@@ -16,6 +16,7 @@ import net.minecraft.util.StatCollector;
 import net.minecraft.util.StringTranslate;
 
 import chlorine.diymultiblock.util.Logger;
+import chlorine.diymultiblock.util.ShownPath;
 
 /**
  * The pack author's lang files, {@code config/diymultiblock/lang/<language>.lang}, laid over
@@ -81,7 +82,7 @@ public final class PackLang {
                     name.substring(0, name.length() - ".lang".length()),
                     parse(Files.readAllLines(file.toPath(), StandardCharsets.UTF_8)));
             } catch (IOException e) {
-                Logger.error("Could not read the lang file {}: {}", file, e.getMessage());
+                Logger.error("Could not read the lang file {}: {}", ShownPath.forLog(file), e.getMessage());
             }
         }
         return files;

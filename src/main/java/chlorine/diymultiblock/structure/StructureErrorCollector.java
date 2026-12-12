@@ -12,6 +12,7 @@ import java.util.Date;
 import java.util.List;
 
 import chlorine.diymultiblock.util.Logger;
+import chlorine.diymultiblock.util.ShownPath;
 
 /**
  * Collector that gathers and reports structure-system errors.
@@ -146,7 +147,7 @@ public class StructureErrorCollector {
             writer.println("2. Ensure all required fields are present");
             writer.println("3. Verify block IDs are correct (format: mod:block:meta)");
             writer.println();
-            writer.println("Config location: " + configDir.getAbsolutePath() + "/structures/");
+            writer.println("Config location: " + ShownPath.forLog(new File(configDir, "structures")) + "/");
 
             Logger.warn("Wrote " + errors.size() + " error(s) to: " + errorsFile.getName());
         } catch (IOException e) {

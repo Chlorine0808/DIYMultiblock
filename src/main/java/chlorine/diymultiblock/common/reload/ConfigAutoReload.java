@@ -20,6 +20,7 @@ import chlorine.diymultiblock.common.command.LoadErrorReport;
 import chlorine.diymultiblock.config.MachineryConfig;
 import chlorine.diymultiblock.util.LangHelpers;
 import chlorine.diymultiblock.util.Logger;
+import chlorine.diymultiblock.util.ShownPath;
 import cpw.mods.fml.common.FMLCommonHandler;
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 import cpw.mods.fml.common.gameevent.TickEvent;
@@ -48,7 +49,10 @@ public final class ConfigAutoReload {
                 .bus()
                 .register(this);
         } catch (IOException e) {
-            Logger.warn("Could not watch {}; edited files apply on /dmb reload: {}", dir, e.toString());
+            Logger.warn(
+                "Could not watch {}; edited files apply on /dmb reload: {}",
+                ShownPath.forLog(dir.toFile()),
+                e.toString());
         }
     }
 

@@ -12,6 +12,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 
 import chlorine.diymultiblock.util.Logger;
+import chlorine.diymultiblock.util.ShownPath;
 
 /**
  * The icon and name NEI shows for a dimension (N2), in the shape of OmoshiroiKamo's
@@ -65,7 +66,7 @@ public final class NeiDimensionIcons {
         try {
             return parse(new String(Files.readAllBytes(file.toPath()), StandardCharsets.UTF_8));
         } catch (IOException e) {
-            Logger.warn("Could not read {}: {}", file, e.getMessage());
+            Logger.warn("Could not read {}: {}", ShownPath.forLog(file), e.getMessage());
             return builtIn();
         }
     }

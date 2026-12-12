@@ -39,6 +39,14 @@ class ShownPathTest {
     }
 
     @Test
+    @DisplayName("ログに出す名前は，Forge の準備前なら絶対パスを出さず名前だけにする")
+    void aLogLineNeverShowsTheAbsolutePath() {
+        File file = new File(GAME, "config/diymultiblock/recipes");
+
+        assertEquals("recipes", ShownPath.forLog(file));
+    }
+
+    @Test
     @DisplayName("名前の頭が同じだけの隣のフォルダは外として扱う")
     void treatsASiblingWithTheSamePrefixAsOutside() {
         File sibling = new File(GAME.getPath() + "2", "config/foo.json");

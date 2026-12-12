@@ -26,6 +26,7 @@ import com.google.gson.JsonPrimitive;
 import chlorine.diymultiblock.Reference;
 import chlorine.diymultiblock.common.fluid.EnumFluidMaterial;
 import chlorine.diymultiblock.util.Logger;
+import chlorine.diymultiblock.util.ShownPath;
 
 /**
  * Reads block and item ids from before the rename (okmodular:, and OmoshiroiKamo's machinery under
@@ -110,7 +111,7 @@ public final class LegacyIds {
         sink.accept(
             "Renamed the ids from before the rename to " + Reference.MOD_NAME
                 + " in "
-                + file.getPath()
+                + ShownPath.forLog(file)
                 + "; the original is kept as "
                 + backup.getFileName()
                 + ".");
@@ -122,7 +123,7 @@ public final class LegacyIds {
         try {
             rewriteFile(file);
         } catch (IOException e) {
-            Logger.warn("Could not rename the old ids in " + file.getPath() + ": " + e.getMessage());
+            Logger.warn("Could not rename the old ids in " + ShownPath.forLog(file) + ": " + e.getMessage());
         }
     }
 

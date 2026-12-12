@@ -19,6 +19,18 @@ public final class ShownPath {
             file);
     }
 
+    /**
+     * {@link #of} for a log line, which a server's operator reads next to other people's: the game folder is not
+     * shown. Before Forge has set its folders up (a unit test) the file's name alone is shown.
+     */
+    public static String forLog(File file) {
+        try {
+            return of(file);
+        } catch (RuntimeException | LinkageError e) {
+            return file.getName();
+        }
+    }
+
     /** The path from {@code gameDir} with / between names; a file outside it by its name alone. */
     public static String relative(File gameDir, File file) {
         Path game = gameDir.getAbsoluteFile()

@@ -22,6 +22,7 @@ import com.google.gson.JsonParser;
 import chlorine.diymultiblock.Reference;
 import chlorine.diymultiblock.json.LegacyIds;
 import chlorine.diymultiblock.util.Logger;
+import chlorine.diymultiblock.util.ShownPath;
 
 /**
  * Loads and manages tier display names from JSON config.
@@ -125,7 +126,7 @@ public class TierConfigLoader {
             try (Writer writer = new OutputStreamWriter(new FileOutputStream(file), StandardCharsets.UTF_8)) {
                 gson.toJson(root, writer);
             }
-            Logger.info("[{}] Generated default tier config: {}", Reference.MOD_ID, file.getPath());
+            Logger.info("[{}] Generated default tier config: {}", Reference.MOD_ID, ShownPath.forLog(file));
         } catch (IOException e) {
             Logger.error("[{}] Failed to write default tier config: {}", Reference.MOD_ID, e.getMessage());
         }

@@ -12,6 +12,7 @@ import java.util.Map;
 
 import chlorine.diymultiblock.structure.pattern.StructurePatternLoader;
 import chlorine.diymultiblock.util.Logger;
+import chlorine.diymultiblock.util.ShownPath;
 
 /** Writes the bundled example machines into config on the first launch, when config/diymultiblock/ did not exist. */
 public final class DefaultConfigWriter {
@@ -98,7 +99,7 @@ public final class DefaultConfigWriter {
         for (Map.Entry<String, List<String>> entry : manifest.entrySet()) {
             File target = STRUCTURE_IO.equals(entry.getKey()) ? patternDir : new File(configDir, entry.getKey());
             if (!target.isDirectory() && !target.mkdirs()) {
-                Logger.warn("Could not create " + target + "; example machines not written there");
+                Logger.warn("Could not create " + ShownPath.forLog(target) + "; example machines not written there");
                 continue;
             }
             int count = 0;
@@ -108,7 +109,7 @@ public final class DefaultConfigWriter {
                 if (copy(opener, resourcePath(entry.getKey(), file), destination)) count++;
             }
             written.put(entry.getKey(), count);
-            Logger.info("Wrote " + count + " example file(s) to " + target);
+            Logger.info("Wrote " + count + " example file(s) to " + ShownPath.forLog(target));
         }
         return written;
     }
@@ -122,7 +123,7 @@ public final class DefaultConfigWriter {
             Files.copy(in, destination.toPath());
             return true;
         } catch (IOException e) {
-            Logger.error("Failed to write example " + destination, e);
+            Logger.error("Failed to write example " + ShownPath.forLog(destination), e);
             return false;
         }
     }

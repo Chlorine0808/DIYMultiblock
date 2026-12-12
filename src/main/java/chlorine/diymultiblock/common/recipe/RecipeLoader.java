@@ -16,6 +16,7 @@ import chlorine.diymultiblock.api.recipe.parser.JsonKeyRenames;
 import chlorine.diymultiblock.common.dump.LoadErrorEntry;
 import chlorine.diymultiblock.util.ErrorsFile;
 import chlorine.diymultiblock.util.Logger;
+import chlorine.diymultiblock.util.ShownPath;
 
 public class RecipeLoader {
 
@@ -45,10 +46,10 @@ public class RecipeLoader {
 
     public void loadAll(File configDir) {
         File recipesDir = new File(configDir, "recipes");
-        Logger.info("Loading recipes from: " + recipesDir.getAbsolutePath());
+        Logger.info("Loading recipes from: " + ShownPath.forLog(recipesDir));
         if (!recipesDir.exists()) {
             recipesDir.mkdirs();
-            Logger.info("Created recipe directory: {}", recipesDir.getAbsolutePath());
+            Logger.info("Created recipe directory: {}", ShownPath.forLog(recipesDir));
         }
 
         recipesByGroup.clear();

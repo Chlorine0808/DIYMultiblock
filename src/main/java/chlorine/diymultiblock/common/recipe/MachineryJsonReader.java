@@ -13,6 +13,7 @@ import chlorine.diymultiblock.api.recipe.parser.JsonKeyRenames;
 import chlorine.diymultiblock.common.dump.LoadErrorEntry;
 import chlorine.diymultiblock.json.AbstractJsonReader;
 import chlorine.diymultiblock.util.Logger;
+import chlorine.diymultiblock.util.ShownPath;
 
 /**
  * Reader for Modular Machinery recipes.
@@ -35,7 +36,7 @@ public class MachineryJsonReader extends AbstractJsonReader<List<JsonObject>> {
     @Override
     public List<JsonObject> read() throws IOException {
         List<JsonObject> materials = new ArrayList<>();
-        Logger.info("[MachineryJsonReader] Starting scan at: " + path.getAbsolutePath());
+        Logger.info("[MachineryJsonReader] Starting scan at: " + ShownPath.forLog(path));
         if (path.isDirectory()) {
             List<File> files = listJsonFiles(path);
             Logger.info("[MachineryJsonReader] Found " + files.size() + " JSON files");

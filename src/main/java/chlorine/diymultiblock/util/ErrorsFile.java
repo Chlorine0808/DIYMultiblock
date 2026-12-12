@@ -20,7 +20,7 @@ public final class ErrorsFile {
     public static void write(File dir, String title, List<String> errors) {
         File file = new File(dir, NAME);
         if (errors.isEmpty()) {
-            if (file.exists() && !file.delete()) Logger.warn("Could not remove {}", file.getAbsolutePath());
+            if (file.exists() && !file.delete()) Logger.warn("Could not remove {}", ShownPath.forLog(file));
             return;
         }
         try (PrintWriter w = new PrintWriter(
@@ -34,7 +34,7 @@ public final class ErrorsFile {
                 w.println();
             }
         } catch (IOException e) {
-            Logger.error("Failed to write {}", file.getAbsolutePath(), e);
+            Logger.error("Failed to write {}", ShownPath.forLog(file), e);
         }
     }
 }
