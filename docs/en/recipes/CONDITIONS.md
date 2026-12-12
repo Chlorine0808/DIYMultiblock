@@ -148,6 +148,7 @@ An expression condition usually shows as written. A comparison of one world valu
 - The true-or-false values put into words are `is_day`, `is_night`, `is_raining`, `is_thundering`, `can_see_sky` and `can_see_void`, and only when `==` or `!=` compares them with 0 or 1.
 - The number values put into words are `day`, `total_days`, `time`, `tick`, `moon_phase` (`moon`), `dimension`, `x`, `y`, `z`, `light`, `light_block`, `light_sky`, `temp` and `humidity`. Only the value's name becomes words; the comparison and the number stay as written.
 - An expression with two values, a function, or a reading of the machine (`tier`, `redstone_signal` and so on) shows as written.
+- An expression joined by `&&` or `||` follows these rules part by part (`is_night == 1 && can_see_sky == 1` shows "(Night) and (Sky visible)").
 
 To word a condition yourself, give it a `"description"` beside its other keys:
 

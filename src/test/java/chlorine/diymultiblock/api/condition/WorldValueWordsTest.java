@@ -70,6 +70,16 @@ class WorldValueWordsTest {
     }
 
     @Test
+    void eachPartJoinedByAndOrOrIsWordedOnItsOwn() {
+        assertEquals(
+            "(<diymultiblock.condition.world.is_night>) <diymultiblock.condition.and> (<diymultiblock.condition.world.can_see_sky>)",
+            words("is_night == 1 && can_see_sky == 1"));
+        assertEquals(
+            "(<diymultiblock.condition.world.is_day>) <diymultiblock.condition.or> (tier >= 2)",
+            words("is_day == 1 || tier >= 2"));
+    }
+
+    @Test
     void anythingElseKeepsTheExpression() {
         // A true-or-false value against another number, or compared by size, has no plain wording
         assertEquals("is_night == 2", words("is_night == 2"));

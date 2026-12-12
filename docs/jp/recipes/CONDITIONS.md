@@ -145,6 +145,7 @@ NBT を条件にするには、`expression` の中で `nbt(...)` を使います
 - 言葉になる真偽の値は `is_day`・`is_night`・`is_raining`・`is_thundering`・`can_see_sky`・`can_see_void` です。`==` か `!=` で 0 か 1 と比べたときだけ言葉になります
 - 言葉になる数の値は `day`・`total_days`・`time`・`tick`・`moon_phase`（`moon`）・`dimension`・`x`・`y`・`z`・`light`・`light_block`・`light_sky`・`temp`・`humidity` です。値の名前だけが言葉になり、比べ方と数はそのまま出ます
 - 値が 2 つある式、関数を使う式、機械の状態を読む式（`tier`・`redstone_signal` など）は式のまま出ます
+- `&&`・`||` でつないだ式は、つないだ部分ごとにこの決まりで出ます（`is_night == 1 && can_see_sky == 1` は「(夜) かつ (空が見える)」）
 
 条件の文を自分で書くときは、条件のほかのキーと並べて `"description"` を書きます。
 

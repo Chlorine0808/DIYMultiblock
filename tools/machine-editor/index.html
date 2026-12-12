@@ -2883,9 +2883,19 @@ function worldCondWords(expr) {
   if (WORLD_NUMBERS.has(name)) return `${tx(WORLD_NUMBERS.get(name))} ${op} ${num}`;
   return null;
 }
+// An expression condition as the game words it: || and && join parts worded one by one. Brackets and ! stay as written.
+function exprCondText(expr) {
+  const s = String(expr);
+  if (/[()]|!(?!=)/.test(s)) return worldCondWords(s) ?? s;
+  for (const [op, join] of [['||', 'cOrJoin'], ['&&', 'cAndJoin']]) {
+    const parts = s.split(op);
+    if (parts.length > 1) return parts.map(p => '(' + exprCondText(p) + ')').join(t(join));
+  }
+  return worldCondWords(s) ?? s.trim();
+}
 function condText(c) {
   const k = condKind(c);
-  if (k === 'expression') return worldCondWords(c.expression) ?? c.expression;
+  if (k === 'expression') return exprCondText(c.expression);
   if (k === 'weather') return 'weather ' + c.weather;
   if (k === 'dimension') return 'dimension ' + c.dimension;
   if (k === 'block') return 'block ' + idLabel(String(c.block));
