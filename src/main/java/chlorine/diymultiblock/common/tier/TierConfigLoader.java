@@ -1,10 +1,8 @@
 package chlorine.diymultiblock.common.tier;
 
 import java.io.File;
-import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
-import java.io.InputStreamReader;
 import java.io.OutputStreamWriter;
 import java.io.Reader;
 import java.io.Writer;
@@ -20,6 +18,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 
 import chlorine.diymultiblock.Reference;
+import chlorine.diymultiblock.json.ConfigText;
 import chlorine.diymultiblock.json.LegacyIds;
 import chlorine.diymultiblock.util.Logger;
 import chlorine.diymultiblock.util.ShownPath;
@@ -134,7 +133,7 @@ public class TierConfigLoader {
 
     private void readConfig(File file) {
         LegacyIds.tryRewriteFile(file);
-        try (Reader reader = new InputStreamReader(new FileInputStream(file), StandardCharsets.UTF_8)) {
+        try (Reader reader = ConfigText.reader(file)) {
             JsonElement root = new JsonParser().parse(reader);
             LegacyIds.upgrade(root);
             if (!root.isJsonObject()) return;
