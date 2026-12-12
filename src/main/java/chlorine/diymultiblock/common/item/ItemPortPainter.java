@@ -101,10 +101,20 @@ public class ItemPortPainter extends ItemDMB implements IGuiHolder<PlayerInvento
                         "chat.diymultiblock.port_painter_no_dye",
                         new ChatComponentTranslation(paid.getUnlocalizedName()))),
                 (EntityPlayerMP) player);
+            sendInventory(player);
             return true;
         }
         if (paint(world, x, y, z, face, block, colour, player) && paid.isColored()) PainterDye.spend(stack, paid);
+        sendInventory(player);
         return true;
+    }
+
+    /**
+     * Sends the dye item taken and the painter's stored dye now. After a block click the server checks the inventory
+     * with isChangingQuantityOnly set, which drops the slot updates, so the client kept showing the old counts.
+     */
+    private static void sendInventory(EntityPlayer player) {
+        if (player instanceof EntityPlayerMP) player.inventoryContainer.detectAndSendChanges();
     }
 
     /** Paints the block; answers whether anything changed. */
