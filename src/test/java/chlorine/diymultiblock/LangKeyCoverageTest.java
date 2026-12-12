@@ -78,6 +78,7 @@ public class LangKeyCoverageTest {
         map.put("diymultiblock.condition.weather.", "ConditionLangCoverageTest が WeatherCondition.Weather を回して覆っている");
         map.put("machinery.design.", "覆うテストは無い。ケーシングのデザイン名は JSON 由来で、集合が静的に決まらない");
         map.put("diymultiblock.component.", "覆うテストは無い。コンポーネント名は構造 JSON 由来");
+        map.put("tile.", "RegistryLangCoverageTest が ME ポートのブロック名（tile.<名前>.me.name）を覆っている");
         map.put("structure.", "覆うテストは無い。構造名は JSON 由来");
         RUNTIME_PREFIXES = Collections.unmodifiableMap(map);
     }

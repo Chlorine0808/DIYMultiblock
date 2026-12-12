@@ -68,6 +68,9 @@ public class DocumentedJsonKeyTest {
      * キーが決まる（`ench` なら `id` と `lvl`、インベントリなら `Slot` と `Count`）ので、
      * `NBTPattern` はキーを列挙せず、来たものをそのまま読む。
      *
+     * The `Id` / `Amplifier` / `Duration` of a potion's `CustomPotionEffects` entries are the game's NBT keys, read
+     * like `id` / `lvl` above.
+     *
      * Machine variable names under `variables` (`heat`, `stage`, ...) are named by the author too.
      * So are the candidate pattern names under a pattern's `alternatives` (`meteor_iron`, ...).
      * So is a forEach variable (`m` in `"forEach": { "m": "ingot*" }`).
@@ -82,6 +85,9 @@ public class DocumentedJsonKeyTest {
         "itemOutput",
         "id",
         "lvl",
+        "Id",
+        "Amplifier",
+        "Duration",
         "heat",
         "stage",
         "runs",
