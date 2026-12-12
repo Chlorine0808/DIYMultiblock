@@ -53,6 +53,13 @@ public interface IStructureEntry extends IStructureSerializable {
      */
     List<String> getRecipeGroup();
 
+    /** Whether this structure runs the group's recipes; one without a recipeGroup runs "default". */
+    default boolean runsRecipeGroup(String group) {
+        List<String> groups = getRecipeGroup();
+        if (groups == null || groups.isEmpty()) return "default".equals(group);
+        return groups.contains(group);
+    }
+
     /**
      * Get the controller offset [x, y, z].
      */

@@ -151,9 +151,7 @@ public class ModularRecipeNEIHandler extends RecipeHandlerBase {
         for (String structure : CustomStructureRegistry.getRegisteredNames()) {
             IStructureEntry entry = StructureManager.getInstance()
                 .getCustomStructure(structure);
-            if (entry != null && entry.getRecipeGroup() != null
-                && entry.getRecipeGroup()
-                    .contains(recipeGroup)) {
+            if (entry != null && entry.runsRecipeGroup(recipeGroup)) {
                 results.add(structure);
             }
         }
@@ -248,9 +246,7 @@ public class ModularRecipeNEIHandler extends RecipeHandlerBase {
             String structure = ItemMachineBlueprint.getStructureName(ingredient);
             IStructureEntry entry = StructureManager.getInstance()
                 .getCustomStructure(structure);
-            if (entry != null && entry.getRecipeGroup() != null
-                && entry.getRecipeGroup()
-                    .contains(recipeGroup)) {
+            if (entry != null && entry.runsRecipeGroup(recipeGroup)) {
                 for (IModularRecipe recipe : RecipeLoader.getInstance()
                     .getAllRecipes()) {
                     if (recipe.getRecipeGroup()

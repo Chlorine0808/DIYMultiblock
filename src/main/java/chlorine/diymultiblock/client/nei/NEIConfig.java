@@ -103,10 +103,7 @@ public class NEIConfig implements IConfigureNEI {
         for (String structureName : CustomStructureRegistry.getRegisteredNames()) {
             IStructureEntry entry = StructureManager.getInstance()
                 .getCustomStructure(structureName);
-            if (entry == null || entry.getRecipeGroup() == null
-                || !entry.getRecipeGroup()
-                    .contains(group))
-                continue;
+            if (entry == null || !entry.runsRecipeGroup(group)) continue;
             if (entry.getIcon() != null) return NeiRecipePage.machineIcon(structureName);
             if (first == null) first = structureName;
         }
@@ -197,9 +194,7 @@ public class NEIConfig implements IConfigureNEI {
             for (String structureName : CustomStructureRegistry.getRegisteredNames()) {
                 IStructureEntry entry = StructureManager.getInstance()
                     .getCustomStructure(structureName);
-                if (entry != null && entry.getRecipeGroup() != null
-                    && entry.getRecipeGroup()
-                        .contains(group)) {
+                if (entry != null && entry.runsRecipeGroup(group)) {
                     ItemStack blueprint = ItemMachineBlueprint
                         .createBlueprint(MachineryItems.MACHINE_BLUEPRINT.getItem(), structureName);
                     API.addRecipeCatalyst(blueprint, handler.getRecipeID());
@@ -248,9 +243,7 @@ public class NEIConfig implements IConfigureNEI {
             for (String structureName : CustomStructureRegistry.getRegisteredNames()) {
                 IStructureEntry entry = StructureManager.getInstance()
                     .getCustomStructure(structureName);
-                if (entry != null && entry.getRecipeGroup() != null
-                    && entry.getRecipeGroup()
-                        .contains(group)) {
+                if (entry != null && entry.runsRecipeGroup(group)) {
                     ItemStack blueprint = ItemMachineBlueprint
                         .createBlueprint(MachineryItems.MACHINE_BLUEPRINT.getItem(), structureName);
                     API.addRecipeCatalyst(blueprint, handler.getRecipeID());
