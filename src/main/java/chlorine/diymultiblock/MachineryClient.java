@@ -9,6 +9,7 @@ import net.minecraftforge.common.MinecraftForge;
 
 import com.gtnewhorizon.gtnhlib.itemrendering.TexturedItemRenderer;
 
+import chlorine.diymultiblock.client.font.GlyphWidthFix;
 import chlorine.diymultiblock.client.handler.FluidFogHandler;
 import chlorine.diymultiblock.client.icons.IconDumper;
 import chlorine.diymultiblock.client.lang.PackLangClient;
@@ -40,6 +41,8 @@ public class MachineryClient extends MachineryCommon {
         RenderingRegistry.registerBlockHandler(PortOverlayISBRH.INSTANCE);
         Logger.info("MachineryClient: Registered PortOverlayISBRH with ID " + AbstractPortBlock.portRendererId);
         TexturedItemRenderer.register((ItemFluidCanister) MachineryItems.FLUID_CANISTER.getItem());
+        // Here, at init: the font renderer does not exist yet when preInit runs.
+        GlyphWidthFix.apply(Minecraft.getMinecraft().fontRenderer);
 
         for (Object obj : Block.blockRegistry) {
             Block block = (Block) obj;
