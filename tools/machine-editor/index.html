@@ -748,7 +748,7 @@ const MSG = {
   pSetInnerRepeat: ['層 {0}：セット {1} の中の層は自分で繰り返せない（ロードエラー）', 'Layer {0}: a layer in set {1} cannot repeat on its own (load error)'],
   pSetQ: ['層 {0}：セット {1} は Q を含むので繰り返せない（ロードエラー）', 'Layer {0}: set {1} holds Q and cannot repeat (load error)'],
   pRepeatMany: ['繰り返しの回数の組が {0} 通り．未形成の機械はすべて調べるので重い（警告）', 'The repeats make {0} combinations; an unformed machine checks them all (warning)'],
-  pRepeatSame: ['繰り返しの「{0}」と「{1}」が同じ形になる．前の繰り返しが長く取られる．間に別の層を挟む（警告）', 'The repeats "{0}" and "{1}" make the same shape; the front repeat takes the longer count. Put a different layer between them (warning)'],
+  pRepeatSame: ['繰り返しの回数を「{0}」にしても「{1}」にしても，できあがる形が同じになる．この場合は先に試す「{0}」で形成される．繰り返す層の間に形の違う層を 1 つ挟むと，回数を区別できる（警告）', 'Repeat counts "{0}" and "{1}" build the same shape, so the machine forms with the one tried first, "{0}". Put a layer of a different shape between the repeating layers to tell the counts apart (warning)'],
   pRepeatQ: ['層 {0} は Q を含むので繰り返せない（ロードエラー）', 'Layer {0} holds Q and cannot repeat (load error)'],
   pRepeatRange: ['層 {0} の repeat は 0 ≦ min ≦ max かつ 1 ≦ max にする（ロードエラー）', 'Layer {0} repeat needs 0 <= min <= max and 1 <= max (load error)'],
   repeatBad: ['min は 0 以上，max は 1 以上で min 以上にする', 'min must be 0 or more, and max 1 or more and at least min'],
@@ -3181,7 +3181,7 @@ function renderProblems() {
   const f = curFile(), o = curObj(); const out = [];
   // The game rejects an object at its first error, in English. The editor's own errors say the same in the
   // chosen language, so the game's are shown only when the editor finds none.
-  const loadErrs = loadErrorsHere();
+  let loadErrs = loadErrorsHere();
   const add = (lv, m, node) => out.push([lv, m, node]);
   if (f.kind === 'pattern') {
     if (!o.name) add('err', t('pPatNoName'));
@@ -3214,7 +3214,10 @@ function renderProblems() {
       for (const r of rows) for (const c of r) { if (c === 'Q') q++; used.add(c); }
     });
     for (const [li, key, arg] of repeatProblems(o)) add('err', t(key, li + 1, arg));
-    for (const [key, a, b] of repeatNotes(o)) add('warn', t(key, a, b));
+    const notes = repeatNotes(o);
+    for (const [key, a, b] of notes) add('warn', t(key, a, b));
+    // The game writes the same notes in English; the editor's own line says it in the chosen language, so show only one.
+    if (notes.length) loadErrs = loadErrs.filter(e => !/^The repeats (read the same shape|make \d+ combinations)/.test(e.message));
     if (o.name !== 'default') {
       if (q === 0 && !isSideStructure(o)) add('err', t('pNoQ'));
       if (q > 1) add('err', t('pManyQ', q));
