@@ -125,7 +125,7 @@ public class VisOutput extends AbstractModularRecipeOutput {
     public void write(JsonObject json) {
         if (index != -1) json.addProperty("index", index);
         json.addProperty("vis", aspectTag);
-        if (amountExpr instanceof ConstantExpression) {
+        if (amountExpr == null || amountExpr instanceof ConstantExpression) {
             json.addProperty("amount", amount);
         } else {
             json.addProperty("amount", amountExpr.toString());
@@ -164,7 +164,7 @@ public class VisOutput extends AbstractModularRecipeOutput {
         nbt.setInteger("interval", interval);
         nbt.setString("aspect", aspectTag);
         nbt.setInteger("amount", amount);
-        if (!(amountExpr instanceof ConstantExpression)) {
+        if (amountExpr != null && !(amountExpr instanceof ConstantExpression)) {
             nbt.setString("amountExpr", amountExpr.toString());
         }
         nbt.setInteger("index", index);

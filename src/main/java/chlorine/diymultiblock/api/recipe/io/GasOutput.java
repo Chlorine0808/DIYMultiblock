@@ -124,7 +124,7 @@ public class GasOutput extends AbstractModularRecipeOutput {
     public void write(JsonObject json) {
         if (index != -1) json.addProperty("index", index);
         json.addProperty("gas", gasName);
-        if (amountExpr instanceof ConstantExpression) {
+        if (amountExpr == null || amountExpr instanceof ConstantExpression) {
             json.addProperty("amount", amount);
         } else {
             json.addProperty("amount", amountExpr.toString());
@@ -163,7 +163,7 @@ public class GasOutput extends AbstractModularRecipeOutput {
         nbt.setInteger("interval", interval);
         nbt.setString("gas", gasName);
         nbt.setInteger("amount", amount);
-        if (!(amountExpr instanceof ConstantExpression)) {
+        if (amountExpr != null && !(amountExpr instanceof ConstantExpression)) {
             nbt.setString("amountExpr", amountExpr.toString());
         }
         nbt.setInteger("index", index);

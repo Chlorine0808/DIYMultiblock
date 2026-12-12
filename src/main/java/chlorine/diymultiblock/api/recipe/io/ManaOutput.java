@@ -114,7 +114,7 @@ public class ManaOutput extends AbstractModularRecipeOutput {
     @Override
     public void write(JsonObject json) {
         if (index != -1) json.addProperty("index", index);
-        if (amountExpr instanceof ConstantExpression) {
+        if (amountExpr == null || amountExpr instanceof ConstantExpression) {
             json.addProperty("mana", amount);
         } else {
             json.addProperty("mana", amountExpr.toString());
@@ -153,7 +153,7 @@ public class ManaOutput extends AbstractModularRecipeOutput {
     public void writeToNBT(NBTTagCompound nbt) {
         nbt.setString("id", "mana");
         nbt.setInteger("amount", amount);
-        if (!(amountExpr instanceof ConstantExpression)) {
+        if (amountExpr != null && !(amountExpr instanceof ConstantExpression)) {
             nbt.setString("amountExpr", amountExpr.toString());
         }
         nbt.setInteger("interval", interval);
