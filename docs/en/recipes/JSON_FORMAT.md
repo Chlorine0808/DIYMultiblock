@@ -273,6 +273,26 @@ The example requires id 16 to be level 5 or better, removes id 20, and raises id
 > Unless the same `ops` block contains a relative change (`"+1"` and the like), in which case
 > `0` is read as "set to zero" instead - `{"Slot": 0, "Count": "+1"}` makes no sense read as
 > "delete slot 0". **Do not mix the two when you mean to delete.**
+>
+> A `0` is also "set to zero" when the entry sets data of its own besides the keys that name the element
+> (`id`, `Id`, `Slot`, `Name`). `{"id": 20, "lvl": 0}` removes enchantment 20, but a potion effect
+> `{"Id": 1, "Amplifier": 0, "Duration": 3600}` adds an effect of amplifier 0.
+
+#### Potions
+
+An output of `minecraft:potion` takes its effects from `CustomPotionEffects`, one entry of `Id`,
+`Amplifier` and `Duration` (in ticks) for each:
+
+```json
+{ "item": "minecraft:potion", "amount": 1, "nbtList": {
+  "path": "CustomPotionEffects",
+  "ops": [ { "Id": 1, "Amplifier": 0, "Duration": 3600 } ] } }
+```
+
+A drunk potion gives these effects whatever its damage value (meta). The colour and the lines of
+description in the tooltip come from the meta, though (Minecraft 1.7.10 has no `CustomPotionColor`): at
+meta 0 the bottle is a water bottle in colour and its tooltip lists no effect. Give the item the meta
+of a potion with the colour and description you want, for example `"meta": 8194` for the speed potion.
 
 #### Several lists
 

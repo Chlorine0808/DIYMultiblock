@@ -158,6 +158,18 @@ public class NBTPattern {
             }
         }
 
+        // A 0 removes the element only when the entry names it and sets nothing else. An entry that also sets data of
+        // its own, such as a potion effect {"Id": 1, "Amplifier": 0, "Duration": 3600}, adds an element with a 0 in it.
+        if (hasRemove && !hasRequire && !hasModify && setsDataBesidesIdentity(patterns)) {
+            for (Map.Entry<String, ValuePattern> entry : patterns.entrySet()) {
+                ValuePattern p = entry.getValue();
+                if (p.operation == OperationType.REMOVE) {
+                    patterns.put(entry.getKey(), new ValuePattern(OperationType.SET, null, p.value));
+                }
+            }
+            hasRemove = false;
+        }
+
         // Determine primary operation
         OperationType primaryOp;
         if (hasRequire) primaryOp = OperationType.REQUIRE;
@@ -193,6 +205,18 @@ public class NBTPattern {
 
     public Map<String, ValuePattern> getPatterns() {
         return patterns;
+    }
+
+    /** The keys that say which element an entry is about, so that they must match even when updating. */
+    private static boolean isIdentityKey(String key) {
+        return key.equals("id") || key.equals("Id") || key.equals("Slot") || key.equals("Name");
+    }
+
+    private static boolean setsDataBesidesIdentity(Map<String, ValuePattern> patterns) {
+        for (Map.Entry<String, ValuePattern> entry : patterns.entrySet()) {
+            if (entry.getValue().operation == OperationType.SET && !isIdentityKey(entry.getKey())) return true;
+        }
+        return false;
     }
 
     /**
@@ -237,7 +261,7 @@ public class NBTPattern {
                     // Minecraft specific heuristics
                     // These keys identify unique items/slots/enchants.
                     // They must match strictly even during target identification (non-strict mode).
-                    if (key.equals("id") || key.equals("Slot") || key.equals("Name")) {
+                    if (isIdentityKey(key)) {
                         return checkEquality(nbt, key);
                     }
                     // For other keys, allow non-strict match to permit updates.
