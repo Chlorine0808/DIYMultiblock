@@ -47,27 +47,28 @@ public class ResolvedOutputNbtTest {
     }
 
     private static Stream<Arguments> 出力() {
-        return Stream.of(
-            Arguments.of(
-                "gas",
-                (Supplier<IRecipeOutput>) () -> GasOutput
-                    .fromJson(json("{ \"gas\": \"hydrogen\", \"amount\": 1000 }")),
-                (Supplier<IRecipeOutput>) () -> new GasOutput("", 0)),
-            Arguments.of(
-                "mana",
-                (Supplier<IRecipeOutput>) () -> ManaOutput.fromJson(json("{ \"mana\": 1000 }")),
-                (Supplier<IRecipeOutput>) () -> ManaOutput.fromJson(json("{ \"mana\": 1 }"))),
-            Arguments.of(
-                "essentia",
-                (Supplier<IRecipeOutput>) () -> EssentiaOutput
-                    .fromJson(json("{ \"essentia\": \"ignis\", \"amount\": 1000 }")),
-                (Supplier<IRecipeOutput>) () -> EssentiaOutput
-                    .fromJson(json("{ \"essentia\": \"ignis\", \"amount\": 1 }"))),
-            Arguments.of(
-                "vis",
-                (Supplier<IRecipeOutput>) () -> VisOutput
-                    .fromJson(json("{ \"vis\": \"ignis\", \"amount\": 1000 }")),
-                (Supplier<IRecipeOutput>) () -> VisOutput.fromJson(json("{ \"vis\": \"ignis\", \"amount\": 1 }"))));
+        return Stream
+            .of(
+                Arguments.of(
+                    "gas",
+                    (Supplier<IRecipeOutput>) () -> GasOutput
+                        .fromJson(json("{ \"gas\": \"hydrogen\", \"amount\": 1000 }")),
+                    (Supplier<IRecipeOutput>) () -> new GasOutput("", 0)),
+                Arguments.of(
+                    "mana",
+                    (Supplier<IRecipeOutput>) () -> ManaOutput.fromJson(json("{ \"mana\": 1000 }")),
+                    (Supplier<IRecipeOutput>) () -> ManaOutput.fromJson(json("{ \"mana\": 1 }"))),
+                Arguments.of(
+                    "essentia",
+                    (Supplier<IRecipeOutput>) () -> EssentiaOutput
+                        .fromJson(json("{ \"essentia\": \"ignis\", \"amount\": 1000 }")),
+                    (Supplier<IRecipeOutput>) () -> EssentiaOutput
+                        .fromJson(json("{ \"essentia\": \"ignis\", \"amount\": 1 }"))),
+                Arguments.of(
+                    "vis",
+                    (Supplier<IRecipeOutput>) () -> VisOutput
+                        .fromJson(json("{ \"vis\": \"ignis\", \"amount\": 1000 }")),
+                    (Supplier<IRecipeOutput>) () -> VisOutput.fromJson(json("{ \"vis\": \"ignis\", \"amount\": 1 }"))));
     }
 
     @ParameterizedTest(name = "{0} 出力")
