@@ -65,12 +65,15 @@ public final class NeiIcons {
         GL11.glDisable(GL11.GL_BLEND);
     }
 
-    /** Text at half size, its top-left at (x, y). */
-    public static void drawSmallText(String text, int x, int y, int color) {
-        drawScaledText(text, x, y, NeiBadgeScale.SMALL, color);
+    /** Badge-sized text whose bottom-right corner sits at (right, bottom), as a stack size does (NR-6). */
+    public static void drawCornerText(String text, int right, int bottom, int color) {
+        float scale = NeiBadgeScale.BADGE;
+        int x = right - Math.round(width(text) * scale);
+        int y = bottom - Math.round(Minecraft.getMinecraft().fontRenderer.FONT_HEIGHT * scale);
+        drawScaledText(text, x, y, scale, color);
     }
 
-    /** Badge text, larger than {@link #drawSmallText} but kept inside {@code room} pixels of width. */
+    /** Badge text, at most {@link NeiBadgeScale#BADGE} and kept inside {@code room} pixels of width. */
     public static void drawFittedText(String text, int x, int y, int room, int color) {
         drawScaledText(text, x, y, NeiBadgeScale.fitted(width(text), room), color);
     }

@@ -729,12 +729,9 @@ public final class NeiRecipePage {
             Rectangle at = slot.cell.bounds();
             if (slot.badge != null) NeiIcons.drawFittedText(slot.badge, at.x + 1, at.y + 1, at.width - 2, BADGE);
             if (slot.catalyst) NeiIcons.drawFittedText("C", at.x + 1, at.y + at.height - 8, at.width - 2, 0x88FF88);
+            // As large as the "%" badge (NR-6)
             if (slot.amountText != null) {
-                NeiIcons.drawSmallText(
-                    slot.amountText,
-                    at.x + at.width - 2 - NeiIcons.width(slot.amountText) / 2,
-                    at.y + at.height - 6,
-                    0xFFFFFF);
+                NeiIcons.drawCornerText(slot.amountText, at.x + at.width - 1, at.y + at.height, 0xFFFFFF);
             }
         }
     }
