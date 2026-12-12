@@ -18,6 +18,8 @@ import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.StatCollector;
 import net.minecraftforge.fluids.FluidStack;
 
+import org.lwjgl.opengl.GL11;
+
 import chlorine.diymultiblock.MachineryModule;
 import chlorine.diymultiblock.api.condition.DescribedCondition;
 import chlorine.diymultiblock.api.condition.DimensionCondition;
@@ -594,6 +596,9 @@ public final class NeiRecipePage {
     // ---------------------------------------------------------------- drawing
 
     public void drawBackground() {
+        // NEI saves no colour between recipes, so the previous recipe's last text colour would
+        // darken this one's slots (DC9-3).
+        GL11.glColor4f(1, 1, 1, 1);
         for (Slot slot : slots) {
             Rectangle at = slot.cell.bounds();
             if (slot.pattern != null) {
