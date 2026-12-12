@@ -18,6 +18,8 @@ the **out slot** below.
 - A container moves its **whole contents or nothing**. An input port waits while its tank has no
   room for all of a container; an output port waits until its tank holds a full container's worth.
   A gas item's transfer rate does not matter: it is emptied or filled in one step.
+- An output port only fills empty containers, and an input port only empties full ones. A full container in an output port's in slot, or an empty one in an input port's in slot, stays where it is.
+- Clicking a tank in the GUI with a container on the cursor works on the same terms, for single and multi ports alike. A bucket moves a whole 1,000 mB or nothing: it pours only into a tank with room for all of it, and fills only from a tank that holds 1,000 mB or more. A container that holds more, such as a canister, moves as much as fits.
 - When the out slot is full, or holds something else, the port waits. A filled bucket does not
   stack, so an output port fills the next bucket only after the last one is taken out.
 - Hoppers and other item pipes put containers into the in slot and take them from the out slot.
