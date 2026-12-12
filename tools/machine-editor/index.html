@@ -233,7 +233,6 @@ canvas.iso { cursor: crosshair; touch-action: none; }
   <button id="b-reload" data-t="reload" data-t-title="reloadTip"></button>
   <button id="b-files" data-t="readJson"></button>
   <button id="b-items" data-t="readItems" data-t-title="readItemsTip"></button>
-  <button id="b-sample" data-t="sample"></button>
   <span class="sp"></span>
   <span class="note" id="dir-note"></span>
   <span class="note" id="fx-note" hidden></span>
@@ -449,6 +448,18 @@ const DICT = [
   { cat: ['構造 IO のパターンの中だけ', 'Only inside a structure IO pattern'], items: [
     ['cell_x cell_y cell_z', ['アンカーからそのセルまでのずれ．それ以外では 0', 'Offset from the anchor to the cell. 0 elsewhere'], 'cell_y > 2', 'cell_y'],
   ] },
+  // forEach is not an expression: these are the recipe's forEach keys, so a click copies the example instead of inserting it (ins === false).
+  { cat: ['素材ごとに展開（forEach）', 'One recipe per material (forEach)'], note: ['レシピの forEach のキー．式の欄ではなく，高度な設定の「素材ごとに展開（forEach）」に書く．名前を押すと例をコピーする', 'Keys of a recipe\'s forEach. Written under Advanced settings > "One recipe per material (forEach)", not in an expression field. Click a name to copy its example'],
+    items: [
+    ['{m}', ['変数．forEach のキーが変数名．レシピの文字列の中の {m} が値に置き換わる．"{t}" だけの文字列で値が数なら数になる（"duration": "{t}"）', 'A variable; the keys of forEach are the names. {m} inside the recipe\'s strings becomes the value. A string that is only "{t}" with a numeric value becomes a number ("duration": "{t}")'], '"inputs": [ { "ore": "ingot{m}" } ]', false],
+    ['"ingot*"', ['鉱石辞書のパターン．合った名前すべてを回す．{m} は ingotIron のような名前そのもの', 'An ore dictionary pattern. Runs over every name that matches; {m} is the whole name, such as ingotIron'], '"forEach": { "m": "ingot*" }', false],
+    ['{ "material": "ingot*" }', ['合った名前の * の部分だけを値にする．* はちょうど 1 つ．{m} は Iron のようになる', 'Takes only the part matched by *, which must appear exactly once. {m} becomes Iron'], '"forEach": { "m": { "material": "ingot*" } }', false],
+    ['["Iron", "Gold"]', ['書いた値の一覧．書いた順に回す．数も書ける．変数を複数書くとすべての組み合わせを作る', 'A list of values, run in the order written. Numbers work too. With several variables every combination is made'], '"forEach": { "m": ["Iron", "Gold"], "t": [1, 2] }', false],
+    ['except', ['外す値の一覧．組み合わせの値のどれかが載っていれば，その組み合わせは作らない', 'Values to leave out. A combination is skipped when any of its values is listed'], '"except": ["Iron"]', false],
+    ['overrides', ['値ごとにキーを上書きする．for に値（1 つか一覧）を書き，ほかのキーがレシピのキーを置き換える．当たる要素が複数なら後のものが勝つ', 'Overrides keys per value. for holds a value (one or a list); the other keys replace the recipe\'s. When several entries match, the later one wins'], '"overrides": [ { "for": ["Gold", "Platinum"], "duration": 400 } ]', false],
+    [['名前 <registryName>_<値>', 'Name <registryName>_<value>'], ['作ったレシピの名前．値は大文字小文字を変えず，空白は _ にし，記号は除く．変数が複数なら書いた順に _ でつなぐ（press_plate_Gold，r_Iron_2）', 'The name of each recipe made. Values keep their case, spaces become _, symbols are dropped, and several variables join in the order written (press_plate_Gold, r_Iron_2)'], 'press_plate_Gold', false],
+    ['abstract + parent', ['abstract な親に forEach を書き，子が parent で継ぐと，子ごとに子の名前で展開される．forEach・except・overrides は継承される．abstract なレシピは読み込まれない', 'Write forEach on an abstract parent and let children inherit it with parent: each child expands under its own name. forEach, except and overrides are inherited. An abstract recipe is not loaded itself'], '{ "registryName": "base", "abstract": true, "forEach": { … } }', false],
+  ] },
 ];
 for (const g of DICT) for (const [n, d] of g.items) if (typeof n === 'string' && /^[a-z_]\w*$/.test(n)) VAR_DESC[n] = VAR_DESC[n] || d;
 
@@ -508,7 +519,7 @@ const energyIn = r => (r.inputs || []).find(o => ioType(o) === 'energy') || ((r.
 const pushTo = (o, k, v) => { if (o[k] != null && !Array.isArray(o[k])) o[k] = [o[k]]; (o[k] = o[k] || []).push(v); };
 const C_AMOUNT = ['量を変える', 'Changing amounts'], C_TIME = ['時間と電気', 'Time and power'], C_COND = ['動く条件', 'When it runs'],
   C_CHANCE = ['確率とおまけ', 'Chance and bonuses'], C_INPUT = ['材料', 'Ingredients'], C_BLOCK = ['ブロック', 'Blocks'], C_VAR = ['機械の変数', 'Machine variables'],
-  C_SPEED = ['速さと性能', 'Speed and performance'], C_RS = ['赤石', 'Redstone'], C_EXT = ['外とつなぐ', 'Connecting outside'];
+  C_SPEED = ['速さと性能', 'Speed and performance'], C_FE = ['素材ごとに展開', 'One recipe per material'], C_RS = ['赤石', 'Redstone'], C_EXT = ['外とつなぐ', 'Connecting outside'];
 const COOKBOOK = [
   { cat: C_AMOUNT, kind: 'recipe', t: ['Tier が高いほど多く出す', 'More output at higher tiers'], d: ['最初の出力の量を Tier に比例させる．', 'Makes the first output proportional to the tier.'], json: '"amount": "tier * 2"',
     apply: r => { const o = firstOut(r); o.amount = `tier * ${baseNum(o.amount, 1)}`; } },
@@ -551,6 +562,19 @@ const COOKBOOK = [
     apply: (r, f) => { const c = symbolsForGroup(recipeGroupOf(f, r)).find(x => x !== 'Q' && x !== '_'); if (!c) throw new Error(t('cookNoSymbol')); pushTo(r, 'outputs', { symbol: c, block: 'minecraft:stone', optional: true }); } },
   { cat: C_VAR, kind: 'recipe', t: ['動くたびに熱を溜める', 'Build up heat on every run'], d: ['構造体で heat を宣言しておく（構造体側の「熱を持つ機械」）．', 'Declare heat in the structure first (see "A machine that holds heat").'], json: '"onStart": "var(\'heat\') += 10"',
     apply: r => pushTo(r, 'onStart', "var('heat') += 10") },
+  { cat: C_FE, kind: 'recipe', t: ['素材ごとに同じ形のレシピを作りたい', 'Make the same recipe for every material'], d: ['鉱石辞書の ingot* すべてを回し，{m} に素材名（Iron など）を入れる．名前は <registryName>_<値>（press_plate_Iron）．書く場所は「高度な設定」の「素材ごとに展開（forEach）」．', 'Runs over every ingot* in the ore dictionary and puts the material name (such as Iron) in {m}. Each recipe is named <registryName>_<value> (press_plate_Iron). Written under Advanced settings > "One recipe per material (forEach)".'],
+    json: '"forEach": { "m": { "material": "ingot*" } },\n"inputs": [ { "ore": "ingot{m}" } ],\n"outputs": [ { "ore": "plate{m}" } ]',
+    apply: r => { if (mergedRecipe(r).forEach) throw new Error(t('feAlready')); r.forEach = { m: { material: 'ingot*' } }; } },
+  { cat: C_FE, kind: 'recipe', t: ['書いた素材だけで展開する', 'Expand over a list you write'], d: ['値を一覧で書く．数も書け，変数を複数にするとすべての組み合わせを作る．', 'Give the values as a list. Numbers work, and several variables make every combination.'],
+    json: '"forEach": { "m": ["Iron", "Gold"], "t": [1, 2] }',
+    apply: r => { if (mergedRecipe(r).forEach) throw new Error(t('feAlready')); r.forEach = { m: ['Iron', 'Gold'] }; } },
+  { cat: C_FE, kind: 'recipe', t: ['展開から外す素材がある', 'Leave some materials out'], d: ['except に外す値を並べる．先に forEach が要る．', 'List the values to skip in except. Needs a forEach first.'], json: '"except": ["Iron"]',
+    apply: r => { if (!mergedRecipe(r).forEach) throw new Error(t('feNeed')); r.except = [...(Array.isArray(r.except) ? r.except : []), 'Iron']; } },
+  { cat: C_FE, kind: 'recipe', t: ['素材によって作業量などを変える', 'Change duration and the like per material'], d: ['overrides の for に値を書き，上書きするキーを添える．後の要素が勝つ．先に forEach が要る．', 'Put the values in the for of an overrides entry and add the keys to replace. The later entry wins. Needs a forEach first.'],
+    json: '"overrides": [ { "for": ["Gold", "Platinum"], "duration": 400 } ]',
+    apply: r => { if (!mergedRecipe(r).forEach) throw new Error(t('feNeed')); pushTo(r, 'overrides', { for: ['Gold'], duration: 400 }); } },
+  { cat: C_FE, kind: 'recipe', t: ['親に forEach を書き，子ごとに展開する', 'Put forEach on a parent and expand per child'], d: ['親に "abstract": true と forEach を書き，子に "parent" を書く．子ごとに子の名前で展開される．abstract な親は読み込まれない．', 'Give the parent "abstract": true and a forEach, and give each child a "parent". Each child expands under its own name. The abstract parent is not loaded.'],
+    json: '{ "registryName": "base", "abstract": true, "forEach": { … } }', apply: null },
   { cat: C_SPEED, kind: 'structure', t: ['Tier が高いほど速い', 'Faster at higher tiers'], d: ['速度倍率は稼働中に毎 tick 計算する．', 'The speed multiplier is worked out every tick while running.'], json: '"speedMultiplier": "1 + tier * 0.25"', apply: s => { s.speedMultiplier = '1 + tier * 0.25'; } },
   { cat: C_SPEED, kind: 'structure', t: ['電気が多いほどまとめて作る', 'Bigger batches with more power'], d: ['1 万ごとに 1 バッチ，最大 8．', 'One batch per 10,000, up to 8.'], json: '"batchMax": "clamp(floor(energy / 10000), 1, 8)"', apply: s => { s.batchMax = 'clamp(floor(energy / 10000), 1, 8)'; } },
   { cat: C_SPEED, kind: 'structure', t: ['部品の材料で Tier を決める', 'Tier from the component\'s material'], d: ['マッピングを「Tier 部品」にし，ブロックごとに Tier を書く．', 'Make the mapping a tier component and give each block a tier.'], json: '"G": { "component": "glass", "tiers": { "minecraft:glass": 1, "minecraft:stained_glass:1": 2 } }', apply: null },
@@ -598,7 +622,7 @@ const MSG = {
   reload: ['再読込', 'Reload'], reloadTip: ['開いたフォルダを読み直す（ゲームで capture → save した後に）', 'Read the folder again (after capture → save in game)'],
   readJson: ['JSON を読む', 'Read JSON'], readItems: ['アイテム一覧を読む', 'Read item list'],
   readItemsTip: ['1 行 1 ID のテキスト，または ID の配列の JSON', 'A text file with one ID per line, or a JSON array of IDs'],
-  sample: ['サンプル', 'Sample'], saveAll: ['全部保存', 'Save all'], saveAllZip: ['変更を zip で', 'Changes as zip'],
+  saveAll: ['全部保存', 'Save all'], saveAllZip: ['変更を zip で', 'Changes as zip'],
   langTip: ['表示の言語', 'Display language'], themeTip: ['明るい・暗い表示を切り替える', 'Switch between light and dark'],
   tabDict: ['辞典', 'Dictionary'], tabDictTip: ['式で使える名前・関数・演算子の一覧', 'Names, functions and operators for expressions'],
   tabCook: ['やりたいこと', 'How do I'], tabCookTip: ['やりたいことから書き方を探す', 'Find how to write what you want'],
@@ -774,6 +798,8 @@ const MSG = {
   pickRecipe: ['レシピを選ぶと入れられる', 'Select a recipe to insert'], pickStructure: ['構造体を選ぶと入れられる', 'Select a structure to insert'],
   inserted: ['入れた．下の欄で値を直す', 'Inserted. Adjust the values below'], insert: ['入れる', 'Insert'], exampleOnly: ['見本だけ', 'example only'],
   cannot: ['できないこと（と代わりの方法）', 'What it cannot do (and what to do instead)'],
+  feAlready: ['このレシピ（か親）にはもう forEach がある', 'This recipe (or its parent) already has a forEach'], feNeed: ['先に forEach を書く（「高度な設定」の「素材ごとに展開」）', 'Write a forEach first (Advanced settings > One recipe per material)'],
+  copyTip: ['押すと例をコピー', 'Click to copy the example'],
   cookNoComponent: ['この機械に Tier 部品が無い．先に構造体のマッピングを「Tier 部品」にする', 'This machine has no tier component. Make a structure mapping a tier component first'],
   cookNoItemInput: ['アイテムの入力が無い', 'No item input'], cookNoSymbol: ['構造体に記号が無い', 'The structure has no symbols'],
   // sample and wiring
@@ -4479,6 +4505,8 @@ function renderDict() {
       g.note ? h('div', { class: 'small mute' }, tx(g.note)) : null,
       items.map(([pn, d, ex, ins]) => {
         const n = tx(pn), text = ins ?? (/^[a-z_][\w.]*$/.test(n) ? n : ex);
+        if (ins === false) return h('div', { class: 'ent', title: t('copyTip'), onmousedown: e => { e.preventDefault(); navigator.clipboard.writeText(ex); toast(t('copied')); } },
+          h('code', null, n), h('span', null, tx(d)), h('span', { class: 'ex' }, t('example', ex)));
         return h('div', { class: 'ent', title: t('insertTip', text), onmousedown: e => { e.preventDefault(); insertExpr(text); } },
           h('code', null, n), h('span', null, tx(d)), ex ? h('span', { class: 'ex' }, t('example', ex)) : null);
       }));
@@ -4688,7 +4716,6 @@ window.addEventListener('keydown', e => {
   else if (k === 'y' || (k === 'z' && e.shiftKey)) { e.preventDefault(); redo(); }
 });
 $('#b-reload').onclick = () => readFolder();
-$('#b-sample').onclick = () => { if (mayDiscard()) loadSample(); };
 $('#b-files').onclick = () => $('#f-json').click();
 $('#b-items').onclick = () => $('#f-items').click();
 $('#f-json').onchange = async e => {
