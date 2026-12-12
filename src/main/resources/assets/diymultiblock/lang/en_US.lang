@@ -335,6 +335,9 @@ overlay.diymultiblock.wrench_port_fixed=[ %s : %s - fixed ]
 tooltip.holdshift=§7- hold §r§oSHIFT§r§7 for more info§r
 item.diymultiblock.fluid_canister.name=Fluid Canister
 
+# --- Config screens ---
+config.generalConfig=General Settings
+
 # --- World generation config ---
 config.worldGenConfig=World Generation Settings
 config.heliumGasGen=Helium

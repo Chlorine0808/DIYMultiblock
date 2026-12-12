@@ -333,6 +333,9 @@ overlay.diymultiblock.wrench_port_fixed=[ %s : %s - 固定 ]
 tooltip.holdshift=§7- §r§oSHIFT§r§7キーで詳細を表示§r
 item.diymultiblock.fluid_canister.name=流体キャニスター
 
+# --- 設定画面 ---
+config.generalConfig=一般設定
+
 # --- World generation config ---
 config.worldGenConfig=ワールド生成の設定
 config.heliumGasGen=ヘリウム

@@ -14,7 +14,7 @@ import chlorine.diymultiblock.testsupport.JavaSource;
  * recipes/ for NEI right after. Setting the generator any later, or not at all, leaves a fresh
  * install with no machines on its first launch - the A-1 gap this writer exists to close.
  *
- * Registering the @Config classes writes modular.cfg into config/diymultiblock/, so by preInit the
+ * Registering the @Config classes writes general.cfg into config/diymultiblock/, so by preInit the
  * folder always exists. The check has to run in the static block, before that registration.
  */
 class DefaultConfigWiringTest {

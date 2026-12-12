@@ -81,7 +81,7 @@ class DefaultConfigWriterTest {
         assertFalse(new File(configDir, "structure_io").exists());
     }
 
-    /** Other files of a fresh config (modular.cfg) are written before the examples; they stay. */
+    /** Other files of a fresh config (general.cfg) are written before the examples; they stay. */
     @Test
     void keepsAFileAlreadyThere() throws IOException {
         File recipes = new File(configDir, "recipes");

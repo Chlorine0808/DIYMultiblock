@@ -4,7 +4,7 @@
 「パターン」として 1 度だけ書き、名前でいくつのレシピからでも参照します。
 
 パターンのファイルは `config/diymultiblock/structure_io/` に置きます（`recipes/` や `structures/`
-と同じ階層）。ディレクトリ名は設定値です（`modular.cfg` の `structureIoDirectory`）。
+と同じ階層）。ディレクトリ名は設定値です（`general.cfg` の `structureIoDirectory`）。
 
 > [!NOTE]
 > `symbol` の入出力（[JSON フォーマット §6](../recipes/JSON_FORMAT.md#6-ブロックsymbol)）が

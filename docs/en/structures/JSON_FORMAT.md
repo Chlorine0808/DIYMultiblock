@@ -413,7 +413,7 @@ The reload also brings NEI up to date on each client: the recipe tabs and their 
 the structure pages and the blueprints in the item list. If the installed NEI cannot take a change in,
 chat says so in yellow, and those parts show after a restart.
 
-| Option (`config/diymultiblock/modular.cfg`) | Default | Meaning |
+| Option (`config/diymultiblock/general.cfg`) | Default | Meaning |
 |---|---|---|
 | `autoReload` | `true` | Reload by itself when a JSON file changes. When `false`, use `/dmb reload` |
 | `autoReloadAnnounce` | `true` | Tell players in chat which files were picked up and how many load errors remain |

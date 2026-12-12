@@ -377,7 +377,7 @@ Tier の順番は Tier の数値で数えるため、上の例でガラスを 2 
 読み直しは各クライアントの NEI にも反映する．対象はレシピのタブとその絵，機械のボタンとカタリスト，構造のページ，アイテム一覧の設計図である．
 入っている NEI が変更を取り込めないときはチャットに黄色で知らせが出る．その部分は再起動で反映される．
 
-| 設定（`config/diymultiblock/modular.cfg`） | 既定 | 意味 |
+| 設定（`config/diymultiblock/general.cfg`） | 既定 | 意味 |
 |---|---|---|
 | `autoReload` | `true` | JSON ファイルが変わると自動で読み直す．`false` なら `/dmb reload` を使う |
 | `autoReloadAnnounce` | `true` | 拾ったファイルと残った読み込みエラーの件数をチャットで知らせる |

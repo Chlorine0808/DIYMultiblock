@@ -6,9 +6,9 @@ import com.gtnewhorizon.gtnhlib.config.ConfigurationManager;
 
 import chlorine.diymultiblock.Reference;
 
-@Config.Comment("Modular Machinery settings")
-@Config.LangKey(Reference.CONFIG + "modularConfig")
-@Config(modid = Reference.MOD_ID, category = "Modular", configSubDirectory = Reference.CONFIG_DIR, filename = "modular")
+@Config.Comment("General settings")
+@Config.LangKey(Reference.CONFIG + "generalConfig")
+@Config(modid = Reference.MOD_ID, category = "general", configSubDirectory = Reference.CONFIG_DIR, filename = "general")
 public class MachineryConfig {
 
     public static void registerConfig() throws ConfigException {

@@ -5,7 +5,7 @@ arrangement is written once as a **pattern** and referred to by name from as man
 like.
 
 Pattern files go in `config/diymultiblock/structure_io/`, beside `recipes/` and `structures/`. The
-directory name is a config value (`structureIoDirectory` in `modular.cfg`).
+directory name is a config value (`structureIoDirectory` in `general.cfg`).
 
 > [!NOTE]
 > The blocks written as `symbol` inputs and outputs ([JSON Format §6](../recipes/JSON_FORMAT.md#6-blocks-symbol))

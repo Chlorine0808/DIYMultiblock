@@ -46,7 +46,7 @@ public class Reference {
      *
      * <pre>
      * config/diymultiblock/
-     *   modular.cfg      worldgen.cfg      tiers.json
+     *   general.cfg      worldgen.cfg      tiers.json
      *   recipes/         structures/
      * </pre>
      *

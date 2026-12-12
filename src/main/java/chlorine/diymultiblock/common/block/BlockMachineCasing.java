@@ -32,7 +32,7 @@ import cpw.mods.fml.relauncher.SideOnly;
 /**
  * Machine Casing block.
  * Block ID corresponds to Design (Plain, Reinforced, etc.)
- * Metadata is the tier, 0-15; the first enabledTierCount (modular.cfg) appear in creative and NEI.
+ * Metadata is the tier, 0-15; the first enabledTierCount (general.cfg) appear in creative and NEI.
  * Plain tier 0 is crafted (MachineryRecipes); every other design and tier comes from the example Assembler.
  */
 public class BlockMachineCasing extends BlockDMB implements IModularBlockTint, IBlockColor {

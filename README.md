@@ -25,7 +25,7 @@ NEI, Waila, BlockRenderer6343, Thaumcraft, AE2, ThaumicEnergistics, Mekanism, En
 
 ```
 config/diymultiblock/
-  modular.cfg      worldgen.cfg      tiers.json
+  general.cfg      worldgen.cfg      tiers.json
   recipes/         structures/       ← each folder gets an errors.txt
   structure_io/
 ```
@@ -110,7 +110,7 @@ NEI、Waila、BlockRenderer6343、Thaumcraft、AE2、ThaumicEnergistics、Mekani
 
 ```
 config/diymultiblock/
-  modular.cfg      worldgen.cfg      tiers.json
+  general.cfg      worldgen.cfg      tiers.json
   recipes/         structures/       ← 各フォルダに errors.txt が出力される
   structure_io/
 ```

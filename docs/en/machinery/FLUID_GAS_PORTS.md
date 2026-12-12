@@ -61,7 +61,7 @@ same for gases. They are blocks of their own; the single ports still hold one fl
 
 ### Config
 
-`multiPortTankCounts` in `config/diymultiblock/modular.cfg` lists the tank counts, one input and one
+`multiPortTankCounts` in `config/diymultiblock/general.cfg` lists the tank counts, one input and one
 output block each for fluid and for gas. The default is `1,2,4,6,8,16`; counts outside 1 to 16 are dropped and at most 8 are
 kept. The game must restart for a change. **A count taken out of the list removes its blocks from
 worlds**, along with what they hold.
