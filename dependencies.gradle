@@ -49,6 +49,7 @@ dependencies {
     devOnlyNonPublishable("com.github.GTNewHorizons:EnderIO:2.10.31:dev")
     devOnlyNonPublishable(rfg.deobf('curse.maven:thaumcraft-nei-plugin-225095:2241913'))
     devOnlyNonPublishable("com.github.GTNewHorizons:Applied-Energistics-2-Unofficial:rv3-beta-981-GTNH:dev") { transitive = false }
+    devOnlyNonPublishable("com.github.GTNewHorizons:AE2FluidCraft-Rework:1.5.90-gtnh:dev") { transitive = false }
     devOnlyNonPublishable("com.github.GTNewHorizons:ThaumicEnergistics:1.7.14-GTNH:dev") { transitive = false }
     devOnlyNonPublishable("com.github.GTNewHorizons:ForgeMultipart:1.7.10:dev") { transitive = false }
     devOnlyNonPublishable("com.github.GTNewHorizons:Botania:1.13.25-GTNH:dev") { transitive = false }
