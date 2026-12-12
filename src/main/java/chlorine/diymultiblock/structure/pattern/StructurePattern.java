@@ -254,6 +254,27 @@ public final class StructurePattern {
         return blocks;
     }
 
+    /** The cells that can only become air, read like {@link #previewBlocks}: what the pattern clears. */
+    public int clearedCells() {
+        if (alternatives != null) {
+            for (String candidate : alternatives.keySet()) {
+                StructurePattern pattern = StructurePatternLoader.getInstance()
+                    .get(candidate);
+                if (pattern != null && !pattern.hasAlternatives()) return pattern.clearedCells();
+            }
+            return 0;
+        }
+        int cleared = 0;
+        for (Cell cell : cellsFor(null)) {
+            boolean onlyAir = true;
+            for (String block : cell.mapping.choices()) {
+                if (block != null && !block.startsWith(StructurePatternParser.AIR)) onlyAir = false;
+            }
+            if (onlyAir) cleared++;
+        }
+        return cleared;
+    }
+
     private static boolean allCellsSettled(String[][] shape, Map<Character, CellMapping> mappings) {
         for (String[] layer : shape) {
             for (String row : layer) {

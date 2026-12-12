@@ -495,7 +495,7 @@ recipes fit on one NEI page when they are short enough.
 - Below the recipe, each piece of information is one line with an icon: the dimension (its own icon), a required tier (anvil), weather (water bucket), biome (sapling), blocks (stone), other conditions (comparator), redstone and similar text-only IO (redstone), and decorators that add no outputs (book). The full wording is in the tooltip
 - A chance is a small percentage at the top-left of an output slot
 - An item output that writes NBT is shown with it applied, so its name and enchantments read as usual. Holding Shift over it lists the rest of the NBT
-- A `structure` input or output is drawn as a small turning 3D picture of its pattern; clicking it opens the pattern's page (needs BlockRenderer6343, otherwise one of its blocks stands in)
+- A `structure` input or output is drawn as a small turning 3D picture of its pattern; clicking it opens the pattern's page (needs BlockRenderer6343, otherwise one of its blocks stands in). A pattern of only air, which clears blocks, shows "Air" instead of a picture
 - Amounts and durations written as expressions are worked out at the picked tier ([NEI and expressions](./EXPRESSION_REFERENCE.md#how-this-looks-in-nei))
 - Combined conditions read `(A) and (B)`, `(A) or (B)` and `not (A)`. `xor`, `nand` and `nor` read `nand(A, B)`
 - A biome condition lists its names and tags, then ranges such as `temp[0.5, ]`. An empty side has no limit

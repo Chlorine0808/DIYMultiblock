@@ -647,7 +647,21 @@ public final class NeiRecipePage {
         if (!drawn) {
             ItemStack icon = firstBlockOf(slot.pattern);
             if (icon != null) NeiIcons.drawItem(icon, at.x + 10, at.y + 10, 16);
+            else if (clearsOnly(slot.pattern)) GuiDraw.drawStringC(
+                StatCollector.translateToLocal("diymultiblock.nei.structure_io.air"),
+                at.x + at.width / 2,
+                at.y + at.height / 2 - 4,
+                0xAAAAAA,
+                false);
         }
+    }
+
+    /** A pattern that only clears cells has no block to draw (NR-18). */
+    private static boolean clearsOnly(String patternName) {
+        StructurePattern pattern = StructurePatternLoader.getInstance()
+            .get(patternName);
+        return pattern != null && pattern.previewBlocks()
+            .isEmpty() && pattern.clearedCells() > 0;
     }
 
     private static ItemStack firstBlockOf(String patternName) {

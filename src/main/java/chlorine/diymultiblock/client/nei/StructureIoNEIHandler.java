@@ -99,13 +99,19 @@ public class StructureIoNEIHandler extends RecipeHandlerBase {
         }
         if (!drawn) {
             GuiDraw.drawStringC(
-                StatCollector.translateToLocal("diymultiblock.nei.structure_io.no_picture"),
+                StatCollector.translateToLocal(noPictureKey(pattern)),
                 83,
                 PICTURE_TOP + PICTURE_HEIGHT / 2 - 4,
                 0xAAAAAA,
                 false);
         }
         for (PositionedStack stack : pattern.blocks) drawItemSlot(stack.relx - 1, stack.rely - 1);
+    }
+
+    /** Why there is no picture: the mod is missing, or the pattern places nothing but air (NR-18). */
+    private static String noPictureKey(CachedPattern pattern) {
+        if (!Mods.BlockRenderer6343.isLoaded()) return "diymultiblock.nei.structure_io.no_picture";
+        return pattern.cleared > 0 ? "diymultiblock.nei.structure_io.only_air" : "diymultiblock.nei.structure_io.empty";
     }
 
     @Override
@@ -119,6 +125,7 @@ public class StructureIoNEIHandler extends RecipeHandlerBase {
 
         final String name;
         final String summary;
+        final int cleared;
         final List<PositionedStack> blocks = new ArrayList<>();
 
         CachedPattern(String name) {
@@ -138,7 +145,11 @@ public class StructureIoNEIHandler extends RecipeHandlerBase {
                 max[2] = Math.max(max[2], cell.z);
                 counts.merge(cell.blockId, 1, Integer::sum);
             }
-            this.summary = cells.isEmpty() ? ""
+            this.cleared = pattern.clearedCells();
+            this.summary = cells.isEmpty()
+                ? cleared > 0
+                    ? StatCollector.translateToLocalFormatted("diymultiblock.nei.structure_io.summary_air", cleared)
+                    : ""
                 : StatCollector.translateToLocalFormatted(
                     "diymultiblock.nei.structure_io.summary",
                     max[0] - min[0] + 1,
