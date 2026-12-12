@@ -199,6 +199,14 @@ public class MachineryRecipeLoader {
             // Set default recipeGroup (required by builder)
             builder.recipeGroup("default");
 
+            // A recipe holding a recipes list is a whole file pasted inside one recipe. Its keys are never read,
+            // so it would load as an empty recipe and hide everything inside it.
+            if (json.has("recipes")) {
+                currentKey = "recipes";
+                throw new IllegalArgumentException(
+                    "a recipe cannot hold a \"recipes\" list; it belongs at the top of the file, around the recipes");
+            }
+
             currentKey = IntRangeCheck.firstOverflow(json);
             if (currentKey != null) {
                 throw new IllegalArgumentException(

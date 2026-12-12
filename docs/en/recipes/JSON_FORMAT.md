@@ -24,6 +24,8 @@ machine's ports, see [Recipe Capture](./RECIPE_CAPTURE.md).
 }
 ```
 
+A recipe cannot hold a `"recipes"` list itself. A recipe with one (a whole file pasted inside a recipe) is not loaded, and `errors.txt` says so.
+
 A file may hold `//` and `/* */` comments, which loading skips. Editors such as VS Code flag them as
 standard JSON errors; ignore those. A file under `captured/` with comments is refused by
 `/dmb recipe save`, though (see [Recipe Capture](./RECIPE_CAPTURE.md)).
