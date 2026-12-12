@@ -738,6 +738,7 @@ const MSG = {
   inputs: ['入力', 'Inputs'], outputs: ['出力', 'Outputs'], varAssign: ['変数の代入', 'Variable assignments'], varAssignHint: ['構造体の variables で宣言した名前だけ', 'only names declared in the structure\'s variables'],
   onStartLabel: ['onStart（開始後）', 'onStart (after the start)'], onCompleteLabel: ['onComplete（出力の後）', 'onComplete (after the outputs)'],
   dupRecipe: ['このレシピを複製', 'Duplicate this recipe'], confirmDelete: ['このレシピを消す？', 'Delete this recipe?'],
+  confirmDeleteStructure: ['この構造体を消す？（Ctrl+Z で戻せる）', 'Delete this structure? (Ctrl+Z brings it back)'], confirmDeletePattern: ['この構造 IO を消す？（Ctrl+Z で戻せる）', 'Delete this structure IO? (Ctrl+Z brings it back)'],
   movedTo: ['{0} へ移した（両方のファイルを保存する）', 'Moved to {0} (save both files)'],
   // problems
   pNoName: ['name が空', 'name is empty'], pDupName: ['name「{0}」が重複', 'name "{0}" is used twice'], pRowLen: ['層 {0} の行の長さがそろっていない', 'Rows of layer {0} differ in length'],
@@ -1939,6 +1940,7 @@ function renderStructure(ed, st) {
   ed.append(portsCard(st));
   const advSet = [['tierStructures', t('tierStructs')], ['variables', tx(['変数', 'variables'])], ['periodic', 'periodic'], ['redstoneOutputs', tx(['赤石出力', 'redstone outputs'])], ['conditions', t('machineConds')]].filter(([k]) => has(st, k)).map(([, l]) => l);
   ed.append(advGroup('stCards', t('advMachine'), advSet, tierStructuresCard(st), variablesCard(st), conditionsCard(st, t('machineConds'), t('machineCondsHint'))));
+  ed.append(deleteRow('confirmDeleteStructure'));
 }
 
 // min and max of a layer's repeat; both empty removes repeat, so the layer stands once.
@@ -2199,6 +2201,7 @@ function renderPattern(ed, p) {
     ed.append(shapeCard); renderShape(shapeCard, p);
   }
   ed.append(cellMappingsCard(p));
+  ed.append(deleteRow('confirmDeletePattern'));
 }
 function cellMode(m) { return typeof m === 'string' ? 'single' : m && m.weights ? 'weights' : m && 'block' in m ? 'cell' : 'raw'; }
 function weightsToText(w) { return Object.entries(w || {}).map(([id, n]) => n && typeof n === 'object' ? `${id} = ${n.weight ?? 1}${n.max !== undefined ? ' max ' + n.max : ''}` : `${id} = ${n}`).join('\n'); }
@@ -3061,6 +3064,10 @@ function renderRecipe(ed, f, r) {
     h('button', { onclick: () => { f.data.recipes.splice(S.sel.i + 1, 0, cloneRecipe(r, f)); S.sel.i++; changed({ editor: true }); } }, t('dupRecipe')),
     moveRecipeSelect(f, r),
     h('button', { class: 'del', onclick: () => { if (!confirm(t('confirmDelete'))) return; f.data.recipes.splice(S.sel.i, 1); S.sel = f.data.recipes.length ? { fi: S.sel.fi, i: Math.max(0, S.sel.i - 1) } : null; changed({ editor: true }); } }, t('del'))));
+}
+// The delete button at the bottom of a structure or structure IO editor (the recipe editor has its own row).
+function deleteRow(askKey) {
+  return h('div', { class: 'row' }, h('button', { class: 'del', onclick: () => { if (confirm(t(askKey))) deleteSelected(); } }, t('del')));
 }
 // Removes the open structure, structure IO or recipe from its file; undo brings it back.
 function deleteSelected() {
