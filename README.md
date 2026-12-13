@@ -112,13 +112,15 @@ Report bugs on the [issue tracker](https://github.com/Chlorine0808/DIYMultiblock
 
 ## OmoshiroiKamo の machinery からの移行
 
-[OmoshiroiKamo からの改名](https://github.com/Chlorine0808/DIYMultiblock/blob/main/docs/jp/machinery/RENAME.md)
+[OmoshiroiKamo からの移行](https://github.com/Chlorine0808/DIYMultiblock/blob/main/docs/jp/migration.md)
 
 ## ドキュメント
 
-- [構造](https://github.com/Chlorine0808/DIYMultiblock/tree/main/docs/jp/structures)
-- [レシピ](https://github.com/Chlorine0808/DIYMultiblock/tree/main/docs/jp/recipes)
-- [機械](https://github.com/Chlorine0808/DIYMultiblock/tree/main/docs/jp/machinery)
+- [ドキュメント一覧（トップ）](https://github.com/Chlorine0808/DIYMultiblock/blob/main/docs/jp/README.md)
+- [プレイヤー向けガイド](https://github.com/Chlorine0808/DIYMultiblock/tree/main/docs/jp/gameplay)
+- [制作・運用ガイド（エディター / コマンド / キャプチャ / ダンプ）](https://github.com/Chlorine0808/DIYMultiblock/tree/main/docs/jp/workflow)
+- [構造リファレンス](https://github.com/Chlorine0808/DIYMultiblock/tree/main/docs/jp/structures)
+- [レシピ・式リファレンス](https://github.com/Chlorine0808/DIYMultiblock/tree/main/docs/jp/recipes)
 
 不具合の報告は [Issues](https://github.com/Chlorine0808/DIYMultiblock/issues) まで。
 
