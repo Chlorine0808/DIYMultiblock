@@ -1,13 +1,13 @@
 package chlorine.diymultiblock.client.nei;
 
 import java.lang.reflect.Field;
+import java.lang.reflect.Method;
 
 import chlorine.diymultiblock.util.Logger;
 import codechicken.nei.Widget;
 import codechicken.nei.WidgetContainer;
 import codechicken.nei.recipe.GuiRecipe;
 import codechicken.nei.recipe.IRecipeHandler;
-import codechicken.nei.recipe.NEIRecipeWidget;
 import codechicken.nei.recipe.RecipeHandlerRef;
 
 /**
@@ -16,10 +16,14 @@ import codechicken.nei.recipe.RecipeHandlerRef;
  * The tier buttons rebuild the page's stacks, yet the slot showed the old amount until NEI's
  * next once-a-second cycle of permutations. This starts that cycle now: it clears the widget's
  * cached permutations, as a change of favourites does, and asks for a fresh cycle.
+ * <p>
+ * The recipe widget is reached by name only: NEI renamed its class between versions.
  */
 final class NeiWidgetRefresh {
 
-    /** NEI 2.8.102 field names, read by reflection; a rename only logs a warning. */
+    /** The recipe widget's class: NEI 2.8.165 and later first, then 2.8.102. */
+    static final String[] WIDGET_CLASSES = { "codechicken.nei.recipe.widget.RecipeWidget",
+        "codechicken.nei.recipe.NEIRecipeWidget" };
     static final String CONTAINER = "container";
     static final String[] RESET_TO_NEW = { "favoriteRevision", "lastcycle" };
 
@@ -29,29 +33,51 @@ final class NeiWidgetRefresh {
 
     static void now(GuiRecipe<?> gui, IRecipeHandler handler, int recipe) {
         try {
+            Class<?> widgetClass = firstLoadable(WIDGET_CLASSES);
+            if (widgetClass == null) throw new ClassNotFoundException(String.join(" / ", WIDGET_CLASSES));
+            Method refOf = widgetClass.getMethod("getRecipeHandlerRef");
+            Method update = widgetClass.getMethod("update");
             for (Widget widget : container(gui).getWidgets()) {
-                if (!(widget instanceof NEIRecipeWidget recipeWidget)) continue;
-                RecipeHandlerRef ref = recipeWidget.getRecipeHandlerRef();
+                if (!widgetClass.isInstance(widget)) continue;
+                RecipeHandlerRef ref = (RecipeHandlerRef) refOf.invoke(widget);
                 if (ref.handler != handler || ref.recipeIndex != recipe) continue;
                 // -1 is what a new widget starts from: the next draw clears its caches and cycles
-                for (String name : RESET_TO_NEW) setInt(recipeWidget, name, -1);
-                recipeWidget.update();
+                for (String name : RESET_TO_NEW) field(widgetClass, name).setInt(widget, -1);
+                update.invoke(widget);
             }
-        } catch (ReflectiveOperationException | RuntimeException e) {
+        } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
             if (!warned) Logger.warn("NEI widget refresh failed; the slot catches up at NEI's next cycle: " + e);
             warned = true;
         }
     }
 
-    private static WidgetContainer container(GuiRecipe<?> gui) throws ReflectiveOperationException {
-        Field field = GuiRecipe.class.getDeclaredField(CONTAINER);
-        field.setAccessible(true);
-        return (WidgetContainer) field.get(gui);
+    /** The first of the names that loads, or null. */
+    static Class<?> firstLoadable(String[] names) {
+        for (String name : names) {
+            try {
+                return Class.forName(name);
+            } catch (ClassNotFoundException | LinkageError e) {
+                // try the next name
+            }
+        }
+        return null;
     }
 
-    private static void setInt(NEIRecipeWidget widget, String name, int value) throws ReflectiveOperationException {
-        Field field = NEIRecipeWidget.class.getDeclaredField(name);
-        field.setAccessible(true);
-        field.setInt(widget, value);
+    /** The field of that name declared in the class or one of its superclasses, made accessible. */
+    static Field field(Class<?> type, String name) throws NoSuchFieldException {
+        for (Class<?> c = type; c != null; c = c.getSuperclass()) {
+            try {
+                Field field = c.getDeclaredField(name);
+                field.setAccessible(true);
+                return field;
+            } catch (NoSuchFieldException e) {
+                // look in the superclass
+            }
+        }
+        throw new NoSuchFieldException(type.getName() + "." + name);
+    }
+
+    private static WidgetContainer container(GuiRecipe<?> gui) throws ReflectiveOperationException {
+        return (WidgetContainer) field(GuiRecipe.class, CONTAINER).get(gui);
     }
 }
