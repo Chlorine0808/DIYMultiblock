@@ -13,12 +13,12 @@ It needs no server; open it in a browser.
 
 ## Display
 
-- The language menu at the top right switches between Japanese and English, including the dictionary and the "How do I" tab.
+- The "Language" menu at the top right switches between Japanese and English, including the dictionary and the "How do I" tab.
 - The dictionary group "One recipe per material (forEach)" and the "One recipe per material" entries under "How do I" explain how to write a recipe's `forEach` (variables, ore dictionary patterns, `except`, `overrides`, an `abstract` parent). It is written under Advanced settings > "One recipe per material (forEach)". Clicking an entry of the dictionary group copies its example; it does not go into an expression field.
 - ◐ switches between the light and dark themes.
 - The JSON tab on the right colours brackets in three colours by depth and draws a vertical line for each indent step. Keys, strings, and numbers and booleans have their own colours too. What gets copied stays the same.
 - "Edit" on the JSON tab rewrites the shown JSON in place. It reaches the form as soon as it is valid JSON. Invalid JSON is not applied, and the line and column of the mistake are shown. "Selected only" takes an object in `{ … }` and nothing else. A pasted JSON is applied at once. In a recipe file, pasting the whole-file form (`{"recipes": [...]}`) or an array of recipes into "Selected only" switches to editing the whole file.
-- Both choices are remembered by the browser. The first time, the editor follows the browser language and the system colour scheme.
+- Both choices are remembered by the browser. The first time, the editor shows English and follows the system colour scheme.
 
 ## Completion and checks from the registry
 

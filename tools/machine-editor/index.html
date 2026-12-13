@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ja">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <title>DIY Multiblock! 機械エディタ</title>
@@ -240,6 +240,7 @@ canvas.iso { cursor: crosshair; touch-action: none; }
   <button id="b-redo" data-t-title="redoTip">↷</button>
   <button id="b-saveall" data-t="saveAll" data-t-title="saveAllTip"></button>
   <button id="b-keys" data-t-title="keysTip">⌨</button>
+  <label for="s-lang">Language</label>
   <select id="s-lang" data-t-title="langTip"><option value="ja">日本語</option><option value="en">English</option></select>
   <button id="b-theme" data-t-title="themeTip">◐</button>
 </header>
@@ -291,7 +292,7 @@ canvas.iso { cursor: crosshair; touch-action: none; }
 'use strict';
 // ---------------------------------------------------------------- language
 // Every text is a [ja, en] pair; tx picks the current one. Reference texts follow docs/jp and docs/en.
-let LANG = localStorage.getItem('dmb-editor-lang') || (/^ja\b/.test(navigator.language) ? 'ja' : 'en');
+let LANG = localStorage.getItem('dmb-editor-lang') || 'en';
 const tx = p => (Array.isArray(p) ? p[LANG === 'en' ? 1 : 0] : p ?? '');
 function t(key, ...args) {
   let s = MSG[key] ? tx(MSG[key]) : key;
