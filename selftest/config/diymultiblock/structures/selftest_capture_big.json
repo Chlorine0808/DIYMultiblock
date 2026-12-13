@@ -1,0 +1,22 @@
+[
+  {
+    "_comment": "Three tier 11 fluid inputs (1048576000 mB each), so the water they hold can pass the int range (PD9).",
+    "name": "selftest_capture_big",
+    "displayName": "Selftest Capture Past Int",
+    "recipeGroup": ["selftest_capture_big"],
+    "layers": [
+      { "name": "top",    "rows": ["CCC", "CFC", "CCC"] },
+      { "name": "middle", "rows": ["CFC", "OQF", "CCC"] },
+      { "name": "bottom", "rows": ["CCC", "CCC", "CCC"] }
+    ],
+    "mappings": {
+      "C": "diymultiblock:casing_plain:0",
+      "O": { "blocks": ["diymultiblock:item_output:0"] },
+      "F": { "blocks": ["diymultiblock:fluid_input:10"] }
+    },
+    "requirements": [
+      { "type": "itemOutput", "min": 1 },
+      { "type": "fluidInput", "min": 1 }
+    ]
+  }
+]

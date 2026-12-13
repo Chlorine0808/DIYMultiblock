@@ -1,0 +1,23 @@
+[
+  {
+    "id": "sRC-res-capture-past-int",
+    "section": "RC",
+    "title": "Water past the int range in three input tanks is captured as a string amount, saved, and the saved recipe runs on the same water",
+    "source": "run/ingame_check_release.html 27 節 PD9 (H2-11 のやり直し); RecipeDraft writes a sum past int as a string (RecipeDraftTest.mergeThatPassesIntWritesTheSumAsAnExpression); selftest/config/diymultiblock/structures/selftest_capture_big.json (three tier 11 fluid inputs). Filling 3000000000 mB by hand has no practical way in game, so this stands in for it",
+    "machine": { "structure": "selftest_capture_big" },
+    "ticks": 120,
+    "steps": [
+      { "at": 5, "action": "insert", "inputs": [ { "fluid": "water", "amount": 1000000000 }, { "fluid": "water", "amount": 1000000000 }, { "fluid": "water", "amount": 1000000000 } ] },
+      { "at": 5, "action": "putOutput", "item": "minecraft:stone", "amount": 1 },
+      { "at": 10, "action": "recipeCapture", "duration": 20 },
+      { "at": 12, "action": "clearOutputs" },
+      { "at": 12, "action": "recipeSave" }
+    ],
+    "expect": [
+      { "kind": "recipeStarted", "value": false, "from": 0, "to": 11 },
+      { "kind": "fileContains", "path": "recipes/captured/selftest_capture_big.json", "text": "\"3000000000\"" },
+      { "kind": "recipeStarted", "value": true, "from": 13, "to": 80 },
+      { "kind": "outputCount", "item": "minecraft:stone", "min": 1, "max": 1 }
+    ]
+  }
+]
