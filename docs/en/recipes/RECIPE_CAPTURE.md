@@ -108,6 +108,8 @@ To match enchantments, add `nbtList` to the JSON by hand after saving.
   says it failed; the reason is in the server log, since it can hold the server's absolute path.
 - A recipe without a `registryName` is named `captured_<file>_<n>`, where `n` is the number of
   recipes in the file plus one (names already in the file are skipped). To rename it, edit the JSON.
+- On a server, the saved file is part of the [config check](../machinery/MULTIPLAYER.md): players online
+  get a chat warning, and each client needs a copy of the file before its next login.
 - `save` clears the draft. Running `capture` again overwrites the existing draft.
 - One draft exists per player. It is lost on logout and on server stop.
 

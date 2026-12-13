@@ -104,6 +104,12 @@ What `/dmb dump` writes to `config/diymultiblock/dump/` for the editor's ID comp
 
 **Audience**: editor users, Modpackers
 
+#### [Multiplayer: the config check](./MULTIPLAYER.md)
+Which files under `config/diymultiblock/` a client must share with the server, what a client sees when they
+differ, and the `checkClientConfig` switch.
+
+**Audience**: Modpackers, server admins
+
 ## 4. Renamed from OK Modular
 
 #### [Renamed from OK Modular](./RENAME.md)
