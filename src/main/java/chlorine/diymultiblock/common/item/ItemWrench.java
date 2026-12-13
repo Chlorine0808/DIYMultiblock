@@ -23,12 +23,15 @@ import chlorine.diymultiblock.core.item.ItemDMB;
 import chlorine.diymultiblock.core.tileentity.ISidedIO;
 import chlorine.diymultiblock.util.LangHelpers;
 import cofh.api.item.IToolHammer;
+import cpw.mods.fml.common.Optional;
 
 /**
  * Item Wrench - config ISidedIO.
  * TODO: Add Wrench texture
  * TODO: Add announcement when change io
  */
+// Only with CoFH's item API: the jar does not carry it, and a server without it died loading the wrench
+@Optional.Interface(iface = "cofh.api.item.IToolHammer", modid = "CoFHAPI|item")
 public class ItemWrench extends ItemDMB implements IToolHammer {
 
     public ItemWrench() {

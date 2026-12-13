@@ -15,6 +15,21 @@ tasks.withType(JavaCompile) {
     options.compilerArgs << "-Xlint:deprecation"
 }
 
+// The RF API (cofh.api.energy) sits under the core energy classes, so the jar carries it: without
+// CoFH or another mod that ships it, a dedicated server died in preInit (MP1, 2026-12-13). The API
+// is meant to be bundled; FML's @API keeps one copy when several mods carry it.
+configurations {
+    bundledRfApi { transitive = false }
+}
+dependencies {
+    bundledRfApi('curse.maven:cofh-lib-220333:2388748')
+}
+tasks.named('jar', Jar) {
+    from({ configurations.bundledRfApi.collect { zipTree(it) } }) {
+        include 'cofh/api/energy/**'
+    }
+}
+
 test {
     useJUnitPlatform()
 
