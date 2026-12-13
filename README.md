@@ -1,169 +1,131 @@
 # DIY Multiblock!
 
-Modular multiblock machines for Minecraft 1.7.10.
-Structures and recipes are defined in JSON.
+**Build multiblock machines of your own, with their own shapes, recipes and behaviour!**
 
-Split out of [OmoshiroiKamo](https://github.com/Shigure-Ruiseki/OmoshiroiKamo). 
-**DIY Multiblock! is a standalone mod — it does not require OmoshiroiKamo.**
+DIY Multiblock! is a multiblock mod for Minecraft 1.7.10 in which you define every machine yourself.
 
-> [!CAUTION]
-> **Not a drop-in replacement for OmoshiroiKamo's machinery module.**
-> Block IDs moved from `omoshiroikamo:` to `diymultiblock:`, so machines in an existing world do not come back.
-> Back up your world before updating.
+## What it does
+
+- **Make shapes.** Design the shape of each multiblock yourself.
+- **Make recipes.** Besides items, fluids, energy, mana, gas and more, blocks and whole multiblock structures can be inputs or outputs.
+- **Set conditions and chances.** Stop a machine unless the sky is visible, add bonus outputs, require a catalyst, and so on.
+- **Scan structures.** Scan a structure you have built in the world, touch it up, and it becomes the machine's shape.
+- **Capture recipes.** Put the ingredients and the products in a machine's ports, run a command, and you get a draft of the recipe.
+- **NEI support (WIP).** With BlockRenderer6343 installed, NEI also shows the machine's shape in 3D.
+- **GUI editing (WIP).** A browser-based editor is in the works! It may ship with the mod some day.
+
+### Six example machines
+
+On first launch, DIY Multiblock! writes six example machines into `config/diymultiblock/`.
+Machines run on RF, but DIY Multiblock! adds no generator. (You can, of course, build one yourself.)
+
+### Integrations
+
+- Waila
+- BlockRenderer6343
+- Thaumcraft
+- AE2
+- Thaumic Energistics
+- Mekanism
+- EnderIO
+- IC2
+- CoFH
+- Botania
+
+More to come!
 
 ## Required mods
 
-| Mod | Minimum version |
-|---|---|
-| [GTNHLib](https://github.com/GTNewHorizons/GTNHLib) | 0.11.41 |
-| [StructureLib](https://github.com/GTNewHorizons/StructureLib) | 1.4.39 |
-| [ModularUI2](https://github.com/GTNewHorizons/ModularUI2) | 2.3.79-1.7.10 |
-| [NotEnoughItems (GTNH)](https://github.com/GTNewHorizons/NotEnoughItems) | 2.8.102-GTNH |
+| Mod | Minimum version | Where to get it |
+|---|---|---|
+| GTNHLib | 0.11.41 | [CurseForge](https://www.curseforge.com/minecraft/mc-mods/gtnhlib) / [Modrinth](https://modrinth.com/mod/gtnhlib) |
+| StructureLib | 1.4.39 | [GitHub releases](https://github.com/GTNewHorizons/StructureLib/releases) |
+| ModularUI2 | 2.3.79-1.7.10 | [CurseForge](https://www.curseforge.com/minecraft/mc-mods/modularui) / [Modrinth](https://modrinth.com/mod/modularui) — pick a file whose name ends in `-1.7.10` |
+| NotEnoughItems (GTNH) | 2.8.102-GTNH | [GitHub releases](https://github.com/GTNewHorizons/NotEnoughItems/releases) — the GTNH fork, not the original NEI. It needs CodeChickenCore 1.4.12 or later |
+| UniMixins | — | [GitHub releases](https://github.com/LegacyModdingMC/UniMixins/releases) — GTNHLib and ModularUI2 need it |
 
-Waila, BlockRenderer6343, Thaumcraft, AE2, ThaumicEnergistics, Mekanism, EnderIO, IC2, CoFH and Botania are integrated when present.
+## Moving from OmoshiroiKamo's machinery
 
-## Configuration
-
-```
-config/diymultiblock/
-  general.cfg      worldgen.cfg      tiers.json
-  recipes/         structures/       ← each folder gets an errors.txt
-  structure_io/
-```
-
-### Example machines
-
-On first launch, when `config/diymultiblock/` does not exist at all, `structures/`, `recipes/` and `structure_io/` are filled with eight example machines: Assembler, Metal Former, Pressurized Crusher, Ore Transformer, Phased Alloy Forge, Spatial Shifter, Tall Smelter and Dye Mixer.
-They are working machines, there to be read, changed or deleted. Each file starts with a `"_comment"` in English on what the machine shows; loading ignores it.
-
-- When `config/diymultiblock/` exists, nothing is written, even if one of the folders is missing, so a deleted example stays deleted. Delete the whole `config/diymultiblock/` to get the examples back.
-- The Assembler's own blocks (controller, plain casing, item ports, energy port) and the wrench are made at a crafting table. Every other casing and port is made in the Assembler.
-- The machines run on RF from another mod; DIY Multiblock! adds no generator.
+[Renamed from OmoshiroiKamo](https://github.com/Chlorine0808/DIYMultiblock/blob/main/docs/en/machinery/RENAME.md)
 
 ## Documentation
 
-| Topic | English |
-|---|---|
-| Structures | [docs/en/structures/](docs/en/structures/) |
-| Recipes | [docs/en/recipes/](docs/en/recipes/) |
-| Machines | [docs/en/machinery/](docs/en/machinery/) |
+- [Structures](https://github.com/Chlorine0808/DIYMultiblock/tree/main/docs/en/structures)
+- [Recipes](https://github.com/Chlorine0808/DIYMultiblock/tree/main/docs/en/recipes)
+- [Machines](https://github.com/Chlorine0808/DIYMultiblock/tree/main/docs/en/machinery)
+- Japanese: [docs/jp](https://github.com/Chlorine0808/DIYMultiblock/tree/main/docs/jp)
 
-## Migration
+Bug reports go to the [issue tracker](https://github.com/Chlorine0808/DIYMultiblock/issues).
 
-- **From OmoshiroiKamo's machinery**: move `config/omoshiroikamo/modular/{structures,recipes}/` and `tiers.json` into `config/diymultiblock/`.
-- Old `omoshiroikamo:` machinery ids in those files are read as `diymultiblock:` ids, with a warning per id. Replace them to silence the warnings.
-- NBT is now reached only through `nbt(...)` / `has_nbt(...)` — dot notation and the `tile_nbt` condition were removed.
-- The world property `redstone` was renamed to `redstone_signal`. A recipe that still uses `redstone` fails to load with `Unknown variable`.
-- See [EXPRESSION_REFERENCE](docs/en/recipes/EXPRESSION_REFERENCE.md).
+## Credits and license
 
-## Development setup
-
-```
-./gradlew build
-```
-
-Dependencies are resolved from JitPack and the GTNH Maven, so no local publishing step is needed. Gradle wants a modern JDK
-(`.java-version` asks for 25; 21 works too); the mod itself ships as Java 8 bytecode.
-
-### In-game selftest
-
-```
-./gradlew runServer -Pselftest
-```
-
-This starts a dev server on a fresh flat world, runs every scenario in `selftest/scenarios/` one at a time, writes a report, and stops by itself. Nothing runs without `-Pselftest` (`-Pselftest=false` also leaves it off), and it only runs in a deobfuscated dev environment, never from a release jar.
-
-- `-Pselftest.only=<prefix>[,<prefix>...]` runs only the scenarios whose id or section starts with one of the prefixes. It is a prefix match, so `3.5` also picks up `3.55`. A scenario file that fails to parse as a whole has no section, so it is always kept and shows up as a failure.
-- `-Pselftest.port=<n>` sets the server port (default 25571).
-- The report is `run/selftest/report/index.html`. It is a local file; do not publish it.
-- Scenarios and fixtures live in `selftest/` (not in the jar). Expected values come from `docs/` and the developer's local `run/TESTING.md` (gitignored, so it is not in the repository), and every expectation carries a `source` naming the file and section. Never edit an expectation to match the current behaviour.
-
-## License
-
-LGPL-3.0. Some code is adapted from [OKCore](https://github.com/Shigure-Ruiseki/OKCore) (LGPL-3.0) and CyclopsCore (MIT); see [NOTICE](NOTICE).
+- Based on the machinery module of OmoshiroiKamo. Many thanks to **Shigure Ruiseki**, my co-developer.
+- Licensed under the [GNU LGPL v3](https://github.com/Chlorine0808/DIYMultiblock/blob/main/LICENSE).
+- Includes code adapted from OKCore (LGPL-3.0, Shigure Ruiseki) and CyclopsCore (MIT, rubensworks). See [NOTICE](https://github.com/Chlorine0808/DIYMultiblock/blob/main/NOTICE).
 
 ---
 
-# DIY Multiblock!（日本語）
+# DIY Multiblock!
 
-Minecraft 1.7.10 用のモジュラーマルチブロック機械 mod である。
-機械の構造とレシピを JSON で定義して、新しいマルチブロック機械を追加できる。
+**形もレシピも挙動もオリジナルの、自分だけのマルチブロック機械を作ろう！**
 
-[OmoshiroiKamo](https://github.com/Shigure-Ruiseki/OmoshiroiKamo) の machinery モジュールを分離したものである。
-**DIY Multiblock! は単体で動き、OmoshiroiKamo を必要としない。**
+DIY Multiblock! は、機械をすべて自分で定義する Minecraft 1.7.10 用のマルチブロック Mod である。
 
-> [!CAUTION]
-> **OmoshiroiKamo の machinery モジュールとそのまま入れ替えることはできない。**
-> ブロック ID が `omoshiroikamo:` から `diymultiblock:` に変わったので、既存のワールドにある機械は戻らない。
-> 更新する前に、ワールドのバックアップを取ること。
+## できること
 
-## 前提 mod
+- **形を作る。** マルチブロックの形を自分で作れる。
+- **レシピを作る。** アイテム、液体、エネルギー、マナ、ガスなどに加え、ブロックやマルチブロックの構造体を入力や出力にできる。
+- **条件や確率を決める。** 空が見えないときは止める、ボーナスの出力を付ける、触媒を要求する、といった指定ができる。
+- **構造をスキャンする。** 自分で実際に組み立てた構造をスキャンし、少し手直しして形を定義できる。
+- **レシピを取り込む。** 機械のポートに材料と成果物を入れてコマンドを打つと、レシピの下書きができる。
+- **NEI 対応 (WIP)** BlockRenderer6343 を入れると、機械の形も 3D 表示できる。
+- **GUI での編集 (WIP)** ブラウザで編集できるツールを制作中！そのうちmodに同梱できるかも。
 
-| Mod | 最低バージョン |
-|---|---|
-| [GTNHLib](https://github.com/GTNewHorizons/GTNHLib) | 0.11.41 |
-| [StructureLib](https://github.com/GTNewHorizons/StructureLib) | 1.4.39 |
-| [ModularUI2](https://github.com/GTNewHorizons/ModularUI2) | 2.3.79-1.7.10 |
-| [NotEnoughItems (GTNH)](https://github.com/GTNewHorizons/NotEnoughItems) | 2.8.102-GTNH |
+### 見本の機械 6 台
 
-Waila、BlockRenderer6343、Thaumcraft、AE2、ThaumicEnergistics、Mekanism、EnderIO、IC2、CoFH、Botania が入っていれば、それぞれと連携する。
+初回起動時に `config/diymultiblock/` へ見本の機械 6 台を作る。
+機械は RF で動くが、DIY Multiblock! は発電機を追加しない。(もちろん自作できる)
 
-## 設定ファイル
+### 連携 Mod
 
-```
-config/diymultiblock/
-  general.cfg      worldgen.cfg      tiers.json
-  recipes/         structures/       ← 各フォルダに errors.txt が出力される
-  structure_io/
-```
+- Waila
+- BlockRenderer6343
+- Thaumcraft
+- AE2
+- Thaumic Energistics
+- Mekanism
+- EnderIO
+- IC2
+- CoFH
+- Botania
 
-### お手本の機械
+今後も追加予定！
 
-DIY Multiblock! は初回起動時に、`config/diymultiblock/` そのものが無ければ、`structures/`、`recipes/`、`structure_io/` にお手本の機械 8 台（Assembler、Metal Former、Pressurized Crusher、Ore Transformer、Phased Alloy Forge、Spatial Shifter、Tall Smelter、Dye Mixer）を書き出す。
-お手本はそのまま動く機械で、読んでも書き換えても消してもよい。各ファイルの先頭には、その機械で何を見せているかを英語で書いた `"_comment"` がある。読み込みはこのキーを無視する。
+## 前提 Mod
 
-- `config/diymultiblock/` があれば、フォルダが 1 つ欠けていても何も書き出さないので、消したお手本は戻らない。戻すには `config/diymultiblock/` ごと消す
-- クラフト台で作れるのは、Assembler 自身の部品（コントローラ、Plain ケーシング、アイテムポート、エネルギーポート）と Wrench だけである。ほかのケーシングとポートは Assembler で作る
-- 機械は他 mod の RF で動く。DIY Multiblock! は発電機を追加しない
+| Mod | 最低バージョン | 入手先 |
+|---|---|---|
+| GTNHLib | 0.11.41 | [CurseForge](https://www.curseforge.com/minecraft/mc-mods/gtnhlib) / [Modrinth](https://modrinth.com/mod/gtnhlib) |
+| StructureLib | 1.4.39 | [GitHub の Releases](https://github.com/GTNewHorizons/StructureLib/releases) |
+| ModularUI2 | 2.3.79-1.7.10 | [CurseForge](https://www.curseforge.com/minecraft/mc-mods/modularui) / [Modrinth](https://modrinth.com/mod/modularui)。ファイル名が `-1.7.10` で終わるものを選ぶ |
+| NotEnoughItems (GTNH) | 2.8.102-GTNH | [GitHub releases](https://github.com/GTNewHorizons/NotEnoughItems/releases)。元の NEI ではなく GTNH 版。CodeChickenCore 1.4.12 以上も要る |
+| UniMixins | — | [GitHub releases](https://github.com/LegacyModdingMC/UniMixins/releases)。GTNHLib と ModularUI2 が使う |
+
+## OmoshiroiKamo の machinery から移る
+
+[OmoshiroiKamoからの改名](https://github.com/Chlorine0808/DIYMultiblock/blob/main/docs/jp/machinery/RENAME.md)
 
 ## ドキュメント
 
-| 対象 | 日本語 |
-|---|---|
-| 構造体 | [docs/jp/structures/](docs/jp/structures/) |
-| レシピ | [docs/jp/recipes/](docs/jp/recipes/) |
-| 機械 | [docs/jp/machinery/](docs/jp/machinery/) |
+- [構造体](https://github.com/Chlorine0808/DIYMultiblock/tree/main/docs/jp/structures)
+- [レシピ](https://github.com/Chlorine0808/DIYMultiblock/tree/main/docs/jp/recipes)
+- [機械](https://github.com/Chlorine0808/DIYMultiblock/tree/main/docs/jp/machinery)
+- 英語版：[docs/en](https://github.com/Chlorine0808/DIYMultiblock/tree/main/docs/en)
 
-## 移行
+不具合は [Issues](https://github.com/Chlorine0808/DIYMultiblock/issues) へ報告してほしい。
 
-- OmoshiroiKamo の machinery から移るときは、`config/omoshiroikamo/modular/{structures,recipes}/` と `tiers.json` を `config/diymultiblock/` へ移す。
-- ファイルに残った `omoshiroikamo:` の machinery の ID は、`diymultiblock:` の ID として読む。旧 ID ごとに警告が出るので、書き換えて消す。
-- NBT には `nbt(...)` / `has_nbt(...)` でしかアクセスできなくなった。ドット記法と `tile_nbt` 条件は削除した。
-- 世界プロパティの `redstone` は `redstone_signal` に改名した。`redstone` を書いたままのレシピは、`Unknown variable` で読み込みに失敗する。
-- 詳しくは [EXPRESSION_REFERENCE](docs/jp/recipes/EXPRESSION_REFERENCE.md) を参照。
+## クレジットとライセンス
 
-## 開発環境
-
-```
-./gradlew build
-```
-
-依存は JitPack と GTNH の Maven から取得するので、ローカルへの publish は要らない。Gradle の実行には新しい JDK が要る
-（`.java-version` は 25 を指定しているが、21 でも動く）。mod 自体は Java 8 のバイトコードとして出力される。
-
-### ゲーム内 selftest
-
-```
-./gradlew runServer -Pselftest
-```
-
-新しい平坦ワールドで開発サーバーを起動し，`selftest/scenarios/` のシナリオを 1 件ずつ回して報告を書き，自分で停止する．`-Pselftest` が無ければ何も動かない（`-Pselftest=false` でも動かない）．難読化を解いた開発環境でだけ動き，配布用の jar では動かない．
-
-- `-Pselftest.only=<接頭辞>[,<接頭辞>...]` は，id または節がいずれかの接頭辞で始まるシナリオだけを回す．前方一致なので，`3.5` は `3.55` も拾う．ファイル全体の読み込みに失敗したシナリオは節を持たないので，常に残して失敗として報告する．
-- `-Pselftest.port=<n>` でサーバーのポートを指定する（既定は 25571）．
-- 報告は `run/selftest/report/index.html` である．ローカルのファイルであり，公開しない．
-- シナリオと fixture は `selftest/` に置く（jar には入れない）．期待値は `docs/` と開発者の手元にある `run/TESTING.md`（gitignore 対象でリポジトリには無い）から書き，すべての期待値に出典（ファイルと節）を `source` として付ける．現在の挙動に合わせて期待値を書き換えてはならない．
-
-## ライセンス
-
-LGPL-3.0 である．一部のコードは [OKCore](https://github.com/Shigure-Ruiseki/OKCore)（LGPL-3.0）と CyclopsCore（MIT）から取り込んだ．詳しくは [NOTICE](NOTICE) を参照．
+- OmoshiroiKamo の machinery モジュールを元にしている。共同開発者である **Shigure Ruiseki** さんに感謝する。
+- ライセンスは [GNU LGPL v3](https://github.com/Chlorine0808/DIYMultiblock/blob/main/LICENSE) である。
+- OKCore（LGPL-3.0、Shigure Ruiseki）と CyclopsCore（MIT、rubensworks）のコードを一部取り込んでいる。詳しくは [NOTICE](https://github.com/Chlorine0808/DIYMultiblock/blob/main/NOTICE) を参照。
