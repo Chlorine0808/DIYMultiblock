@@ -14,6 +14,7 @@ import chlorine.diymultiblock.api.condition.Conditions;
 import chlorine.diymultiblock.common.command.LoadErrorLoginNotice;
 import chlorine.diymultiblock.common.command.LoadErrorReport;
 import chlorine.diymultiblock.common.config.DefaultConfigWriter;
+import chlorine.diymultiblock.common.configcheck.ConfigCheck;
 import chlorine.diymultiblock.common.dump.LoadErrorDump;
 import chlorine.diymultiblock.common.fluid.EnumFluidMaterial;
 import chlorine.diymultiblock.common.fluid.ModFluidGases;
@@ -111,6 +112,7 @@ public class MachineryModule {
         RecipeDraftManager.getInstance()
             .register();
         LoadErrorLoginNotice.register();
+        ConfigCheck.register();
 
         // Pre-scan recipe group names so NEI can register handlers
         // before RecipeLoader.loadAll() runs in loadComplete
@@ -141,6 +143,8 @@ public class MachineryModule {
             .loadAll(configDir);
         LoadErrorDump.writeCurrent();
         applyServerPackLang();
+        // Every loader has read its files by now; a remote client keeps this list until it restarts.
+        ConfigCheck.rebuild(configDir);
     }
 
     /**
@@ -193,6 +197,8 @@ public class MachineryModule {
         LoadErrorDump.writeCurrent();
         // Each loader wrote errors.txt beside its JSON; a step that threw has already said so above.
         LoadErrorReport.notice(sender);
+        ConfigCheck.rebuild(configDir);
+        ConfigCheck.afterReload();
     }
 
     private interface ReloadStep {

@@ -27,6 +27,10 @@ public class MachineryConfig {
     @Config.DefaultBoolean(false)
     public static boolean autoReloadAnnounceToAll = false;
 
+    @Config.Comment("Refuse a client whose structures, recipes, tiers.json, structure IO patterns or shared general.cfg values differ from the server's. Only the server's value counts")
+    @Config.DefaultBoolean(true)
+    public static boolean checkClientConfig = true;
+
     @Config.Comment("Show a filled canister for every registered fluid in the creative tab / NEI")
     @Config.DefaultBoolean(false)
     public static boolean showAllCanisters;

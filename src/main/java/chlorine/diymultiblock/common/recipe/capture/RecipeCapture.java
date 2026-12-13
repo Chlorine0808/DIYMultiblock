@@ -7,6 +7,7 @@ import java.util.Map;
 import chlorine.diymultiblock.MachineryModule;
 import chlorine.diymultiblock.api.modular.IModularPort;
 import chlorine.diymultiblock.api.modular.IPortType;
+import chlorine.diymultiblock.common.configcheck.ConfigCheck;
 import chlorine.diymultiblock.common.network.PacketHandler;
 import chlorine.diymultiblock.common.network.PacketReloadNEI;
 import chlorine.diymultiblock.common.recipe.RecipeLoader;
@@ -57,5 +58,8 @@ public final class RecipeCapture {
         RecipeLoader.getInstance()
             .reload(MachineryModule.getConfigDir());
         PacketHandler.sendToAll(new PacketReloadNEI());
+        // The save wrote a file under recipes/captured that the clients do not have.
+        ConfigCheck.rebuild(MachineryModule.getConfigDir());
+        ConfigCheck.afterReload();
     }
 }

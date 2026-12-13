@@ -10,6 +10,7 @@ import net.minecraftforge.common.MinecraftForge;
 import chlorine.diymultiblock.common.handler.FluidPhysicsHandler;
 import chlorine.diymultiblock.common.network.PacketActionBar;
 import chlorine.diymultiblock.common.network.PacketBase;
+import chlorine.diymultiblock.common.network.PacketConfigCheck;
 import chlorine.diymultiblock.common.network.PacketHandler;
 import chlorine.diymultiblock.common.network.PacketReloadLang;
 import chlorine.diymultiblock.common.network.PacketReloadNEI;
@@ -42,7 +43,9 @@ public class MachineryCommon {
             // The wrench's per-side IO toggle; unregistered, it never reaches the server.
             PacketToggleSide.class,
             PacketActionBar.class,
-            PacketReloadLang.class));
+            PacketReloadLang.class,
+            // The server's config list; a client whose own differs leaves at login.
+            PacketConfigCheck.class));
 
     /** Called in init, after {@link #registerRenderers}. */
     public void registerPacketHandlers() {
