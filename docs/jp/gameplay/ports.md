@@ -39,8 +39,9 @@
 
 多種ポートは、1 つのブロック内に複数の独立したタンクを持ちます（1 タンクにつき 1 種類のみ格納）。
 
-### 容量と構造定義
+### 容量・ブロック ID・構造定義
 
+- ブロック ID はタンク数 `<N>` に応じて `diymultiblock:fluid_input_x<N>`、`diymultiblock:fluid_output_x<N>`、`diymultiblock:gas_input_x<N>`、`diymultiblock:gas_output_x<N>` になります（ガス版は Mekanism 導入時のみ）。
 - メタデータは他ポートと同じく Tier を表します。1 タンクあたりの容量は同 Tier の単種ポートと同じです（例: Tier 3・4 タンクなら `4 × 16,000 mB`）。
 - 構造 JSON のマッピングでは通常ポートと同様に指定します（例: `"F": { "blocks": ["diymultiblock:fluid_input_x4:*"] }`）。`requirements` の `fluidInput` / `fluidOutput` / `gasInput` / `gasOutput` では通常の液体・ガスポートとして集計されます。
 

@@ -7,7 +7,7 @@
 ## 1. 変更した項目
 
 | 項目 | 現在 |
-|---|---|---|
+|---|---|
 | 名称 | OK Modular | DIY Multiblock! |
 | modid・ID ドメイン | `diymultiblock:` |
 | 設定フォルダ | `config/diymultiblock/` |

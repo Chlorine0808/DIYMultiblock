@@ -19,10 +19,10 @@
 | `bonus` | 確率で追加出力を生成 | `chance` + `outputs` |
 | `weighted_random` | 重み付きリストから出力を抽選 | `outputs`（各要素に `weight`） / `rolls` |
 | `requirement` | 実行中に追加条件や触媒を確認（[§5](#5-requirement-デコレーター)） | `condition` / `requirements` |
-| `harvest_block` | 除去されるブロックを採掘してドロップ回収（[§4](#4-harvest_blockブロック採掘回収)） | `fortune` / `silkTouch` / `shear` / `harvestLevel` |
+| `harvest_block` | 除去されるブロックを採掘してドロップ回収（[§4](#4-ブロックを採掘する-harvest_block)） | `fortune` / `silkTouch` / `shear` / `harvestLevel` |
 | `per_position_probability` | 座標ごとに確率でブロック出力を差し替え | `chance` + `symbol` + `output` |
 | `bonus_block_output` | 確率で追加のブロック出力を配置 | `chance` + `outputs`（先頭が `type: "block"`） |
-| `random_block_output` | 記号のマスから `count` マスを選び、マスごとに重みでブロック配置（[§3](#3-ブロック系デコレーターと使い分け)） | `symbol` + `outputs`（`chance` なし） |
+| `random_block_output` | 記号のマスから `count` マスを選び、マスごとに重みでブロック配置（[§3](#3-ブロック系デコレーターと使い分け-高度な説明)） | `symbol` + `outputs`（`chance` なし） |
 
 ```json
 "decorators": [

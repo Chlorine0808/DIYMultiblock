@@ -16,7 +16,7 @@
 
 1 ファイルには、構造オブジェクト 1 つ、または構造オブジェクトの配列を記述できます。
 
-- **コメント**:  `"_comment"` キーに記述してください。
+- **コメント**: `"_comment"` キーに記述してください（読み込み時に無視されます）。JSON ローダー自体は `//` や `/* */` コメントも読み飛ばしますが、**機械エディターはそのようなコメントを含むファイルを開けない**ため `"_comment"` を使うことを推奨します。
 - **共通マッピング（`default`）**: `"name": "default"` のオブジェクトを定義すると、同一ファイル内のすべての構造がその `mappings` を共通参照します。各構造自身の `mappings` に同じ記号がある場合は構造側が優先されます。
 
 ### 登録時の検証ルール
@@ -26,7 +26,7 @@
 - すべての層が先頭層と同じ行数であり、すべての行が先頭行と同じ長さであること
 - 空白・`_`・`Q` 以外のすべての記号に、`mappings` または `default` でマッピングが定義されていること
 - コントローラー `Q` がちょうど 1 つ含まれていること
-- `name` が必須かつ全ファイルを通じて一意であること
+- `name` が必須かつ全ファイルを通じて一意であること（`name` が重複すると**両方とも登録されず**、`errors.txt` に両方記録されます。`name` 欠落時はその構造のみ除外されます）
 
 ---
 
@@ -44,7 +44,7 @@
 | `requirements` | 配列 / オブジェクト | 構造の形成に必要なポート個数要件（[§4](#4-要件と外部接続)） |
 | `tintColor` | 文字列 | 機械の色（例: `#FF0000`） |
 | `tier` | Integer | 機械の基本 Tier（既定: `0`） |
-| `speedMultiplier` | Float / 式 | 処理速度倍率（既定: `1.0`。[§5](#5-性能係数と進捗表示)） |
+| `speedMultiplier` | Float / 式 | 処理速度倍率（既定: `1.0`。[§5](#5-性能係数と進捗表示-高度な説明)） |
 | `energyMultiplier` | Float / 式 | エネルギー消費倍率（既定: `1.0`） |
 | `batchMin` | Integer / 式 | レシピの最小バッチサイズ（既定: `1`） |
 | `batchMax` | Integer / 式 | レシピの最大バッチサイズ（既定: `1`） |
@@ -53,6 +53,7 @@
 ### 高度なプロパティ
 
 | プロパティ | 型 | 説明 |
+| :--- | :--- | :--- |
 | `durationPolicy` | 文字列 | 式で書かれたレシピ `duration` の評価タイミング（`onStart` / `perTick`、既定: `onStart`） |
 | `dynamic` | 真偽値 | 稼働中のレシピが報告する毎 tick のエネルギー・マナ合計を毎 tick 再集計するフラグ。`speedMultiplier` / `energyMultiplier` / `batchMin` / `batchMax` のいずれかを式で書くと自動で有効になります |
 | `defaultFacing` | 文字列 | 構造の既定の向き（`UP` / `DOWN`）。コントローラーの向きを指定。未指定時は横向き |
@@ -60,10 +61,10 @@
 | `inputOnly` / `outputOnly` / `bothOnly` | 配列（記号） | 該当記号の面 IO を固定します（[§4](#4-要件と外部接続)） |
 | `conditions` | 配列 / オブジェクト | 機械全体の稼働条件（[§6](#6-機械の稼働条件)） |
 | `conditionPolicy` | 文字列 | 稼働中に `conditions` を満たさなくなったときの挙動（`pause` / `abort`、既定: `pause`） |
-| `variables` | オブジェクト | 機械の変数と初期値（[§7](#7-機械の変数定期実行レッドストーン入出力)） |
-| `periodic` | 配列 | 一定 tick ごとに実行する変数の代入（[§7](#7-機械の変数定期実行レッドストーン入出力)） |
-| `redstoneOutputs` | 配列 | レッドストーン出力ポートの出力強度（[§7](#7-機械の変数定期実行レッドストーン入出力)） |
-| `tierStructures` | 配列 | 増設で Tier や個数が上がる副構造（[§8](#8-副構造による-tier-強化tierstructures)） |
+| `variables` | オブジェクト | 機械の変数と初期値（[§7](#7-機械の変数定期実行レッドストーン入出力-高度な説明)） |
+| `periodic` | 配列 | 一定 tick ごとに実行する変数の代入（[§7](#7-機械の変数定期実行レッドストーン入出力-高度な説明)） |
+| `redstoneOutputs` | 配列 | レッドストーン出力ポートの出力強度（[§7](#7-機械の変数定期実行レッドストーン入出力-高度な説明)） |
+| `tierStructures` | 配列 | 増設で Tier や個数が上がる副構造（[§8](#8-tierstructures-による-tier-強化-高度な説明)） |
 
 
 ---
@@ -183,6 +184,8 @@
 }
 ```
 
+使用できるタイプは `itemInput` / `itemOutput`、`fluidInput` / `fluidOutput`、`energyInput` / `energyOutput`、`manaInput` / `manaOutput`、`gasInput` / `gasOutput`、`essentiaInput` / `essentiaOutput`、`visInput` / `visOutput`、`redstoneOutput` / `redstoneInput` です。これら以外のタイプ名は `logs/latest.log` に警告を出して無視されます。
+
 ### 外部接続 (`externalPorts` / `inputOnly` / `outputOnly` / `bothOnly`)
 
 外部のパイプやケーブルを接続したい記号は `externalPorts` に列挙します。
@@ -283,7 +286,7 @@
 > [!WARNING]
 > **解釈できない条件は常に偽になるのではなく、除外されます。** `structures/errors.txt` やログの `"Dropping a machine condition"` を確認してください（構造自体は解釈できた条件のみで登録されます）。
 
-GUI に表示される条件文はクライアントの言語設定で翻訳され、`"description"` によるカスタム翻訳にも対応しています。詳しくは [条件 (Conditions)](../recipes/conditions.md#5-プレイヤーへの表示文とカスタム説明) を参照してください。
+GUI に表示される条件文はクライアントの言語設定で翻訳され、`"description"` によるカスタム翻訳にも対応しています。詳しくは [条件 (Conditions)](../recipes/conditions.md#5-プレイヤーへの表示文とカスタム説明-高度な説明) を参照してください。
 
 ---
 
