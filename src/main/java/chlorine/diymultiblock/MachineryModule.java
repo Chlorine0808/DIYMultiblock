@@ -37,6 +37,7 @@ import chlorine.diymultiblock.common.tile.StructureTintCache;
 import chlorine.diymultiblock.common.tile.TEMachineController;
 import chlorine.diymultiblock.core.event.MemoryEventHandler;
 import chlorine.diymultiblock.json.LegacyIds;
+import chlorine.diymultiblock.selftest.MultiplayerFacts;
 import chlorine.diymultiblock.structure.BlockResolver;
 import chlorine.diymultiblock.structure.CustomStructureRegistry;
 import chlorine.diymultiblock.structure.StructureManager;
@@ -74,6 +75,8 @@ public class MachineryModule {
     public void preInit(FMLPreInitializationEvent event) {
         // Resolve this mod's config root exactly once. Everything downstream appends leaf names to it.
         configDir = new File(event.getModConfigurationDirectory(), Reference.CONFIG_DIR);
+        String selftestDir = System.getProperty(MultiplayerFacts.CONFIG_DIR_PROPERTY);
+        if (selftestDir != null && !selftestDir.isEmpty()) configDir = new File(selftestDir);
 
         // Condition parsers, before anything reads JSON. Without this the registry is empty
         // and every condition in every recipe and structure is dropped with "Unknown or

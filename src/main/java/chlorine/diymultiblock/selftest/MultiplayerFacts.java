@@ -21,6 +21,12 @@ public final class MultiplayerFacts {
     /** Written by the client before it leaves: what its GUIs showed. */
     public static final String CLIENT_FILE = "client-facts.properties";
 
+    /**
+     * The client's config/diymultiblock in the multiplayer check: a copy of the selftest server's, since the config
+     * check refuses a client whose files differ. Set by build.gradle.
+     */
+    public static final String CONFIG_DIR_PROPERTY = "diymultiblock.selftest.client.configDir";
+
     /** Ready file keys, each "x,y,z". */
     public static final String RUN = "run", ENERGY = "energy", FLUID = "fluid", COND = "cond", STAND = "stand";
 

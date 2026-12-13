@@ -128,8 +128,27 @@ if (project.hasProperty('selftest') && project.property('selftest').toString() !
 // both sides as section MP of the report and stops.
 if (selftestClient && !project.hasProperty('selftest')) {
     def reportDir = new File(projectDir, 'run/selftest/report').absolutePath
+    // The config check refuses a client whose config/diymultiblock differs from the server's, and run/client holds
+    // the developer's own. The client reads a copy of the selftest server's folder, taken once the server is ready.
+    def serverConfig = new File(projectDir, 'run/selftest/config/diymultiblock')
+    def clientConfig = new File(projectDir, 'run/selftest/client-config/diymultiblock')
     tasks.named('runClient') {
         systemProperty 'diymultiblock.selftest.client.report', reportDir
         systemProperty 'diymultiblock.selftest.client.server', "localhost:${selftestPort}".toString()
+        systemProperty 'diymultiblock.selftest.client.configDir', clientConfig.absolutePath
+        doFirst {
+            clientConfig.deleteDir()
+            if (!serverConfig.isDirectory()) return
+            def root = serverConfig.toPath()
+            java.nio.file.Files.walk(root).withCloseable { paths ->
+                paths.filter { java.nio.file.Files.isRegularFile(it) }.each { p ->
+                    def rel = root.relativize(p).toString().replace('\\', '/')
+                    if (rel.startsWith('dump/')) return
+                    def dest = clientConfig.toPath().resolve(rel)
+                    java.nio.file.Files.createDirectories(dest.parent)
+                    java.nio.file.Files.copy(p, dest, java.nio.file.StandardCopyOption.REPLACE_EXISTING)
+                }
+            }
+        }
     }
 }
