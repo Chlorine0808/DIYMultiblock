@@ -26,6 +26,8 @@ public final class ConfigCheck {
 
     private static volatile SortedMap<String, Long> files = Collections.unmodifiableSortedMap(new TreeMap<>());
     private static final AtomicInteger sessions = new AtomicInteger();
+    /** An entry only the server claims to have; the multiplayer selftest sets it to see a client refused. */
+    private static volatile String selftestExtra;
 
     private ConfigCheck() {}
 
@@ -43,6 +45,11 @@ public final class ConfigCheck {
     /** What this side compares: the files as last loaded, and the general.cfg values as of now. */
     public static SortedMap<String, Long> current() {
         return ConfigScope.fingerprint(files);
+    }
+
+    /** From now on the server's list also names {@code path}, so every client that logs in is refused. */
+    public static void addToSentListForSelftest(String path) {
+        selftestExtra = path;
     }
 
     @SubscribeEvent
@@ -63,7 +70,10 @@ public final class ConfigCheck {
     /** Nothing is sent while the check is off; a client compares only when the list arrives. */
     private static void send(List<EntityPlayerMP> players, boolean reload) {
         if (!MachineryConfig.checkClientConfig || players.isEmpty()) return;
-        List<Map<String, Long>> parts = FingerprintParts.split(current(), FingerprintParts.PART_BYTES);
+        SortedMap<String, Long> list = current();
+        String extra = selftestExtra;
+        if (extra != null) list.put(extra, 0L);
+        List<Map<String, Long>> parts = FingerprintParts.split(list, FingerprintParts.PART_BYTES);
         for (EntityPlayerMP player : players) {
             int session = sessions.incrementAndGet();
             for (int i = 0; i < parts.size(); i++) {

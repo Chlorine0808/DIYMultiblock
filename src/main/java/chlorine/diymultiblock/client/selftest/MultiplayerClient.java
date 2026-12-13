@@ -41,7 +41,7 @@ import cpw.mods.fml.common.gameevent.TickEvent;
 /**
  * The client half of the multiplayer check: with {@code -Ddiymultiblock.selftest.client.report=<dir>} it switches to
  * Japanese, waits for the selftest server's ready file, logs in, opens the GUIs the file names, writes what they
- * showed and quits.
+ * showed, logs in once more to be refused by the config check (the server adds a file to its list) and quits.
  */
 public final class MultiplayerClient {
 
@@ -53,6 +53,8 @@ public final class MultiplayerClient {
     private static final int SETTLE_AFTER_JOIN = 60, WAIT_OPEN = 400, SETTLE_OPEN = 20, PAUSE = 10, QUIT_AFTER = 40;
     /** Seen once: the server thread stalled 43 s right after a fresh login, before it moved the player. */
     private static final int WAIT_STAND = 20 * 60 * 3;
+    /** The refused login: joining takes a few seconds, the server's list follows at once. */
+    private static final int WAIT_REFUSAL = 20 * 60;
 
     private enum Phase {
         MENU,
@@ -72,6 +74,8 @@ public final class MultiplayerClient {
     private long tick, phaseStart;
     private int target, step, wait, attempts;
     private boolean atStand;
+    /** After the GUIs: log in once more to a server whose list names a file this client lacks. */
+    private boolean probing, probed;
     /** Where the captured log stood when the first connection began; startup noise before it is not judged. */
     private int logMark = -1;
 
@@ -116,6 +120,10 @@ public final class MultiplayerClient {
                 break;
             case CONNECTING:
             case IN_WORLD:
+                if (probing) {
+                    probe(mc);
+                    return;
+                }
                 if (mc.currentScreen instanceof GuiDisconnected gui) {
                     if (phase == Phase.CONNECTING && ++attempts < CONNECT_ATTEMPTS) {
                         // Seen once: the server never answered the login and the client timed out after 20 s.
@@ -137,6 +145,13 @@ public final class MultiplayerClient {
                 break;
             case LEAVING:
                 if (tick - phaseStart >= QUIT_AFTER) {
+                    if (!probed && !probing
+                        && "true".equals(facts.get(MultiplayerJudge.JOINED))
+                        && !facts.containsKey(MultiplayerJudge.DISCONNECTED)) {
+                        probing = true;
+                        enter(Phase.MENU);
+                        return;
+                    }
                     phase = Phase.DONE;
                     // Nothing has saved the options with Japanese in them; put the field back all the same.
                     if (originalLanguage != null) mc.gameSettings.language = originalLanguage;
@@ -252,6 +267,20 @@ public final class MultiplayerClient {
         }
     }
 
+    /** Waits for the server's list to close the connection, and notes what the disconnect screen said. */
+    private void probe(Minecraft mc) {
+        String reason = null;
+        if (mc.currentScreen instanceof GuiDisconnected gui) reason = reason(gui);
+        else if (tick - phaseStart > WAIT_REFUSAL)
+            reason = MultiplayerJudge.NOT_REFUSED + (mc.theWorld != null ? " (stayed in)" : "");
+        if (reason == null) return;
+        facts.put(MultiplayerJudge.REFUSE_REASON, reason);
+        probing = false;
+        probed = true;
+        writeFactsFile();
+        leave(mc);
+    }
+
     private void next() {
         target++;
         step = 0;
@@ -324,6 +353,10 @@ public final class MultiplayerClient {
         List<String> errors = MultiplayerJudge.packetErrorLines(lines.subList(from, lines.size()));
         facts.put(MultiplayerJudge.PACKET_ERRORS, Integer.toString(errors.size()));
         if (!errors.isEmpty()) facts.put(MultiplayerJudge.PACKET_ERROR_FIRST, errors.get(0));
+        writeFactsFile();
+    }
+
+    private void writeFactsFile() {
         try {
             MultiplayerFacts.write(new File(reportDir, MultiplayerFacts.CLIENT_FILE), facts);
         } catch (IOException e) {

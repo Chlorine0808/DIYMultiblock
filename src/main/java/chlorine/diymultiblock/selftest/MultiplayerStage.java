@@ -24,6 +24,7 @@ import com.mojang.authlib.GameProfile;
 import chlorine.diymultiblock.api.modular.IPortType;
 import chlorine.diymultiblock.api.text.LangText;
 import chlorine.diymultiblock.common.command.LoadErrorReport;
+import chlorine.diymultiblock.common.configcheck.ConfigCheck;
 import chlorine.diymultiblock.common.tile.TEMachineController;
 import chlorine.diymultiblock.common.tile.energy.AbstractEnergyIOPortTE;
 import chlorine.diymultiblock.common.tile.fluid.AbstractFluidPortTE;
@@ -50,8 +51,11 @@ public final class MultiplayerStage {
     /** A client with this mod list takes minutes to start; the script starts it only once the ready file exists. */
     static final long WAIT_TICKS = 20L * 60 * 15;
     static final long STAY_TICKS = 20L * 60 * 5;
-    /** Lets the client's own facts file land before it is read; the client writes it before it leaves. */
-    static final long AFTER_LEAVE_TICKS = 20;
+    /**
+     * After the first visit the client logs in again to be refused, then adds that to its facts file; the judging
+     * waits this long for it.
+     */
+    static final long REFUSE_WAIT_TICKS = 20L * 60 * 3;
 
     // Below what the tier 0 energy input (2048 RF) and fluid input (1000 mB) hold.
     static final int ENERGY = 1357, FLUID = 750;
@@ -67,6 +71,8 @@ public final class MultiplayerStage {
     private MachineRig run, cond;
     private int[] energyCell, fluidCell;
     private long ticks, joinedAt = -1, leftAt = -1;
+    private int logins;
+    private boolean refuseLoggedIn;
     private int logMark;
     private boolean timedOut, finished;
 
@@ -154,6 +160,12 @@ public final class MultiplayerStage {
     @SubscribeEvent
     public void onLogin(PlayerEvent.PlayerLoggedInEvent e) {
         if (finished || !(e.player instanceof EntityPlayerMP player)) return;
+        if (++logins > 1) {
+            // The refusal probe: the server lets it in, then the client leaves on its own.
+            refuseLoggedIn = true;
+            notes.add("multiplayer: the client logged in again " + seconds(ticks - leftAt) + " after it left");
+            return;
+        }
         joinedAt = ticks;
         notes.add(
             "multiplayer: " + player.getCommandSenderName() + " logged in " + seconds(ticks) + " after the wait began");
@@ -170,8 +182,14 @@ public final class MultiplayerStage {
     @SubscribeEvent
     public void onLogout(PlayerEvent.PlayerLoggedOutEvent e) {
         if (finished || joinedAt < 0) return;
+        if (leftAt >= 0) {
+            notes.add("multiplayer: the client left again " + seconds(ticks - leftAt) + " after its first visit");
+            return;
+        }
         leftAt = ticks;
         notes.add("multiplayer: the client left " + seconds(leftAt - joinedAt) + " after it logged in");
+        // The next login is sent a list with a file the client lacks.
+        ConfigCheck.addToSentListForSelftest(MultiplayerJudge.REFUSE_PATH);
     }
 
     @SubscribeEvent
@@ -186,7 +204,10 @@ public final class MultiplayerStage {
             timedOut = true;
             notes.add("multiplayer: no client logged in within " + seconds(WAIT_TICKS));
             finish();
-        } else if (leftAt >= 0 && ticks - leftAt >= AFTER_LEAVE_TICKS) {
+        } else if (leftAt >= 0 && ticks % 20 == 0 && clientNotedRefusal()) {
+            finish();
+        } else if (leftAt >= 0 && ticks - leftAt > REFUSE_WAIT_TICKS) {
+            notes.add("multiplayer: the client did not report the refusal within " + seconds(REFUSE_WAIT_TICKS));
             finish();
         } else if (joinedAt >= 0 && leftAt < 0 && ticks - joinedAt > STAY_TICKS) {
             timedOut = true;
@@ -197,6 +218,7 @@ public final class MultiplayerStage {
 
     private void finish() {
         finished = true;
+        ConfigCheck.addToSentListForSelftest(null);
         FMLCommonHandler.instance()
             .bus()
             .unregister(this);
@@ -252,7 +274,13 @@ public final class MultiplayerStage {
         f.put(MultiplayerJudge.COND_WIRE, LangText.toWire(k.getLastProcessErrorDetail()));
         f.put(MultiplayerJudge.COND_TEXT, GameTranslator.resolve(k.getLastProcessErrorDetail()));
         f.put(MultiplayerJudge.LOAD_ERRORS, Integer.toString(LoadErrorReport.total()));
+        f.put(MultiplayerJudge.REFUSE_LOGGED_IN, Boolean.toString(refuseLoggedIn));
         return f;
+    }
+
+    private boolean clientNotedRefusal() {
+        return MultiplayerFacts.read(new File(reportDir, MultiplayerFacts.CLIENT_FILE))
+            .containsKey(MultiplayerJudge.REFUSE_REASON);
     }
 
     private static String seconds(long ticks) {

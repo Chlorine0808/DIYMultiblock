@@ -16,7 +16,7 @@ import chlorine.diymultiblock.selftest.scenario.Step;
 public final class MultiplayerJudge {
 
     public static final String SECTION = "MP";
-    public static final String LOGIN = "sMP-login", SYNC = "sMP-sync", LANG = "sMP-lang";
+    public static final String LOGIN = "sMP-login", SYNC = "sMP-sync", LANG = "sMP-lang", REFUSE = "sMP-refuse";
     public static final String CODEC_LINE = "FMLIndexedMessageCodec exception caught";
     /** What the old manual check (A2) searched the log for after a multiplayer session. */
     public static final List<String> PACKET_ERROR_MARKS = Collections.unmodifiableList(
@@ -32,6 +32,9 @@ public final class MultiplayerJudge {
     public static final String COND_WIRE = "cond.wire", COND_TEXT = "cond.text";
     public static final String NOTICE_KEY = "notice.key", NOTICE_TEXT = "notice.text";
     public static final String LOAD_ERRORS = "loadErrors";
+    // The second login: the server names a file the client lacks, and the client must refuse it.
+    public static final String REFUSE_REASON = "refuse.reason", REFUSE_LOGGED_IN = "refuse.loggedIn";
+    public static final String REFUSE_PATH = "selftest/refuse-me.json", NOT_REFUSED = "(not refused)";
 
     /** The language the client switches to; the dedicated server translates in en_US. */
     public static final String CLIENT_LANGUAGE = "ja_JP";
@@ -55,12 +58,15 @@ public final class MultiplayerJudge {
         Scenario lang = scenario(
             LANG,
             "Condition text and the load error notice reach the client as keys and read in the client's language");
+        Scenario refuse = scenario(
+            REFUSE,
+            "A client whose config differs from the server's is refused at login and told which file, in its language");
         List<ScenarioResult> out = new ArrayList<>();
         if (client.isEmpty()) {
             String why = "the client wrote no facts"
                 + ("true".equals(server.get(TIMED_OUT)) ? "; the server timed out waiting for it" : "")
                 + ("true".equals(server.get(JOINED)) ? "" : "; no client logged in");
-            for (Scenario s : new Scenario[] { login, sync, lang }) {
+            for (Scenario s : new Scenario[] { login, sync, lang, refuse }) {
                 out.add(ScenarioResult.failed(s, why, Collections.emptyMap()));
             }
             return out;
@@ -68,6 +74,7 @@ public final class MultiplayerJudge {
         out.add(ScenarioResult.of(login, loginChecks(client, server, serverLines, stageLines), Collections.emptyMap()));
         out.add(ScenarioResult.of(sync, syncChecks(client, server), Collections.emptyMap()));
         out.add(ScenarioResult.of(lang, langChecks(client, server), Collections.emptyMap()));
+        out.add(ScenarioResult.of(refuse, refuseChecks(client, server), Collections.emptyMap()));
         return out;
     }
 
@@ -176,6 +183,30 @@ public final class MultiplayerJudge {
                     "the server to hold load errors, so the notice is sent",
                     "loadErrors=" + server.get(LOAD_ERRORS)));
         }
+        return checks;
+    }
+
+    private static List<CheckResult> refuseChecks(Map<String, String> client, Map<String, String> server) {
+        List<CheckResult> checks = new ArrayList<>();
+        checks.add(
+            new CheckResult(
+                "serverSawTheSecondLogin",
+                "true".equals(server.get(REFUSE_LOGGED_IN)),
+                "the server lets the client in, then sends a list naming " + REFUSE_PATH,
+                String.valueOf(server.get(REFUSE_LOGGED_IN))));
+        String reason = client.get(REFUSE_REASON);
+        checks.add(
+            new CheckResult(
+                "refusedNamingTheFile",
+                reason != null && reason.contains(REFUSE_PATH),
+                "GuiDisconnected naming " + REFUSE_PATH,
+                reason == null ? MISSING : reason));
+        checks.add(
+            new CheckResult(
+                "reasonInClientLanguage",
+                reason != null && hasNonAscii(reason),
+                "text in " + CLIENT_LANGUAGE,
+                reason == null ? MISSING : reason));
         return checks;
     }
 

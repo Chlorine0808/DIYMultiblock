@@ -35,6 +35,7 @@ class MultiplayerJudgeTest {
         m.put(MultiplayerJudge.COND_WIRE, WIRE);
         m.put(MultiplayerJudge.COND_TEXT, "Requires block: Stone");
         m.put(MultiplayerJudge.LOAD_ERRORS, "3");
+        m.put(MultiplayerJudge.REFUSE_LOGGED_IN, "true");
         return m;
     }
 
@@ -54,6 +55,9 @@ class MultiplayerJudgeTest {
         m.put(MultiplayerJudge.COND_TEXT, "必要なブロック: 石");
         m.put(MultiplayerJudge.NOTICE_KEY, "chat.diymultiblock.load_errors");
         m.put(MultiplayerJudge.NOTICE_TEXT, "DIY Multiblock!: 3 件のエラー [一覧]");
+        m.put(
+            MultiplayerJudge.REFUSE_REASON,
+            "[DIY Multiblock!] config/diymultiblock の内容がサーバーと一致しません。\n\nサーバーにだけある: " + MultiplayerJudge.REFUSE_PATH);
         return m;
     }
 
@@ -81,7 +85,7 @@ class MultiplayerJudgeTest {
     @Test
     void bothSidesAgreeingPassesEveryCheck() {
         List<ScenarioResult> results = judge(client(), server());
-        assertEquals(3, results.size());
+        assertEquals(4, results.size());
         for (ScenarioResult r : results) {
             assertEquals(Verdict.PASS, r.verdict, r.id + " " + failedKinds(r));
             assertEquals(MultiplayerJudge.SECTION, r.section);
@@ -205,12 +209,39 @@ class MultiplayerJudgeTest {
         s.put(MultiplayerJudge.JOINED, "false");
         s.put(MultiplayerJudge.TIMED_OUT, "true");
         List<ScenarioResult> results = judge(Collections.<String, String>emptyMap(), s);
-        assertEquals(3, results.size());
+        assertEquals(4, results.size());
         for (ScenarioResult r : results) {
             assertEquals(Verdict.FAIL, r.verdict);
             assertNotNull(r.error);
             assertTrue(r.error.contains("timed out"), r.error);
         }
+    }
+
+    @Test
+    void aClientThatGotInDespiteTheExtraEntryFailsTheRefusal() {
+        Map<String, String> c = client();
+        c.put(MultiplayerJudge.REFUSE_REASON, MultiplayerJudge.NOT_REFUSED);
+        assertEquals(
+            Arrays.asList("refusedNamingTheFile", "reasonInClientLanguage"),
+            failedKinds(byId(judge(c, server()), MultiplayerJudge.REFUSE)));
+    }
+
+    @Test
+    void aRefusalForAnotherReasonDoesNotCount() {
+        Map<String, String> c = client();
+        c.put(MultiplayerJudge.REFUSE_REASON, "接続がタイムアウトしました");
+        assertEquals(
+            Collections.singletonList("refusedNamingTheFile"),
+            failedKinds(byId(judge(c, server()), MultiplayerJudge.REFUSE)));
+    }
+
+    @Test
+    void theRefusalNeedsTheServerToHaveLetTheSecondLoginIn() {
+        Map<String, String> s = server();
+        s.remove(MultiplayerJudge.REFUSE_LOGGED_IN);
+        assertEquals(
+            Collections.singletonList("serverSawTheSecondLogin"),
+            failedKinds(byId(judge(client(), s), MultiplayerJudge.REFUSE)));
     }
 
     @Test
