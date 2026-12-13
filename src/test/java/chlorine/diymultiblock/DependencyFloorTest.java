@@ -47,7 +47,8 @@ public class DependencyFloorTest {
     }
 
     @ParameterizedTest(name = "{0}")
-    @CsvSource({ "gtnhlib, GTNHLib", "structurelib, StructureLib", "modularui2, ModularUI2" })
+    @CsvSource({ "gtnhlib, GTNHLib", "structurelib, StructureLib", "modularui2, ModularUI2",
+        "NotEnoughItems, NotEnoughItems" })
     @DisplayName("下限はビルドに使った版")
     public void test下限がビルドの版(String modId, String artifact) throws IOException {
         assertEquals(buildVersion(artifact), declaredFloor(modId), modId + " の下限がビルドの版とずれている");

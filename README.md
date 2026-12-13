@@ -18,8 +18,9 @@ Split out of [OmoshiroiKamo](https://github.com/Shigure-Ruiseki/OmoshiroiKamo).
 | [GTNHLib](https://github.com/GTNewHorizons/GTNHLib) | 0.11.41 |
 | [StructureLib](https://github.com/GTNewHorizons/StructureLib) | 1.4.39 |
 | [ModularUI2](https://github.com/GTNewHorizons/ModularUI2) | 2.3.79-1.7.10 |
+| [NotEnoughItems (GTNH)](https://github.com/GTNewHorizons/NotEnoughItems) | 2.8.102-GTNH |
 
-NEI, Waila, BlockRenderer6343, Thaumcraft, AE2, ThaumicEnergistics, Mekanism, EnderIO, IC2, CoFH and Botania are integrated when present.
+Waila, BlockRenderer6343, Thaumcraft, AE2, ThaumicEnergistics, Mekanism, EnderIO, IC2, CoFH and Botania are integrated when present.
 
 ## Configuration
 
@@ -103,8 +104,9 @@ Minecraft 1.7.10 用のモジュラーマルチブロック機械 mod である�
 | [GTNHLib](https://github.com/GTNewHorizons/GTNHLib) | 0.11.41 |
 | [StructureLib](https://github.com/GTNewHorizons/StructureLib) | 1.4.39 |
 | [ModularUI2](https://github.com/GTNewHorizons/ModularUI2) | 2.3.79-1.7.10 |
+| [NotEnoughItems (GTNH)](https://github.com/GTNewHorizons/NotEnoughItems) | 2.8.102-GTNH |
 
-NEI、Waila、BlockRenderer6343、Thaumcraft、AE2、ThaumicEnergistics、Mekanism、EnderIO、IC2、CoFH、Botania が入っていれば、それぞれと連携する。
+Waila、BlockRenderer6343、Thaumcraft、AE2、ThaumicEnergistics、Mekanism、EnderIO、IC2、CoFH、Botania が入っていれば、それぞれと連携する。
 
 ## 設定ファイル
 

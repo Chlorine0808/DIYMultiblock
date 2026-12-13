@@ -13,7 +13,7 @@ public class Reference {
         + "after:appliedenergistics2;"
         + "after:thaumicenergistics;"
         + "after:Botania;"
-        + "after:NotEnoughItems;"
+        + "required-after:NotEnoughItems@[2.8.102-GTNH,);"
         + "after:Waila;";
 
     public static final String PROXY_COMMON = Tags.MOD_GROUP + ".MachineryCommon";
