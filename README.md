@@ -46,13 +46,15 @@ More to come!
 
 ## Moving from OmoshiroiKamo's machinery
 
-[Renamed from OmoshiroiKamo](https://github.com/Chlorine0808/DIYMultiblock/blob/main/docs/en/machinery/RENAME.md)
+[Migrating from OmoshiroiKamo](https://github.com/Chlorine0808/DIYMultiblock/blob/main/docs/en/migration.md)
 
 ## Documentation
 
-- [Structures](https://github.com/Chlorine0808/DIYMultiblock/tree/main/docs/en/structures)
-- [Recipes](https://github.com/Chlorine0808/DIYMultiblock/tree/main/docs/en/recipes)
-- [Machines](https://github.com/Chlorine0808/DIYMultiblock/tree/main/docs/en/machinery)
+- [Documentation Home](https://github.com/Chlorine0808/DIYMultiblock/blob/main/docs/en/README.md)
+- [Player Guides](https://github.com/Chlorine0808/DIYMultiblock/tree/main/docs/en/gameplay)
+- [Authoring & Workflow Guides (Editor / Commands / Capture / Dump)](https://github.com/Chlorine0808/DIYMultiblock/tree/main/docs/en/workflow)
+- [Structure Reference](https://github.com/Chlorine0808/DIYMultiblock/tree/main/docs/en/structures)
+- [Recipe & Expression Reference](https://github.com/Chlorine0808/DIYMultiblock/tree/main/docs/en/recipes)
 
 Report bugs on the [issue tracker](https://github.com/Chlorine0808/DIYMultiblock/issues).
 
