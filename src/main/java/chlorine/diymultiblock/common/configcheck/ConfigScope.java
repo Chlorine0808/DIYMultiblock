@@ -5,10 +5,13 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.SortedMap;
 import java.util.TreeMap;
 
+import chlorine.diymultiblock.config.MachineryConfig;
 import chlorine.diymultiblock.util.Logger;
 
 /**
@@ -53,6 +56,45 @@ public final class ConfigScope {
         leaf = leaf.replace('\\', '/');
         while (leaf.endsWith("/")) leaf = leaf.substring(0, leaf.length() - 1);
         return leaf;
+    }
+
+    /** Entry names for general.cfg values: {@code general.cfg#itemPortSlots}. */
+    public static final String GENERAL_PREFIX = "general.cfg#";
+
+    /**
+     * The general.cfg values both sides use, as the game uses them (the parsed arrays, not the raw text). Left out:
+     * the auto reload, IC2 and this check's own switch (server only), and defaultTintColor and showAllCanisters
+     * (client only).
+     */
+    public static Map<String, String> generalValues() {
+        Map<String, String> v = new LinkedHashMap<>();
+        // Container size of the item ports: a mismatch can crash the client's GUI.
+        v.put("itemPortSlots", Arrays.toString(MachineryConfig.getItemPortSlots()));
+        v.put("fluidPortCapacity", Arrays.toString(MachineryConfig.getFluidPortCapacity()));
+        v.put("gasPortCapacity", Arrays.toString(MachineryConfig.getGasPortCapacity()));
+        v.put("energyPortCapacity", Arrays.toString(MachineryConfig.getEnergyPortCapacity()));
+        v.put("energyPortTransfer", Arrays.toString(MachineryConfig.getEnergyPortTransfer()));
+        v.put("manaPortCapacity", Arrays.toString(MachineryConfig.getManaPortCapacity()));
+        v.put("manaPortTransfer", Arrays.toString(MachineryConfig.getManaPortTransfer()));
+        v.put("essentiaPortCapacity", Arrays.toString(MachineryConfig.getEssentiaPortCapacity()));
+        v.put("visPortCapacity", Arrays.toString(MachineryConfig.getVisPortCapacity()));
+        // Which multi port blocks exist.
+        v.put("multiPortTankCounts", Arrays.toString(MachineryConfig.getMultiPortTankCounts()));
+        v.put("enabledTierCount", Integer.toString(MachineryConfig.enabledTierCount));
+        v.put("structureIoDirectory", structureIoFolder(MachineryConfig.structureIoDirectory));
+        v.put("painterDyeCapacity", Integer.toString(MachineryConfig.painterDyeCapacity));
+        v.put("painterDyePerPaint", Integer.toString(MachineryConfig.painterDyePerPaint));
+        v.put("painterDyePerDyeItem", Integer.toString(MachineryConfig.painterDyePerDyeItem));
+        return v;
+    }
+
+    /** Everything compared: the files in {@link #scan} and the {@link #generalValues}. */
+    public static SortedMap<String, Long> fingerprint(Map<String, Long> files) {
+        SortedMap<String, Long> out = new TreeMap<>(files);
+        for (Map.Entry<String, String> e : generalValues().entrySet()) {
+            out.put(GENERAL_PREFIX + e.getKey(), ContentHash.ofText(e.getValue()));
+        }
+        return out;
     }
 
     /** Path below {@code configDir} (forward slashes) to content hash, sorted by path. */
