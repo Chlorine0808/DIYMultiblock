@@ -13,5 +13,9 @@ on:
 
 jobs:
   optimize-images:
+    # The shared workflow pushes a compressed-image branch and opens a PR from it.
+    permissions:
+      contents: write
+      pull-requests: write
     uses: GTNewHorizons/GTNH-Actions-Workflows/.github/workflows/optimize-images.yml@master
     secrets: inherit

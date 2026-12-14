@@ -1,0 +1,12 @@
+{
+  "group": "SelftestCondResume",
+  "recipes": [
+    {
+      "registryName": "selftest_cond_resume_cobble",
+      "name": "Selftest Condition Resume: cobblestone to stone",
+      "duration": 10,
+      "inputs": [ { "item": "minecraft:cobblestone", "amount": 1 } ],
+      "outputs": [ { "item": "minecraft:stone", "amount": 1 } ]
+    }
+  ]
+}

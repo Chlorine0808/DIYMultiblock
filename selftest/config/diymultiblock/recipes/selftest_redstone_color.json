@@ -1,0 +1,12 @@
+{
+  "group": "SelftestRedstoneColor",
+  "recipes": [
+    {
+      "registryName": "selftest_redstone_color_cobble",
+      "name": "Selftest redstone by colour: cobblestone to stone",
+      "duration": 40,
+      "inputs": [ { "item": "minecraft:cobblestone", "amount": 1 } ],
+      "outputs": [ { "item": "minecraft:stone", "amount": 1 } ]
+    }
+  ]
+}

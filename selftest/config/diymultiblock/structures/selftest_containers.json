@@ -1,0 +1,19 @@
+[
+  {
+    "name": "selftest_containers",
+    "displayName": "Selftest Containers",
+    "recipeGroup": ["selftest_containers"],
+    "layers": [
+      { "name": "top",    "rows": ["CCC", "CCC", "CCC"] },
+      { "name": "middle", "rows": ["CFC", "GQH", "CPC"] },
+      { "name": "bottom", "rows": ["CCC", "CCC", "CCC"] }
+    ],
+    "mappings": {
+      "C": "diymultiblock:casing_plain:0",
+      "F": { "blocks": ["diymultiblock:fluid_input:1"] },
+      "P": { "blocks": ["diymultiblock:fluid_output:1"] },
+      "G": { "blocks": ["diymultiblock:gas_input:1"] },
+      "H": { "blocks": ["diymultiblock:gas_output:1"] }
+    }
+  }
+]

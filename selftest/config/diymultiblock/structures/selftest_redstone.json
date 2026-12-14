@@ -1,0 +1,26 @@
+[
+  {
+    "name": "selftest_redstone",
+    "displayName": "Selftest Redstone weak",
+    "recipeGroup": ["SelftestRedstone"],
+    "layers": [
+      { "name": "top",    "rows": ["   ", " R ", "   "] },
+      { "name": "middle", "rows": ["CCC", "CQC", "CCC"] },
+      { "name": "bottom", "rows": ["CCC", "CIC", "COC"] }
+    ],
+    "mappings": {
+      "C": "diymultiblock:casing_plain:0",
+      "I": { "blocks": ["diymultiblock:item_input:0"] },
+      "O": { "blocks": ["diymultiblock:item_output:0"] },
+      "R": { "blocks": ["diymultiblock:redstone_output:0"] }
+    },
+    "requirements": [
+      { "type": "itemInput", "min": 1 },
+      { "type": "itemOutput", "min": 1 },
+      { "type": "redstoneOutput", "min": 1 }
+    ],
+    "redstoneOutputs": [
+      { "signal": "13", "strong": false }
+    ]
+  }
+]

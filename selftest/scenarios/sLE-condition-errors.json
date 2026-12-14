@@ -1,0 +1,34 @@
+[
+  {
+    "id": "sLE-condition-errors",
+    "section": "LE",
+    "title": "An unreadable condition reaches errors.txt and load_errors.json, and the structure still forms",
+    "source": "run/future_roadmap.md §0 (condition parse failures were not collected); docs/jp/recipes/CONDITIONS.md §5; docs/jp/machinery/MACHINE_CONDITIONS.md §3; selftest/config/diymultiblock/recipes/selftest_cond_rejected.json; selftest/config/diymultiblock/structures/selftest_cond_rejected.json",
+    "machine": { "structure": "selftest_cond_rejected" },
+    "ticks": 10,
+    "expect": [
+      { "kind": "formed", "value": true },
+      { "kind": "fileContains", "path": "recipes/errors.txt", "text": "selftest_cond_rejected" },
+      { "kind": "fileContains", "path": "recipes/errors.txt", "text": "Could not read the condition" },
+      { "kind": "fileContains", "path": "structures/errors.txt", "text": "Dropping a machine condition" },
+      { "kind": "fileContains", "path": "dump/load_errors.json", "text": "selftest_cond_rejected.json" },
+      { "kind": "fileContains", "path": "dump/load_errors.json", "text": "\"key\": \"conditions\"" }
+    ]
+  },
+  {
+    "id": "sLE-errors-command",
+    "section": "LE",
+    "title": "/dmb errors counts the load errors and names each errors.txt from the game folder, not by its absolute path",
+    "source": "run/future_roadmap.md 判定（2026-12-09，design_decisions_post_release_10.html）E1-E3; docs/en/structures/JSON_FORMAT.md §8 Load errors; src/main/java/chlorine/diymultiblock/common/command/LoadErrorReport.java; the errors come from selftest_cond_rejected (sLE-condition-errors)",
+    "machine": { "structure": "selftest_cond_rejected" },
+    "ticks": 10,
+    "steps": [
+      { "at": 5, "action": "command", "line": "/dmb errors" }
+    ],
+    "expect": [
+      { "kind": "chatContains", "pattern": "^DIY Multiblock!: [1-9][0-9]* load error" },
+      { "kind": "chatContains", "pattern": "^Details: config/diymultiblock/recipes/errors[.]txt [(][1-9][0-9]*[)]$" },
+      { "kind": "chatContains", "pattern": "^Details: config/diymultiblock/structures/errors[.]txt [(][1-9][0-9]*[)]$" }
+    ]
+  }
+]

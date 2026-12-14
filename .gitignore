@@ -37,3 +37,6 @@ addon.late.local.gradle.kts
 layout.json
 /scripts/
 /docs/superpowers/
+
+# Idea notes live in run/ideas/ (untracked)
+/docs/ideas/

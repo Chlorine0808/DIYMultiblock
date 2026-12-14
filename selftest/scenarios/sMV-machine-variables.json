@@ -1,0 +1,138 @@
+[
+  {
+    "id": "sMV-recipe-actions",
+    "section": "MV",
+    "title": "onStart and onComplete run once per recipe, and periodic keeps counting",
+    "source": "docs/superpowers/specs/2026-11-11-machine-variables-design.md §3.6-§3.7; selftest/config/diymultiblock/structures/selftest_vars.json (heat starts at 5, +1 every 10 ticks)",
+    "machine": { "structure": "selftest_vars" },
+    "inputs": [ { "item": "minecraft:cobblestone", "amount": 2 } ],
+    "ticks": 100,
+    "steps": [
+      { "at": 99, "action": "recordNbt", "label": "end" }
+    ],
+    "expect": [
+      { "kind": "formed", "value": true },
+      { "kind": "outputCount", "item": "minecraft:stone", "min": 2, "max": 2 },
+      { "kind": "nbtValue", "label": "end", "key": "variables.started", "value": 2 },
+      { "kind": "nbtValue", "label": "end", "key": "variables.runs", "value": 2 },
+      { "kind": "nbtValue", "label": "end", "key": "variables.heat", "min": 12, "max": 15 }
+    ]
+  },
+  {
+    "id": "sMV-persist",
+    "section": "MV",
+    "title": "Machine variables survive a chunk reload",
+    "source": "spec §3.5; TEMachineController#writeCommon / readCommon (variables read last)",
+    "machine": { "structure": "selftest_vars" },
+    "inputs": [ { "item": "minecraft:cobblestone", "amount": 1 } ],
+    "ticks": 80,
+    "steps": [
+      { "at": 50, "action": "unloadReload" },
+      { "at": 52, "action": "recordNbt", "label": "after" }
+    ],
+    "expect": [
+      { "kind": "chunkReloaded" },
+      {
+        "kind": "nbtEqual",
+        "a": "before-unload",
+        "b": "after-reload",
+        "keys": [ "variables.heat", "variables.runs", "variables.started" ]
+      },
+      { "kind": "nbtValue", "label": "after", "key": "variables.runs", "value": 1 },
+      { "kind": "formed", "value": true }
+    ]
+  },
+  {
+    "id": "sMV-break-clears",
+    "section": "MV",
+    "title": "Breaking the structure clears the variables; re-forming starts them from their initial values",
+    "source": "spec §3.5; TEMachineController#setFormed",
+    "machine": { "structure": "selftest_vars" },
+    "ticks": 70,
+    "steps": [
+      { "at": 29, "action": "recordNbt", "label": "formed" },
+      { "at": 30, "action": "setBlock", "pos": [1, 1, 0], "block": "minecraft:air" },
+      { "at": 36, "action": "recordNbt", "label": "broken" },
+      { "at": 40, "action": "setBlock", "pos": [1, 1, 0], "block": "diymultiblock:casing_plain:0" },
+      { "at": 52, "action": "recordNbt", "label": "reformed" }
+    ],
+    "expect": [
+      { "kind": "nbtValue", "label": "formed", "key": "variables.heat", "min": 6, "max": 8 },
+      { "kind": "nbtValue", "label": "broken", "key": "variables.heat", "absent": true },
+      { "kind": "nbtValue", "label": "reformed", "key": "variables.heat", "min": 5, "max": 6 },
+      { "kind": "formed", "value": true }
+    ]
+  },
+  {
+    "id": "sMV-redstone-output",
+    "section": "MV",
+    "title": "The redstone output port gives the strength its expression says, readable as redstone, and falls to 0 once the machine breaks",
+    "source": "spec §4.2-§4.4; selftest_vars redstoneOutputs: min(var('heat'), 15), strong. World#getIndirectPowerLevelTo / isBlockProvidingPowerTo read the port as vanilla does",
+    "machine": { "structure": "selftest_vars" },
+    "ticks": 75,
+    "steps": [
+      { "at": 40, "action": "recordRedstone", "label": "lit" },
+      { "at": 45, "action": "recordNbt", "label": "seen" },
+      { "at": 50, "action": "setBlock", "pos": [1, 1, 0], "block": "minecraft:air" },
+      { "at": 70, "action": "recordRedstone", "label": "dark" }
+    ],
+    "expect": [
+      { "kind": "nbtValue", "label": "lit", "key": "weak", "min": 8, "max": 10 },
+      { "kind": "nbtValue", "label": "lit", "key": "strong", "min": 8, "max": 10 },
+      { "kind": "nbtValue", "label": "seen", "key": "variables.seen", "min": 7, "max": 10 },
+      { "kind": "nbtValue", "label": "dark", "key": "weak", "value": 0 },
+      { "kind": "nbtValue", "label": "dark", "key": "strong", "value": 0 }
+    ]
+  },
+  {
+    "id": "sMV-redstone-paused",
+    "section": "MV",
+    "title": "While redstone holds the controller off, no recipe starts but periodic and the redstone output keep running",
+    "source": "run/ingame_check_2026-11-12.md §4 赤石でコントローラを止めている間も信号と periodic が動き続けるか; docs/en/structures/JSON_FORMAT.md periodic (runs while paused by redstone); selftest_vars (heat starts at 5, +1 every 10 ticks, signal min(heat, 15))",
+    "machine": { "structure": "selftest_vars" },
+    "inputs": [ { "item": "minecraft:cobblestone", "amount": 2 } ],
+    "ticks": 100,
+    "steps": [
+      { "at": 0, "action": "redstoneMode", "value": "ALWAYS_OFF" },
+      { "at": 60, "action": "recordRedstone", "label": "paused" },
+      { "at": 99, "action": "recordNbt", "label": "end" }
+    ],
+    "expect": [
+      { "kind": "formed", "value": true },
+      { "kind": "recipeStarted", "value": false },
+      { "kind": "outputCount", "item": "minecraft:stone", "min": 0, "max": 0 },
+      { "kind": "nbtValue", "label": "end", "key": "variables.heat", "min": 12, "max": 15 },
+      { "kind": "nbtValue", "label": "paused", "key": "weak", "min": 8, "max": 11 }
+    ]
+  },
+  {
+    "id": "sMV-condition-resumes",
+    "section": "MV",
+    "title": "A machine condition on a variable stops the machine, and periodic cooling lets it start again",
+    "source": "run/ingame_check_2026-11-12.md §4 稼働条件で止まった後 periodic の冷却で再開するか; selftest_cond_resume: heat +5 per 10 ticks while running, -5 while not, condition heat < 15; recipe 10 ticks. Running nonstop would make about 20 stone; stopping without resuming would leave about 3",
+    "machine": { "structure": "selftest_cond_resume" },
+    "inputs": [ { "item": "minecraft:cobblestone", "amount": 40 } ],
+    "ticks": 260,
+    "expect": [
+      { "kind": "formed", "value": true },
+      { "kind": "conditionFailure", "contains": "heat" },
+      { "kind": "outputCount", "item": "minecraft:stone", "min": 6, "max": 16 }
+    ]
+  },
+  {
+    "id": "sMV-undeclared-logged-once",
+    "section": "MV",
+    "title": "Reading an undeclared variable answers 0 and logs one error, however often it runs",
+    "source": "run/ingame_check_2026-11-12.md §5 宣言していない名前を使ったとき logs/latest.log に 1 回だけエラーが出るか; MachineVariables#get reports once per name; selftest_vars_undeclared runs var('heat') = var('ghost') + 1 every 5 ticks",
+    "machine": { "structure": "selftest_vars_undeclared" },
+    "ticks": 80,
+    "steps": [
+      { "at": 79, "action": "recordNbt", "label": "end" }
+    ],
+    "expect": [
+      { "kind": "formed", "value": true },
+      { "kind": "logContains", "text": "Machine variable 'ghost' is not declared", "count": 1 },
+      { "kind": "nbtValue", "label": "end", "key": "variables.heat", "value": 1 }
+    ]
+  }
+]

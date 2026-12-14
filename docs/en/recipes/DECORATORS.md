@@ -1,31 +1,28 @@
-# Recipe Decorators
+# Decorators
 
-Decorators add behaviour while a recipe runs or when it finishes.
-The same three forms as conditions are available (`type` stated / the key names the type /
-inferred from the properties).
+Decorators add extra behavior during or at the end of a recipe, such as success chances, bonus outputs, weighted draws, block harvesting, and catalyst requirements. They support the same three writing forms as conditions (explicit `type`, type as key, or inferred from properties).
 
 ## Related Documentation
 
-- [JSON Format](./JSON_FORMAT.md)
-- [Conditions](./CONDITIONS.md)
-- [Expression Reference](./EXPRESSION_REFERENCE.md)
+- [Recipe JSON Reference](./format.md)
+- [Conditions](./conditions.md)
+- [Expression Reference and Examples](./expressions.md)
+- [Structure IO Reference](../structures/structure-io.md)
 
 ---
 
-## 1. Kinds
+## 1. Decorator Types and Basic Format
 
-| type name | Behaviour | Properties used for inference |
-|---------|------|------------------------|
-| `chance` | Controls the recipe's success chance (a loss produces nothing) | `chance` |
-| `bonus` | Produces extra output by chance | `chance` + `outputs` (`modifierKey` is [gone](#7-removed-modifierkey-on-bonus)) |
-| `weighted_random` | Picks an output from a weighted list | `outputs` (each with `weight`) / `rolls` |
-| `requirement` | Checks extra conditions and catalysts while running | `condition` / `requirements` |
-| `harvest_block` | Mines the blocks that are about to disappear (see below) | `fortune` / `silkTouch` / `shear` / `harvestLevel` |
-| `per_position_probability` | Swaps a block output per position, by chance | `chance` + `symbol` + `output` |
-| `bonus_block_output` | Produces extra block output by chance | `chance` + `outputs` (first is `type: "block"`) |
-| `random_block_output` | Draws `count` cells of a symbol and places a weighted block on each (below) | `symbol` + `outputs` (no `chance`) |
-
-## 2. Writing them
+| `type` | Behavior | Keys Used for Inference |
+|---|---|---|
+| `chance` | Sets recipe success rate (produces nothing on failure) | `chance` |
+| `bonus` | Produces extra outputs with a probability | `chance` + `outputs` |
+| `weighted_random` | Draws outputs from a weighted list | `outputs` (entries with `weight`) / `rolls` |
+| `requirement` | Checks extra conditions or catalysts while running ([§5](#5-the-requirement-decorator)) | `condition` / `requirements` |
+| `harvest_block` | Mines removed blocks and collects their drops ([§4](#4-mining-blocks-with-harvest_block)) | `fortune` / `silkTouch` / `shear` / `harvestLevel` |
+| `per_position_probability` | Replaces a block output per coordinate with a probability | `chance` + `symbol` + `output` |
+| `bonus_block_output` | Places additional block outputs with a probability | `chance` + `outputs` (first entry has `type: "block"`) |
+| `random_block_output` | Picks `count` cells of a symbol and places one block per cell by weight ([§3](#3-block-decorators-and-when-to-use-each-advanced)) | `symbol` + `outputs` (without `chance`) |
 
 ```json
 "decorators": [
@@ -48,79 +45,49 @@ inferred from the properties).
 ]
 ```
 
-Omitting `rolls` on `weighted_random` draws once; omitting `weight` treats it as 1.
+- In `weighted_random`, omitting `rolls` defaults to `1`, and omitting `weight` defaults to `1`.
+- Total weights in one `outputs` list (`weighted_random` or `random_block_output`) are capped at `2147483647` (weights `<= 0` are excluded).
+- In `per_position_probability`, `output` needs its own `symbol`. In `bonus_block_output`, each entry in `outputs` needs both its own `symbol` and `"type": "block"`; omitting it prevents the recipe from loading.
+- `chance` accepts expressions as well as numbers (for example, `"chance": "0.1 + tier * 0.05"`). Machine stats such as `tier` are fixed at recipe start, so modifying the structure mid-run does not change the chance ([Expression Reference](./expressions.md#6-supported-fields-and-evaluation-timing)).
 
-`chance` takes an expression as well as a number (`"chance": "0.1 + tier * 0.05"`).
-The `tier` and other performance values it reads are those the recipe started with, so
-rebuilding the structure before completion does not change the odds (see
-[when expressions are evaluated](./EXPRESSION_REFERENCE.md#5-where-expressions-are-accepted-and-when-they-are-evaluated)).
+---
 
-## 3. How the draws work
+## 2. Random Draws and Batch Scaling (Advanced)
 
-A decorator draws **from the machine's evaluation seed**, not from a random number generator
-carried around between calls, which gives the following.
+Instead of carrying mutable RNG state, decorators draw from the machine's evaluation seed. This guarantees the following properties:
 
-| | |
+| Property | Behavior |
 |---|---|
-| **Fixed within one run** | The same answer however many times it is asked, across a save and reload or a chunk unload |
-| **Different between runs** | The next run gives a different result; the seed mixes in the tick the recipe started and how many recipes the machine has finished |
-| **Different per machine** | The seed mixes in the position |
-| **Different per position** | `per_position_probability` and `random_block_output` mix the block coordinates in as well |
-| **Independent of each other** | Each decorator draws from its own stream, so `bonus` landing does not mean `bonus_block_output` lands too |
-| **Independent of its own kind** | Two `bonus` entries on one recipe can land one without the other |
-
-The first one matters most in practice. The engine checks whether an output fits before
-placing it, so an answer that moved between the two would mean **"said it would fit, then
-placed nothing"**.
+| Consistent within a run | Repeated checks return the same outcome, even across save/load or chunk reloads |
+| Varies between runs | Start tick and recipe count are mixed into the seed, so the next run rolls fresh |
+| Varies between machines | The machine's coordinates are mixed into the seed |
+| Varies per block position | `per_position_probability` and `random_block_output` also mix in block coordinates |
+| Independent per decorator | Each index in `decorators` uses its own stream (non-rolling decorators like `requirement` and `harvest_block` also count toward the index). Two `bonus` entries roll independently |
 
 > [!NOTE]
-> **A recipe's `chance` is drawn once per run and the answer is kept.**
-> When the output ports are full the machine retries every tick until they clear, but it
-> does not draw again - and neither does it after a save and reload.
->
-> Without that, a recipe written as `"chance": "energy_p"` - anything that **moves while the
-> machine waits** - could turn from a win into a loss mid-wait and take the whole payout with
-> it. The longer the output stayed blocked, the less likely the recipe was to pay at all,
-> which is not a rule anyone wrote.
+> A recipe's `chance` rolls once per run and remembers the result. Waiting for full output ports does not reroll it.
 
-### Batches
+### Interaction with Batch Size
 
-A batch of n is n runs of the recipe folded into one, so **the draw happens n times**.
+Because a batch size of `n` bundles `n` recipe runs into one operation, **rolls also happen `n` times**:
 
-- `bonus` / `bonus_block_output` roll n times and produce output once per hit
-- `weighted_random` picks `rolls × n` entries
-- `random_block_output` picks `count × n` cells
-- `per_position_probability` **does not scale with the batch** (see below)
+- `bonus` / `bonus_block_output`: Rolls `n` times and outputs once per hit.
+- `weighted_random`: Draws `rolls × n` outputs.
+- `random_block_output`: Picks `count × n` cells (if this exceeds available candidate cells, fills all candidates without error).
+- `per_position_probability`: **Does not scale with batch** because it decides per cell whether to replace.
 
-A `chance` or a `count` written as an expression is re-evaluated for each of the n draws, so
-one containing `random()` varies between the runs inside a batch and the total need not be a
-multiple of n.
-
-> [!NOTE]
-> **`per_position_probability` is the one that does not scale, because it asks a different
-> question.** It asks *each cell* whether to replace it, and asking twice only rewrites the
-> same block. `random_block_output` names *a number of cells*, and n runs of "replace 5
-> cells" is 5n cells.
->
-> Cells are finite, so a `count × n` past the size of the structure **fills what is there and
-> stops**. It is not an error.
+When `chance` or `count` is an expression, it re-evaluates on each of the `n` iterations. Expressions containing `random()` can vary between iterations, so totals may not be an exact multiple of `n`.
 
 > [!TIP]
-> **Do not write `batch` into the expression.** The engine applies it, so `"count": "5 *
-> batch"` applies it **twice** - the same trap as an input or output `amount`.
+> **Do not multiply by `batch` in your expression.** The mod applies batch scaling automatically; writing `"count": "5 * batch"` applies it twice.
 
-### Several decorators on one recipe
+---
 
-Each decorator draws from its own stream, chosen by its position in `decorators`.
-The position counts every decorator, including ones that do not draw (`requirement`, `harvest_block`).
-A recipe whose only drawing decorator is first draws exactly as before.
+## 3. Block Decorators and When to Use Each (Advanced)
 
-> [!NOTE]
-> A recipe whose drawing decorator is not first, such as `[requirement, bonus]`, draws different random results after this update.
+### `random_block_output`
 
-## 4. `random_block_output`
-
-`random_block_output` draws `count` cells of one symbol and places one block on each, chosen per cell by weight.
+Picks `count` cells of a symbol and places one block on each cell by weighted draw:
 
 ```json
 {
@@ -136,25 +103,19 @@ A recipe whose only drawing decorator is first draws exactly as before.
 
 | Key | Default | Meaning |
 |---|---|---|
-| `symbol` | required | The symbol whose cells are drawn |
-| `count` | every cell | How many cells to draw. May be an expression |
-| `outputs` | required | An array of block outputs. Each `weight` defaults to 1 |
+| `symbol` | Required | Symbol whose cells are candidates |
+| `count` | All candidate cells | Number of cells to place on (accepts expressions) |
+| `outputs` | Required | Array of block outputs (each entry's `weight` defaults to `1`) |
 
-This turns two of the O cells that hold glass into red (weight 3) or blue (weight 1) glass, each cell drawn on its own.
+- **Candidate cells** are cells of `symbol` where at least one entry in `outputs` can be placed (when `replace` is set, only cells holding that block).
+- The machine picks `count` candidates and rolls independently on each cell among **only the outputs valid for that cell**, so one run can produce a mix of blocks.
+- Omitting `count` places on every candidate cell (useful for painting a whole floor by weight). If `count` exceeds candidate count, all candidates are filled.
+- Entries in `outputs` may include `symbol`, but a mismatch with the decorator's `symbol` causes a load error.
+- The legacy `selections` key still loads with a warning ([Recipe JSON Reference](./format.md)).
 
-- **Candidate cells** are the cells of `symbol` that at least one entry of `outputs` may write. An entry with `replace` only counts cells holding that block
-- `count` of the candidates are chosen. The same cells come back within one run; the next run differs
-- For each chosen cell, **only the entries that may write that cell** are drawn from, by weight. Cells are drawn independently, so red and blue mix within one recipe
-- **Omitting `count` uses every candidate cell**: "paint every floor cell by weight"
-- A `count` past the number of candidates fills them all and stops. It is not an error
-- An entry in `outputs` may carry a `symbol`, but one that differs from the decorator's is a load error. Without one, the decorator's `symbol` is used
+### Picking One Block Type per Run (Using `weighted_random` Instead)
 
-The earlier `selections` shape still loads and logs a warning (see [old keys](./JSON_FORMAT.md#11-old-keys)).
-Each element is treated as its own `random_block_output` with one weight-1 output, chained in order.
-
-### Picking one block per run
-
-To pick **one block per run** instead of per cell, put block outputs in the `outputs` of a `weighted_random`.
+To pick **only one block type for the entire run** rather than rolling per cell, put block outputs inside `weighted_random`:
 
 ```json
 {
@@ -166,16 +127,13 @@ To pick **one block per run** instead of per cell, put block outputs in the `out
 }
 ```
 
-Red or blue is picked at 3 to 1, and the chosen block output is placed like any other output.
-When it cannot be placed (no cell matches its `replace`, say), nothing is placed and there is no redraw.
+If the chosen output cannot be placed (for example, no cell matches `replace`), nothing is placed and no reroll occurs. `structure` outputs also work in `weighted_random` (to roll a different pattern per placement spot, use `alternatives` in Structure IO instead).
 
-## 5. `harvest_block` — mine the blocks that are about to disappear
+---
 
-Blocks a structure IO recipe removes come back as drops rather than simply vanishing. Both
-the blocks a consuming input takes and the ones an output overwrites are collected.
+## 4. Mining Blocks with `harvest_block`
 
-> [!NOTE]
-> Only the cells the input or output actually removes or writes (up to its `amount`) are collected, not every cell of the symbol.
+Collects drops from blocks removed or overwritten by block IO instead of deleting them. Applies to both blocks consumed by inputs and blocks overwritten by outputs.
 
 ```json
 "decorators": [
@@ -185,46 +143,29 @@ the blocks a consuming input takes and the ones an output overwrites are collect
 
 | Key | Default | Meaning |
 |---|---|---|
-| `harvestLevel` | **`0`** / expression | A block harder than this **stops the recipe from starting** (see below) |
-| `fortune` | `0` | Fortune level, applied to the drops |
-| `silkTouch` | `false` | Silk touch: collects the block itself |
-| `shear` | `false` | Shears: leaves and vines come back as themselves (`IShearable` blocks only) |
+| `harvestLevel` | `0` (number or expression) | Refuses to start if any target block requires a higher harvest level |
+| `fortune` | `0` | Fortune level applied to drops |
+| `silkTouch` | `false` | Silk Touch (collects the block itself) |
+| `shear` | `false` | Shears (collects `IShearable` blocks such as leaves and vines intact) |
 
-### The three moments it runs at
+### When Harvesting Happens
 
-Unlike the other decorators it does not fit `produceExtraOutputs`, which runs **after** the
-outputs land - by then the block it was meant to collect has been overwritten.
-
-| Moment | What happens |
+| Moment | Action |
 |---|---|
-| Before the recipe starts | Refuses if any block is too hard |
-| Just before inputs are consumed | Collects what a `consume: true` `BlockInput` takes |
-| Just before outputs are applied | Collects what a `BlockOutput` overwrites |
-
-**Only the first moment may refuse.** Refusing mid-consumption would take the materials and
-stop; refusing at completion would take them, do the work, and hand back nothing while the
-machine waits forever. So the check happens once, at the start, across **both** sets of
-positions.
+| Before recipe start | Checks input and output cells; refuses to start if any block exceeds `harvestLevel` |
+| Right before removing inputs | Mines blocks removed by `consume: true` block inputs (drops are delivered on completion with other outputs, waiting if ports are full) |
+| Right before placing outputs | Mines blocks overwritten by block outputs (overflow that does not fit in ports drops into the world) |
 
 > [!WARNING]
-> **`harvestLevel` defaults to 0, which is what a wooden pick manages.**
-> Leave it out and a single iron ore (level 1) anywhere in the structure means the recipe
-> never starts. It simply does not begin - no exception, no log line - so it reads as "this
-> machine does not work". Omitting it now logs a warning on load.
->
-> **It takes an expression as well as a number.** `"harvestLevel": "tier"` lets a better
-> machine mine harder blocks. It is evaluated once, when the recipe starts.
+> **`harvestLevel` defaults to `0` (wooden pickaxe).** Forgetting it prevents the recipe from starting if even one iron ore (level 1) is present (omitting it logs a warning on load). Because expressions are supported, `"harvestLevel": "tier"` lets higher tiers mine harder blocks.
 
-With both `silkTouch` and `shear` set, **silk touch wins**.
+If both `silkTouch` and `shear` are `true`, `silkTouch` takes priority.
 
-Drops go into the item ports. What a block input takes is paid out with the recipe's outputs at
-completion, so while the ports are full it waits in the machine like any other output. What a
-block output overwrites is collected just before the output is written, so anything that does
-not fit then is dropped on the floor.
+---
 
-## 6. The `requirement` decorator
+## 5. The `requirement` Decorator
 
-Takes `condition` (an extra condition), `requirements` (catalysts), or both.
+Specifies `condition` (an additional condition), `requirements` (catalysts), or both:
 
 ```json
 "decorators": [
@@ -239,63 +180,28 @@ Takes `condition` (an extra condition), `requirements` (catalysts), or both.
 ]
 ```
 
-Each element of `requirements` takes the same form as an input and is **not consumed**.
-They are checked on start and every tick, and the recipe stops if they run short.
+- Each entry in `requirements` uses input syntax and is **not consumed**. It is checked at start and every tick while running; if missing, the recipe stops.
+- You can achieve the same effect with `"inputs": [ { "item": "minecraft:redstone", "amount": 10, "consume": false } ]`. Using `requirement` lets you share catalysts on a `parent` recipe (note that if a child defines its own `decorators`, it replaces the parent's `decorators`).
+- This is unrelated to structure JSON `requirements` (which specify required port counts).
 
-> [!NOTE]
-> **The same thing can be written directly as a non-consuming input.** The line below is
-> equivalent to the `requirements` above.
-> ```json
-> "inputs": [ { "item": "minecraft:redstone", "amount": 10, "consume": false } ]
-> ```
-> The advantage of the decorator form is that a parent can hold catalyst requirements when
-> recipes inherit through `parent`.
+---
 
-> [!IMPORTANT]
-> Structure JSON also has a `requirements` key, and it is **a different thing**.
-> That one specifies port counts.
+## 6. How Decorators Appear in NEI
 
-## 7. Removed: `modifierKey` on `bonus`
+Decorators that add outputs place slots in the recipe output area with a percentage in the top-left corner and a description line in the tooltip. Decorators that do not add outputs appear as a single info line with a book icon at the bottom of the recipe.
 
-`bonus` no longer takes `modifierKey`. Writing it is ignored, with a warning on load.
-
-It never worked. The value was read into a field and the place that should have applied it
-carried a `TODO`, so a recipe with it drew exactly the same odds as one without.
-
-What it was for - letting something about the machine move the chance - is already how
-`chance` works, because `chance` is an expression:
-
-```json
-{ "type": "bonus", "chance": "0.25 * speed_multi", "outputs": [...] }
-{ "type": "bonus", "chance": "0.1 + tier * 0.05",  "outputs": [...] }
-```
-
-Every value `modifierKey` could have named is visible there as `speed_multi`,
-`energy_multi` or `batch`, and an expression can **combine** them, which one key never
-could. Implementing it would have left one idea with two spellings, the weaker one
-answering differently.
-
-## 8. How Decorators Look in NEI
-
-Each decorator adds a line under **Extras**, below the outputs. The outputs a decorator may add
-are drawn beneath its line, so they are not mistaken for outputs the recipe always produces.
-
-| type name | Line (example) | Drawn beneath it |
+| `type` | Visual Example | Tooltip Line |
 |---|---|---|
-| `chance` | Succeeds 25% of the time; a miss produces nothing | - |
-| `bonus` | 10% chance of these extra outputs: | `outputs` |
-| `weighted_random` | Picks 1 of these by weight (70 / 30): | `outputs`, weights in the same order |
-| `requirement` | Also needs: *condition* / Needs these catalysts, not consumed: | `requirements` |
-| `harvest_block` | Mines the blocks it removes and outputs the drops (Fortune III, harvest level 2) | - |
-| `per_position_probability` | Each L cell becomes this with 5% chance: | `output` |
-| `bonus_block_output` | 50% chance of these extra blocks: | `outputs` |
-| `random_block_output` | Picks 2 cell(s) of O and places one of these on each, by weight (3 / 1): / Places one of these on every cell of O, by weight (3 / 1): | `outputs` (in weight order) |
+| `chance` | `25%` on all guaranteed outputs | `Success chance 25% (no output on failure)` |
+| `bonus` | `10%` on each entry in `outputs` | (No extra line; chance is shown in the corner `%`) |
+| `weighted_random` | Weight ratio (`70%` / `30%`) on each entry in `outputs` | `Outputs 1 of the following by weight (70 / 30):` |
+| `requirement` | Catalysts appear in inputs with a dashed border and `C` mark; condition appears as info line `Additional condition: *condition*` | None |
+| `harvest_block` | Info line `Mines blocks and outputs drops (Fortune 3, up to harvest level 2)` | None |
+| `per_position_probability` | `5%` on `output` | `Each L cell becomes this with 5% chance:` |
+| `bonus_block_output` | `50%` on each entry in `outputs` | `50% chance of these extra blocks:` |
+| `random_block_output` | Weight ratio on each entry in `outputs` | `Picks 2 cell(s) of O and places one of these on each, by weight (3 / 1):` |
 
-- A `chance` or `count` written as a number shows as a value; one written as an expression
-  shows the expression, because NEI has no machine to evaluate it against
-- `harvest_block` shows no items. What drops depends on the block standing in the cell
-- `requirement` catalysts appear only here, not among the inputs, since they are not consumed
-
-Searching NEI for an item's recipes also finds recipes that may produce it through a decorator.
-Searching for a block finds recipes that place it with a decorator's block output (see
-[Structure IO](../structures/STRUCTURE_IO.md#finding-it-in-nei) for `block` and `structure` outputs).
+- Expression-based `chance` values evaluate at the selected tier while keeping the raw expression in the tooltip (shows `?%` if it cannot be calculated from tier alone).
+- `harvest_block` does not list drop items because drops depend on the target blocks.
+- `consume: false` inputs display as catalysts in the same way.
+- Searching NEI for an item or block also finds recipes that output or place it through decorators.

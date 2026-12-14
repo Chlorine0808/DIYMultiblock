@@ -1,0 +1,92 @@
+[
+  {
+    "id": "sBG11-grow-and-swap",
+    "section": "BG",
+    "title": "A survival build from a tier 6, six-body blueprint turns a standing tier 1, one-body machine into the chosen form",
+    "source": "docs/jp/structures/JSON_FORMAT.md §4 部品ごとの Tier (サバイバルで建造するとき，選んだ Tier のブロックを持っていれば入れ替える); run/ingame_check_result_2026-12-10.md BG11; selftest/config/diymultiblock/structures/selftest_tall.json (the old cap's middle block stays: the body's ' ' is outside the structure)",
+    "machine": {
+      "structure": "selftest_tall",
+      "blueprintCount": 6,
+      "slices": 6,
+      "survival": {
+        "standingTier": 1,
+        "carry": [
+          { "item": "diymultiblock:casing_plain:5", "amount": 64 },
+          { "item": "minecraft:glass", "amount": 64 }
+        ]
+      }
+    },
+    "ticks": 10,
+    "snapshots": {
+      "shape": {
+        "from": [-3, -2, -3],
+        "to": [3, 9, 3]
+      }
+    },
+    "expect": [
+      { "kind": "formed", "value": true },
+      { "kind": "blockCount", "snapshot": "shape", "block": "diymultiblock:casing_plain", "min": 1, "max": 1 },
+      { "kind": "blockCount", "snapshot": "shape", "block": "diymultiblock:casing_plain:5", "min": 41, "max": 41 },
+      { "kind": "blockCount", "snapshot": "shape", "block": "minecraft:glass", "min": 24, "max": 24 }
+    ]
+  },
+  {
+    "id": "sBG11-keeps-without-tier",
+    "section": "BG",
+    "title": "Without the chosen tier's blocks, a survival build keeps the standing machine's blocks",
+    "source": "docs/jp/structures/JSON_FORMAT.md §4 部品ごとの Tier (選んだ Tier のブロックを持っていなければ入れ替えない); selftest/config/diymultiblock/structures/selftest_tall.json",
+    "machine": {
+      "structure": "selftest_tall",
+      "blueprintCount": 6,
+      "survival": {
+        "standingTier": 1,
+        "carry": [
+          { "item": "minecraft:glass", "amount": 64 }
+        ]
+      }
+    },
+    "ticks": 10,
+    "snapshots": {
+      "shape": {
+        "from": [-3, -2, -3],
+        "to": [3, 4, 3]
+      }
+    },
+    "expect": [
+      { "kind": "formed", "value": true },
+      { "kind": "blockCount", "snapshot": "shape", "block": "diymultiblock:casing_plain", "min": 21, "max": 21 }
+    ]
+  },
+  {
+    "id": "sBG11-one-click-swaps-and-places",
+    "section": "BG",
+    "title": "One click of a survival build (a budget of 8) swaps the standing blocks and places into the empty cells together",
+    "source": "run/ingame_check_release.html BG11-2; SurvivalPhases (a click swaps for half its budget, then places; before the phases a click of this budget placed 8 blocks and swapped none); selftest_tall.json",
+    "machine": {
+      "structure": "selftest_tall",
+      "blueprintCount": 6,
+      "slices": 6,
+      "survival": {
+        "standingTier": 1,
+        "budget": 8,
+        "rounds": 1,
+        "carry": [
+          { "item": "diymultiblock:casing_plain:5", "amount": 64 },
+          { "item": "minecraft:glass", "amount": 64 }
+        ]
+      }
+    },
+    "ticks": 10,
+    "snapshots": {
+      "shape": {
+        "from": [-3, -2, -3],
+        "to": [3, 9, 3]
+      }
+    },
+    "expect": [
+      { "kind": "blockCount", "snapshot": "shape", "block": "diymultiblock:casing_plain", "min": 17, "max": 17 },
+      { "kind": "blockCount", "snapshot": "shape", "block": "diymultiblock:casing_plain:5", "min": 7, "max": 7 },
+      { "kind": "blockCount", "snapshot": "shape", "block": "minecraft:glass", "min": 5, "max": 5 }
+    ]
+  }
+]

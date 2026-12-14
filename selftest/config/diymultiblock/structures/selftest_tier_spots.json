@@ -1,0 +1,47 @@
+[
+  {
+    "name": "selftest_tier_spots",
+    "displayName": "Selftest Tier Spots",
+    "recipeGroup": ["SelftestTierSpots"],
+    "layers": [
+      { "name": "top",    "rows": ["CCC", "CCC", "CCC"] },
+      { "name": "middle", "rows": ["CIC", "C C", "OQE"] },
+      { "name": "bottom", "rows": ["CCC", "CCC", "CCC"] }
+    ],
+    "mappings": {
+      "C": { "block": "diymultiblock:casing_plain:*" },
+      "I": { "blocks": ["diymultiblock:item_input:0"] },
+      "O": { "blocks": ["diymultiblock:item_output:0"] },
+      "E": { "blocks": ["diymultiblock:energy_input:0"] }
+    },
+    "requirements": [
+      { "type": "itemInput", "min": 1 },
+      { "type": "itemOutput", "min": 1 },
+      { "type": "energyInput", "min": 1 }
+    ],
+    "tierStructures": [
+      { "name": "selftest_tier_spots_tower", "component": "symbol", "offsets": [{ "target": [3, 0, 0], "anchor": "M" }] },
+      { "name": "selftest_tier_spots_tower", "component": "corner", "offsets": [[-3, 0, 0]] },
+      { "name": "selftest_tier_spots_marked", "component": "marked", "offsets": [[0, 0, 4]] }
+    ]
+  },
+  {
+    "name": "selftest_tier_spots_tower",
+    "displayName": "Selftest Tier Spots Tower",
+    "layers": [
+      { "name": "top", "rows": ["G"] },
+      { "name": "mid", "rows": ["M"] },
+      { "name": "low", "rows": ["S"] }
+    ],
+    "mappings": { "G": "minecraft:glowstone", "M": "minecraft:glass", "S": "minecraft:stone" }
+  },
+  {
+    "name": "selftest_tier_spots_marked",
+    "displayName": "Selftest Tier Spots Marked",
+    "layers": [
+      { "name": "top", "rows": ["G"] },
+      { "name": "low", "rows": ["Q"] }
+    ],
+    "mappings": { "G": "minecraft:glowstone" }
+  }
+]

@@ -1,0 +1,82 @@
+package chlorine.diymultiblock.api.condition;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+
+import chlorine.diymultiblock.api.text.LangText;
+
+/**
+ * Logical AND operator for conditions.
+ * Mimics IDs module naming style.
+ */
+public class OpAnd implements ICondition {
+
+    private final List<ICondition> children;
+
+    public OpAnd(List<ICondition> children) {
+        this.children = children;
+    }
+
+    @Override
+    public boolean isMet(ConditionContext context) {
+        for (ICondition child : children) {
+            if (!child.isMet(context)) {
+                return false; // Short-circuit
+            }
+        }
+        return true;
+    }
+
+    @Override
+    public LangText describe() {
+        return LogicDescription.joined(children, "diymultiblock.condition.and");
+    }
+
+    @Override
+    public String toString() {
+        StringBuilder text = new StringBuilder("(");
+        for (int i = 0; i < children.size(); i++) {
+            if (i > 0) text.append(" && ");
+            text.append(children.get(i));
+        }
+        return text.append(')')
+            .toString();
+    }
+
+    @Override
+    public void write(JsonObject json) {
+        json.addProperty("type", "and");
+        JsonArray array = new JsonArray();
+        for (ICondition child : children) {
+            JsonObject childJson = new JsonObject();
+            child.write(childJson);
+            array.add(childJson);
+        }
+        json.add("conditions", array);
+    }
+
+    public static ICondition fromJson(JsonObject json) {
+        List<ICondition> children = new ArrayList<>();
+        JsonElement element = null;
+        if (json.has("conditions")) {
+            element = json.get("conditions");
+        } else if (json.has("and")) {
+            element = json.get("and");
+        }
+
+        if (element != null && element.isJsonArray()) {
+            JsonArray array = element.getAsJsonArray();
+            for (JsonElement e : array) {
+                ICondition parsed = ConditionParserRegistry.parse(e.getAsJsonObject());
+                if (parsed != null) {
+                    children.add(parsed);
+                }
+            }
+        }
+        return new OpAnd(children);
+    }
+}

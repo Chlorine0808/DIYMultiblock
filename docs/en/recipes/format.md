@@ -1,0 +1,388 @@
+# Recipe JSON Reference
+
+This reference documents the JSON format for defining multiblock machine recipes. Place recipe files under `config/diymultiblock/recipes/` encoded in UTF-8.
+
+To generate recipes from a formed machine's ports in game, see [Recipe Capture](../workflow/recipe-capture.md). To edit recipes with forms, see [Machine Editor](../workflow/editor.md).
+
+## Related Documentation
+
+- [Conditions](./conditions.md) — Operating and stop conditions
+- [Decorators](./decorators.md) — Success chance, bonus outputs, weighted draws, block harvesting, and catalysts
+- [Expression Reference and Examples](./expressions.md) — Dynamic amounts, NBT, variables, and functions
+- [Structure IO Reference](../structures/structure-io.md) — Pattern definitions for `structure` inputs and outputs
+
+---
+
+## 1. File Structure and Groups
+
+A recipe file can be an object with `group` and `recipes`, a plain array of recipes, or a single recipe object.
+
+```text
+{
+  "group": "machine_name",
+  "recipes": [
+    { ... recipe definition 1 ... },
+    { ... recipe definition 2 ... }
+  ]
+}
+```
+
+- **Group priority**: Each recipe's own `group` → the file's top-level `group` → `"default"` (runs on structures with no `recipeGroup`). Array-only and single-recipe files have no top-level `group`, so they use each recipe's `group` → `"default"`.
+- **Comments**: `//` and `/* */` comments are skipped on load. However, adding comments to files under `captured/` causes `/dmb recipe save` to refuse overwriting them, and the Machine Editor cannot open files with comments. To keep notes compatible with the editor, put them in a top-level `"_comment"` key (ignored on load).
+
+---
+
+## 2. Recipe Properties and Priority
+
+| Key | Type | Meaning |
+|---|---|---|
+| `group` | String | Target recipe group (links to a machine's `recipeGroup`). Overrides the file's `group` for this recipe |
+| `duration` | Number / Expression | Amount of work — **not time** (divided by the machine's speed multiplier) |
+| `inputs` | Array | List of inputs ([§3](#3-inputs-and-outputs)) |
+| `outputs` | Array | List of outputs ([§3](#3-inputs-and-outputs)) |
+| `conditions` | Array / Object | Recipe-specific conditions ([Conditions](./conditions.md)) |
+| `conditionPolicy` | String | Behavior when this recipe's `conditions` fail mid-run (`pause` or `abort`, default: `pause`) |
+| `onStart` | String / Array | `var()` assignments run after the recipe starts ([Expression Reference](./expressions.md#machine-variables-var)) |
+| `onComplete` | String / Array | `var()` assignments run after outputs are delivered |
+| `decorators` | Array | Extensions such as chance, bonus outputs, and block harvesting ([Decorators](./decorators.md)) |
+| `tiers` | Object | Required tier per component (for example, `{"glass": 1, "casing": 3}`) |
+| `priority` | Number | Recipe selection priority |
+| `name` | String | Display name. If `registryName` is omitted, one is derived from `name` (lowercased, spaces turned into `_`, characters other than letters, digits, and `_` removed). If both are missing or empty, `<group>_<n>` is used (`_2`, `_3`, ... on collision). Because derived names depend on order, always set `registryName` explicitly on parent recipes |
+| `registryName` | String | Identifier used by inheritance and logs ([§7](#7-recipe-inheritance-and-foreach)) |
+| `parent` | String | `registryName` of the parent recipe to inherit from |
+| `abstract` | Boolean | Marks a recipe as inheritance-only (never runs on its own) |
+| `forEach` / `except` / `overrides` | Object / Array | Batch-expands recipes per material or variable ([§7](#expanding-recipes-per-material-foreach)) |
+
+> [!NOTE]
+> `speedMultiplier`, `energyMultiplier`, `batchMin`, `batchMax`, and `durationPolicy` belong in **structure JSON** (they are ignored if placed in a recipe).
+>
+> Both structure JSON and recipes have `conditionPolicy`: the structure's applies to machine-wide conditions, and the recipe's applies to that recipe's own `conditions`.
+
+### Selection Priority
+
+When multiple recipes match, the machine selects one in this order:
+
+1. Highest required tier
+2. Highest `priority`
+3. Most distinct input types
+4. Highest total item input count
+5. `registryName` (ascending alphabetical order if still tied)
+
+---
+
+## 3. Inputs and Outputs
+
+Resource types are inferred automatically from the keys present (or specified explicitly with `type`).
+
+| Key | Type | Notes |
+|---|---|---|
+| `item` | Item | Use `meta` for metadata |
+| `ore` | Item | Ore Dictionary name. On outputs, produces the first registered item |
+| `fluid` | Fluid | `amount` in mB |
+| `gas` | Gas | `amount` in mB |
+| `energy` | Energy | **Per tick by default** (`perTick` defaults to `true`). Set `"perTick": false` for a one-time total |
+| `mana` | Mana | One-time unless `perTick` is set |
+| `essentia` / `vis` | Aspect | Value is the aspect name |
+| `symbol` | Block | Checks or modifies blocks at a structure symbol ([§5](#5-blocks-symbol)) |
+| `structure` | Structure IO | Checks or places a block arrangement ([§6](#6-structure-io-structure)). Requires `"type": "structure"` (`symbol` alone is treated as a block) |
+| `redstone` | Redstone | Signal on redstone ports ([below](#redstone-io)) |
+
+```json
+{ "item": "minecraft:coal", "amount": 64 }
+{ "fluid": "water", "amount": 1000 }
+{ "energy": 100, "perTick": true }
+{ "essentia": "ignis", "amount": 10 }
+```
+
+- **Catalysts (non-consumed inputs)**: Set `"consume": false` so the input is required without being consumed.
+- **Port indexing**: Set `index` to target only ports assigned that same `index` in the structure's mappings (except vis inputs).
+- **Numeric limit**: Literal amounts and durations are capped at `2147483647` (higher literals cause a load error). For larger values, write an expression such as `"amount": "3000 * 1000000"` (inputs use `long` at runtime; fluid and similar outputs are still capped at `2147483647` per output).
+
+### `perTick` (Continuous Consumption and Production)
+
+Resources with `perTick` are consumed or produced continuously while running instead of all at once. Pass a boolean or a numeric interval (measured in work):
+
+```json
+{ "energy": 100, "perTick": true }
+{ "fluid": "water", "amount": 50, "perTick": 3 }
+```
+
+> [!IMPORTANT]
+> **`perTick` intervals are measured in work, not real ticks.** A machine with a `1.5` speed multiplier does `1.5` work per tick, so it consumes `1.5` `perTick` steps per tick (with interval `1`, alternating 1 and 2 steps per tick).
+>
+> Total steps per run remain `ceil(duration / interval)` regardless of speed, but faster machines draw more per real tick. Size port buffers to handle peak per-tick draw.
+
+To scale total consumption with machine performance, write the amount as an expression. A structure's `energyMultiplier` takes effect only when the recipe references `energy_multi`:
+
+| Goal | Expression |
+|---|---|
+| Higher total cost on faster machines | `"energy": "100 * speed_multi"` |
+| Lower total cost on faster machines | `"energy": "100 / speed_multi"` |
+| Independent of speed (default) | `"energy": 100` |
+| Follow structure's `energyMultiplier` | `"energy": "100 * energy_multi"` |
+| Scale with tier squared | `"energy": "100 * tier ^ 2"` |
+
+### Redstone IO
+
+`redstone` reads or emits signals on redstone ports. Values are signal strengths (`0–15`) and accept expressions. Because strength is not a quantity, batch size does not scale it.
+
+```json
+{ "redstone": 8 }
+{ "redstone": 8, "perTick": true }
+{ "redstone": 15 }
+{ "redstone": 15, "perTick": true, "strong": true }
+```
+
+| Direction | Without `perTick` | With `perTick: true` |
+|---|---|---|
+| `inputs` | Starts if the strongest signal on redstone input ports meets this level (not checked afterward) | Checked every tick while running; waits if signal drops below this level |
+| `outputs` | Emits a pulse of this strength on completion (fades after ~0.5 seconds) | Emits continuously while running (fades ~0.5 seconds after stopping) |
+
+- Use `index` to target specific port indexes, and `"strong": true` on outputs for strong power through adjacent blocks.
+- If the structure's `redstoneOutputs` also drives the same port, the stronger signal wins.
+- Recipes with redstone IO do not start on machines lacking the corresponding redstone port.
+
+### Dynamic Amounts (Expressions)
+
+`amount` accepts [expressions](./expressions.md) in place of fixed numbers:
+
+```json
+{
+  "name": "Iron to water",
+  "inputs":  [ { "item": "minecraft:iron_ingot", "amount": "tier * 10 + 5" } ],
+  "outputs": [ { "fluid": "water", "amount": "energy_p * 1000" } ]
+}
+```
+
+- Results truncate to integers, and negative values become `0`.
+- Batch size multiplies amounts automatically (multiplying by `batch` inside the expression applies it twice).
+- Alongside string expressions, you can also use the JSON object [structured form](./expressions.md#7-structured-form-json-object-syntax).
+
+---
+
+## 4. Item NBT and `nbtList`
+
+Item inputs and outputs support matching NBT (inputs) and modifying NBT (both inputs and outputs).
+
+> [!TIP]
+> Run `/dmb nbt hand` (`/dmb hand`) in game to inspect your held item's ID, metadata, and NBT, or `/dmb nbt look` for the TileEntity NBT of the block you are looking at. Run `/dmb nbt hand save` to save the held item's NBT to `config/diymultiblock/nbt/<item>_<n>.json`.
+
+### Matching Modes (`nbtMatch`)
+
+| Value | Meaning |
+|---|---|
+| `ignore` (default) | Ignores NBT (unless `nbt` or `nbtList` is set). Enchanted books match plain books |
+| `exact` | Accepts only items whose NBT matches completely |
+| `none` | Accepts only items with no NBT |
+
+```json
+{
+  "item": "minecraft:paper",
+  "nbtMatch": "exact",
+  "nbt": [ "nbt('display.Name') = 'Ticket'", "nbt('uses') = 3i" ]
+}
+```
+
+- With `exact`, `nbt` assignments define the entire expected tag. Applying those assignments to an empty tag must match the input item's tag including value types (`3i` and `3s` differ; add [type suffixes](./expressions.md#type-suffixes) to numbers). `exact` without `nbt` accepts only items with no NBT.
+- Only literal `=` assignments build the expected tag; using `+=`, variables such as `tier`, conditional expressions, or `nbtList` switches to expression-based matching.
+
+> [!WARNING]
+> **Adding `nbt` or `nbtList` enables NBT matching even without `nbtMatch`.** Whenever either is present (outside the `exact` case above), expression matching runs and items without NBT fail to match. The default `ignore` applies only when both are omitted.
+
+### `nbtList` (Matching and Editing List NBT)
+
+Matches and modifies list-type NBT such as `ench` (enchantments) or `Items` (inventories):
+
+```json
+"nbtList": {
+  "path": "ench",
+  "ops": [
+    { "id": 16, "lvl": ">=5" },
+    { "id": 20, "lvl": 0 },
+    { "id": 34, "lvl": "+1" }
+  ]
+}
+```
+
+| Key | Default | Meaning |
+|---|---|---|
+| `path` | `"Items"` | NBT path of the target list |
+| `ops` | None | Array of conditions and operations on list elements |
+
+Each value in an `ops` entry decides whether it is a condition or an edit:
+
+| Syntax | Action |
+|---|---|
+| `">=5"`, `"<=5"`, `">5"`, `"<5"`, `"==5"`, `"!=5"` | Condition |
+| `"+1"`, `"-1"` | Add to or subtract from the current value |
+| `5` (number or plain string) | Set / overwrite value |
+| `0` | Delete the element |
+
+> [!WARNING]
+> **A numeric `0` means "delete", not "set to 0".** Exceptions: if the same `ops` entry includes a relative change (such as `{"Slot": 0, "Count": "+1"}`) or writes at least one non-key field besides `id` / `Id` / `Slot` / `Name` (such as a potion effect `{"Id": 1, "Amplifier": 0, "Duration": 3600}`), `0` is treated as setting 0. Do not mix explicit deletions with other writes.
+
+#### Potion Outputs
+
+`minecraft:potion` outputs read effects from `CustomPotionEffects` (each entry takes `Id`, `Amplifier`, and `Duration` in ticks):
+
+```json
+{ "item": "minecraft:potion", "meta": 8194, "amount": 1, "nbtList": {
+  "path": "CustomPotionEffects",
+  "ops": [ { "Id": 1, "Amplifier": 0, "Duration": 3600 } ] } }
+```
+
+> [!WARNING]
+> Drinking effects come from `CustomPotionEffects`, while metadata controls appearance and liquid color. **Metadata `0` displays as a Water Bottle and hides effects in the tooltip, so use a nonzero metadata matching the potion color you want.**
+
+#### Working with Multiple Lists
+
+To operate on two or more lists in one input or output, write `nbtList` as an array (a single object also works):
+
+```json
+"nbtList": [
+  { "path": "StoredEnchantments", "ops": [ { "id": 16, "lvl": ">=1" } ] },
+  { "path": "ench", "ops": [ { "id": 34, "lvl": "+1" } ] }
+]
+```
+
+On inputs, every operation must match; on outputs, edits apply in order.
+
+---
+
+## 5. Blocks (`symbol`)
+
+`symbol` detects or modifies blocks at a symbol position inside the structure. Keys are standardized on `replace` (before) and `block` (after).
+
+| Key | Meaning |
+|---|---|
+| `symbol` | Target symbol from the structure's mappings |
+| `replace` | Required / pre-change block ID |
+| `block` | Resulting / post-change block ID |
+| `consume` | Set `true` to remove the block (inputs only) |
+| `optional` | Set `true` to let the recipe start and finish even if no target block exists |
+| `amount` | Maximum number of blocks to affect (accepts expressions) |
+| `nbt` | On outputs, NBT written to the placed block's TileEntity; on inputs, conditions the target block's TileEntity must satisfy (`nbtList` and `nbtMatch` work as on items) |
+
+| # | Case | Section | Example Keys | Behavior |
+| :--- | :--- | :--- | :--- | :--- |
+| 1 | Presence check | `inputs` | `"block": "stone"` | Requires stone to be present |
+| 2 | Required consume | `inputs` | `"block": "stone", "consume": true` | Removes stone on start |
+| 3 | Optional consume | `inputs` | `"consume": true, "optional": true` | Removes any block if present on start |
+| 4 | Input transform | `inputs` | `"replace": "A", "block": "B"` | Transforms A into B on start |
+| 5 | Place block | `outputs` | `"block": "gold"` | Places gold on completion |
+| 6 | Required replace | `outputs` | `"replace": "stone", "block": "gold"` | Replaces stone with gold on completion |
+| 7 | Optional replace | `outputs` | `"replace": "stone", "block": "gold", "optional": true` | Replaces stone with gold if present on completion |
+
+> [!NOTE]
+> Some TileEntities may crash when placed (observed with beacons under Angelica + Et Futurum). Report any crashes on the issue tracker.
+
+### Writing Block NBT
+
+Write assignment expressions in `nbt`. The left side writes to the placed block's NBT; the right side can be any expression, including reading another structure symbol's block via `nbt('C', ...)`:
+
+```json
+"outputs": [{
+  "symbol": "D",
+  "block": "modid:battery",
+  "nbt": [
+    "nbt('energy') = nbt('C', 'stored_power')",
+    "nbt('tier') = tier.casing"
+  ]
+}]
+```
+
+```json
+"nbt": [ "nbt('stored_energy') += 1000" ]
+```
+
+---
+
+## 6. Structure IO (`structure`)
+
+Whereas `symbol` operates on block counts, `structure` treats an entire block arrangement as one unit:
+
+```json
+{ "type": "structure", "pattern": "altar_core", "symbol": "P", "consume": true }
+```
+
+| Key | Meaning |
+|---|---|
+| `pattern` | Pattern name (defined under `config/diymultiblock/structure_io/`) |
+| `symbol` | Structure symbol used as the pattern's anchor |
+| `amount` | Number of anchor spots required to match or place (default: `1`) |
+| `pick` | Outputs only: `"first"` (default) or `"random"` among valid spots |
+| `consume` | Inputs only: removes the entire matched arrangement |
+| `optional` | Allows the recipe to start and finish without matching |
+
+For pattern syntax, anchor rules, chances, and shape generation, see [Structure IO Reference](../structures/structure-io.md).
+
+---
+
+## 7. Recipe Inheritance and `forEach`
+
+### Recipe Inheritance (`abstract` / `parent`)
+
+Group shared properties in an `abstract` recipe and inherit them from child recipes via `parent`:
+
+```json
+{
+  "registryName": "base_miner",
+  "abstract": true,
+  "duration": 200,
+  "inputs": [ ... ]
+}
+```
+
+```json
+{ "parent": "base_miner", "outputs": [ ... ] }
+```
+
+- `inputs`, `outputs`, and `conditions` concatenate with the parent's entries first and the child's entries after.
+- All other keys (`duration`, `decorators`, `tiers`, etc.) are inherited only if omitted by the child (defining `decorators` on a child replaces the parent's `decorators`).
+- `registryName`, `parent`, and `abstract` are not inherited, and `abstract` recipes never register as runnable recipes.
+- `parent` searches by `registryName` across all recipe files. If no match is found, a warning is logged and the child loads without a parent.
+
+### Expanding Recipes per Material (`forEach`)
+
+Use `forEach` to generate one recipe per variable combination from a single definition:
+
+```json
+{
+  "registryName": "press_plate",
+  "group": "press",
+  "duration": 100,
+  "forEach": { "m": { "material": "ingot*" } },
+  "except": ["Iron"],
+  "overrides": [ { "for": ["Gold", "Platinum"], "duration": 400 } ],
+  "inputs": [ { "ore": "ingot{m}" } ],
+  "outputs": [ { "ore": "plate{m}" } ]
+}
+```
+
+If the Ore Dictionary contains `ingotIron`, `ingotGold`, `ingotCopper`, `plateGold`, and `plateCopper`, this expands into `press_plate_Copper` (work 100) and `press_plate_Gold` (work 400), skipping `Iron` because of `except`.
+
+Each key in `forEach` is a variable name and accepts three forms:
+
+| Value | Expands Over | `{m}` for `ingotIron` |
+|---|---|---|
+| `"ingot*"` | Every matching Ore Dictionary name (`*` matches any text) | `ingotIron` |
+| `{ "material": "ingot*" }` | Only the `*` portion of matching names (must contain exactly one `*`) | `Iron` |
+| `["Iron", "Gold"]`, `[1, 2, 3]` | Listed values in order | That value |
+
+- `{m}` inside any string in the recipe is replaced with the variable's value. If the entire string is `"{t}"` and the value is numeric, the result becomes a number (`"duration": "{t}"`).
+- Multiple variables generate all combinations (for example, 2 × 2 = 4 recipes).
+- Generated recipe names follow `<registryName>_<value>` (preserving case, converting spaces to `_`, removing symbols, and joining multiple variables with `_` in order).
+- Combinations whose expanded `ore` name does not exist in the Ore Dictionary are skipped and logged (not an error).
+- `except` lists values to exclude; any combination containing a listed value is skipped.
+- `overrides` replaces keys per value. Each entry applies to recipes matching `for` (a single value or an array); if multiple entries match, the later one wins. For single-value overrides, you can also write `"overrides": { "Gold": { "duration": 400 } }`.
+- `forEach`, `except`, and `overrides` are inherited. A `forEach` on an `abstract` parent expands per child under each child's name.
+- Invalid variable names (characters other than letters, digits, and `_`), invalid value formats, or references to undefined variables `{x}` are logged to `errors.txt` and generate no recipes. (Non-variable braces such as NBT text are left untouched.)
+- When all variables are explicit lists, a `for` value that can never match is flagged in `errors.txt` as a typo (not checked when Ore Dictionary patterns are used).
+
+---
+
+## 8. How Recipes Appear in NEI
+
+- **Work and time**: Displayed below the arrow on two lines, such as `Work 200` and `(10 s)` (seconds are at speed 1 and vary with machine speed).
+- **Structure IO**: Renders a small rotating 3D preview of the pattern; click it to open the detail page (requires BlockRenderer6343).
+- **Expressions and logical conditions**: Expression amounts and durations evaluate at the selected tier ([Expression Reference](./expressions.md#how-expressions-appear-in-nei)). Logical conditions display as `(A) and (B)`, `(A) or (B)`, `not (A)`, or `nand(A, B)`, and biome temperature/humidity ranges display as `temp[0.5, ]`.

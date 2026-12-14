@@ -1,0 +1,24 @@
+[
+  {
+    "name": "selftest_capture_res",
+    "displayName": "Selftest Capture Resources",
+    "recipeGroup": ["selftest_capture_res"],
+    "layers": [
+      { "name": "top",    "rows": ["CCC", "CMC", "CCC"] },
+      { "name": "middle", "rows": ["CIC", "OQG", "CCC"] },
+      { "name": "bottom", "rows": ["CCC", "CEC", "CCC"] }
+    ],
+    "mappings": {
+      "C": "diymultiblock:casing_plain:0",
+      "I": { "blocks": ["diymultiblock:item_input:0"] },
+      "O": { "blocks": ["diymultiblock:item_output:0"] },
+      "M": { "blocks": ["diymultiblock:mana_input:0"] },
+      "G": { "blocks": ["diymultiblock:gas_input:0"] },
+      "E": { "blocks": ["diymultiblock:essentia_input:0"] }
+    },
+    "requirements": [
+      { "type": "itemInput", "min": 1 },
+      { "type": "itemOutput", "min": 1 }
+    ]
+  }
+]

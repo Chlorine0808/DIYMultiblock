@@ -1,0 +1,128 @@
+package chlorine.diymultiblock.common.block;
+
+import java.util.List;
+
+import net.minecraft.block.Block;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.ScaledResolution;
+import net.minecraft.client.renderer.texture.IIconRegister;
+import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.item.ItemStack;
+import net.minecraft.tileentity.TileEntity;
+import net.minecraft.world.World;
+
+import chlorine.diymultiblock.Reference;
+import chlorine.diymultiblock.RegistryNames;
+import chlorine.diymultiblock.client.util.IconRegistry;
+import chlorine.diymultiblock.common.item.AbstractPortItemBlock;
+import chlorine.diymultiblock.common.tile.mana.AbstractManaPortTE;
+import chlorine.diymultiblock.common.tile.mana.input.TEManaInputPort;
+import chlorine.diymultiblock.config.MachineryConfig;
+import chlorine.diymultiblock.integration.waila.WailaUtils;
+import chlorine.diymultiblock.util.LangHelpers;
+import mcp.mobius.waila.api.IWailaConfigHandler;
+import mcp.mobius.waila.api.IWailaDataAccessor;
+import vazkii.botania.api.mana.IManaBlock;
+import vazkii.botania.api.wand.IWandHUD;
+
+/**
+ * Mana Input Port block with unified 16-tier system.
+ * Uses a single TE class (TEManaInputPort) with tier field instead of per-tier TE classes.
+ */
+public class BlockManaInputPort extends AbstractPortBlock<TEManaInputPort> implements IWandHUD {
+
+    private static final int TIER_COUNT = 16;
+
+    protected BlockManaInputPort() {
+        // Pass single TE class - we override createTileEntity
+        super(RegistryNames.MANA_INPUT.name, TEManaInputPort.class);
+        setHardness(5.0F);
+        setResistance(10.0F);
+        setTextureName("modularmachineryOverlay/base_modularports");
+    }
+
+    public static BlockManaInputPort create() {
+        return new BlockManaInputPort();
+    }
+
+    @Override
+    public TileEntity createTileEntity(World world, int meta) {
+        // Create unified TE with tier set from metadata
+        return new TEManaInputPort(meta);
+    }
+
+    @Override
+    public void registerPortOverlays(IIconRegister reg) {
+        // Register overlays for all 16 tiers (1-based indexing to match texture files)
+        String prefix = getOverlayPrefix();
+        for (int i = 1; i <= TIER_COUNT; i++) {
+            IconRegistry
+                .addIcon(prefix + i, reg.registerIcon(Reference.PREFIX_MOD + "modularmachineryOverlay/" + prefix + i));
+        }
+        IconRegistry
+            .addIcon("overlay_port_disabled", reg.registerIcon(Reference.PREFIX_MOD + "modular_machine_casing"));
+    }
+
+    @Override
+    public String getOverlayPrefix() {
+        return "overlay_manainput_";
+    }
+
+    @Override
+    protected Class<? extends AbstractPortItemBlock> getItemBlockClass() {
+        return ItemBlockManaInputPort.class;
+    }
+
+    @Override
+    public void getWailaInfo(List<String> tooltip, ItemStack itemStack, IWailaDataAccessor accessor,
+        IWailaConfigHandler config) {
+        super.getWailaInfo(tooltip, itemStack, accessor, config);
+        TileEntity tileEntity = accessor.getTileEntity();
+        if (tileEntity instanceof IManaBlock handler) {
+            tooltip.add(WailaUtils.getManaToolTip(handler));
+        }
+    }
+
+    @Override
+    public void renderHUD(Minecraft mc, ScaledResolution res, World world, int x, int y, int z) {
+        ((AbstractManaPortTE) world.getTileEntity(x, y, z)).renderHUD(mc, res);
+    }
+
+    @Override
+    protected void addCapacityTooltip(List<String> list, int tier) {
+        list.add(
+            LangHelpers.localize(
+                "tooltip.machinery.capacity",
+                String.format("%,d", MachineryConfig.getManaPortCapacity(tier)) + " Mana"));
+    }
+
+    @Override
+    protected void addTransferTooltip(List<String> list, int tier) {
+        list.add(
+            LangHelpers.localize(
+                "tooltip.machinery.mana_transfer",
+                String.format("%,d", MachineryConfig.getManaPortTransfer(tier))));
+    }
+
+    public static class ItemBlockManaInputPort extends AbstractPortItemBlock {
+
+        public ItemBlockManaInputPort(Block block) {
+            super(block);
+        }
+
+        @Override
+        public void addInformation(ItemStack stack, EntityPlayer player, List<String> list, boolean flag) {
+            super.addInformation(stack, player, list, flag);
+        }
+    }
+
+    @Override
+    public Type getPortType() {
+        return Type.MANA;
+    }
+
+    @Override
+    public Direction getPortDirection() {
+        return Direction.INPUT;
+    }
+}

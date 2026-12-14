@@ -1,0 +1,46 @@
+[
+  {
+    "id": "sFE-foreach-iron",
+    "section": "FE",
+    "title": "A forEach over block* inherited from an abstract parent packs nine iron ingots into an iron block, with Iron's override of duration",
+    "source": "docs/jp/recipes/JSON_FORMAT.md §11 素材ごとにレシピを作る (forEach・overrides・abstract の子で展開); selftest/config/diymultiblock/recipes/selftest_foreach.json",
+    "machine": { "structure": "selftest_foreach" },
+    "ticks": 100,
+    "steps": [
+      { "at": 5, "action": "insert", "inputs": [ { "item": "minecraft:iron_ingot", "amount": 9 } ] }
+    ],
+    "expect": [
+      { "kind": "formed", "value": true },
+      { "kind": "recipeStarted", "value": true, "from": 0, "to": 40 },
+      { "kind": "outputCount", "item": "minecraft:iron_block", "min": 1, "max": 1 }
+    ]
+  },
+  {
+    "id": "sFE-foreach-except",
+    "section": "FE",
+    "title": "A value in except makes no recipe: nine gold ingots stay as they are",
+    "source": "docs/jp/recipes/JSON_FORMAT.md §11 素材ごとにレシピを作る (except には外す値を並べます); selftest/config/diymultiblock/recipes/selftest_foreach.json",
+    "machine": { "structure": "selftest_foreach" },
+    "ticks": 60,
+    "steps": [
+      { "at": 5, "action": "insert", "inputs": [ { "item": "minecraft:gold_ingot", "amount": 9 } ] }
+    ],
+    "expect": [
+      { "kind": "formed", "value": true },
+      { "kind": "recipeStarted", "value": false, "from": 0, "to": 60 },
+      { "kind": "outputCount", "item": "minecraft:gold_block", "min": 0, "max": 0 }
+    ]
+  },
+  {
+    "id": "sFE-foreach-typo",
+    "section": "FE",
+    "title": "A {x} that names no variable reaches errors.txt and load_errors.json at its key",
+    "source": "docs/jp/recipes/JSON_FORMAT.md §11 素材ごとにレシピを作る ({x} がどの変数も指していない); selftest/config/diymultiblock/recipes/selftest_foreach.json",
+    "machine": { "structure": "selftest_foreach" },
+    "ticks": 1,
+    "expect": [
+      { "kind": "fileContains", "path": "recipes/errors.txt", "text": "Failed to expand forEach of recipe 'selftest_foreach_typo'" },
+      { "kind": "fileContains", "path": "dump/load_errors.json", "text": "\"key\": \"inputs[0].ore\"" }
+    ]
+  }
+]

@@ -1,0 +1,82 @@
+[
+  {
+    "id": "sMF-multi-two-gases-in",
+    "section": "MF",
+    "title": "One multi gas input port holds hydrogen and oxygen in two tanks and a recipe takes both",
+    "source": "2026-12-07 decision 1; GasInput asks an IMultiGasHandler for the gas it names; selftest/config/diymultiblock/recipes/selftest_multi_gas.json selftest_multi_gas_two_in",
+    "machine": { "structure": "selftest_multi_gas" },
+    "ticks": 80,
+    "steps": [
+      { "at": 5, "action": "insert", "inputs": [ { "gas": "hydrogen", "amount": 1000 }, { "gas": "oxygen", "amount": 500 } ] },
+      { "at": 6, "action": "recordPort", "port": "gas", "input": true, "label": "before" },
+      { "at": 8, "action": "insert", "inputs": [ { "item": "minecraft:cobblestone", "amount": 1 } ] },
+      { "at": 75, "action": "recordPort", "port": "gas", "input": true, "label": "after" }
+    ],
+    "expect": [
+      { "kind": "nbtValue", "label": "before", "key": "tank0.hydrogen", "value": 1000 },
+      { "kind": "nbtValue", "label": "before", "key": "tank1.oxygen", "value": 500 },
+      { "kind": "recipeStarted", "value": true, "from": 8, "to": 40 },
+      { "kind": "outputCount", "item": "minecraft:ice", "min": 1, "max": 1 },
+      { "kind": "nbtValue", "label": "after", "key": "total.hydrogen", "absent": true },
+      { "kind": "nbtValue", "label": "after", "key": "total.oxygen", "absent": true }
+    ]
+  },
+  {
+    "id": "sMF-multi-gas-outputs-by-kind",
+    "section": "MF",
+    "title": "A recipe's two gas outputs go into separate tanks of one multi gas output port",
+    "source": "GasOutput.apply receives through the port; AbstractMultiGasPortTE; selftest_multi_gas.json selftest_multi_gas_two_out",
+    "machine": { "structure": "selftest_multi_gas" },
+    "ticks": 80,
+    "steps": [
+      { "at": 5, "action": "insert", "inputs": [ { "item": "minecraft:sand", "amount": 1 } ] },
+      { "at": 75, "action": "recordPort", "port": "gas", "input": false, "label": "out" }
+    ],
+    "expect": [
+      { "kind": "recipeStarted", "value": true, "from": 5, "to": 40 },
+      { "kind": "nbtValue", "label": "out", "key": "tank0.hydrogen", "value": 600 },
+      { "kind": "nbtValue", "label": "out", "key": "tank1.oxygen", "value": 500 }
+    ]
+  },
+  {
+    "id": "sMF-multi-gas-same-kind-spreads",
+    "section": "MF",
+    "title": "More hydrogen than one tank holds tops up its own tank and spills into the next empty one",
+    "source": "2026-12-07 decision 3; MultiTanks.fill; gas_input_x4 tier 2 holds 4000 a tank",
+    "machine": { "structure": "selftest_multi_gas" },
+    "ticks": 20,
+    "steps": [
+      { "at": 5, "action": "insert", "inputs": [ { "gas": "oxygen", "amount": 100 }, { "gas": "hydrogen", "amount": 1000 } ] },
+      { "at": 6, "action": "insert", "inputs": [ { "gas": "hydrogen", "amount": 5000 } ] },
+      { "at": 10, "action": "recordPort", "port": "gas", "input": true, "label": "in" }
+    ],
+    "expect": [
+      { "kind": "nbtValue", "label": "in", "key": "tank0.oxygen", "value": 100 },
+      { "kind": "nbtValue", "label": "in", "key": "tank1.hydrogen", "value": 4000 },
+      { "kind": "nbtValue", "label": "in", "key": "tank2.hydrogen", "value": 2000 },
+      { "kind": "nbtValue", "label": "in", "key": "tank3.amount", "value": 0 }
+    ]
+  },
+  {
+    "id": "sMF-multi-gas-picked-tank-fills",
+    "section": "MF",
+    "title": "Canisters in a multi gas output port fill from the tank picked in its GUI",
+    "source": "2026-12-07 decision 4; AbstractMultiGasPortTE containerSource",
+    "machine": { "structure": "selftest_multi_gas" },
+    "ticks": 150,
+    "steps": [
+      { "at": 5, "action": "insert", "inputs": [ { "item": "minecraft:sand", "amount": 2 } ] },
+      { "at": 100, "action": "recordPort", "port": "gas", "input": false, "label": "filled" },
+      { "at": 101, "action": "selectTank", "port": "gas", "input": false, "tank": 1 },
+      { "at": 102, "action": "putContainer", "port": "gas", "input": false, "item": "diymultiblock:fluid_canister", "count": 1 },
+      { "at": 140, "action": "recordPort", "port": "gas", "input": false, "label": "picked" }
+    ],
+    "expect": [
+      { "kind": "nbtValue", "label": "filled", "key": "tank0.hydrogen", "value": 1200 },
+      { "kind": "nbtValue", "label": "filled", "key": "tank1.oxygen", "value": 1000 },
+      { "kind": "nbtValue", "label": "picked", "key": "out.count", "value": 1 },
+      { "kind": "nbtValue", "label": "picked", "key": "tank1.oxygen", "absent": true },
+      { "kind": "nbtValue", "label": "picked", "key": "tank0.hydrogen", "value": 1200 }
+    ]
+  }
+]

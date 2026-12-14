@@ -1,0 +1,22 @@
+[
+  {
+    "name": "selftest_slices_zero",
+    "displayName": "Selftest Slices (min 0)",
+    "recipeGroup": ["SelftestSlicesZero"],
+    "layers": [
+      { "name": "cap",  "rows": ["CCC", "CCC", "CCC"] },
+      { "name": "body", "rows": ["CCC", "C_C", "CCC"], "repeat": { "min": 0, "max": 3 } },
+      { "name": "base", "rows": ["CIC", "OQE", "CCC"] }
+    ],
+    "mappings": {
+      "C": "diymultiblock:casing_plain:0",
+      "I": { "blocks": ["diymultiblock:item_input:0"] },
+      "O": { "blocks": ["diymultiblock:item_output:0"] },
+      "E": { "blocks": ["diymultiblock:energy_input:0"] }
+    },
+    "requirements": [
+      { "type": "itemInput", "min": 1 },
+      { "type": "itemOutput", "min": 1 }
+    ]
+  }
+]

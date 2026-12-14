@@ -1,0 +1,16 @@
+[
+  {
+    "id": "sH10-nbt-output-stacks",
+    "section": "H",
+    "title": "An output written with NBT stacks onto the same output in the port instead of counting the slot as full",
+    "source": "run/ingame_check_release_2026-12-06.md H10 (a captured recipe making a named paper said the output was full while the port had room). selftest/config/diymultiblock/recipes/selftest_nbt_output.json: one cobblestone makes one paper named Papered, nbtMatch exact; the tier-0 item output port has 4 slots, so 6 papers fit only if they stack",
+    "machine": { "structure": "selftest_nbt_output" },
+    "inputs": [ { "item": "minecraft:cobblestone", "amount": 6 } ],
+    "ticks": 200,
+    "expect": [
+      { "kind": "formed", "value": true },
+      { "kind": "recipeStarted", "value": true, "from": 0, "to": 40 },
+      { "kind": "outputCount", "item": "minecraft:paper", "min": 6, "max": 6 }
+    ]
+  }
+]

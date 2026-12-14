@@ -1,0 +1,31 @@
+{
+  "recipes": [
+    {
+      "group": "SelftestMultiGas",
+      "registryName": "selftest_multi_gas_two_in",
+      "name": "Selftest Multi Gas: hydrogen and oxygen from one port make ice",
+      "duration": 10,
+      "inputs": [
+        { "item": "minecraft:cobblestone", "amount": 1 },
+        { "gas": "hydrogen", "amount": 1000 },
+        { "gas": "oxygen", "amount": 500 }
+      ],
+      "outputs": [
+        { "item": "minecraft:ice", "amount": 1 }
+      ]
+    },
+    {
+      "group": "SelftestMultiGas",
+      "registryName": "selftest_multi_gas_two_out",
+      "name": "Selftest Multi Gas: sand gives hydrogen and oxygen into one port",
+      "duration": 10,
+      "inputs": [
+        { "item": "minecraft:sand", "amount": 1 }
+      ],
+      "outputs": [
+        { "gas": "hydrogen", "amount": 600 },
+        { "gas": "oxygen", "amount": 500 }
+      ]
+    }
+  ]
+}

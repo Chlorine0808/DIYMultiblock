@@ -1,0 +1,48 @@
+[
+  {
+    "id": "sA4-booster-stands",
+    "section": "A4",
+    "title": "Glowstone beside the controller gives the booster tier 2 (sample 9)",
+    "source": "run/check_fix_tasks_2026-12-07-release.md A4; docs/jp/structures/JSON_FORMAT.md tierStructures; selftest/config/diymultiblock/structures/selftest_tier_side.json",
+    "machine": { "structure": "selftest_tier_side" },
+    "steps": [
+      { "at": 1, "action": "setBlock", "pos": [2, 0, 0], "block": "minecraft:glowstone" },
+      { "at": 1, "action": "setBlock", "pos": [-2, 0, 0], "block": "minecraft:glowstone" }
+    ],
+    "ticks": 20,
+    "expect": [
+      { "kind": "formed", "value": true },
+      { "kind": "componentTier", "component": "booster", "value": 2 }
+    ]
+  },
+  {
+    "id": "sA4-booster-gone",
+    "section": "A4",
+    "title": "Breaking the glowstone takes the booster tier away again",
+    "source": "run/check_fix_tasks_2026-12-07-release.md A4 (U1: グロウストーンを壊すと戻る); selftest/config/diymultiblock/structures/selftest_tier_side.json",
+    "machine": { "structure": "selftest_tier_side" },
+    "steps": [
+      { "at": 1, "action": "setBlock", "pos": [2, 0, 0], "block": "minecraft:glowstone" },
+      { "at": 1, "action": "setBlock", "pos": [-2, 0, 0], "block": "minecraft:glowstone" },
+      { "at": 15, "action": "setBlock", "pos": [2, 0, 0], "block": "minecraft:air" },
+      { "at": 15, "action": "setBlock", "pos": [-2, 0, 0], "block": "minecraft:air" }
+    ],
+    "ticks": 30,
+    "expect": [
+      { "kind": "formed", "value": true },
+      { "kind": "componentTier", "component": "booster", "value": 0 }
+    ]
+  },
+  {
+    "id": "sA4-no-booster",
+    "section": "A4",
+    "title": "Without glowstone the machine forms with no booster tier",
+    "source": "run/check_fix_tasks_2026-12-07-release.md A4; selftest/config/diymultiblock/structures/selftest_tier_side.json",
+    "machine": { "structure": "selftest_tier_side" },
+    "ticks": 10,
+    "expect": [
+      { "kind": "formed", "value": true },
+      { "kind": "componentTier", "component": "booster", "value": 0 }
+    ]
+  }
+]

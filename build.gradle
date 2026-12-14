@@ -15,6 +15,21 @@ tasks.withType(JavaCompile) {
     options.compilerArgs << "-Xlint:deprecation"
 }
 
+// The RF API (cofh.api.energy) sits under the core energy classes, so the jar carries it: without
+// CoFH or another mod that ships it, a dedicated server died in preInit (MP1, 2026-12-13). The API
+// is meant to be bundled; FML's @API keeps one copy when several mods carry it.
+configurations {
+    bundledRfApi { transitive = false }
+}
+dependencies {
+    bundledRfApi('curse.maven:cofh-lib-220333:2388748')
+}
+tasks.named('jar', Jar) {
+    from({ configurations.bundledRfApi.collect { zipTree(it) } }) {
+        include 'cofh/api/energy/**'
+    }
+}
+
 test {
     useJUnitPlatform()
 
@@ -36,12 +51,13 @@ test {
 // scenarios from selftest/scenarios, writes run/selftest/report/index.html and stops the server.
 def selftestRunDir = file('run/selftest')
 def selftestPort = (project.findProperty('selftest.port') ?: '25571').toString()
+def selftestClient = project.hasProperty('selftest.client') && project.property('selftest.client').toString() != 'false'
 
 tasks.register('prepareSelftest') {
-    group = 'okmodular'
+    group = 'diymultiblock'
     description = 'Resets run/selftest: fresh world, config, report and logs for the in-game selftest.'
     def runDir = selftestRunDir
-    def configSources = [file('src/main/resources/assets/okmodular/defaults'), file('selftest/config/okmodular')]
+    def configSources = [file('src/main/resources/assets/diymultiblock/defaults'), file('selftest/config/diymultiblock')]
     def port = selftestPort
     outputs.upToDateWhen { false }
     doLast {
@@ -49,8 +65,8 @@ tasks.register('prepareSelftest') {
         runDir.listFiles().each { f ->
             if (f.isDirectory() && f.name.startsWith('selftest-world')) f.deleteDir()
         }
-        ['config/okmodular', 'report', 'logs'].each { new File(runDir, it).deleteDir() }
-        def target = new File(runDir, 'config/okmodular').toPath()
+        ['config/diymultiblock', 'report', 'logs'].each { new File(runDir, it).deleteDir() }
+        def target = new File(runDir, 'config/diymultiblock').toPath()
         configSources.each { src ->
             if (!src.isDirectory()) return
             def root = src.toPath()
@@ -74,8 +90,17 @@ tasks.register('prepareSelftest') {
             'spawn-npcs=false',
             'generate-structures=false',
             'view-distance=4',
-            'motd=OKModular selftest',
+            'motd=DIY Multiblock! selftest',
         ].join('\n') + '\n', 'UTF-8')
+    }
+}
+
+// NEI screenshots for check 32: ./gradlew runClient -PneiShots
+// Opens a flat world, walks the check pages, writes run/nei_shots/<time>/ (PNGs and tooltips.txt) and quits.
+if (project.hasProperty('neiShots') && project.property('neiShots').toString() != 'false') {
+    def shotDir = new File(projectDir, 'run/nei_shots/' + new Date().format('yyyyMMdd-HHmmss'))
+    tasks.named('runClient') {
+        systemProperty 'diymultiblock.neiShots', shotDir.absolutePath
     }
 }
 
@@ -85,12 +110,45 @@ if (project.hasProperty('selftest') && project.property('selftest').toString() !
     tasks.named('runServer') {
         dependsOn 'prepareSelftest'
         workingDir = selftestRunDir
-        systemProperty 'okmodular.selftest', 'true'
-        systemProperty 'okmodular.selftest.repo', repoDir
-        systemProperty 'okmodular.selftest.scenarios', new File(repoDir, 'selftest/scenarios').absolutePath
-        systemProperty 'okmodular.selftest.report', new File(repoDir, 'run/selftest/report').absolutePath
-        systemProperty 'okmodular.selftest.annotations', new File(repoDir, 'selftest/annotations.json').absolutePath
-        if (only != null) systemProperty 'okmodular.selftest.only', only.toString()
+        systemProperty 'diymultiblock.selftest', 'true'
+        systemProperty 'diymultiblock.selftest.repo', repoDir
+        systemProperty 'diymultiblock.selftest.scenarios', new File(repoDir, 'selftest/scenarios').absolutePath
+        systemProperty 'diymultiblock.selftest.report', new File(repoDir, 'run/selftest/report').absolutePath
+        systemProperty 'diymultiblock.selftest.annotations', new File(repoDir, 'selftest/annotations.json').absolutePath
+        if (only != null) systemProperty 'diymultiblock.selftest.only', only.toString()
+        if (selftestClient) systemProperty 'diymultiblock.selftest.client', 'true'
         args '--port', selftestPort
+    }
+}
+
+// Multiplayer check: ./gradlew runServer -Pselftest -Pselftest.client, then, once run/selftest/report/
+// client-ready.properties exists, ./gradlew runClient -Pselftest.client in a second shell
+// (tools/selftest-multiplayer.ps1 does both). After the scenarios the server builds a few machines and
+// waits; the client logs in, reads their GUIs, writes client-facts.properties and quits; the server judges
+// both sides as section MP of the report and stops.
+if (selftestClient && !project.hasProperty('selftest')) {
+    def reportDir = new File(projectDir, 'run/selftest/report').absolutePath
+    // The config check refuses a client whose config/diymultiblock differs from the server's, and run/client holds
+    // the developer's own. The client reads a copy of the selftest server's folder, taken once the server is ready.
+    def serverConfig = new File(projectDir, 'run/selftest/config/diymultiblock')
+    def clientConfig = new File(projectDir, 'run/selftest/client-config/diymultiblock')
+    tasks.named('runClient') {
+        systemProperty 'diymultiblock.selftest.client.report', reportDir
+        systemProperty 'diymultiblock.selftest.client.server', "localhost:${selftestPort}".toString()
+        systemProperty 'diymultiblock.selftest.client.configDir', clientConfig.absolutePath
+        doFirst {
+            clientConfig.deleteDir()
+            if (!serverConfig.isDirectory()) return
+            def root = serverConfig.toPath()
+            java.nio.file.Files.walk(root).withCloseable { paths ->
+                paths.filter { java.nio.file.Files.isRegularFile(it) }.each { p ->
+                    def rel = root.relativize(p).toString().replace('\\', '/')
+                    if (rel.startsWith('dump/')) return
+                    def dest = clientConfig.toPath().resolve(rel)
+                    java.nio.file.Files.createDirectories(dest.parent)
+                    java.nio.file.Files.copy(p, dest, java.nio.file.StandardCopyOption.REPLACE_EXISTING)
+                }
+            }
+        }
     }
 }

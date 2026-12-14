@@ -1,0 +1,23 @@
+[
+  {
+    "name": "selftest_solid_ports",
+    "displayName": "Selftest Solid Ports",
+    "recipeGroup": ["SelftestSolidPorts"],
+    "layers": [
+      { "name": "top",    "rows": ["   ", "IRO", "   "] },
+      { "name": "middle", "rows": ["CCC", "CQC", "CCC"] },
+      { "name": "bottom", "rows": ["CCC", "CCC", "CCC"] }
+    ],
+    "mappings": {
+      "C": "diymultiblock:casing_plain:0",
+      "I": { "blocks": ["diymultiblock:item_input:0"] },
+      "O": { "blocks": ["diymultiblock:item_output:0"] },
+      "R": { "blocks": ["diymultiblock:redstone_output:0"] }
+    },
+    "requirements": [
+      { "type": "itemInput", "min": 1 },
+      { "type": "itemOutput", "min": 1 },
+      { "type": "redstoneOutput", "min": 1 }
+    ]
+  }
+]

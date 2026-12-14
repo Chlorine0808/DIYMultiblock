@@ -1,0 +1,47 @@
+[
+  {
+    "id": "sMS-min",
+    "section": "MS",
+    "title": "The blueprint builds every repeat at its min: body 1, coil 0",
+    "source": "docs/jp/structures/JSON_FORMAT.md 繰り返す層 (複数の繰り返し・セット); selftest/config/diymultiblock/structures/selftest_multi_slices.json",
+    "machine": { "structure": "selftest_multi_slices" },
+    "inputs": [ { "item": "minecraft:cobblestone", "amount": 1 } ],
+    "ticks": 60,
+    "expect": [
+      { "kind": "formed", "value": true },
+      { "kind": "outputCount", "item": "minecraft:stone", "min": 1, "max": 1 },
+      { "kind": "outputCount", "item": "minecraft:dirt", "min": 1, "max": 1 },
+      { "kind": "outputCount", "item": "minecraft:sand", "min": 1, "max": 1 }
+    ]
+  },
+  {
+    "id": "sMS-2-1",
+    "section": "MS",
+    "title": "Body twice and the coil set once form; slice_count('name') reads each and slice_count the total",
+    "source": "docs/jp/recipes/EXPRESSION_REFERENCE.md slice_count; selftest/config/diymultiblock/recipes/selftest_multi_slices.json",
+    "machine": { "structure": "selftest_multi_slices", "slices": [2, 1] },
+    "inputs": [ { "item": "minecraft:cobblestone", "amount": 1 } ],
+    "ticks": 60,
+    "expect": [
+      { "kind": "formed", "value": true },
+      { "kind": "outputCount", "item": "minecraft:stone", "min": 2, "max": 2 },
+      { "kind": "outputCount", "item": "minecraft:dirt", "min": 2, "max": 2 },
+      { "kind": "outputCount", "item": "minecraft:sand", "min": 3, "max": 3 }
+    ]
+  },
+  {
+    "id": "sMS-max",
+    "section": "MS",
+    "title": "Both repeats at their max form: body 3, coil 2",
+    "source": "docs/jp/structures/JSON_FORMAT.md 繰り返す層 (複数の繰り返し・セット); selftest/config/diymultiblock/structures/selftest_multi_slices.json",
+    "machine": { "structure": "selftest_multi_slices", "slices": [3, 2] },
+    "inputs": [ { "item": "minecraft:cobblestone", "amount": 1 } ],
+    "ticks": 60,
+    "expect": [
+      { "kind": "formed", "value": true },
+      { "kind": "outputCount", "item": "minecraft:stone", "min": 3, "max": 3 },
+      { "kind": "outputCount", "item": "minecraft:dirt", "min": 3, "max": 3 },
+      { "kind": "outputCount", "item": "minecraft:sand", "min": 5, "max": 5 }
+    ]
+  }
+]

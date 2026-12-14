@@ -1,0 +1,25 @@
+[
+  {
+    "name": "selftest_vars_undeclared",
+    "displayName": "Selftest Undeclared Variable",
+    "recipeGroup": ["SelftestVarsUndeclared"],
+    "layers": [
+      { "name": "top",    "rows": ["CCC", "CCC", "CCC"] },
+      { "name": "middle", "rows": ["CIC", "OQC", "CCC"] },
+      { "name": "bottom", "rows": ["CCC", "CCC", "CCC"] }
+    ],
+    "mappings": {
+      "C": "diymultiblock:casing_plain:0",
+      "I": { "blocks": ["diymultiblock:item_input:0"] },
+      "O": { "blocks": ["diymultiblock:item_output:0"] }
+    },
+    "requirements": [
+      { "type": "itemInput", "min": 1 },
+      { "type": "itemOutput", "min": 1 }
+    ],
+    "variables": { "heat": 0 },
+    "periodic": [
+      { "interval": 5, "actions": ["var('heat') = var('ghost') + 1"] }
+    ]
+  }
+]

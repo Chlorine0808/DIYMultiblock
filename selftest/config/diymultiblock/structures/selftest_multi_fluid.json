@@ -1,0 +1,19 @@
+[
+  {
+    "name": "selftest_multi_fluid",
+    "displayName": "Selftest Multi Fluid",
+    "recipeGroup": ["SelftestMultiFluid"],
+    "layers": [
+      { "name": "top",    "rows": ["CCC", "CCC", "CCC"] },
+      { "name": "middle", "rows": ["CIC", "FQP", "COC"] },
+      { "name": "bottom", "rows": ["CCC", "CCC", "CCC"] }
+    ],
+    "mappings": {
+      "C": "diymultiblock:casing_plain:0",
+      "I": { "blocks": ["diymultiblock:item_input:0"] },
+      "O": { "blocks": ["diymultiblock:item_output:0"] },
+      "F": { "blocks": ["diymultiblock:fluid_input_x4:1"] },
+      "P": { "blocks": ["diymultiblock:fluid_output_x4:1"] }
+    }
+  }
+]

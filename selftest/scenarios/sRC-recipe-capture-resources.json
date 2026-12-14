@@ -1,0 +1,62 @@
+[
+  {
+    "id": "sRC-res-capture-runs",
+    "section": "RC",
+    "title": "Capture reads mana, gas and essentia from the input ports, the mana amount can be changed, and the saved recipe runs on them",
+    "source": "run/recipe_capture_ext_ingame_check.md §5 マナ・ガス・Essentia の capture と amount，足した種類で save し機械が動く; PortCapturers captureMana / captureGas / captureAspects; selftest/config/diymultiblock/structures/selftest_capture_res.json (group selftest_capture_res has no recipe file until the save). The ports hold enough gas and essentia for one run, so the second cobblestone stays",
+    "machine": { "structure": "selftest_capture_res" },
+    "ticks": 120,
+    "steps": [
+      {
+        "at": 5,
+        "action": "insert",
+        "inputs": [
+          { "item": "minecraft:cobblestone", "amount": 1 },
+          { "mana": 1000 },
+          { "gas": "hydrogen", "amount": 500 },
+          { "essentia": "ignis", "amount": 8 }
+        ]
+      },
+      { "at": 5, "action": "putOutput", "item": "minecraft:stone", "amount": 1 },
+      { "at": 10, "action": "recipeCapture", "duration": 20 },
+      { "at": 11, "action": "recipeAmountOf", "mana": true, "amount": 500 },
+      { "at": 12, "action": "clearOutputs" },
+      { "at": 12, "action": "recipeSave" },
+      { "at": 14, "action": "insert", "inputs": [ { "item": "minecraft:cobblestone", "amount": 1 } ] }
+    ],
+    "expect": [
+      { "kind": "recipeStarted", "value": false, "from": 0, "to": 11 },
+      { "kind": "recipeStarted", "value": true, "from": 13, "to": 60 },
+      { "kind": "outputCount", "item": "minecraft:stone", "min": 1, "max": 1 },
+      { "kind": "inputCount", "item": "minecraft:cobblestone", "min": 1, "max": 1 },
+      { "kind": "fileContains", "path": "recipes/captured/selftest_capture_res.json", "text": "\"mana\": 500" },
+      { "kind": "fileContains", "path": "recipes/captured/selftest_capture_res.json", "text": "\"gas\": \"hydrogen\"" },
+      { "kind": "fileContains", "path": "recipes/captured/selftest_capture_res.json", "text": "\"essentia\": \"ignis\"" }
+    ]
+  },
+  {
+    "id": "sRC-res-add-by-hand",
+    "section": "RC",
+    "title": "Mana, essentia and vis can be added by hand; vis takes only primal aspects and an unknown gas is turned down",
+    "source": "run/recipe_capture_ext_ingame_check.md §5 add in mana 1000，add in vis aer 5 true（perTick: 1），add in vis ignis 5 は断られる（ただし ignis は基本アスペクトなので通るのが正しく，非基本の lux で見る），essentia ignis 5 は通る，add in gas noSuchGas 10 は断られる; common/command/ResourceNames#check; en_US.lang command.diymultiblock.recipe_unknown_name. Saved under another group so this machine never runs it",
+    "machine": { "structure": "selftest_capture_res" },
+    "ticks": 30,
+    "steps": [
+      { "at": 5, "action": "insert", "inputs": [ { "item": "minecraft:cobblestone", "amount": 1 } ] },
+      { "at": 5, "action": "putOutput", "item": "minecraft:stone", "amount": 1 },
+      { "at": 10, "action": "recipeCapture", "duration": 20, "group": "selftest_capture_res_add" },
+      { "at": 11, "action": "recipeAdd", "side": "in", "kind": "mana", "amount": 1000 },
+      { "at": 11, "action": "recipeAdd", "side": "in", "kind": "vis", "name": "aer", "amount": 5, "perTick": true },
+      { "at": 11, "action": "recipeAdd", "side": "in", "kind": "vis", "name": "lux", "amount": 5, "refused": "Unknown vis: \"lux\"" },
+      { "at": 11, "action": "recipeAdd", "side": "in", "kind": "essentia", "name": "ignis", "amount": 5 },
+      { "at": 11, "action": "recipeAdd", "side": "in", "kind": "gas", "name": "noSuchGas", "amount": 10, "refused": "Unknown gas: \"noSuchGas\"" },
+      { "at": 12, "action": "recipeSave" }
+    ],
+    "expect": [
+      { "kind": "fileContains", "path": "recipes/captured/selftest_capture_res_add.json", "text": "\"mana\": 1000" },
+      { "kind": "fileContains", "path": "recipes/captured/selftest_capture_res_add.json", "text": "\"vis\": \"aer\"" },
+      { "kind": "fileContains", "path": "recipes/captured/selftest_capture_res_add.json", "text": "\"perTick\": 1" },
+      { "kind": "fileContains", "path": "recipes/captured/selftest_capture_res_add.json", "text": "\"essentia\": \"ignis\"" }
+    ]
+  }
+]
