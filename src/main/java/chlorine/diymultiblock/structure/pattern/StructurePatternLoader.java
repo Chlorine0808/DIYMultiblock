@@ -29,6 +29,7 @@ import chlorine.diymultiblock.structure.StructureException;
 import chlorine.diymultiblock.structure.migration.StructureMigrationRegistry;
 import chlorine.diymultiblock.util.ErrorsFile;
 import chlorine.diymultiblock.util.Logger;
+import chlorine.diymultiblock.util.ShownPath;
 
 /**
  * Loads the structure IO patterns a recipe can name.
@@ -206,7 +207,10 @@ public final class StructurePatternLoader {
             root = new JsonParser().parse(reader);
             LegacyIds.upgrade(root);
         } catch (Exception e) {
-            errors.add(StructureException.parseError(file.getName(), e.getMessage(), e));
+            // An I/O message holds the absolute path and /dmb errors prints this one; the log has the whole.
+            String io = ShownPath.ioNote(e, ShownPath.forLog(file));
+            if (io != null) Logger.error("Could not read " + ShownPath.forLog(file), e);
+            errors.add(StructureException.parseError(file.getName(), io != null ? io : e.getMessage(), e));
             return;
         }
 

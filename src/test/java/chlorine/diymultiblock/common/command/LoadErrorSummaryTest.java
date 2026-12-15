@@ -76,4 +76,19 @@ class LoadErrorSummaryTest {
             shown.get(1)
                 .substring(LoadErrorSummary.MAX_LINE - 3));
     }
+
+    @Test
+    @DisplayName("config がゲームのフォルダの外にあっても，errors.txt の場所は config からの相対パスで出す")
+    void namesErrorsFilesFromConfigWhenConfigIsOutsideTheGameFolder() {
+        File config = new File("elsewhere/pack/config/diymultiblock").getAbsoluteFile();
+        LoadErrorSummary summary = new LoadErrorSummary(GAME, config)
+            .add(new File(config, "recipes/errors.txt"), Collections.singletonList("r1"))
+            .add(new File(config, "structures/errors.txt"), Collections.singletonList("s1"));
+
+        assertEquals(
+            Arrays.asList(
+                "config/diymultiblock/recipes/errors.txt (1)",
+                "config/diymultiblock/structures/errors.txt (1)"),
+            summary.files());
+    }
 }

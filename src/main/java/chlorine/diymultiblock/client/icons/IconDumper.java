@@ -33,6 +33,7 @@ import chlorine.diymultiblock.common.dump.ItemBlockDump;
 import chlorine.diymultiblock.common.dump.RegistryDump;
 import chlorine.diymultiblock.util.LangHelpers;
 import chlorine.diymultiblock.util.Logger;
+import chlorine.diymultiblock.util.ShownPath;
 import cpw.mods.fml.client.FMLClientHandler;
 import cpw.mods.fml.common.FMLCommonHandler;
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
@@ -220,16 +221,20 @@ public final class IconDumper {
         BufferedImage used = atlas
             .getSubimage(0, 0, atlas.getWidth(), Math.max(1, IconAtlas.rows(job.rendered())) * IconAtlas.SIZE);
         JsonObject json = job.toJson(DumpFormat.timestamp(new Date()));
+        String shownDir = ShownPath.of(dir);
         Thread writer = new Thread(() -> {
             try {
-                if (!dir.isDirectory() && !dir.mkdirs()) throw new java.io.IOException("cannot create " + dir);
+                if (!dir.isDirectory() && !dir.mkdirs())
+                    throw new java.io.IOException("cannot create " + dir.getName());
                 ImageIO.write(used, "png", new File(dir, "icons.png"));
                 DumpWriter.write(dir, "icons.json", json);
                 onClientThread(
-                    () -> say("command.diymultiblock.dump_icons_done", job.rendered(), job.failed(), dir.getPath()));
+                    () -> say("command.diymultiblock.dump_icons_done", job.rendered(), job.failed(), shownDir));
             } catch (Throwable t) {
-                Logger.error("Icon dump could not be written: " + t);
-                onClientThread(() -> say("command.diymultiblock.dump_icons_error", String.valueOf(t)));
+                Logger.error("Icon dump could not be written", t);
+                String io = ShownPath.ioNote(t, shownDir);
+                onClientThread(
+                    () -> say("command.diymultiblock.dump_icons_error", io != null ? io : String.valueOf(t)));
             } finally {
                 onClientThread(() -> running = null);
             }

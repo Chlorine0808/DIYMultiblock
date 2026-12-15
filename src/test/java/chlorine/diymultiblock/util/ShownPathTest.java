@@ -1,6 +1,8 @@
 package chlorine.diymultiblock.util;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 
 import java.io.File;
 
@@ -52,5 +54,66 @@ class ShownPathTest {
         File sibling = new File(GAME.getPath() + "2", "config/foo.json");
 
         assertEquals("foo.json", ShownPath.relative(GAME, sibling));
+    }
+
+    // A launcher may keep the config folder away from the game folder. Naming such a file by its name alone
+    // made the three errors.txt files read alike, so it is named from the config folder instead.
+    // Decided 2026-12-16 (run/prompt_night_t1_paths, E8).
+    private static final File CONFIG = new File("elsewhere/pack/config/diymultiblock").getAbsoluteFile();
+
+    @Test
+    @DisplayName("config がゲームのフォルダの外にあるときは，config フォルダからの相対パスを出す")
+    void namesAFileInAConfigFolderOutsideTheGameFolderFromConfig() {
+        assertEquals(
+            "config/diymultiblock/recipes/errors.txt",
+            ShownPath.relative(GAME, CONFIG, new File(CONFIG, "recipes/errors.txt")));
+    }
+
+    @Test
+    @DisplayName("config がゲームのフォルダの中にあるときは，今まで通りゲームのフォルダからの相対パスを出す")
+    void keepsTheGameFolderPathWhenConfigIsInsideIt() {
+        File inside = new File(GAME, "config/diymultiblock");
+
+        assertEquals(
+            "config/diymultiblock/recipes/errors.txt",
+            ShownPath.relative(GAME, inside, new File(inside, "recipes/errors.txt")));
+    }
+
+    @Test
+    @DisplayName("どちらの外でもあるファイルは名前だけを出す")
+    void aFileOutsideBothIsNamedByItsNameAlone() {
+        File other = new File("somewhere/else/errors.txt").getAbsoluteFile();
+
+        assertEquals("errors.txt", ShownPath.relative(GAME, CONFIG, other));
+        assertEquals("errors.txt", ShownPath.relative(GAME, null, other));
+    }
+
+    // The message of NoSuchFileException and AccessDeniedException is the file's absolute path, and
+    // /dmb errors would print it. Decided 2026-12-16 (run/prompt_night_t1_paths, P5): chat gets the class
+    // name and the shortened file name; the log keeps the full text.
+    @Test
+    @DisplayName("I/O の失敗は，絶対パスを含む本文を捨てて，クラス名と縮めたファイル名にする")
+    void anIoFailureShowsItsClassAndTheShortNameNotItsMessage() {
+        File file = new File(GAME, "config/diymultiblock/structure_io/a.json");
+        Exception failure = new java.nio.file.NoSuchFileException(file.getPath());
+
+        String note = ShownPath.ioNote(failure, "config/diymultiblock/structure_io/a.json");
+
+        assertEquals("NoSuchFileException (config/diymultiblock/structure_io/a.json)", note);
+        assertFalse(note.contains(GAME.getPath()));
+    }
+
+    @Test
+    @DisplayName("原因の鎖に I/O の失敗があれば同じ扱いにする（Gson は包んで投げる）")
+    void anIoFailureInTheCauseChainCounts() {
+        Exception wrapped = new RuntimeException(new java.io.IOException(GAME.getPath()));
+
+        assertEquals("IOException (a.json)", ShownPath.ioNote(wrapped, "a.json"));
+    }
+
+    @Test
+    @DisplayName("I/O でない失敗は null を返し，呼び手が本文をそのまま使う")
+    void aNonIoFailureIsLeftToTheCaller() {
+        assertNull(ShownPath.ioNote(new IllegalStateException("bad key"), "a.json"));
     }
 }
