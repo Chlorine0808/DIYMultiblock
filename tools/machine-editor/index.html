@@ -2350,7 +2350,8 @@
       }
       return out;
     }
-    function parseExpr(src, mode) {
+    // feVars: the names forEach defines for this recipe. The game puts the value in before it reads the expression, so {m} is no unknown name there.
+    function parseExpr(src, mode, feVars) {
       const toks = tokenize(src); let i = 0; const unknown = new Set();
       const is = v => toks[i] && toks[i].k === 'op' && toks[i].v === v;
       const pos = () => (toks[i] ? toks[i].p : src.length);
@@ -2370,6 +2371,7 @@
           if (!VARS.has(tk.v) && !/^tier\.\w+$/.test(tk.v) && tk.v !== 'true' && tk.v !== 'false') unknown.add(tk.v);
           return { k: 'var' };
         }
+        if (tk.k === 'op' && tk.v === '{' && feVars && toks[i] && toks[i].k === 'id' && feVars.has(toks[i].v) && toks[i + 1] && toks[i + 1].k === 'op' && toks[i + 1].v === '}') { i += 2; return { k: 'var' }; }
         if (tk.k === 'op' && (tk.v === '(' || tk.v === '{')) { ternary(); expect(tk.v === '(' ? ')' : '}'); return { k: 'group' }; }
         throw new ExprError(t('exNotHere', tk.v), tk.p);
       }
@@ -2395,12 +2397,12 @@
       }
       return { unknown: [...unknown] };
     }
-    function checkExpr(src, mode) {
+    function checkExpr(src, mode, feVars) {
       const s = String(src ?? '').trim();
       if (s === '') return { level: '', msg: '' };
       if (mode !== 'action' && /^-?\d+(\.\d+)?$/.test(s)) return { level: '', msg: '' };
       try {
-        const r = parseExpr(s, mode);
+        const r = parseExpr(s, mode, feVars);
         if (r.unknown.length) return { level: 'warn', msg: t('exUnknown', r.unknown.join(', ')), detail: t('exUnknownTip') };
         return { level: 'ok', msg: t('exOk') };
       } catch (e) {
@@ -2579,10 +2581,16 @@
     function boolField(o, k, label, onVal = true) {
       return h('label', { class: 'f' }, h('input', { type: 'checkbox', checked: o[k] === onVal, onchange: e => { setKey(o, k, e.target.checked ? onVal : undefined); changed(); } }), label);
     }
+    // The variable names of the forEach in effect for the recipe being edited (its own or its parent's).
+    function feVarNames() {
+      const f = curFile(), r = curObj();
+      const spec = f && f.kind === 'recipe' && r ? mergedRecipe(r).forEach : null;
+      return spec && typeof spec === 'object' && !Array.isArray(spec) ? new Set(Object.keys(spec)) : null;
+    }
     function exprField(o, k, opt = {}) {
       const inp = h('input', { class: 'expr', value: o[k] ?? '', placeholder: opt.ph || '', style: opt.w ? `width:${opt.w}px` : null, 'data-mode': opt.mode || null });
       const st = h('span', { class: 'st' });
-      const check = () => { const r = checkExpr(inp.value, opt.mode); st.className = 'st ' + r.level; st.textContent = r.msg; st.title = r.detail || ''; };
+      const check = () => { const r = checkExpr(inp.value, opt.mode, feVarNames()); st.className = 'st ' + r.level; st.textContent = r.msg; st.title = r.detail || ''; };
       inp.addEventListener('input', () => { setKey(o, k, opt.raw ? (inp.value || undefined) : numOrStr(inp.value)); check(); changed(); const tb = inp.closest('.exprwrap') && inp.closest('.exprwrap').querySelector('.trial'); if (tb) renderTrial(tb); });
       inp.addEventListener('focus', () => {
         const moved = S.lastExpr !== inp; S.lastExpr = inp;
