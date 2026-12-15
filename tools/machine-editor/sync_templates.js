@@ -12,7 +12,7 @@ const keys = fs.readdirSync(path.join(defaults, 'structures')).filter(f => f.end
 const templates = keys.map(key => ({ key, structures: read('structures', key + '.json'), recipes: read('recipes', key + '.json'), patterns: read('structure_io', key + '.json') }));
 
 const html = fs.readFileSync(page, 'utf8');
-const line = /^const TEMPLATES = .*;$/m;
+const line = /^(\s*)const TEMPLATES = .*;$/m;
 if (!line.test(html)) throw new Error('No TEMPLATES line in ' + page);
-fs.writeFileSync(page, html.replace(line, () => `const TEMPLATES = ${JSON.stringify(templates)};`));
+fs.writeFileSync(page, html.replace(line, (_, indent) => `${indent}const TEMPLATES = ${JSON.stringify(templates)};`));
 console.log(`Wrote ${templates.length} templates: ${keys.join(', ')}`);
