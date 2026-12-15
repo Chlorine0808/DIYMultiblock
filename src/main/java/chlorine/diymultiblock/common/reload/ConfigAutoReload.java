@@ -107,7 +107,7 @@ public final class ConfigAutoReload {
             EntityPlayerMP player = (EntityPlayerMP) o;
             if (receivesAnnouncement(
                 MachineryConfig.autoReloadAnnounceToAll,
-                player.canCommandSenderUseCommand(2, "reload"),
+                LoadErrorReport.mayRead(player),
                 LoadErrorReport.isWorldOwner(player))) {
                 IChatComponent line = new ChatComponentText(message);
                 if (hasErrors && LoadErrorReport.mayRead(player)) line.appendText(" ")
