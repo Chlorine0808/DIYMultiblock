@@ -90,6 +90,7 @@ When you select a layer in a structure, "Repeat (layers)" `min` and `max` fields
 - Use "Anchor symbol" to choose which symbol of the side structure sits on the spot. When unset, the editor shows the cell the game uses as `(Q)` or `(corner)`.
 - Clicking "+ Spot" adds a new spot mirrored left-to-right from the previous row (keeping up, back, and anchor symbol). Hovering over a row highlights that spot in red in the 3D view.
 - For structures with `tierStructures`, "Show side structures" appears below the 3D view to overlay the side structures onto the main machine (drawn with an orange outline; overlapping cells are omitted and non-clickable).
+- Click the "Spots" heading below it to fold the list of spots. The fold is kept for each structure name, together with the view.
 
 ### Materials Table
 

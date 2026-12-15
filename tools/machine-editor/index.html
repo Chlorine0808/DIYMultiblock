@@ -1350,6 +1350,12 @@
       touch-action: none;
     }
 
+    details.sidefold>summary {
+      cursor: pointer;
+      color: var(--teal);
+      margin: 4px 0 0;
+    }
+
     .cutaxes button.on {
       border-color: var(--teal);
       color: var(--teal);
@@ -1974,6 +1980,7 @@
       cutNote: ['断面（{1}）: {0} 層を非表示中（Ctrl+ホイール）', 'Cut ({1}): {0} layers hidden (Ctrl+wheel)'],
       cutAxes: ['断面', 'Cut'], cutAxesTip: ['断面の向き。横と前はカメラに近い側から切る。向きを変えると非表示の層数は 0 に戻る（Ctrl+ホイールで 1 層ずつ進める）', 'Cut direction. Side and front cut from the end nearest the camera. Changing it sets the hidden layers back to 0 (Ctrl+wheel steps one layer)'],
       cutTop: ['上', 'Top'], cutSide: ['横', 'Side'], cutFront: ['前', 'Front'],
+      sideList: ['置き場所の一覧（{0}）', 'Spots ({0})'],
       sideView: ['副構造を重ねて表示', 'Show side structures'], sideViewTip: ['tierStructures の副構造を橙色の輪郭で重ねて表示する。数値は部品の Tier（count 方式なら個数）で、NEI の構造ページと同じ指定。0 で非表示', 'Overlays tierStructures side structures in orange outline. The number is the component tier (or count in count mode), matching the NEI structure page. 0 hides them'],
       sideCount: ['count（増設ごとに +1）', 'count (+1 per side structure)'], sideMissing: ['（該当する名前の構造なし）', '(no structure with that name)'],
       sideDir: ['offsets の座標は [右, 上, 奥]（コントローラー正面から見た向き）。その位置に副構造の anchor 記号のマスを配置する。anchor 未指定時は Q、Q もない場合は最下層・左列・手前行の角', 'Offset coordinates are [right, up, back] as seen facing the controller. The side structure\'s anchor symbol is placed there (or Q if unset, or the bottom-left-front corner if there is no Q)'],
@@ -2989,6 +2996,7 @@
     }
     function viewStoreWrite(store) { try { localStorage.setItem(VIEW_STORE_KEY, JSON.stringify(store)); } catch (_) { /* storage full or off: the view lives on in memory */ } }
     function saveView(view = S.view) { if (view && view.key) viewStoreWrite(viewStorePut(viewStoreRead(), view.key, viewPatch(view))); }
+    function viewEntry() { const f = curFile(), key = f ? viewKeyOf(f.kind, curObj()) : ''; return key ? viewStoreRead()[key] || {} : {}; }
     // The view of the structure being edited: its remembered one, else home. A redraw keeps it, and a
     // rename of the same object carries it on. An emptied name keeps the last key until a new one is typed.
     function orbitView() {
@@ -3124,13 +3132,18 @@
         h('ul', null, r.pairs.map(p => { const li = h('li', null, 'target ', xyz(p.target), ' · anchor ', anchorText(r.name, p.anchor)); rows.push([p, li]); return li; })))));
       const mark = () => { const on = new Set(sidePlacements(refs, S.sideViews || {}).map(p => p.pair)); for (const [p, li] of rows) li.classList.toggle('on', on.has(p)); };
       mark();
+      // The list folds under its heading; the fold is kept with the structure's view (O3).
+      const fold = h('details', { class: 'sidefold', open: !viewEntry().sideShut },
+        h('summary', { class: 'small' }, t('sideList', rows.length)),
+        isVerticalFacing(st.defaultFacing) ? null : h('div', { class: 'small mute' }, t('sideDir')), list);
+      fold.addEventListener('toggle', () => { const v = orbitView(); if (v.key) viewStoreWrite(viewStorePut(viewStoreRead(), v.key, { sideShut: !fold.open })); });
       return h('div', { class: 'sideview' },
         h('div', { class: 'row small', title: t('sideViewTip') }, t('sideView'), ' ', Object.entries(maxima).map(([comp, max]) => h('span', null, comp + ' ',
           h('input', {
             type: 'number', min: 0, max, value: (S.sideViews || {})[comp] ?? max, style: 'width:48px',
             oninput: e => { if (e.target.value === '') return; S.sideViews = { ...(S.sideViews || {}), [comp]: Math.min(max, Math.max(0, +e.target.value)) }; redraw3d(); mark(); }
           }), ' '))),
-        isVerticalFacing(st.defaultFacing) ? null : h('div', { class: 'small mute' }, t('sideDir')), list);
+        fold);
     }
     function insidePoly([px, py], pts) {
       let inside = false;
