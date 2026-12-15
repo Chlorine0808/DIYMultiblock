@@ -378,6 +378,7 @@ Each key in `forEach` is a variable name and accepts three forms:
 - `forEach`, `except`, and `overrides` are inherited. A `forEach` on an `abstract` parent expands per child under each child's name.
 - Invalid variable names (characters other than letters, digits, and `_`), invalid value formats, or references to undefined variables `{x}` are logged to `errors.txt` and generate no recipes. (Non-variable braces such as NBT text are left untouched.)
 - When all variables are explicit lists, a `for` value that can never match is flagged in `errors.txt` as a typo (not checked when Ore Dictionary patterns are used).
+- A working example is the bundled Pressurized Crusher recipe `crusher_ingot_to_dust`: it expands over every `ingot*` and crushes each ingot into the `dust{m}` of the same material.
 
 ---
 

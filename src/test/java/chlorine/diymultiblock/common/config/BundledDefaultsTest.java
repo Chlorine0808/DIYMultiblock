@@ -45,6 +45,7 @@ import chlorine.diymultiblock.api.structure.visitor.StructureValidationVisitor;
 import chlorine.diymultiblock.common.fluid.EnumFluidMaterial;
 import chlorine.diymultiblock.common.item.EnumMaterial;
 import chlorine.diymultiblock.common.recipe.MachineryRecipeLoader;
+import chlorine.diymultiblock.common.recipe.RecipeForEach;
 import chlorine.diymultiblock.config.MachineryConfig;
 import chlorine.diymultiblock.structure.pattern.StructurePatternLoader;
 import chlorine.diymultiblock.testsupport.JavaSource;
@@ -114,7 +115,17 @@ class BundledDefaultsTest {
         return all;
     }
 
-    /** Recipes as MachineryJsonReader hands them to the loader: group stamped onto each recipe. */
+    /**
+     * The ore dictionary a forEach example runs over. The unit tests have no registry, so a fixed list stands in;
+     * dustTin is missing on purpose, so that the skip of a material without a dust is exercised too.
+     */
+    private static final List<String> ORE_NAMES = java.util.Arrays
+        .asList("ingotIron", "ingotGold", "ingotTin", "dustIron", "dustGold");
+
+    /**
+     * Recipes as MachineryJsonReader hands them to the loader: group stamped onto each recipe. A forEach recipe is
+     * replaced by what it expands to over {@link #ORE_NAMES}, so the checks below see the recipes the game runs.
+     */
     private static List<JsonObject> recipeJsons() {
         List<JsonObject> recipes = new ArrayList<>();
         for (String file : DefaultConfigWriter.MANIFEST.get(DefaultConfigWriter.RECIPES)) {
@@ -125,10 +136,27 @@ class BundledDefaultsTest {
             for (JsonElement element : array) {
                 JsonObject recipe = element.getAsJsonObject();
                 if (!recipe.has("group")) recipe.addProperty("group", group);
-                recipes.add(recipe);
+                if (RecipeForEach.has(recipe)) {
+                    RecipeForEach.Result expanded = RecipeForEach.expand(recipe, () -> ORE_NAMES);
+                    assertEquals(new ArrayList<>(), expanded.errors, recipe.get("registryName") + " does not expand");
+                    recipes.addAll(expanded.recipes);
+                } else recipes.add(recipe);
             }
         }
         return recipes;
+    }
+
+    /** The forEach example in the Crusher: one recipe per ingot with a dust, none for a material without one. */
+    @Test
+    void theCrusherForEachExampleExpandsPerMaterial() {
+        List<String> names = recipeJsons().stream()
+            .map(
+                r -> r.get("registryName")
+                    .getAsString())
+            .filter(n -> n.startsWith("crusher_ingot_to_dust_"))
+            .sorted()
+            .collect(Collectors.toList());
+        assertEquals(java.util.Arrays.asList("crusher_ingot_to_dust_Gold", "crusher_ingot_to_dust_Iron"), names);
     }
 
     private static boolean isAbstract(JsonObject recipe) {
