@@ -48,4 +48,24 @@ class LoadErrorAudienceTest {
         assertFalse(LoadErrorAudience.mayReload(false, "host", "host", false));
         assertFalse(LoadErrorAudience.mayReload(false, "host", "guest", true));
     }
+
+    // A guest of a LAN world with cheats can place a command block, which counts as an operator and is no
+    // player, and read /dmb errors from its Last Output. Review fix 2026-12-16.
+    @Test
+    @DisplayName("持ち主のいる世界では，プレイヤーでない送り手はサーバー自身しか通らない")
+    void inAWorldWithAnOwnerOnlyTheServerItselfPasses() {
+        assertFalse(LoadErrorAudience.mayReadFromNonPlayer(false, false, true));
+        assertTrue(LoadErrorAudience.mayReadFromNonPlayer(false, true, true));
+        assertFalse(LoadErrorAudience.mayReloadFromNonPlayer(false, false, true));
+        assertTrue(LoadErrorAudience.mayReloadFromNonPlayer(false, true, true));
+    }
+
+    @Test
+    @DisplayName("専用サーバーのコンソール・RCON・コマンドブロックは今まで通り OP で判定する")
+    void aDedicatedServerKeepsTheOperatorCheckForNonPlayers() {
+        assertTrue(LoadErrorAudience.mayReadFromNonPlayer(true, false, true));
+        assertFalse(LoadErrorAudience.mayReadFromNonPlayer(true, false, false));
+        assertTrue(LoadErrorAudience.mayReloadFromNonPlayer(true, false, true));
+        assertFalse(LoadErrorAudience.mayReloadFromNonPlayer(true, false, false));
+    }
 }

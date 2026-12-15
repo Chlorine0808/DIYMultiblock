@@ -103,8 +103,9 @@ public final class IconDumper {
             }
             if (job.finished()) finish();
         } catch (Throwable t) {
-            Logger.error("Icon dump aborted: " + t);
-            say("command.diymultiblock.dump_icons_error", String.valueOf(t));
+            Logger.error("Icon dump aborted", t);
+            String io = ShownPath.ioNote(t, ShownPath.of(RegistryDump.dumpDir()));
+            say("command.diymultiblock.dump_icons_error", io != null ? io : String.valueOf(t));
             stop();
         }
     }

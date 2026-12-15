@@ -14,4 +14,14 @@ public final class LoadErrorAudience {
     public static boolean mayReload(boolean dedicated, String owner, String name, boolean operator) {
         return operator && mayRead(dedicated, owner, name, operator);
     }
+
+    /** A console, RCON or command block: operator rights on a dedicated server, else only the server itself. */
+    public static boolean mayReadFromNonPlayer(boolean dedicated, boolean isServer, boolean operator) {
+        return dedicated ? operator : isServer;
+    }
+
+    /** {@link #mayReadFromNonPlayer} that also needs operator rights. */
+    public static boolean mayReloadFromNonPlayer(boolean dedicated, boolean isServer, boolean operator) {
+        return operator && mayReadFromNonPlayer(dedicated, isServer, operator);
+    }
 }

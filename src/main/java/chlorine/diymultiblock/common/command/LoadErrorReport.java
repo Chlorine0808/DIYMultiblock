@@ -70,9 +70,14 @@ public final class LoadErrorReport {
     private static boolean decide(ICommandSender sender, boolean needsOperator) {
         boolean operator = sender.canCommandSenderUseCommand(2, Reference.MOD_ID);
         MinecraftServer server = MinecraftServer.getServer();
-        // A console or command block has no player name to compare; it keeps the operator check.
-        if (server == null || !(sender instanceof EntityPlayer)) return operator;
+        if (server == null) return operator;
         boolean dedicated = server.isDedicatedServer();
+        if (!(sender instanceof EntityPlayer)) {
+            // A command block of a LAN guest counts as an operator; with an owner only the server itself passes.
+            boolean isServer = sender == server;
+            return needsOperator ? LoadErrorAudience.mayReloadFromNonPlayer(dedicated, isServer, operator)
+                : LoadErrorAudience.mayReadFromNonPlayer(dedicated, isServer, operator);
+        }
         String owner = server.getServerOwner();
         String name = sender.getCommandSenderName();
         return needsOperator ? LoadErrorAudience.mayReload(dedicated, owner, name, operator)

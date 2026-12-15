@@ -116,4 +116,33 @@ class ShownPathTest {
     void aNonIoFailureIsLeftToTheCaller() {
         assertNull(ShownPath.ioNote(new IllegalStateException("bad key"), "a.json"));
     }
+
+    // Gson wraps a syntax error in JsonSyntaxException around a MalformedJsonException or EOFException, both
+    // IOExceptions; they say line and column and no path, so chat keeps them. Review fix 2026-12-16.
+    @Test
+    @DisplayName("JSON の構文エラーは I/O 扱いにせず，行と列の入った本文を残す")
+    void aJsonSyntaxErrorIsNotAnIoFailure() {
+        Exception malformed = parseFailure("{\"a\" 1}");
+        Exception truncated = parseFailure("{\"a\": [1, 2");
+
+        assertNull(ShownPath.ioNote(malformed, "a.json"));
+        assertNull(ShownPath.ioNote(truncated, "a.json"));
+    }
+
+    private static Exception parseFailure(String json) {
+        try {
+            new com.google.gson.JsonParser().parse(json);
+        } catch (RuntimeException e) {
+            return e;
+        }
+        throw new AssertionError("expected a syntax error");
+    }
+
+    @Test
+    @DisplayName("読み込み中の I/O 失敗を Gson が JsonIOException に包んでも I/O 扱いにする")
+    void aReadFailureWrappedByGsonIsStillIo() {
+        Exception wrapped = new com.google.gson.JsonIOException(new java.io.IOException(GAME.getPath()));
+
+        assertEquals("IOException (a.json)", ShownPath.ioNote(wrapped, "a.json"));
+    }
 }

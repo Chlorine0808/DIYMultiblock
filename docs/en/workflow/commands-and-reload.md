@@ -65,7 +65,7 @@ Click `[List]` or run `/dmb errors` to print the first 5 errors (one per line), 
 
 - In singleplayer, click a file path in chat to open it directly.
 - Receiving notifications and running `/dmb errors` require operator permission (a singleplayer host can use them even with cheats disabled).
-- When a singleplayer world is opened to LAN with cheats allowed, guests get cheat permissions too, but only the world owner receives the notices and may run `/dmb errors` and `/dmb reload`. A dedicated server still judges by operator status.
+- When a singleplayer world is opened to LAN with cheats allowed, guests get cheat permissions too, but only the world owner receives the notices and may run `/dmb errors` and `/dmb reload`. Where a world has an owner, senders that are not players, such as command blocks, are refused too; only the server itself passes. A dedicated server, including its console, RCON and command blocks, still judges by operator status.
 - When the config folder lies outside the game folder, paths are shown from the config folder, for example `config/diymultiblock/recipes/errors.txt`.
 - For full stack traces of syntax errors or load exceptions, check `logs/latest.log`.
 

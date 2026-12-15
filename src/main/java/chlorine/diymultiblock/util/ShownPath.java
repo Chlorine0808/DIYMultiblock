@@ -81,6 +81,8 @@ public final class ShownPath {
      */
     public static String ioNote(Throwable failure, String shown) {
         for (Throwable t = failure; t != null; t = t.getCause()) {
+            // Gson wraps a syntax error around IOExceptions of its own; its text says line and column only.
+            if (t instanceof com.google.gson.JsonSyntaxException) return null;
             if (t instanceof java.io.IOException) return t.getClass()
                 .getSimpleName() + " ("
                 + shown
