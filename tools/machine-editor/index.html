@@ -2953,10 +2953,55 @@
       return best;
     }
     function dotN(i, v) { const m = ORBIT_FACES[i].n; return m[0] * v[0] + m[1] * v[1] + m[2] * v[2]; }
-    // The view of the structure being edited. Another structure starts from home; a redraw keeps it.
+    // Views kept per structure in localStorage, by kind and name ("structure:Name"), oldest first.
+    // An entry holds the view fields and sideShut (the offsets list folded).
+    const VIEW_STORE_KEY = 'dmb-editor-views', VIEW_STORE_MAX = 200;
+    const VIEW_FIELDS = ['yaw', 'pitch', 'zoom', 'px', 'py', 'cut', 'cutAxis'];
+    function viewKeyOf(kind, o) { return o && typeof o.name === 'string' && o.name ? kind + ':' + o.name : ''; }
+    function viewPatch(view) { return Object.fromEntries(VIEW_FIELDS.map(k => [k, view[k]])); }
+    function viewFromStore(store, key) {
+      const e = (key && store && store[key]) || {}, v = { ...VIEW_HOME };
+      for (const k of ['yaw', 'px', 'py']) if (Number.isFinite(e[k])) v[k] = e[k];
+      if (Number.isFinite(e.pitch)) v.pitch = clampPitch(e.pitch);
+      if (Number.isFinite(e.zoom)) v.zoom = Math.min(12, Math.max(0.2, e.zoom));
+      if (Number.isInteger(e.cut) && e.cut >= 0) v.cut = e.cut;
+      if (CUT_AXES.includes(e.cutAxis)) v.cutAxis = e.cutAxis;
+      return v;
+    }
+    // A new store with the patch merged into the key's entry, which moves to the newest place.
+    function viewStorePut(store, key, patch) {
+      const out = { ...store }, prev = out[key];
+      delete out[key];
+      out[key] = { ...(prev && typeof prev === 'object' ? prev : {}), ...patch };
+      const keys = Object.keys(out);
+      for (let i = 0; i < keys.length - VIEW_STORE_MAX; i++) delete out[keys[i]];
+      return out;
+    }
+    // A renamed structure takes its entry along; it replaces one already under the new name.
+    function viewStoreRename(store, from, to) {
+      if (!from || !to || from === to || !(from in store)) return store;
+      const out = { ...store }, e = out[from];
+      delete out[from]; delete out[to]; out[to] = e;
+      return out;
+    }
+    function viewStoreRead() {
+      try { const v = JSON.parse(localStorage.getItem(VIEW_STORE_KEY) || '{}'); return v && typeof v === 'object' && !Array.isArray(v) ? v : {}; } catch (_) { return {}; }
+    }
+    function viewStoreWrite(store) { try { localStorage.setItem(VIEW_STORE_KEY, JSON.stringify(store)); } catch (_) { /* storage full or off: the view lives on in memory */ } }
+    function saveView(view = S.view) { if (view && view.key) viewStoreWrite(viewStorePut(viewStoreRead(), view.key, viewPatch(view))); }
+    // The view of the structure being edited: its remembered one, else home. A redraw keeps it, and a
+    // rename of the same object carries it on. An emptied name keeps the last key until a new one is typed.
     function orbitView() {
-      const f = curFile(), key = f && S.sel ? f.path + '#' + S.sel.i : '';
-      if (!S.view || S.view.key !== key) S.view = { ...VIEW_HOME, key };
+      const f = curFile(), o = curObj(), key = f ? viewKeyOf(f.kind, o) : '';
+      const v = S.view;
+      if (v && o && v.ref === o) {
+        if (key && v.key !== key) {
+          if (v.key) viewStoreWrite(viewStoreRename(viewStoreRead(), v.key, key));
+          v.key = key; saveView(v);
+        }
+        return v;
+      }
+      S.view = { ...viewFromStore(key ? viewStoreRead() : {}, key), key, ref: o };
       return S.view;
     }
     function drawIso(cv, st, hi, fast = false) {
@@ -3493,10 +3538,10 @@
       let frame = 0;
       const repaintSoon = () => { if (!frame) frame = requestAnimationFrame(() => { frame = 0; repaint(true); }); };
       const markAxis = () => axes.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.axis === view.cutAxis));
-      const home = () => { Object.assign(view, VIEW_HOME); markAxis(); drawIso(iso, st, hiNow()); };
+      const home = () => { Object.assign(view, VIEW_HOME); saveView(view); markAxis(); drawIso(iso, st, hiNow()); };
       const axes = h('div', { class: 'row small cutaxes', title: t('cutAxesTip') }, t('cutAxes'), ' ', CUT_AXES.map(ax => h('button', {
         class: 'mini', 'data-axis': ax,
-        onclick: () => { view.cutAxis = ax; view.cut = 0; markAxis(); drawIso(iso, st, hiNow()); }
+        onclick: () => { view.cutAxis = ax; view.cut = 0; saveView(view); markAxis(); drawIso(iso, st, hiNow()); }
       }, t(CUT_LABEL[ax]))));
       markAxis();
       iso.addEventListener('contextmenu', e => e.preventDefault());
@@ -3518,7 +3563,7 @@
       iso.addEventListener('pointerup', e => {
         const d = S.isoDrag; S.isoDrag = null;
         if (!d) return;
-        if (d.moved) { if (frame) { cancelAnimationFrame(frame); frame = 0; } repaint(false); return; }
+        if (d.moved) { if (frame) { cancelAnimationFrame(frame); frame = 0; } repaint(false); saveView(view); return; }
         if (d.button !== 0 || d.pan) return;
         const hit = isoHit(iso, at(e), hiNow());
         if (hit) { S.layer = hit.li; setCell(hit.li, hit.x, hit.z, S.brush); redraw(); }
@@ -3529,13 +3574,13 @@
         if (e.ctrlKey) {
           const sc = iso._scene, extent = { x: sc.W, y: sc.n, z: sc.D }[view.cutAxis] ?? sc.n;
           const cut = Math.min(Math.max(0, view.cut + (e.deltaY > 0 ? 1 : -1)), Math.max(0, extent - 1));
-          if (cut !== view.cut) { view.cut = cut; drawIso(iso, st, hiNow()); }
+          if (cut !== view.cut) { view.cut = cut; saveView(view); drawIso(iso, st, hiNow()); }
           return;
         }
         const zoom = Math.min(12, Math.max(0.2, view.zoom * Math.exp(-e.deltaY * 0.0015))), f = zoom / view.zoom, [mx, my] = at(e);
         // The point under the cursor stays put.
         view.px = mx - iso.width / 2 - (mx - iso.width / 2 - view.px) * f; view.py = my - iso.height / 2 - (my - iso.height / 2 - view.py) * f;
-        view.zoom = zoom; repaint(false);
+        view.zoom = zoom; repaint(false); saveView(view);
       }, { passive: false });
       const reps = slicesOf(st);
       const isoBox = h('div', null, axes, iso, h('div', { class: 'row' },
