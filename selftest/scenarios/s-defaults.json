@@ -76,6 +76,31 @@
     ]
   },
   {
+    "id": "s-defaults-pressurized-crusher-foreach",
+    "section": "defaults",
+    "title": "The shipped Pressurized Crusher starts the forEach recipe for an iron ingot (the dust is whichever mod registered dustIron first)",
+    "source": "src/main/resources/assets/diymultiblock/defaults/recipes/pressurized_crusher.json crusher_ingot_to_dust (forEach over ingot*, expands to crusher_ingot_to_dust_Iron: 24 RF/t, duration 60)",
+    "machine": {
+      "structure": "PressurizedCrusher",
+      "cells": {
+        "C*": "diymultiblock:casing_plain:0",
+        "P#0": "diymultiblock:item_input:0",
+        "P#1": "diymultiblock:item_output:0",
+        "P#2": "diymultiblock:energy_input:2"
+      }
+    },
+    "inputs": [
+      { "item": "minecraft:iron_ingot", "amount": 1 },
+      { "energy": 32768 }
+    ],
+    "ticks": 120,
+    "expect": [
+      { "kind": "formed", "value": true },
+      { "kind": "recipeStarted", "value": true, "from": 0, "to": 60 },
+      { "kind": "inputCount", "item": "minecraft:iron_ingot", "min": 0, "max": 0 }
+    ]
+  },
+  {
     "id": "s-defaults-ore-transformer",
     "section": "defaults",
     "title": "The shipped Ore Transformer forms and turns the iron ore in its O cell into an iron block",
