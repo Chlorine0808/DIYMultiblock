@@ -69,8 +69,8 @@ To avoid colliding with the bundled examples, duplication renames the structure 
   - Left-drag: Orbit around the center of the structure
   - Right-drag / middle-drag / `Shift+left-drag`: Pan
   - Mouse wheel: Zoom toward the cursor
-  - `Ctrl+wheel`: Hide layers from the top to inspect the interior
-  - Double-click: Reset rotation, zoom, pan, and layer slicing
+  - `Ctrl+wheel`: Cut away one layer at a time to inspect the interior, along the direction picked with "Top", "Side", or "Front" above the 3D view. Side and front cut from the end nearest the camera, so turning the camera round swaps the end. Layers other than the one at the cut are drawn darker. Changing the direction sets the hidden layers back to 0
+  - Double-click: Reset rotation, zoom, pan, and layer slicing (the cut direction returns to "Top")
 - **Direct 3D painting**: Click a block in the 3D view to paint it with the active brush symbol and select its layer.
 
 ### Repeating Layers (`repeat`) and Sets
