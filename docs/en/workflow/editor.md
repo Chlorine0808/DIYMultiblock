@@ -36,7 +36,7 @@ Click the `⚙` button in the top-right corner to open the settings. They are sa
 - **Language**: Switches between Japanese and English. Descriptions in "Dictionary" and "How do I" switch as well.
 - **Theme**: Switches between light and dark.
 - **Remember the 3D view of each structure** (default: off): Keeps the 3D view for each structure.
-- **Reverse the wheel for side and front cuts in the 3D view** (default: off): Reverses `Ctrl+wheel` for the "Side" and "Front" cuts.
+- **Reverse the wheel for top / side / front cuts in the 3D view** (default: off): Reverses `Ctrl+wheel` separately for the "Top", "Side", and "Front" cuts.
 
 ### JSON Tab (Syntax Highlighting and Direct Editing)
 
@@ -72,7 +72,7 @@ To avoid colliding with the bundled examples, duplication renames the structure 
   - Left-drag: Orbit around the center of the structure, from straight above to straight below
   - Right-drag / middle-drag / `Shift+left-drag`: Pan
   - Mouse wheel: Zoom toward the cursor
-  - `Ctrl+wheel`: Cut away one layer at a time to inspect the interior, along the direction picked with "Top", "Side", or "Front" above the 3D view. Side and front cut from the end nearest the camera, so turning the camera round swaps the end. Layers other than the one at the cut are drawn darker. Changing the direction sets the hidden layers back to 0
+  - `Ctrl+wheel`: Cut away one layer at a time to inspect the interior, along the direction picked with "Top", "Side", or "Front" above the 3D view. Layers are cut from the end nearest the camera, so turning the camera round swaps the end (seen from below, "Top" hides the bottom layers first). Layers other than the one at the cut are drawn darker. Changing the direction sets the hidden layers back to 0
   - Double-click: Reset rotation, zoom, pan, and layer slicing (the cut direction returns to "Top")
 - **Remembered views**: By default, opening another structure resets the view. With "Remember the 3D view of each structure" turned on in the settings, the browser keeps the view (rotation, zoom, pan, and cut) for each structure name, so it comes back when you return from another structure or reopen the editor. Renaming a structure carries its view to the new name.
 - **Direct 3D painting**: Click a block in the 3D view to paint it with the active brush symbol and select its layer.
