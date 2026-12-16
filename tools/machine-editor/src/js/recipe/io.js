@@ -1,0 +1,218 @@
+// ----- recipe
+function ioType(o) {
+  if (o.type) return o.type === 'block' ? 'symbol' : o.type;
+  if ('pattern' in o) return 'structure';
+  return IO_TYPES.find(k => k in o) || 'item';
+}
+// [key, label message, kind]
+const IO_FIELDS = {
+  item: [['item', 'fId', 'item'], ['amount', 'fAmount', 'expr'], ['perTick', '', 'pertick']],
+  ore: [['ore', 'fName', 'ore'], ['amount', 'fAmount', 'expr'], ['perTick', '', 'pertick']],
+  fluid: [['fluid', 'fName', 'fluid'], ['amount', 'mB', 'expr'], ['perTick', '', 'pertick']],
+  gas: [['gas', 'fName', 'gas'], ['amount', 'mB', 'expr'], ['perTick', '', 'pertick']],
+  energy: [['energy', 'fAmount', 'expr'], ['perTick', '', 'pertick']],
+  mana: [['mana', 'fAmount', 'expr'], ['perTick', '', 'pertick']],
+  essentia: [['essentia', 'fAspect', 'aspect'], ['amount', 'fAmount', 'expr'], ['perTick', '', 'pertick']],
+  vis: [['vis', 'fAspect', 'aspect'], ['amount', 'fAmount', 'expr'], ['perTick', '', 'pertick']],
+  redstone: [['redstone', 'fStrength', 'expr'], ['perTick', '', 'pertick']],
+  symbol: [['symbol', 'fSymbol', 'symbol'], ['replace', 'fReplace', 'block'], ['block', 'fBlock', 'block'], ['amount', 'fMaxCount', 'expr'], ['perTick', '', 'pertick']],
+  structure: [['pattern', 'fPattern', 'pattern'], ['symbol', 'fAnchor', 'symbol'], ['amount', 'fAnchors', 'expr'], ['perTick', '', 'pertick']],
+};
+// Every input and output the game reads takes a port index, except vis input.
+const IO_INDEXED = (ty, dir) => !(ty === 'vis' && dir === 'in');
+const KNOWN_IO_KEYS = new Set(['index', 'type', 'item', 'ore', 'fluid', 'gas', 'energy', 'mana', 'essentia', 'vis', 'redstone', 'strong', 'symbol', 'pattern', 'replace', 'block',
+  'amount', 'perTick', 'consume', 'optional', 'pick', 'nbtMatch', 'nbt', 'nbtList', 'weight', 'chance']);
+// nbtList ops as lines of key=value; numbers stay numbers so 0 still means delete.
+function opsToText(ops) { return (ops || []).map(op => Object.entries(op).map(([k, v]) => `${k}=${typeof v === 'string' ? v : JSON.stringify(v)}`).join(', ')).join('\n'); }
+function textToOps(text) {
+  return text.split('\n').map(line => line.trim()).filter(Boolean).map(line => {
+    const op = {};
+    for (const part of line.split(',')) {
+      const m = /^\s*([^=]+?)\s*=\s*(.*?)\s*$/.exec(part); if (!m) continue;
+      op[m[1]] = /^-?\d+(\.\d+)?$/.test(m[2]) ? Number(m[2]) : m[2];
+    }
+    return op;
+  });
+}
+// Vanilla potion effects of 1.7.10 (the dump has no potion list).
+const POTIONS = [[1, ['移動速度上昇', 'Speed']], [2, ['移動速度低下', 'Slowness']], [3, ['採掘速度上昇', 'Haste']], [4, ['採掘速度低下', 'Mining Fatigue']],
+[5, ['攻撃力上昇', 'Strength']], [6, ['即時回復', 'Instant Health']], [7, ['即時ダメージ', 'Instant Damage']], [8, ['跳躍力上昇', 'Jump Boost']], [9, ['吐き気', 'Nausea']],
+[10, ['再生能力', 'Regeneration']], [11, ['耐性', 'Resistance']], [12, ['火炎耐性', 'Fire Resistance']], [13, ['水中呼吸', 'Water Breathing']], [14, ['透明化', 'Invisibility']],
+[15, ['盲目', 'Blindness']], [16, ['暗視', 'Night Vision']], [17, ['空腹', 'Hunger']], [18, ['弱体化', 'Weakness']], [19, ['毒', 'Poison']], [20, ['ウィザー', 'Wither']],
+[21, ['体力増強', 'Health Boost']], [22, ['衝撃吸収', 'Absorption']], [23, ['満腹度回復', 'Saturation']]];
+// What an enchantment or a potion from the panel becomes in nbtList: the list it lives in and one element.
+const NBT_KIND = {
+  enchants: { path: 'ench', paths: ['ench', 'StoredEnchantments'], op: id => ({ id: Number(id), lvl: 1 }) },
+  potions: { path: 'CustomPotionEffects', paths: ['CustomPotionEffects'], op: id => ({ Id: Number(id), Amplifier: 0, Duration: potionTicks(Number(id)) }) },
+};
+const NBT_PATH_EXAMPLES = [['ench', ['エンチャント', 'enchantments']], ['StoredEnchantments', ['エンチャントの本', 'enchanted book']],
+['CustomPotionEffects', ['ポーション効果', 'potion effects']], ['Items', ['中のアイテム', 'items inside']]];
+// nbtList operation lines, each with what it does and the list paths it fits.
+const NBT_OP_EXAMPLES = [['id=16, lvl=>=5', ['条件: ダメージ増加が 5 以上', 'condition: Sharpness 5 or more'], NBT_KIND.enchants.paths],
+['id=34, lvl=+1', ['耐久力を 1 上げる', 'raise Unbreaking by 1'], NBT_KIND.enchants.paths], ['id=20, lvl=0', ['火属性を削除', 'remove Fire Aspect'], NBT_KIND.enchants.paths],
+['Id=1, Amplifier=0, Duration=3600', ['移動速度上昇 I を 3 分', 'Speed I for 3 minutes'], NBT_KIND.potions.paths], ['Slot=0, Count=+1', ['スロット 0 の個数を 1 増やす', 'one more in slot 0'], ['Items']]];
+// The examples for a list path; a path none of them fits gets them all.
+function nbtOpExamples(path) {
+  const fit = NBT_OP_EXAMPLES.filter(([, , paths]) => paths.includes(path));
+  return fit.length ? fit : NBT_OP_EXAMPLES;
+}
+const NBT_ASSIGN_EXAMPLES = ["nbt('display.Name') = 'Ticket'", "nbt('RepairCost') = 0", "nbt('Unbreakable') = 1", "nbt('display.color') = 16711680"];
+// Appends an element for an enchantment or potion; an empty list of another kind takes the path of this one.
+// A new effect's length in ticks: 1 for the instant ones, a vanilla potion's for the brewed ones, else 3 minutes.
+const POTION_TICKS = { 6: 1, 7: 1, 23: 1, 2: 1800, 10: 900, 18: 1800, 19: 900 };
+function potionTicks(id) { return POTION_TICKS[id] ?? 3600; }
+function addNbtOp(nl, kind, id) {
+  const k = NBT_KIND[kind];
+  if (!(nl.ops || []).length && !k.paths.includes(nl.path)) nl.path = k.path;
+  (nl.ops = nl.ops || []).push(k.op(id));
+}
+function potionName(id) {
+  const d = S.reg && S.reg.potions.get(id); if (d) return d.name || d.key;
+  const p = POTIONS.find(([n]) => n === id); return p && tx(p[1]);
+}
+// Seconds for a tick count (20 ticks a second, one decimal at most), keeping a leading operator such as ">=" or "+".
+function ticksToSeconds(v) {
+  const m = /^([<>=!+*-]*)(\d+(?:\.\d+)?)$/.exec(String(v).trim()); if (!m) return null;
+  return m[1] + String(Number((Number(m[2]) / 20).toFixed(1)));
+}
+// "id=16 → Sharpness" for each element whose id names an enchantment or a potion, by the list it is in.
+// A potion effect also gives its Duration in seconds.
+function nbtOpNames(nl) {
+  const potion = NBT_KIND.potions.paths.includes(nl.path);
+  return (nl.ops || []).map(op => {
+    const id = Number(op.id ?? op.Id);
+    const name = !Number.isInteger(id) ? null : potion ? potionName(id) : (e => e && (e.name || e.key))(S.reg && S.reg.enchants.get(id));
+    const secs = potion && op.Duration != null ? ticksToSeconds(op.Duration) : null;
+    const parts = [name ? `${'id' in op ? 'id' : 'Id'}=${id} → ${name}` : null, secs != null ? t('potionDuration', op.Duration, secs) : null].filter(Boolean);
+    return parts.length ? parts.join(' · ') : null;
+  }).filter(Boolean);
+}
+// nbtList holds one operation object or an array of them; the editor works on the array.
+function nbtLists(o) { return o.nbtList == null ? [] : Array.isArray(o.nbtList) ? o.nbtList : [o.nbtList]; }
+// One operation is written as an object and more as an array, so a file with one keeps its old form.
+function setNbtLists(o, lists) {
+  if (!lists.length) delete o.nbtList;
+  else o.nbtList = lists.length === 1 ? lists[0] : lists;
+}
+// A new card takes the first example path no card uses yet.
+function addNbtList(o) {
+  const lists = nbtLists(o), used = new Set(lists.map(nl => nl.path));
+  const path = (NBT_PATH_EXAMPLES.find(([p]) => !used.has(p)) || NBT_PATH_EXAMPLES[0])[0];
+  setNbtLists(o, [...lists, { path, ops: [] }]);
+}
+function nbtListField(o, nl, onStructural) {
+  // The format, the value rules and the drag help sit in the tooltip so the card stays short.
+  const tip = [t('nbtListOps'), t('nbtListHint'), NBT_KIND.potions.paths.includes(nl.path) ? t('nbtPotionHint') : null, t('nbtDragHint')].filter(Boolean).join('\n');
+  const ta = h('textarea', {
+    class: 'nbtops', rows: Math.max(2, (nl.ops || []).length), value: opsToText(nl.ops), placeholder: 'id=16, lvl=>=5\nid=34, lvl=+1', title: tip,
+    oninput: e => { nl.ops = textToOps(e.target.value); changed(); names.textContent = nbtOpNames(nl).join('　'); },
+    onfocus: () => { S.lastNbt = { ta, nl, redraw: onStructural }; },
+    ondragover: e => e.preventDefault(),
+    ondrop: e => {
+      const raw = e.dataTransfer && e.dataTransfer.getData('application/x-dmb-nbt'); if (!raw) return;
+      e.preventDefault(); const { kind, id } = JSON.parse(raw); addNbtOp(nl, kind, id); onStructural();
+    }
+  });
+  if (S.lastNbt && S.lastNbt.nl === nl) S.lastNbt.ta = ta;
+  const names = h('div', { class: 'small nbtnames' }, nbtOpNames(nl).join('　'));
+  return h('div', { class: 'nbtlist', style: 'width:100%' }, h('div', { class: 'row' }, h('span', { class: 'mute small' }, 'nbtList · ' + t('nbtListPath')),
+    textField(nl, 'path', { w: 120, ph: 'Items' }),
+    h('span', { class: 'nbtex ctxbox exs', style: 'padding:0 4px;margin:0;border:0;background:none' }, NBT_PATH_EXAMPLES.map(([p, l]) => h('code', {
+      title: tx(l),
+      onmousedown: e => { e.preventDefault(); nl.path = p; onStructural(); }
+    }, p))),
+    h('button', { class: 'mini del', onclick: () => { setNbtLists(o, nbtLists(o).filter(x => x !== nl)); onStructural(); } }, '×')),
+    ta, names,
+    h('div', { class: 'nbtasgex ctxbox exs', style: 'padding:0;margin:0;border:0;background:none' }, h('span', { class: 'mute small' }, t('nbtAssignEx')),
+      nbtOpExamples(nl.path).map(([x, l]) => h('code', { title: tx(l), onmousedown: e => { e.preventDefault(); (nl.ops = nl.ops || []).push(...textToOps(x)); onStructural(); } }, x))));
+}
+
+function ioCard(o, list, j, dir, group, onStructural) {
+  const ty = ioType(o);
+  const card = h('div', { class: 'ioc' + (dir === 'out' ? ' out' : '') });
+  card.append(h('select', {
+    onchange: e => {
+      const amount = o.amount;
+      for (const k of Object.keys(o)) delete o[k];
+      Object.assign(o, ioDefault(e.target.value, group, amount));
+      onStructural();
+    }
+  }, [...IO_TYPES.map(k => h('option', { value: k, selected: k === ty }, tx(IO_LABEL[k]))),
+  // A type the editor does not know keeps its name, so the card shows it instead of claiming another.
+  ...(IO_FIELDS[ty] ? [] : [h('option', { value: ty, selected: true }, ty)])]));
+  const D = dir === 'in' ? 'In' : 'Out';
+  const amountCtx = ty === 'energy' || ty === 'mana' ? 'energy' : ty === 'redstone' ? 'redstone' + D : ty === 'symbol' ? 'block' + D : ty === 'structure' ? 'struct' + D : 'amount' + D;
+  for (const [k, label0, kind] of IO_FIELDS[ty] || []) {
+    const label = label0 && MSG[label0 + D] ? label0 + D : label0;
+    let f;
+    if (kind === 'expr') f = exprField(o, k, { w: 130, ctx: amountCtx });
+    else if (kind === 'item' || kind === 'block') f = idField(o, k, kind);
+    else if (kind === 'ore') f = oreField(o, k);
+    else if (CAND_KIND[kind]) f = nameField(o, k, kind);
+    else if (kind === 'pattern') f = h('span', { class: 'row' }, textField(o, k, { list: 'dl-patterns', w: 140 }),
+      ...patternNames(o[k]).filter(findPattern).map(n => h('button', { class: 'mini gopattern', title: t('goPatternTip'), onclick: () => openObject(findPattern(n)) }, '→ ' + n)));
+    else if (kind === 'symbol') f = selectField(o, k, symbolsForGroup(group).map(c => [c, c + (RESERVED[c] ? ' ' + tx(RESERVED[c]) : '')]).concat(o[k] && !symbolsForGroup(group).includes(o[k]) ? [[o[k], o[k] + t('notInStructure')]] : []));
+    else if (kind === 'pertick') {
+      // The Mod reads a missing perTick as every tick for energy only, so "once" there has to be written out.
+      const tickByDefault = ty === 'energy';
+      const mode = o.perTick === true || (tickByDefault && o.perTick === undefined) ? 'tick' : typeof o.perTick === 'number' ? 'n' : '';
+      // A redstone strength is on or off for the run, so it offers no "every n ticks".
+      const choices = ty === 'redstone' ? [['', t('rsOnce' + D)], ['tick', t('rsTick' + D)]] : [['', t(dir === 'out' ? 'ptOnceOut' : 'ptOnce')], ['tick', t('ptTick')], ['n', t('ptN')]];
+      const tip = ty === 'redstone' ? t(dir === 'out' ? 'rsOnceOutTip' : 'rsTickInTip') : dir === 'out' ? t('ptOnceOutTip') : null;
+      f = h('span', { class: 'row' }, h('select', { title: tip, onchange: e => { const v = e.target.value; setKey(o, 'perTick', v === 'tick' ? true : v === 'n' ? 5 : tickByDefault ? false : undefined); onStructural(); } },
+        choices.map(([v, l]) => h('option', { value: v, selected: v === mode }, l))),
+        mode === 'n' ? textField(o, 'perTick', { num: true, w: 50 }) : null);
+    } else f = textField(o, k, { w: 140 });
+    card.append(h('span', { class: 'f', title: label && MSG[label + 'Tip'] ? t(label + 'Tip') : null }, label ? h('span', null, t(label)) : '', f));
+  }
+  if (dir === 'in' && !['symbol', 'structure', 'energy', 'mana', 'redstone'].includes(ty)) card.append(boolField(o, 'consume', t('catalyst'), false));
+  if (dir === 'out' && ty === 'redstone') card.append(boolField(o, 'strong', t('strong')));
+  if (dir === 'in' && (ty === 'symbol' || ty === 'structure')) card.append(boolField(o, 'consume', t('consume'), true));
+  if (ty === 'symbol' || ty === 'structure') card.append(boolField(o, 'optional', t('optional'), true));
+  if (dir === 'out' && ty === 'structure') card.append(h('span', { class: 'f', title: t('fPickTip') }, h('span', null, t('fPick')),
+    selectField(o, 'pick', [['', t('pickFirst')], ['random', t('pickRandom')]])));
+  if (ty === 'item') card.append(h('span', { class: 'f' }, h('span', null, 'NBT'), selectField(o, 'nbtMatch',
+    [['', t('nbtIgnore')], ['exact', t('nbtExact')], ...(dir === 'in' ? [['none', t('nbtNone')]] : [])], { editor: true }),
+    o.nbtMatch || o.nbt || o.nbtList ? h('button', { class: 'mini del', title: t('nbtClear'), onclick: () => { delete o.nbtMatch; delete o.nbt; delete o.nbtList; onStructural(); } }, '×') : null));
+  // Block and structure IO read an index only off cells that are ports, so the field shows only once one is written.
+  const cellIo = ty === 'symbol' || ty === 'structure';
+  if (IO_INDEXED(ty, dir) && (!cellIo || o.index !== undefined)) card.append(h('span', { class: 'f', title: t(cellIo ? 'portIndexCellTip' : 'portIndexTip') }, h('span', null, t('portIndex')), textField(o, 'index', { num: true, w: 50, ph: t(cellIo ? 'portIndexAnyCell' : 'portIndexAny') })));
+  if (o.weight !== undefined) card.append(h('span', { class: 'f' }, h('span', null, t('weight')), textField(o, 'weight', { num: true, w: 50 })));
+  card.append(h('div', { class: 'tail' },
+    h('button', { class: 'mini', title: t('dup'), onclick: () => { list.splice(j + 1, 0, JSON.parse(JSON.stringify(o))); onStructural(); } }, '⧉'),
+    h('button', { class: 'mini del', title: t('delIo'), onclick: () => { list.splice(j, 1); onStructural(); } }, '×')));
+  if (ty === 'item') for (const nl of nbtLists(o)) card.append(nbtListField(o, nl, onStructural));
+  if (ty === 'item' && (o.nbtMatch || o.nbtList)) card.append(h('button', { class: 'mini addnbtlist', onclick: () => { addNbtList(o); onStructural(); } }, t('addNbtList')));
+  if ((ty === 'item' && (o.nbtMatch || o.nbt)) || (ty === 'symbol' && dir === 'out' && o.nbt)) {
+    card.append(h('div', { style: 'width:100%' }, h('span', { class: 'mute small' }, t('nbtAssign')), exprListField(o, 'nbt', 'action', "nbt('display.Name') = 'Ticket'", 'nbt'),
+      h('div', { class: 'nbtasgex ctxbox exs', style: 'padding:0;margin:0;border:0;background:none' }, h('span', { class: 'mute small' }, t('nbtAssignEx')),
+        NBT_ASSIGN_EXAMPLES.map(x => h('code', { onmousedown: e => { e.preventDefault(); o.nbt = [...[].concat(o.nbt ?? []), x]; onStructural(); } }, x)))));
+  }
+  const extra = Object.keys(o).filter(k => !KNOWN_IO_KEYS.has(k));
+  if (extra.length) card.append(h('div', { class: 'extra' }, t('extraKeys', extra.join(', '))));
+  return card;
+}
+
+// A new input or output of a type, keeping an amount carried over from the row it replaces.
+function ioDefault(nt, group, amount) {
+  if (nt === 'energy' || nt === 'mana') return { [nt]: 100, perTick: true };
+  if (nt === 'redstone') return { redstone: 15 };
+  if (nt === 'symbol') return { symbol: symbolsForGroup(group).find(c => c !== 'Q' && c !== '_') || 'A' };
+  if (nt === 'structure') return { type: 'structure', pattern: '', symbol: 'Q' };
+  return { [nt]: '', amount: amount ?? (nt === 'fluid' || nt === 'gas' ? 1000 : 1) };
+}
+function ioList(r, key, dir, group) {
+  const list = r[key] || [];
+  const box = h('div');
+  const redraw = () => { if (list.length) r[key] = list; else delete r[key]; changed({ editor: true }); };
+  box.append(...list.map((o, j) => sortable(ioCard(o, list, j, dir, group, redraw), list, j, redraw)));
+  box.append(h('div', { class: 'row' },
+    h('button', { class: 'mini', onclick: () => { list.push({ item: '', amount: 1 }); redraw(); } }, t('addItem')),
+    h('button', { class: 'mini', onclick: () => { list.push({ fluid: '', amount: 1000 }); redraw(); } }, t('addFluid')),
+    dir === 'in' ? h('button', { class: 'mini', onclick: () => { list.push({ energy: 100, perTick: true }); redraw(); } }, t('addEnergy')) : null,
+    h('select', { class: 'addother', title: t('addOtherTip'), onchange: e => { const nt = e.target.value; e.target.value = ''; if (nt) { list.push(ioDefault(nt, group)); redraw(); } } },
+      h('option', { value: '' }, t('addOther')),
+      IO_TYPES.filter(k => k !== 'item' && k !== 'fluid' && !(k === 'energy' && dir === 'in')).map(k => h('option', { value: k }, tx(IO_LABEL[k]))))));
+  return box;
+}
+

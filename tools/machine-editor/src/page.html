@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <title>DIY Multiblock! 機械エディター</title>
+  <style>
+@@STYLE@@
+  </style>
+</head>
+
+<body>
+  <header>
+    <h1><span data-t="appTitle"></span></h1>
+    <button id="b-open" data-t="open" data-t-title="openTip"></button>
+    <button id="b-reopen" hidden></button>
+    <button id="b-reload" data-t="reload" data-t-title="reloadTip"></button>
+    <button id="b-files" data-t="readJson"></button>
+    <button id="b-items" data-t="readItems" data-t-title="readItemsTip"></button>
+    <span class="sp"></span>
+    <span class="note" id="dir-note"></span>
+    <span class="note" id="fx-note" hidden></span>
+    <button id="b-undo" data-t-title="undoTip">↶</button>
+    <button id="b-redo" data-t-title="redoTip">↷</button>
+    <button id="b-saveall" data-t="saveAll" data-t-title="saveAllTip"></button>
+    <button id="b-keys" data-t-title="keysTip">⌨</button>
+    <button id="b-settings" data-t-title="settings">⚙</button>
+  </header>
+  <div id="app">
+    <aside>
+      <div class="tree" id="tree"></div>
+    </aside>
+    <main id="editor"></main>
+    <section id="preview">
+      <div class="tabs">
+        <button data-tab="json" class="on">JSON</button>
+        <button data-tab="dict" data-t="tabDict" data-t-title="tabDictTip"></button>
+        <button data-tab="cook" data-t="tabCook" data-t-title="tabCookTip"></button>
+        <button data-tab="items" data-t="tabItems" data-t-title="tabItemsTip"></button>
+        <button data-tab="find" data-t="tabFind" data-t-title="tabFindTip"></button>
+      </div>
+      <div class="tab" id="tab-json">
+        <div class="bar">
+          <b id="pv-title">JSON</b>
+          <span class="sp" style="flex:1"></span>
+          <button id="b-edit" data-t-title="pvEditTip"></button>
+          <button id="b-copy" data-t="copy"></button>
+          <button id="b-dl" data-t="download"></button>
+          <button id="b-save" class="pri" data-t="save"></button>
+        </div>
+        <div class="bar small">
+          <label><input type="radio" name="pvmode" value="obj" checked> <span data-t="pvObj"></span></label>
+          <label><input type="radio" name="pvmode" value="file"> <span data-t="pvFile"></span></label>
+        </div>
+        <pre id="pv"></pre>
+        <textarea id="pv-ed" spellcheck="false" hidden></textarea>
+        <div id="pv-msg" class="small" hidden></div>
+      </div>
+      <div class="tab ref" id="tab-dict" hidden></div>
+      <div class="tab ref" id="tab-cook" hidden></div>
+      <div class="tab ref" id="tab-items" hidden></div>
+      <div class="tab ref" id="tab-find" hidden></div>
+    </section>
+  </div>
+  <input type="file" id="f-json" accept=".json" multiple hidden>
+  <input type="file" id="f-dir" webkitdirectory multiple hidden>
+  <input type="file" id="f-items" accept=".txt,.json" hidden>
+  <datalist id="dl-patterns"></datalist>
+  <datalist id="dl-biomes"></datalist>
+  <datalist id="dl-dims"></datalist>
+  <datalist id="dl-structs"></datalist>
+  <div class="toast" id="toast"></div>
+  <div id="zoom" hidden></div>
+
+  <script>
+@@SCRIPT@@
+  </script>
+</body>
+
+</html>
