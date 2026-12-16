@@ -328,9 +328,7 @@
     "machine": {
       "structure": "Generator",
       "cells": {
-        "S*": "minecraft:sandstone:0",
-        "E#0": "diymultiblock:casing_plain:0",
-        "E#2": "diymultiblock:casing_plain:0"
+        "S*": "minecraft:sandstone:0"
       }
     },
     "inputs": [
@@ -424,9 +422,7 @@
     "machine": {
       "structure": "Generator",
       "cells": {
-        "S*": "minecraft:brick_block:0",
-        "E#0": "diymultiblock:casing_plain:0",
-        "E#2": "diymultiblock:casing_plain:0"
+        "S*": "minecraft:brick_block:0"
       }
     },
     "inputs": [
@@ -520,9 +516,7 @@
     "machine": {
       "structure": "Generator",
       "cells": {
-        "S*": "minecraft:nether_brick:0",
-        "E#0": "diymultiblock:casing_plain:0",
-        "E#2": "diymultiblock:casing_plain:0"
+        "S*": "minecraft:nether_brick:0"
       }
     },
     "inputs": [
