@@ -73,6 +73,8 @@ A structure is registered only if it passes all of the following checks. Failed 
 
 `mappings` links character symbols in `layers` to block IDs. In every format, a port is accepted only at symbols that explicitly include that port block (a single fluid port `diymultiblock:fluid_output` does not satisfy a multi fluid port `diymultiblock:fluid_output_x2`, and an item port cannot stand in for a fluid port).
 
+Symbols are case-sensitive: `F` and `f` are two different symbols.
+
 ### String Form
 
 `"F": "diymultiblock:casing_plain:*"` (use `*` as a wildcard for metadata)
