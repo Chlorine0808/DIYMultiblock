@@ -263,6 +263,16 @@ const FIELD_INFO = {
     tips: [['数値には型サフィックスを付ける（3i、3s など）', 'Add a type suffix to numbers (such as 3i, 3s)'], ['照合が「完全一致」のときは、= で数値・文字列を代入する式のみでタグを生成する', 'With exact matching, only = assignments with numbers or strings build the tag']],
     ex: ["nbt('display.Name') = 'Ticket'", "nbt('uses') = 3i", "nbt('stage') += 1"]
   },
+  nbtBlockIn: {
+    t: ['ブロックの NBT の条件と代入', 'Block NBT conditions and assignments'], when: ['条件: 開始前の照合 / 代入: レシピ開始時', 'Conditions: matched before the start / assignments: when the recipe starts'],
+    tips: [["nbt('キー') は対象ブロックの NBT を読む", "nbt('key') reads the block this input looks at"], ['条件の行がすべて成り立つと一致する', 'The block matches when every condition line holds'], ['代入の行は値の大小を調べない。足りるかどうかは >= の行で調べる', 'An assignment does not check the amount. Ask whether there is enough with a >= line']],
+    ex: ["nbt('energy') >= 1000", "!has_nbt('owner')", "nbt('energy') -= 1000"]
+  },
+  nbtBlockOut: {
+    t: ['設置するブロックの NBT', 'NBT of the placed block'], when: ['出力時（性能は開始時の値を使用）', 'On output (uses machine stats from the start)'],
+    tips: [['+= などは、その位置にあったブロックの値に足す。入力で消費したブロックは開始時の値を使う', '+= and the like add to the value of the block that was in the cell. A block consumed by an input counts with its value at the start'], ["nbt('記号', 'キー') で別の位置のブロックを読める", "nbt('symbol', 'key') reads a block elsewhere in the structure"]],
+    ex: ["nbt('energy') = 1000", "nbt('energy') += 1000", "nbt('energy') = nbt('C', 'energy')"]
+  },
 };
 
 // The "what do you want to do" tab. apply(obj, file) edits the selected recipe or structure; null = example only.

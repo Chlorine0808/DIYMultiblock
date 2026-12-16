@@ -45,6 +45,7 @@ const NBT_KIND = {
   enchants: { path: 'ench', paths: ['ench', 'StoredEnchantments'], op: id => ({ id: Number(id), lvl: 1 }) },
   potions: { path: 'CustomPotionEffects', paths: ['CustomPotionEffects'], op: id => ({ Id: Number(id), Amplifier: 0, Duration: potionTicks(Number(id)) }) },
 };
+const BLOCK_NBT_PATHS = [['Items', ['中のアイテム', 'items inside']]];
 const NBT_PATH_EXAMPLES = [['ench', ['エンチャント', 'enchantments']], ['StoredEnchantments', ['エンチャントの本', 'enchanted book']],
 ['CustomPotionEffects', ['ポーション効果', 'potion effects']], ['Items', ['中のアイテム', 'items inside']]];
 // nbtList operation lines, each with what it does and the list paths it fits.
@@ -57,6 +58,10 @@ function nbtOpExamples(path) {
   return fit.length ? fit : NBT_OP_EXAMPLES;
 }
 const NBT_ASSIGN_EXAMPLES = ["nbt('display.Name') = 'Ticket'", "nbt('RepairCost') = 0", "nbt('Unbreakable') = 1", "nbt('display.color') = 16711680"];
+const BLOCK_NBT_EXAMPLES = {
+  in: ["nbt('energy') >= 1000", "has_nbt('Items')", "!has_nbt('owner')", "nbt('energy') -= 1000"],
+  out: ["nbt('energy') = 1000", "nbt('energy') += 1000", "nbt('energy') = nbt('C', 'energy')"],
+};
 // Appends an element for an enchantment or potion; an empty list of another kind takes the path of this one.
 // A new effect's length in ticks: 1 for the instant ones, a vanilla potion's for the brewed ones, else 3 minutes.
 const POTION_TICKS = { 6: 1, 7: 1, 23: 1, 2: 1800, 10: 900, 18: 1800, 19: 900 };
@@ -95,12 +100,12 @@ function setNbtLists(o, lists) {
   else o.nbtList = lists.length === 1 ? lists[0] : lists;
 }
 // A new card takes the first example path no card uses yet.
-function addNbtList(o) {
+function addNbtList(o, examples = NBT_PATH_EXAMPLES) {
   const lists = nbtLists(o), used = new Set(lists.map(nl => nl.path));
-  const path = (NBT_PATH_EXAMPLES.find(([p]) => !used.has(p)) || NBT_PATH_EXAMPLES[0])[0];
+  const path = (examples.find(([p]) => !used.has(p)) || examples[0])[0];
   setNbtLists(o, [...lists, { path, ops: [] }]);
 }
-function nbtListField(o, nl, onStructural) {
+function nbtListField(o, nl, onStructural, examples = NBT_PATH_EXAMPLES) {
   // The format, the value rules and the drag help sit in the tooltip so the card stays short.
   const tip = [t('nbtListOps'), t('nbtListHint'), NBT_KIND.potions.paths.includes(nl.path) ? t('nbtPotionHint') : null, t('nbtDragHint')].filter(Boolean).join('\n');
   const ta = h('textarea', {
@@ -117,7 +122,7 @@ function nbtListField(o, nl, onStructural) {
   const names = h('div', { class: 'small nbtnames' }, nbtOpNames(nl).join('　'));
   return h('div', { class: 'nbtlist', style: 'width:100%' }, h('div', { class: 'row' }, h('span', { class: 'mute small' }, 'nbtList · ' + t('nbtListPath')),
     textField(nl, 'path', { w: 120, ph: 'Items' }),
-    h('span', { class: 'nbtex ctxbox exs', style: 'padding:0 4px;margin:0;border:0;background:none' }, NBT_PATH_EXAMPLES.map(([p, l]) => h('code', {
+    h('span', { class: 'nbtex ctxbox exs', style: 'padding:0 4px;margin:0;border:0;background:none' }, examples.map(([p, l]) => h('code', {
       title: tx(l),
       onmousedown: e => { e.preventDefault(); nl.path = p; onStructural(); }
     }, p))),
@@ -125,6 +130,46 @@ function nbtListField(o, nl, onStructural) {
     ta, names,
     h('div', { class: 'nbtasgex ctxbox exs', style: 'padding:0;margin:0;border:0;background:none' }, h('span', { class: 'mute small' }, t('nbtAssignEx')),
       nbtOpExamples(nl.path).map(([x, l]) => h('code', { title: tx(l), onmousedown: e => { e.preventDefault(); (nl.ops = nl.ops || []).push(...textToOps(x)); onStructural(); } }, x))));
+}
+
+// ---- the NBT of a block: has and not has are the first nbt line that asks only whether a key is there
+const HAS_LINE = /^\s*(!?)\s*has_nbt\(\s*(['"])([^'"]*)\2\s*\)\s*$/;
+const nbtLines = o => (o.nbt == null ? [] : [].concat(o.nbt));
+const isNbtObject = o => o.nbt != null && typeof o.nbt === 'object' && !Array.isArray(o.nbt);
+function hasLine(o) {
+  const lines = nbtLines(o), at = lines.findIndex(s => HAS_LINE.test(s)); if (at < 0) return null;
+  const m = HAS_LINE.exec(lines[at]); return { at, not: !!m[1], key: m[3] };
+}
+function setHasLine(o, not, key) {
+  const lines = nbtLines(o), cur = hasLine(o), line = `${not ? '!' : ''}has_nbt('${key.replace(/['"]/g, '')}')`;
+  if (cur) lines[cur.at] = line; else lines.unshift(line);
+  o.nbt = lines;
+}
+// What the game does with the card as written. Any line or list makes it match by them, whatever nbtMatch says.
+function blockNbtMode(o, dir) {
+  if (dir === 'out') return o.nbt != null || o.nbtList != null ? 'write' : '';
+  const has = hasLine(o); if (has) return has.not ? 'nothas' : 'has';
+  if (nbtLines(o).length || o.nbtList != null) return 'expr';
+  return o.nbtMatch === 'none' || o.nbtMatch === 'exact' ? o.nbtMatch : '';
+}
+function clearNbt(o) { delete o.nbtMatch; delete o.nbt; delete o.nbtList; }
+function setBlockNbtMode(o, v) {
+  if (v === 'has' || v === 'nothas') { delete o.nbtMatch; setHasLine(o, v === 'nothas', (hasLine(o) || { key: '' }).key); return; }
+  clearNbt(o);
+  if (v === 'none') o.nbtMatch = v;
+  if (v === 'write') o.nbt = [];
+}
+// The choice, and for has / not has its key. refill redraws the line list, which shows the same line.
+function blockNbtField(o, dir, onStructural, refill) {
+  const mode = blockNbtMode(o, dir), key = hasLine(o);
+  const opt = (v, l, rare) => h('option', { value: v, selected: v === mode, hidden: rare && v !== mode }, l);
+  const choices = dir === 'out' ? [opt('', t('nbtNoWrite')), opt('write', t('nbtWrite'))]
+    : [opt('', t('nbtIgnore')), opt('none', t('nbtNone')), opt('has', t('nbtHas')), opt('nothas', t('nbtHasNot')), opt('expr', t('nbtByLines'), true), opt('exact', t('nbtBlockExact'), true)];
+  return h('span', { class: 'f blocknbt', title: t(dir === 'out' ? 'nbtBlockOutTip' : 'nbtBlockInTip') }, h('span', null, 'NBT'),
+    h('select', { onchange: e => { setBlockNbtMode(o, e.target.value); onStructural(); } }, choices),
+    key ? h('input', { class: 'nbtkey', style: 'width:110px', value: key.key, placeholder: 'energy', 'aria-label': t('nbtKeyLabel'), title: t('nbtKeyLabel'),
+      oninput: e => { setHasLine(o, (hasLine(o) || key).not, e.target.value); changed(); refill(); } }) : null,
+    mode ? h('button', { class: 'mini del', title: t('nbtClear'), onclick: () => { clearNbt(o); onStructural(); } }, '×') : null);
 }
 
 function ioCard(o, list, j, dir, group, onStructural) {
@@ -173,7 +218,15 @@ function ioCard(o, list, j, dir, group, onStructural) {
     selectField(o, 'pick', [['', t('pickFirst')], ['random', t('pickRandom')]])));
   if (ty === 'item') card.append(h('span', { class: 'f' }, h('span', null, 'NBT'), selectField(o, 'nbtMatch',
     [['', t('nbtIgnore')], ['exact', t('nbtExact')], ...(dir === 'in' ? [['none', t('nbtNone')]] : [])], { editor: true }),
-    o.nbtMatch || o.nbt || o.nbtList ? h('button', { class: 'mini del', title: t('nbtClear'), onclick: () => { delete o.nbtMatch; delete o.nbt; delete o.nbtList; onStructural(); } }, '×') : null));
+    o.nbtMatch || o.nbt || o.nbtList ? h('button', { class: 'mini del', title: t('nbtClear'), onclick: () => { clearNbt(o); onStructural(); } }, '×') : null));
+  const lineBox = h('div'), isBlock = ty === 'symbol', blockMode = isBlock ? blockNbtMode(o, dir) : '';
+  const fillLines = () => lineBox.replaceChildren(exprListField(o, 'nbt', isBlock && dir === 'in' ? 'nbtLine' : 'action',
+    isBlock ? BLOCK_NBT_EXAMPLES[dir][0] : "nbt('display.Name') = 'Ticket'", isBlock ? (dir === 'in' ? 'nbtBlockIn' : 'nbtBlockOut') : 'nbt'));
+  if (isBlock) {
+    const field = blockNbtField(o, dir, onStructural, fillLines); card.append(field);
+    // A has line typed in the list shows in the key field too.
+    lineBox.addEventListener('input', () => { const has = hasLine(o), inp = field.querySelector('.nbtkey'); if (has && inp) inp.value = has.key; field.querySelector('select').value = blockNbtMode(o, dir); });
+  }
   // Block and structure IO read an index only off cells that are ports, so the field shows only once one is written.
   const cellIo = ty === 'symbol' || ty === 'structure';
   if (IO_INDEXED(ty, dir) && (!cellIo || o.index !== undefined)) card.append(h('span', { class: 'f', title: t(cellIo ? 'portIndexCellTip' : 'portIndexTip') }, h('span', null, t('portIndex')), textField(o, 'index', { num: true, w: 50, ph: t(cellIo ? 'portIndexAnyCell' : 'portIndexAny') })));
@@ -181,12 +234,17 @@ function ioCard(o, list, j, dir, group, onStructural) {
   card.append(h('div', { class: 'tail' },
     h('button', { class: 'mini', title: t('dup'), onclick: () => { list.splice(j + 1, 0, JSON.parse(JSON.stringify(o))); onStructural(); } }, '⧉'),
     h('button', { class: 'mini del', title: t('delIo'), onclick: () => { list.splice(j, 1); onStructural(); } }, '×')));
-  if (ty === 'item') for (const nl of nbtLists(o)) card.append(nbtListField(o, nl, onStructural));
-  if (ty === 'item' && (o.nbtMatch || o.nbtList)) card.append(h('button', { class: 'mini addnbtlist', onclick: () => { addNbtList(o); onStructural(); } }, t('addNbtList')));
-  if ((ty === 'item' && (o.nbtMatch || o.nbt)) || (ty === 'symbol' && dir === 'out' && o.nbt)) {
-    card.append(h('div', { style: 'width:100%' }, h('span', { class: 'mute small' }, t('nbtAssign')), exprListField(o, 'nbt', 'action', "nbt('display.Name') = 'Ticket'", 'nbt'),
+  const paths = isBlock ? BLOCK_NBT_PATHS : NBT_PATH_EXAMPLES;
+  // none and exact match the whole tag, so they take no lines.
+  const linesUsed = blockMode !== '' && blockMode !== 'none' && blockMode !== 'exact';
+  if (ty === 'item' || isBlock) for (const nl of nbtLists(o)) card.append(nbtListField(o, nl, onStructural, paths));
+  if ((ty === 'item' && (o.nbtMatch || o.nbtList)) || linesUsed) card.append(h('button', { class: 'mini addnbtlist', onclick: () => { addNbtList(o, paths); onStructural(); } }, t('addNbtList')));
+  if (isBlock && isNbtObject(o)) card.append(h('div', { style: 'width:100%' }, h('span', { class: 'mute small' }, t('nbtOldObject')), rawJsonField(() => o.nbt, v => { o.nbt = v; }, 3)));
+  else if ((ty === 'item' && (o.nbtMatch || o.nbt)) || linesUsed) {
+    fillLines();
+    card.append(h('div', { class: 'nbtlines', style: 'width:100%' }, h('span', { class: 'mute small' }, t(isBlock && dir === 'in' ? 'nbtLinesIn' : 'nbtAssign')), lineBox,
       h('div', { class: 'nbtasgex ctxbox exs', style: 'padding:0;margin:0;border:0;background:none' }, h('span', { class: 'mute small' }, t('nbtAssignEx')),
-        NBT_ASSIGN_EXAMPLES.map(x => h('code', { onmousedown: e => { e.preventDefault(); o.nbt = [...[].concat(o.nbt ?? []), x]; onStructural(); } }, x)))));
+        (isBlock ? BLOCK_NBT_EXAMPLES[dir] : NBT_ASSIGN_EXAMPLES).map(x => h('code', { onmousedown: e => { e.preventDefault(); o.nbt = [...[].concat(o.nbt ?? []), x]; onStructural(); } }, x)))));
   }
   const extra = Object.keys(o).filter(k => !KNOWN_IO_KEYS.has(k));
   if (extra.length) card.append(h('div', { class: 'extra' }, t('extraKeys', extra.join(', '))));

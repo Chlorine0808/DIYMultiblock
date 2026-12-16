@@ -741,6 +741,77 @@ test('side: a click on a side block in front selects nothing', () => {
   eq(isoHit(cv, [5, 5]).li, 0);
 });
 
+// ---- block NBT: the same fields as an item's
+const BN_RECIPE = (io, dir) => ({ group: 'PressurizedCrusher', recipes: [{ registryName: 'bn', duration: 20,
+  inputs: dir === 'in' ? [io] : [{ item: 'minecraft:book', amount: 1 }], outputs: dir === 'out' ? [io] : [{ item: 'minecraft:book', amount: 1 }] }] });
+const bnOpen = (io, dir) => { addFile('recipes/bn.json', BN_RECIPE(io, dir)); sel('recipes/bn.json'); return fileAt('recipes/bn.json'); };
+const bnIo = (f, dir) => JSON.parse(fileText(f)).recipes[0][dir === 'in' ? 'inputs' : 'outputs'][0];
+const bnPick = v => { const s = $('#editor .blocknbt select'); s.value = v; s.dispatchEvent(new Event('change')); };
+const bnKey = v => { const i = $('#editor .blocknbt .nbtkey'); i.value = v; i.dispatchEvent(new Event('input')); };
+const bnChoices = () => [...$('#editor .blocknbt select').options].filter(o => !o.hidden).map(o => o.value);
+test('block nbt: an input offers ignore, none, has and not has', () => {
+  bnOpen({ symbol: 'C', block: 'minecraft:chest' }, 'in');
+  eq(bnChoices(), ['', 'none', 'has', 'nothas']);
+  eq($('#editor .blocknbt select').value, '', 'chosen');
+});
+test('block nbt: has and not has write the key as a line, and switching keeps it', () => {
+  const f = bnOpen({ symbol: 'C', block: 'minecraft:chest' }, 'in');
+  bnPick('has'); bnKey('Items');
+  eq(bnIo(f, 'in').nbt, ["has_nbt('Items')"], 'has');
+  bnPick('nothas');
+  eq(bnIo(f, 'in').nbt, ["!has_nbt('Items')"], 'not has');
+  eq($('#editor .blocknbt .nbtkey').value, 'Items', 'key');
+});
+test('block nbt: typing the key keeps the other lines and shows in the line list', () => {
+  const f = bnOpen({ symbol: 'C', nbt: ["has_nbt('a')", "nbt('a') >= 5"] }, 'in');
+  bnKey('b');
+  eq(bnIo(f, 'in').nbt, ["has_nbt('b')", "nbt('a') >= 5"]);
+  eq($('#editor .nbtlines input.expr').value, "has_nbt('b')", 'line');
+  const line = $('#editor .nbtlines input.expr'); line.value = "has_nbt('c')"; line.dispatchEvent(new Event('input', { bubbles: true }));
+  eq($('#editor .blocknbt .nbtkey').value, 'c', 'key follows the line');
+});
+test('block nbt: none and ignore drop the lines the game would still read', () => {
+  const f = bnOpen({ symbol: 'C', nbt: ["has_nbt('a')"], nbtList: { path: 'Items', ops: [] } }, 'in');
+  bnPick('none');
+  eq(bnIo(f, 'in'), { symbol: 'C', nbtMatch: 'none' }, 'none');
+  bnPick('');
+  eq(bnIo(f, 'in'), { symbol: 'C' }, 'ignore');
+});
+test('block nbt: lines without has, and a written exact, are shown as what they are', () => {
+  const f = bnOpen({ symbol: 'C', nbt: ["nbt('a') >= 5"] }, 'in');
+  eq($('#editor .blocknbt select').value, 'expr', 'expr');
+  bnPick('has'); bnKey('a');
+  eq(bnIo(f, 'in').nbt, ["has_nbt('a')", "nbt('a') >= 5"], 'has goes first');
+  const g = bnOpen({ symbol: 'C', nbtMatch: 'exact' }, 'in');
+  eq($('#editor .blocknbt select').value, 'exact', 'exact');
+  eq(bnIo(g, 'in').nbtMatch, 'exact', 'saved');
+});
+test('block nbt: an output can start writing NBT, and nbtList starts with Items', () => {
+  const f = bnOpen({ symbol: 'C', block: 'minecraft:chest' }, 'out');
+  eq(bnChoices(), ['', 'write']);
+  ok(!$('#editor .nbtlines'), 'no lines yet');
+  bnPick('write');
+  ok($('#editor .nbtlines'), 'lines');
+  $('#editor .addnbtlist').click();
+  eq(bnIo(f, 'out').nbtList.path, 'Items', 'path');
+  bnPick('');
+  eq(bnIo(f, 'out'), { symbol: 'C', block: 'minecraft:chest' }, 'cleared');
+});
+test('block nbt: the old object form of an output stays an object', () => {
+  const f = bnOpen({ symbol: 'C', block: 'minecraft:chest', nbt: { energy: 5 } }, 'out');
+  ok(!$('#editor .nbtlines input.expr'), 'no expression rows');
+  eq(bnIo(f, 'out').nbt, { energy: 5 }, 'saved');
+});
+test('nbt lines: a block input line may be a condition or an assignment, an output line only an assignment', () => {
+  for (const s of ["nbt('a') >= 5", "!has_nbt('a')", "nbt('a') -= 5", "nbt('a') == 0"]) eq(checkExpr(s, 'nbtLine').level, 'ok', s);
+  eq(checkExpr("var(", 'nbtLine').level, 'err', 'broken');
+  eq(checkExpr("nbt('a') >= 5", 'action').level, 'err', 'output');
+});
+test('block nbt problems: an empty key is an error', () => {
+  bnOpen({ symbol: 'C', nbt: ["has_nbt('')"] }, 'in'); renderProblems();
+  ok($('#probs').textContent.includes(t('pNbtNoKey')));
+});
+
 // ---- nbtList: one object or an array of them
 const NL_ENCH = { path: 'ench', ops: [{ id: 34, lvl: 3 }] };
 const NL_POT = { path: 'CustomPotionEffects', ops: [{ Id: 1, Amplifier: 0, Duration: 3600 }] };

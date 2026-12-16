@@ -15,9 +15,12 @@ function tokenize(s) {
   }
   return out;
 }
+// A block input's nbt line is a condition or an assignment; whichever it is, it is read as that.
+const ASSIGN_OPS = ['=', '+=', '-=', '*=', '/='];
+const lineMode = (mode, toks) => (mode !== 'nbtLine' ? mode : toks.some(k => k.k === 'op' && ASSIGN_OPS.includes(k.v)) ? 'action' : undefined);
 // feVars: the names forEach defines for this recipe. The game puts the value in before it reads the expression, so {m} is no unknown name there.
 function parseExpr(src, mode, feVars) {
-  const toks = tokenize(src); let i = 0; const unknown = new Set();
+  const toks = tokenize(src); let i = 0; const unknown = new Set(); mode = lineMode(mode, toks);
   const is = v => toks[i] && toks[i].k === 'op' && toks[i].v === v;
   const pos = () => (toks[i] ? toks[i].p : src.length);
   const expect = v => { if (!is(v)) throw new ExprError(t('exNeed', v), pos()); i++; };
@@ -52,7 +55,7 @@ function parseExpr(src, mode, feVars) {
   if (mode === 'action') {
     const lhs = primary();
     if (lhs.k !== 'call' || !['var', 'nbt'].includes(lhs.name)) throw new ExprError(t('exLhs'), 0);
-    if (!['=', '+=', '-=', '*=', '/='].some(is)) throw new ExprError(t('exAssign'), pos());
+    if (!ASSIGN_OPS.some(is)) throw new ExprError(t('exAssign'), pos());
     i++;
   }
   ternary();
@@ -90,7 +93,7 @@ const MATH = {
 };
 MATH.ncr = MATH.combination = MATH.combi; MATH.npr = MATH.permu = MATH.permutation = MATH.perm;
 function evalExpr(src, mode, env) {
-  const toks = tokenize(String(src)); let i = 0;
+  const toks = tokenize(String(src)); let i = 0; mode = lineMode(mode, toks);
   const is = v => toks[i] && toks[i].k === 'op' && toks[i].v === v;
   const expect = v => { if (!is(v)) throw new ExprError(t('exNeed', v), toks[i] ? toks[i].p : src.length); i++; };
   const num = v => (typeof v === 'number' ? v : Number(v) || 0);

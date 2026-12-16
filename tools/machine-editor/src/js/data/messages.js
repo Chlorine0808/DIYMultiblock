@@ -121,7 +121,12 @@ const MSG = {
   ptOnceOut: ['完了時に 1 回', 'once at completion'], ptOnceOutTip: ['数量はレシピ開始時に確定し、完了時に出力される', 'The amount is decided when the recipe starts and output on completion'], ptTick: ['毎 tick', 'every tick'], ptN: ['n tick ごと', 'every n ticks'],
   catalyst: ['触媒（消費しない）', 'Catalyst (not consumed)'], consume: ['消費', 'Consume'], optional: ['任意', 'Optional'],
   nbtIgnore: ['照合しない', 'ignore'], nbtExact: ['完全一致', 'exact'], nbtNone: ['NBT なしのみ', 'no NBT only'], weight: ['重み', 'Weight'],
-  nbtAssign: ['NBT の代入', 'NBT assignments'], extraKeys: ['フォーム非対応キー（そのまま保存）: {0}', 'Keys the form does not show (saved as is): {0}'],
+  nbtAssign: ['NBT の代入', 'NBT assignments'], nbtLinesIn: ['NBT の条件と代入', 'NBT conditions and assignments'],
+  nbtHas: ['キーがある', 'has key'], nbtHasNot: ['キーがない', 'does not have key'], nbtKeyLabel: ['NBT のキー（ドットで階層を指定）', 'NBT key (dots for nested keys)'],
+  nbtByLines: ['下の行で照合', 'by the lines below'], nbtBlockExact: ['完全一致（ブロックでは「NBT なしのみ」と同じ）', 'exact (same as "no NBT only" on blocks)'],
+  nbtNoWrite: ['書き込まない', 'do not write'], nbtWrite: ['書き込む', 'write'], nbtOldObject: ['NBT（旧形式: キーと値）', 'NBT (old form: keys and values)'],
+  nbtBlockInTip: ['対象ブロックのタイルエンティティの NBT を照合する。「キーがある」「キーがない」を選ぶと条件の行も書ける。タイルエンティティのないブロックは、行があると一致しない', 'Matches the NBT of the block\'s TileEntity. Choosing has or does not have key also opens the condition lines. With any line, a block without a TileEntity never matches'],
+  nbtBlockOutTip: ['設置したブロックのタイルエンティティへ書き込む', 'Writes to the TileEntity of the placed block'], extraKeys: ['フォーム非対応キー（そのまま保存）: {0}', 'Keys the form does not show (saved as is): {0}'],
   addOther: ['+ 他の種類…', '+ Other type…'], addOtherTip: ['鉱石辞書・ガス・マナ・エッセンシア・ビス・レッドストーン・構造内ブロック・構造 IO などを追加', 'Add an ore dictionary entry, gas, mana, essentia, vis, redstone, block, structure and so on'],
   addItem: ['+ アイテム', '+ Item'], addFluid: ['+ 液体', '+ Fluid'], addEnergy: ['+ エネルギー（RF）', '+ Energy (RF)'],
   // conditions and decorators
@@ -179,6 +184,7 @@ const MSG = {
   pNoStructure: ['グループ {0} に対応する構造がありません', 'No structure serves group {0}'], pNoDuration: ['duration が未設定です', 'No duration'], pNoOutput: ['出力がありません', 'No outputs'],
   pSymMissing: ['記号 {0} は構造に定義されていません', 'Symbol {0} is not in the structure'], pEmptyIo: ['{0}の名前が空です', '{0} name is empty'],
   pNbtNoMatch: ['NBT が設定されていますが照合が「照合しない」です（通常のアイテムも一致します）', 'NBT is written but matching is "ignore" (plain items pass too)'],
+  pNbtNoKey: ['NBT のキーが空です', 'The NBT key is empty'],
   pDupReg: ['registryName「{0}」が重複しています', 'registryName "{0}" is used twice'], pUndeclaredVar: ['変数 {0} を宣言している構造がありません（0 として評価されます）', 'No structure declares variable {0} (reads as 0)'],
   pFieldErrors: ['式または JSON のエラーが {0} 件あります（赤枠の欄）', '{0} expression or JSON errors (red fields)'], pNone: ['問題なし', 'No problems'],
   // files

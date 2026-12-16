@@ -79,6 +79,7 @@ function renderProblems() {
       if ((ty === 'symbol' || ty === 'structure') && io.symbol != null && !syms.includes(io.symbol)) add('err', t('pSymMissing', io.symbol));
       if (['item', 'ore', 'fluid', 'gas'].includes(ty) && !io[ty]) add('err', t('pEmptyIo', tx(IO_LABEL[ty])));
       if (ty === 'item' && io.nbt && !io.nbtMatch) add('warn', t('pNbtNoMatch'));
+      if (ty === 'symbol' && !isNbtObject(io) && nbtLines(io).some(line => (HAS_LINE.exec(line) || [])[3] === '')) add('err', t('pNbtNoKey'));
     }
     if (o.registryName) {
       const dup = S.files.filter(x => x.kind === 'recipe').flatMap(x => x.data.recipes).filter(x => x.registryName === o.registryName);
