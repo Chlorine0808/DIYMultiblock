@@ -1281,3 +1281,10 @@ test('shape: the palette picks a brush, adds a symbol and takes a dropped item',
   S.brush = 'P'; drop('minecraft:sponge'); eq(S.brush, c, 'the same item again reuses it');
   $('#editor .palette > button').click(); eq(curObj().mappings[S.brush], '', 'an empty symbol');
 });
+test('shape: copy and double take what was just painted, also where a layer is a plain array', () => {
+  const f = S.files.find(x => x.kind === 'pattern'); S.sel = { fi: S.files.indexOf(f), i: 0 }; S.layer = 0; S.brush = 'G'; renderAll();
+  ok(Array.isArray(curObj().layers[0]), 'a plain array');
+  gridMouse(0, 0, 'mousedown'); gridMouse(0, 0, 'mouseup');
+  shapeButton('copyLayer').click(); eq(S.layerClip[0], 'GSS', 'copied');
+  shapeButton('dup').click(); eq(shapeRows().slice(0, 2), ['GSS/SQS/SSS', 'GSS/SQS/SSS'], 'doubled');
+});

@@ -7,7 +7,7 @@ const src = path.join(__dirname, 'src'), page = path.join(__dirname, 'index.html
 const SCRIPTS = [
   'core/lang', 'data/reference', 'data/messages', 'core/state', 'expr/expressions', 'core/fields',
   'structure/model', 'structure/view3d', 'structure/side-structures', 'panel/tree',
-  'structure/guide', 'structure/shape', 'structure/mappings', 'structure/cards',
+  'structure/guide', 'structure/form', 'structure/shape-edits', 'structure/shape', 'structure/iso-box', 'structure/mappings', 'structure/cards',
   'recipe/io', 'recipe/conditions', 'recipe/nei', 'recipe/for-each', 'recipe/form',
   'check/problems', 'io/registry-dump', 'panel/search', 'panel/biomes', 'panel/items',
   'check/all-files', 'check/load-errors', 'core/history', 'io/preview', 'io/folder',
