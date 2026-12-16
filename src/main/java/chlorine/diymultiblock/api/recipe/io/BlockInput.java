@@ -5,6 +5,7 @@ import java.util.Collections;
 import java.util.List;
 
 import net.minecraft.block.Block;
+import net.minecraft.nbt.NBTBase;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.nbt.NBTTagList;
 import net.minecraft.nbt.NBTTagString;
@@ -24,6 +25,7 @@ import chlorine.diymultiblock.api.recipe.context.IRecipeContext;
 import chlorine.diymultiblock.api.recipe.core.RecipeTickResult;
 import chlorine.diymultiblock.api.recipe.expression.ArithmeticExpression;
 import chlorine.diymultiblock.api.recipe.expression.ConstantExpression;
+import chlorine.diymultiblock.api.recipe.expression.EvaluationValue;
 import chlorine.diymultiblock.api.recipe.expression.ExpressionParser;
 import chlorine.diymultiblock.api.recipe.expression.ExpressionsParser;
 import chlorine.diymultiblock.api.recipe.expression.IExpression;
@@ -226,10 +228,7 @@ public class BlockInput extends AbstractRecipeInput implements IModularRecipeInp
         if (nbtExpressions != null) {
             ConditionContext condContext = new ConditionContext(world, pos.posX, pos.posY, pos.posZ, context);
             for (IExpression expr : nbtExpressions) {
-                if (expr.evaluate(condContext)
-                    .isZero()) {
-                    return false;
-                }
+                if (!lineHolds(expr, condContext)) return false;
             }
         }
 
@@ -241,6 +240,17 @@ public class BlockInput extends AbstractRecipeInput implements IModularRecipeInp
         }
 
         return true;
+    }
+
+    /**
+     * Whether an nbt line lets the block match. An assignment is not a question, so it always
+     * does; anything else holds unless it is false or 0, read from the block's NBT or not.
+     */
+    static boolean lineHolds(IExpression expr, ConditionContext context) {
+        if (expr instanceof INBTWriteExpression) return true;
+        EvaluationValue value = expr.evaluate(context);
+        if (value.isNbt() && value.asNbt() instanceof NBTBase.NBTPrimitive) return value.asDouble() != 0;
+        return value.isBoolean() ? value.asBoolean() : !value.isZero();
     }
 
     /**
