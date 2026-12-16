@@ -4,7 +4,7 @@ const fs = require('fs'), path = require('path');
 const out = path.join(__dirname, 'src/templates.json');
 const defaults = path.resolve(__dirname, '../../src/main/resources/assets/diymultiblock/defaults');
 // Menu order: simple machines first. Machines not named here follow in file name order.
-const ORDER = ['pressurized_crusher', 'phased_alloy_forge', 'assembler', 'metal_former', 'ore_transformer', 'tall_smelter', 'spatial_shifter', 'dye_mixer'];
+const ORDER = ['pressurized_crusher', 'phased_alloy_forge', 'assembler', 'metal_former', 'ore_transformer', 'tall_smelter', 'spatial_shifter', 'dye_mixer', 'blueprint_maker', 'generator'];
 
 const read = (dir, file) => { const p = path.join(defaults, dir, file); return fs.existsSync(p) ? JSON.parse(fs.readFileSync(p, 'utf8')) : null; };
 const keys = fs.readdirSync(path.join(defaults, 'structures')).filter(f => f.endsWith('.json')).map(f => f.slice(0, -5))

@@ -3491,5 +3491,464 @@
    ]
   },
   "patterns": null
+ },
+ {
+  "key": "blueprint_maker",
+  "structures": [
+   {
+    "_comment": "Example machine: Blueprint Maker. The first machine to build: its own blueprint comes from a crafting table, and it makes the blueprints of the others. It needs no energy, because the Generator's blueprint is made here too. The bottom layer takes ports; I and O list their port first, so the hologram shows one there. Loading ignores \"_comment\".",
+    "name": "BlueprintMaker",
+    "displayName": "Blueprint Maker",
+    "recipeGroup": [
+     "BlueprintMaker"
+    ],
+    "tintColor": "#4A7FB5",
+    "layers": [
+     {
+      "name": "top",
+      "rows": [
+       "WWW",
+       "WCW",
+       "WWW"
+      ]
+     },
+     {
+      "name": "middle",
+      "rows": [
+       "LGL",
+       "GBG",
+       "LGL"
+      ]
+     },
+     {
+      "name": "bottom",
+      "rows": [
+       "PPP",
+       "PPP",
+       "IQO"
+      ]
+     }
+    ],
+    "mappings": {
+     "W": "minecraft:planks:*",
+     "C": "diymultiblock:casing_plain:*",
+     "L": {
+      "blocks": [
+       "minecraft:log:*",
+       "minecraft:log2:*"
+      ]
+     },
+     "G": "minecraft:glass",
+     "B": "minecraft:bookshelf",
+     "P": {
+      "blocks": [
+       "diymultiblock:casing_plain:*",
+       "diymultiblock:item_input:*",
+       "diymultiblock:item_output:*",
+       "diymultiblock:energy_input:*",
+       "diymultiblock:energy_output:*"
+      ]
+     },
+     "I": {
+      "blocks": [
+       "diymultiblock:item_input:*",
+       "diymultiblock:casing_plain:*",
+       "diymultiblock:item_output:*",
+       "diymultiblock:energy_input:*",
+       "diymultiblock:energy_output:*"
+      ]
+     },
+     "O": {
+      "blocks": [
+       "diymultiblock:item_output:*",
+       "diymultiblock:casing_plain:*",
+       "diymultiblock:item_input:*",
+       "diymultiblock:energy_input:*",
+       "diymultiblock:energy_output:*"
+      ]
+     }
+    },
+    "requirements": [
+     {
+      "type": "itemInput",
+      "min": 1
+     },
+     {
+      "type": "itemOutput",
+      "min": 1
+     }
+    ]
+   }
+  ],
+  "recipes": {
+   "_comment": "Example recipes: Blueprint Maker. Writing the structure's \"name\" into the customStructure tag makes the blueprint of that machine. To give your own machine a blueprint, copy one recipe, then change its registryName, name, marker item and structure name. The marker is not used up (\"consume\": false) and must differ between recipes. Loading ignores \"_comment\".",
+   "group": "BlueprintMaker",
+   "recipes": [
+    {
+     "registryName": "blueprint_base",
+     "abstract": true,
+     "duration": 100,
+     "inputs": [
+      {
+       "item": "minecraft:paper",
+       "amount": 1
+      },
+      {
+       "ore": "dyeBlue",
+       "amount": 1
+      },
+      {
+       "item": "minecraft:feather",
+       "amount": 1
+      }
+     ]
+    },
+    {
+     "registryName": "blueprint_generator",
+     "name": "Blueprint: Generator",
+     "parent": "blueprint_base",
+     "inputs": [
+      {
+       "item": "minecraft:furnace",
+       "amount": 1,
+       "consume": false
+      }
+     ],
+     "outputs": [
+      {
+       "item": "diymultiblock:machine_blueprint",
+       "amount": 1,
+       "nbt": [
+        "nbt('customStructure') = 'Generator'"
+       ]
+      }
+     ]
+    },
+    {
+     "registryName": "blueprint_assembler",
+     "name": "Blueprint: Assembler",
+     "parent": "blueprint_base",
+     "inputs": [
+      {
+       "item": "minecraft:crafting_table",
+       "amount": 1,
+       "consume": false
+      }
+     ],
+     "outputs": [
+      {
+       "item": "diymultiblock:machine_blueprint",
+       "amount": 1,
+       "nbt": [
+        "nbt('customStructure') = 'Assembler'"
+       ]
+      }
+     ]
+    },
+    {
+     "registryName": "blueprint_pressurized_crusher",
+     "name": "Blueprint: Pressurized Crusher",
+     "parent": "blueprint_base",
+     "inputs": [
+      {
+       "item": "minecraft:piston",
+       "amount": 1,
+       "consume": false
+      }
+     ],
+     "outputs": [
+      {
+       "item": "diymultiblock:machine_blueprint",
+       "amount": 1,
+       "nbt": [
+        "nbt('customStructure') = 'PressurizedCrusher'"
+       ]
+      }
+     ]
+    },
+    {
+     "registryName": "blueprint_metal_former",
+     "name": "Blueprint: Metal Former",
+     "parent": "blueprint_base",
+     "inputs": [
+      {
+       "item": "minecraft:iron_block",
+       "amount": 1,
+       "consume": false
+      }
+     ],
+     "outputs": [
+      {
+       "item": "diymultiblock:machine_blueprint",
+       "amount": 1,
+       "nbt": [
+        "nbt('customStructure') = 'MetalFormer'"
+       ]
+      }
+     ]
+    },
+    {
+     "registryName": "blueprint_ore_transformer",
+     "name": "Blueprint: Ore Transformer",
+     "parent": "blueprint_base",
+     "inputs": [
+      {
+       "item": "minecraft:iron_pickaxe",
+       "amount": 1,
+       "consume": false
+      }
+     ],
+     "outputs": [
+      {
+       "item": "diymultiblock:machine_blueprint",
+       "amount": 1,
+       "nbt": [
+        "nbt('customStructure') = 'OreTransformer'"
+       ]
+      }
+     ]
+    },
+    {
+     "registryName": "blueprint_phased_alloy_forge",
+     "name": "Blueprint: Phased Alloy Forge",
+     "parent": "blueprint_base",
+     "inputs": [
+      {
+       "item": "minecraft:brick_block",
+       "amount": 1,
+       "consume": false
+      }
+     ],
+     "outputs": [
+      {
+       "item": "diymultiblock:machine_blueprint",
+       "amount": 1,
+       "nbt": [
+        "nbt('customStructure') = 'PhasedAlloyForge'"
+       ]
+      }
+     ]
+    },
+    {
+     "registryName": "blueprint_tall_smelter",
+     "name": "Blueprint: Tall Smelter",
+     "parent": "blueprint_base",
+     "inputs": [
+      {
+       "item": "minecraft:glass",
+       "amount": 1,
+       "consume": false
+      }
+     ],
+     "outputs": [
+      {
+       "item": "diymultiblock:machine_blueprint",
+       "amount": 1,
+       "nbt": [
+        "nbt('customStructure') = 'TallSmelter'"
+       ]
+      }
+     ]
+    },
+    {
+     "registryName": "blueprint_dye_mixer",
+     "name": "Blueprint: Dye Mixer",
+     "parent": "blueprint_base",
+     "inputs": [
+      {
+       "item": "minecraft:cauldron",
+       "amount": 1,
+       "consume": false
+      }
+     ],
+     "outputs": [
+      {
+       "item": "diymultiblock:machine_blueprint",
+       "amount": 1,
+       "nbt": [
+        "nbt('customStructure') = 'DyeMixer'"
+       ]
+      }
+     ]
+    },
+    {
+     "registryName": "blueprint_spatial_shifter",
+     "name": "Blueprint: Spatial Shifter",
+     "parent": "blueprint_base",
+     "inputs": [
+      {
+       "item": "minecraft:ender_pearl",
+       "amount": 1,
+       "consume": false
+      }
+     ],
+     "outputs": [
+      {
+       "item": "diymultiblock:machine_blueprint",
+       "amount": 1,
+       "nbt": [
+        "nbt('customStructure') = 'SpatialShifter'"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "patterns": null
+ },
+ {
+  "key": "generator",
+  "structures": [
+   {
+    "_comment": "Example machine: Generator. Burns coal into RF. The wall blocks S are a tiered component (\"wall\"): sandstone, stone bricks, bricks, nether bricks. The recipes read it as tier.wall, so rebuilding the wall and chimney raises the output; one weaker block holds it back. A tier 1 energy port passes 128 RF/t, so the nether brick wall needs two output ports. Loading ignores \"_comment\".",
+    "name": "Generator",
+    "displayName": "Generator",
+    "recipeGroup": [
+     "Generator"
+    ],
+    "tintColor": "#D9A83A",
+    "layers": [
+     {
+      "name": "chimney_top",
+      "rows": [
+       " S ",
+       "   ",
+       "   "
+      ]
+     },
+     {
+      "name": "chimney",
+      "rows": [
+       " S ",
+       "   ",
+       "   "
+      ]
+     },
+     {
+      "name": "roof",
+      "rows": [
+       "CCC",
+       "CCC",
+       "CCC"
+      ]
+     },
+     {
+      "name": "firebox",
+      "rows": [
+       "SSS",
+       "SFS",
+       "SSS"
+      ]
+     },
+     {
+      "name": "base",
+      "rows": [
+       "EEE",
+       "PPP",
+       "IQP"
+      ]
+     }
+    ],
+    "mappings": {
+     "S": {
+      "component": "wall",
+      "tiers": {
+       "minecraft:sandstone:*": 1,
+       "minecraft:stonebrick:*": 2,
+       "minecraft:brick_block:*": 3,
+       "minecraft:nether_brick:*": 4
+      }
+     },
+     "C": "diymultiblock:casing_plain:*",
+     "F": "minecraft:furnace:*",
+     "P": {
+      "blocks": [
+       "diymultiblock:casing_plain:*",
+       "diymultiblock:item_input:*",
+       "diymultiblock:energy_output:*"
+      ]
+     },
+     "I": {
+      "blocks": [
+       "diymultiblock:item_input:*",
+       "diymultiblock:casing_plain:*",
+       "diymultiblock:energy_output:*"
+      ]
+     },
+     "E": {
+      "blocks": [
+       "diymultiblock:energy_output:*",
+       "diymultiblock:casing_plain:*",
+       "diymultiblock:item_input:*"
+      ]
+     }
+    },
+    "requirements": [
+     {
+      "type": "itemInput",
+      "min": 1
+     },
+     {
+      "type": "energyOutput",
+      "min": 1
+     }
+    ]
+   }
+  ],
+  "recipes": {
+   "_comment": "Example recipes: Generator. An energy output paid every tick, with its amount read from the structure: tier.wall picks 32, 50, 80 or 160 RF/t. The recipe pauses while the output ports are full, so no fuel is wasted. Loading ignores \"_comment\".",
+   "group": "Generator",
+   "recipes": [
+    {
+     "registryName": "generator_base",
+     "abstract": true,
+     "duration": 1600,
+     "inputs": [],
+     "outputs": [
+      {
+       "energy": "tier.wall >= 4 ? 160 : tier.wall >= 3 ? 80 : tier.wall >= 2 ? 50 : 32",
+       "perTick": true
+      }
+     ]
+    },
+    {
+     "registryName": "generator_coal",
+     "name": "Burn Coal",
+     "parent": "generator_base",
+     "duration": 1600,
+     "inputs": [
+      {
+       "item": "minecraft:coal:0",
+       "amount": 1
+      }
+     ]
+    },
+    {
+     "registryName": "generator_charcoal",
+     "name": "Burn Charcoal",
+     "parent": "generator_base",
+     "duration": 1600,
+     "inputs": [
+      {
+       "item": "minecraft:coal:1",
+       "amount": 1
+      }
+     ]
+    },
+    {
+     "registryName": "generator_coal_block",
+     "name": "Burn a Block of Coal",
+     "parent": "generator_base",
+     "duration": 16000,
+     "inputs": [
+      {
+       "item": "minecraft:coal_block",
+       "amount": 1
+      }
+     ]
+    }
+   ]
+  },
+  "patterns": null
  }
 ]

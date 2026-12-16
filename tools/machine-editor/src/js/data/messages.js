@@ -306,6 +306,8 @@ const MSG = {
   tpl_tall_smelter: ['可変高さの機械', 'Variable-height machine'], tpl_tall_smelterD: ['胴体層を 1〜6 段積める多段機械。repeat と slice_count の例', 'A multi-layer machine whose body layer stacks 1 to 6 high. An example of repeat and slice_count'],
   tpl_spatial_shifter: ['構造 IO による建造', 'Build with structure IO'], tpl_spatial_shifterD: ['空きスペースにコアを組み上げる構造 IO（パターン）の例', 'Builds a core in an empty space. An example of structure IO (patterns)'],
   tpl_dye_mixer: ['液体染料の生成', 'Liquid dyes'], tpl_dye_mixerD: ['染料と水から 16 色の液体染料を生成する（ポート塗装具用）', 'Makes 16 colors of liquid dye from dye and water (for the Port Painter)'],
+  tpl_blueprint_maker: ['設計図の作成', 'Blueprints'], tpl_blueprint_makerD: ['紙・青の染料・羽と目印のアイテムから各機械の設計図を作る。出力の nbt に構造名を書く例', 'Makes the blueprint of each machine from paper, blue dye, a feather and a marker item. An example of writing a structure name into an output\'s nbt'],
+  tpl_generator: ['燃料で発電', 'Burn fuel for power'], tpl_generatorD: ['石炭を燃やして発電し、壁の素材（部品の Tier）で出力が変わる。毎 tick のエネルギー出力の例', 'Burns coal for energy; the wall material (a component tier) sets the output. An example of a per-tick energy output'],
   saveAllTip: ['すべての変更を保存（Ctrl+S）', 'Save every change (Ctrl+S)'], keysTip: ['キーボードショートカット（?）', 'Keyboard shortcuts (?)'], keysTitle: ['キーボードショートカット', 'Keyboard shortcuts'],
   keyList: [[['Ctrl+S', 'すべての変更を保存（差分確認つき）'], ['Ctrl+Z / Ctrl+Y', '元に戻す・やり直す（入力欄の外）'], ['Ctrl+Shift+F', '全体検索（Ctrl+F はブラウザ検索）'], ['Delete / Backspace', '選択中の構造・構造 IO・レシピを削除（入力欄の外）'],
   ['F2', '選択中の項目名を変更（名前欄へ移動）'], ['Alt+↑ / Alt+↓', '上の層・下の層へ移動'], ['Alt+← / マウスの戻る', '直前に開いていた項目へ戻る'], ['1〜9', 'パレットのマッピング記号を選択（左から順・入力欄の外）'], ['?', 'この一覧を表示']],
