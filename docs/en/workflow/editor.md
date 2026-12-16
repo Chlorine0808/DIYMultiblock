@@ -29,11 +29,14 @@
   - **Recipes**: Target machine (group), inputs, outputs, work (duration), and required ports on the machine
 - Less frequently used options are collapsed under "Advanced settings".
 
-### Language and Theme
+### Settings (Language, Theme, and 3D View)
 
-- Use "Language" in the top-right corner to switch between Japanese and English. Descriptions in "Dictionary" and "How do I" switch as well.
-- Click the `◐` button to toggle between light and dark themes.
-- Both settings are saved in the browser.
+Click the `⚙` button in the top-right corner to open the settings. They are saved in the browser.
+
+- **Language**: Switches between Japanese and English. Descriptions in "Dictionary" and "How do I" switch as well.
+- **Theme**: Switches between light and dark.
+- **Remember the 3D view of each structure** (default: off): Keeps the 3D view for each structure.
+- **Reverse the wheel for side and front cuts in the 3D view** (default: off): Reverses `Ctrl+wheel` for the "Side" and "Front" cuts.
 
 ### JSON Tab (Syntax Highlighting and Direct Editing)
 
@@ -66,12 +69,12 @@ To avoid colliding with the bundled examples, duplication renames the structure 
 - **Layer actions**: Copy, paste, flip horizontally, and flip front-to-back.
 - **Rotation**: "↻ Turn 90°" rotates all layers 90° clockwise. Works for both structures and structure IO, updating the 3D view as well.
 - **3D camera controls**:
-  - Left-drag: Orbit around the center of the structure
+  - Left-drag: Orbit around the center of the structure, from straight above to straight below
   - Right-drag / middle-drag / `Shift+left-drag`: Pan
   - Mouse wheel: Zoom toward the cursor
   - `Ctrl+wheel`: Cut away one layer at a time to inspect the interior, along the direction picked with "Top", "Side", or "Front" above the 3D view. Side and front cut from the end nearest the camera, so turning the camera round swaps the end. Layers other than the one at the cut are drawn darker. Changing the direction sets the hidden layers back to 0
   - Double-click: Reset rotation, zoom, pan, and layer slicing (the cut direction returns to "Top")
-- **Remembered views**: The browser keeps the 3D view (rotation, zoom, pan, and cut) for each structure name, so it comes back when you return from another structure or reopen the editor. Renaming a structure carries its view to the new name.
+- **Remembered views**: By default, opening another structure resets the view. With "Remember the 3D view of each structure" turned on in the settings, the browser keeps the view (rotation, zoom, pan, and cut) for each structure name, so it comes back when you return from another structure or reopen the editor. Renaming a structure carries its view to the new name.
 - **Direct 3D painting**: Click a block in the 3D view to paint it with the active brush symbol and select its layer.
 
 ### Repeating Layers (`repeat`) and Sets
@@ -90,7 +93,7 @@ When you select a layer in a structure, "Repeat (layers)" `min` and `max` fields
 - Use "Anchor symbol" to choose which symbol of the side structure sits on the spot. When unset, the editor shows the cell the game uses as `(Q)` or `(corner)`.
 - Clicking "+ Spot" adds a new spot mirrored left-to-right from the previous row (keeping up, back, and anchor symbol). Hovering over a row highlights that spot in red in the 3D view.
 - For structures with `tierStructures`, "Show side structures" appears below the 3D view to overlay the side structures onto the main machine (drawn with an orange outline; overlapping cells are omitted and non-clickable).
-- Click the "Spots" heading below it to fold the list of spots. The fold is kept for each structure name, together with the view.
+- Click the "Spots" heading below it to fold the list of spots. The fold is kept for each structure name.
 
 ### Materials Table
 

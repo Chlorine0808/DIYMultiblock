@@ -1350,6 +1350,11 @@
       touch-action: none;
     }
 
+    /* As wide as the canvas: a long line under it would push the whole box below the layer grid. */
+    .isobox {
+      width: 342px;
+    }
+
     details.sidefold>summary {
       cursor: pointer;
       color: var(--teal);
@@ -1428,12 +1433,7 @@
     <button id="b-redo" data-t-title="redoTip">↷</button>
     <button id="b-saveall" data-t="saveAll" data-t-title="saveAllTip"></button>
     <button id="b-keys" data-t-title="keysTip">⌨</button>
-    <label for="s-lang">Language</label>
-    <select id="s-lang" data-t-title="langTip">
-      <option value="ja">日本語</option>
-      <option value="en">English</option>
-    </select>
-    <button id="b-theme" data-t-title="themeTip">◐</button>
+    <button id="b-settings" data-t-title="settings">⚙</button>
   </header>
   <div id="app">
     <aside>
@@ -1927,7 +1927,9 @@
       readJson: ['JSON を読む', 'Read JSON'], readItems: ['アイテム一覧を読む', 'Read item list'],
       readItemsTip: ['1 行 1 ID のテキスト、または ID 配列の JSON', 'A text file with one ID per line, or a JSON array of IDs'],
       saveAll: ['すべて保存', 'Save all'], saveAllZip: ['変更を zip で保存', 'Save changes as zip'],
-      langTip: ['表示言語', 'Display language'], themeTip: ['ライト / ダークテーマを切り替え', 'Switch between light and dark themes'],
+      settings: ['設定', 'Settings'], setTheme: ['テーマ', 'Theme'], themeLight: ['ライト', 'Light'], themeDark: ['ダーク', 'Dark'],
+      setKeepView: ['3D 表示の視点位置を保存する', 'Remember the 3D view of each structure'], setKeepViewTip: ['オフの場合、別の構造を開くと視点と断面は初期状態に戻る', 'When off, opening another structure resets the view and the cut'],
+      setFlipCut: ['3D 表示の断面（横・前）のホイール操作を逆転する', 'Reverse the wheel for side and front cuts in the 3D view'],
       tabDict: ['辞典', 'Dictionary'], tabDictTip: ['式で使える変数・関数・演算子の一覧', 'Variables, functions, and operators for expressions'],
       tabCook: ['やりたいこと', 'How do I'], tabCookTip: ['目的から書き方を探す', 'Find how to write what you want'],
       copy: ['コピー', 'Copy'], download: ['ダウンロード', 'Download'], save: ['保存', 'Save'], pvObj: ['選択中のみ', 'Selected only'], pvFile: ['ファイル全体', 'Whole file'],
@@ -1977,13 +1979,15 @@
       addAbove: ['+ 上', '+ Above'], addAboveTip: ['選択中の層の上に追加', 'Add above the selected layer'], addBelow: ['+ 下', '+ Below'], addBelowTip: ['選択中の層の下に追加', 'Add below the selected layer'],
       layerName: ['層名', 'Layer name'], size: ['サイズ（幅 × 奥行）', 'Size (width × depth)'], addSymbol: ['+ 記号', '+ Symbol'],
       resetView: ['視点をリセット', 'Reset view'], resetViewTip: ['向き・拡大・位置・断面を初期化（背景のダブルクリックでもリセット）', 'Reset rotation, zoom, pan, and slice (or double-click empty background)'],
+      cutHint: ['Ctrl+ホイールで断面を表示', 'Ctrl+wheel to cut'],
       cutNote: ['断面（{1}）: {0} 層を非表示中（Ctrl+ホイール）', 'Cut ({1}): {0} layers hidden (Ctrl+wheel)'],
       cutAxes: ['断面', 'Cut'], cutAxesTip: ['断面の向き。横と前はカメラに近い側から切る。向きを変えると非表示の層数は 0 に戻る（Ctrl+ホイールで 1 層ずつ進める）', 'Cut direction. Side and front cut from the end nearest the camera. Changing it sets the hidden layers back to 0 (Ctrl+wheel steps one layer)'],
       cutTop: ['上', 'Top'], cutSide: ['横', 'Side'], cutFront: ['前', 'Front'],
       sideList: ['置き場所の一覧（{0}）', 'Spots ({0})'],
       sideView: ['副構造を重ねて表示', 'Show side structures'], sideViewTip: ['tierStructures の副構造を橙色の輪郭で重ねて表示する。数値は部品の Tier（count 方式なら個数）で、NEI の構造ページと同じ指定。0 で非表示', 'Overlays tierStructures side structures in orange outline. The number is the component tier (or count in count mode), matching the NEI structure page. 0 hides them'],
       sideCount: ['count（増設ごとに +1）', 'count (+1 per side structure)'], sideMissing: ['（該当する名前の構造なし）', '(no structure with that name)'],
-      sideDir: ['offsets の座標は [右, 上, 奥]（コントローラー正面から見た向き）。その位置に副構造の anchor 記号のマスを配置する。anchor 未指定時は Q、Q もない場合は最下層・左列・手前行の角', 'Offset coordinates are [right, up, back] as seen facing the controller. The side structure\'s anchor symbol is placed there (or Q if unset, or the bottom-left-front corner if there is no Q)'],
+      sideDir: ['target は [右, 上, 奥]（コントローラー正面から見た向き）', 'target is [right, up, back], facing the controller'],
+      sideDirTip: ['その位置に副構造の anchor 記号のマスを配置する。anchor 未指定時は Q、Q もない場合は最下層・左列・手前行の角', 'The side structure\'s anchor symbol is placed there (or Q if unset, or the bottom-left-front corner if there is no Q)'],
       highlightLayer: ['選択中の層を強調', 'Highlight selected layer'],
       repeatLayer: ['繰り返し（段数）', 'Repeat (layers)'], repeatSet: ['セットの繰り返し（段数）', 'Set repeat (layers)'], repeatTip: ['この層（セットの場合はセットの層群）を min〜max 回連続させた形状のいずれでも形成する。min を 0 にすると 0 段でも形成可能。空の場合は 1 回固定。繰り返しは複数設定できるが、Q を含む層は繰り返し不可', 'The machine forms with this layer (or the set of layers) repeated min to max times in a row. With min 0, it also forms with 0 layers. Empty means once. Multiple repeats are allowed, but layers containing Q cannot repeat'],
       layerSet: ['セット', 'Set'], layerSetTip: ['同じセット名を持つ隣接層を 1 つの繰り返し単位にまとめる。繰り返し回数は先頭層の欄で設定する。空の場合はセットに属さない', 'Neighboring layers with the same set name repeat together as one unit. Set the repeat count on the first layer. Leave empty to exclude from any set'],
@@ -2807,7 +2811,7 @@
     // cut counts the hidden layers along cutAxis: y from the top, x (side) and z (front) from the camera's end.
     const VIEW_HOME = { yaw: Math.PI / 4, pitch: Math.atan(Math.SQRT1_2), zoom: 1, px: 0, py: 0, cut: 0, cutAxis: 'y' };
     const CUT_AXES = ['y', 'x', 'z'];
-    const PITCH_MIN = -Math.PI / 12, PITCH_MAX = Math.PI / 2;
+    const PITCH_MIN = -Math.PI / 2, PITCH_MAX = Math.PI / 2;
     function clampPitch(p) { return Math.min(PITCH_MAX, Math.max(PITCH_MIN, p)); }
     // Which end of the axis the cut starts from: 1 the high end, -1 the low end. y is always the top;
     // x and z take the end the camera stands at, so turning the camera round swaps it.
@@ -2960,6 +2964,10 @@
       return best;
     }
     function dotN(i, v) { const m = ORBIT_FACES[i].n; return m[0] * v[0] + m[1] * v[1] + m[2] * v[2]; }
+    // Choices made in the settings dialog. A missing one is off.
+    const SETTINGS = (() => { try { const v = JSON.parse(localStorage.getItem('dmb-editor-settings') || '{}'); return v && typeof v === 'object' ? v : {}; } catch (_) { return {}; } })();
+    function setting(key) { return SETTINGS[key] === true; }
+    function setSetting(key, on) { SETTINGS[key] = on; try { localStorage.setItem('dmb-editor-settings', JSON.stringify(SETTINGS)); } catch (_) { /* storage full or off: the choice lasts until the page closes */ } }
     // Views kept per structure in localStorage, by kind and name ("structure:Name"), oldest first.
     // An entry holds the view fields and sideShut (the offsets list folded).
     const VIEW_STORE_KEY = 'dmb-editor-views', VIEW_STORE_MAX = 200;
@@ -2995,9 +3003,10 @@
       try { const v = JSON.parse(localStorage.getItem(VIEW_STORE_KEY) || '{}'); return v && typeof v === 'object' && !Array.isArray(v) ? v : {}; } catch (_) { return {}; }
     }
     function viewStoreWrite(store) { try { localStorage.setItem(VIEW_STORE_KEY, JSON.stringify(store)); } catch (_) { /* storage full or off: the view lives on in memory */ } }
-    function saveView(view = S.view) { if (view && view.key) viewStoreWrite(viewStorePut(viewStoreRead(), view.key, viewPatch(view))); }
+    function saveView(view = S.view) { if (setting('keepView') && view && view.key) viewStoreWrite(viewStorePut(viewStoreRead(), view.key, viewPatch(view))); }
     function viewEntry() { const f = curFile(), key = f ? viewKeyOf(f.kind, curObj()) : ''; return key ? viewStoreRead()[key] || {} : {}; }
-    // The view of the structure being edited: its remembered one, else home. A redraw keeps it, and a
+    // The view of the structure being edited: its remembered one (when the setting keeps views), else home.
+    // A redraw keeps it, also when an undo or a reload rebuilt the object, and a
     // rename of the same object carries it on. An emptied name keeps the last key until a new one is typed.
     function orbitView() {
       const f = curFile(), o = curObj(), key = f ? viewKeyOf(f.kind, o) : '';
@@ -3009,7 +3018,8 @@
         }
         return v;
       }
-      S.view = { ...viewFromStore(key ? viewStoreRead() : {}, key), key, ref: o };
+      if (v && key && v.key === key) { v.ref = o; return v; }
+      S.view = { ...viewFromStore(key && setting('keepView') ? viewStoreRead() : {}, key), key, ref: o };
       return S.view;
     }
     function drawIso(cv, st, hi, fast = false) {
@@ -3135,7 +3145,7 @@
       // The list folds under its heading; the fold is kept with the structure's view (O3).
       const fold = h('details', { class: 'sidefold', open: !viewEntry().sideShut },
         h('summary', { class: 'small' }, t('sideList', rows.length)),
-        isVerticalFacing(st.defaultFacing) ? null : h('div', { class: 'small mute' }, t('sideDir')), list);
+        isVerticalFacing(st.defaultFacing) ? null : h('div', { class: 'small mute', title: t('sideDirTip') }, t('sideDir')), list);
       fold.addEventListener('toggle', () => { const v = orbitView(); if (v.key) viewStoreWrite(viewStorePut(viewStoreRead(), v.key, { sideShut: !fold.open })); });
       return h('div', { class: 'sideview' },
         h('div', { class: 'row small', title: t('sideViewTip') }, t('sideView'), ' ', Object.entries(maxima).map(([comp, max]) => h('span', null, comp + ' ',
@@ -3568,7 +3578,7 @@
       const axes = h('div', { class: 'row small cutaxes', title: t('cutAxesTip') }, t('cutAxes'), ' ', CUT_AXES.map(ax => h('button', {
         class: 'mini', 'data-axis': ax,
         onclick: () => { view.cutAxis = ax; view.cut = 0; saveView(view); markAxis(); drawIso(iso, st, hiNow()); }
-      }, t(CUT_LABEL[ax]))));
+      }, t(CUT_LABEL[ax]))), h('span', { class: 'mute' }, t('cutHint')));
       markAxis();
       iso.addEventListener('contextmenu', e => e.preventDefault());
       iso.addEventListener('mousedown', e => { if (e.button === 1) e.preventDefault(); });
@@ -3599,7 +3609,8 @@
         e.preventDefault();
         if (e.ctrlKey) {
           const sc = iso._scene, extent = { x: sc.W, y: sc.n, z: sc.D }[view.cutAxis] ?? sc.n;
-          const cut = Math.min(Math.max(0, view.cut + (e.deltaY > 0 ? 1 : -1)), Math.max(0, extent - 1));
+          const flip = view.cutAxis !== 'y' && setting('flipCutWheel');
+          const cut = Math.min(Math.max(0, view.cut + (e.deltaY > 0 !== flip ? 1 : -1)), Math.max(0, extent - 1));
           if (cut !== view.cut) { view.cut = cut; saveView(view); drawIso(iso, st, hiNow()); }
           return;
         }
@@ -3609,7 +3620,7 @@
         view.zoom = zoom; repaint(false); saveView(view);
       }, { passive: false });
       const reps = slicesOf(st);
-      const isoBox = h('div', null, axes, iso, h('div', { class: 'row' },
+      const isoBox = h('div', { class: 'isobox' }, axes, iso, h('div', { class: 'row' },
         h('button', { class: 'mini', title: t('resetViewTip'), onclick: home }, t('resetView')),
         h('label', { class: 'small' }, h('input', { type: 'checkbox', checked: !!S.hi, onchange: e => { S.hi = e.target.checked; drawIso(iso, st, hiNow()); } }), t('highlightLayer'))),
         reps.length ? h('div', { class: 'row small' }, t('repeatView'), ' ', reps.map(rep => h('span', null, reps.length > 1 ? rep.name + ' ' : '',
@@ -6184,10 +6195,25 @@
     // Stored choices win; otherwise follow the system and browser settings.
     function applyTheme(th) { document.documentElement.dataset.theme = th; }
     applyTheme(localStorage.getItem('dmb-editor-theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
-    $('#b-theme').onclick = () => {
-      const th = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
-      localStorage.setItem('dmb-editor-theme', th); applyTheme(th); renderAll();
-    };
+    function showSettings() {
+      const close = () => m.remove();
+      const pick = (id, value, options, onpick) => { const s = h('select', { id, onchange: e => onpick(e.target.value) }, options.map(([v, l]) => h('option', { value: v }, l))); s.value = value; return s; };
+      const check = (key, label, tip) => h('div', { class: 'row' }, h('label', { title: tip || null }, h('input', { type: 'checkbox', 'data-set': key, checked: setting(key), onchange: e => { setSetting(key, e.target.checked); if (key === 'keepView') saveView(); } }), ' ', label));
+      const m = h('div', { class: 'modal', 'data-esc': '1', onclick: e => { if (e.target === m) close(); } }, h('div', { class: 'box', style: 'width:min(460px,92vw)' },
+        h('h2', null, t('settings')),
+        h('div', { class: 'body' },
+          h('div', { class: 'row' }, h('label', { for: 's-lang' }, 'Language'), pick('s-lang', LANG, [['ja', '日本語'], ['en', 'English']], v => {
+            LANG = v; localStorage.setItem('dmb-editor-lang', LANG); applyLang(); refreshLists(); renderAll();
+            close(); showSettings(); $('#s-lang').focus();
+          })),
+          h('div', { class: 'row' }, h('label', { for: 's-theme' }, t('setTheme')), pick('s-theme', document.documentElement.dataset.theme, [['light', t('themeLight')], ['dark', t('themeDark')]], v => {
+            localStorage.setItem('dmb-editor-theme', v); applyTheme(v); renderAll();
+          })),
+          check('keepView', t('setKeepView'), t('setKeepViewTip')), check('flipCutWheel', t('setFlipCut'))),
+        h('div', { class: 'foot' }, h('button', { onclick: close }, 'OK'))));
+      document.body.append(m);
+    }
+    $('#b-settings').onclick = showSettings;
     function showDirNote() { const el = $('#dir-note'); el.textContent = el.title = S.dirNote ? S.dirNote() : t('noFolder'); }
     // Fills the static elements marked with data-t (text) and data-t-title (tooltip).
     function applyLang() {
@@ -6198,10 +6224,8 @@
       if (!CAN_WRITE_FOLDER) { const fx = $('#fx-note'); fx.hidden = false; fx.textContent = t('fxBadge'); fx.title = t('fxNote'); fx.onclick = () => toast(t('fxNote')); }
       if (!CAN_WRITE_FOLDER) { $('#b-saveall').textContent = t('saveAllZip'); $('#b-open').title = t('openTipRO') + '\n' + t('fxNote'); }
       const ro = $('#b-reopen'); if (!ro.hidden) { ro.textContent = t('reopen', ro.dataset.name); ro.title = t('reopenTip'); }
-      $('#s-lang').value = LANG;
       showDirNote();
     }
-    $('#s-lang').onchange = e => { LANG = e.target.value; localStorage.setItem('dmb-editor-lang', LANG); applyLang(); refreshLists(); renderAll(); };
 
     // ---------------------------------------------------------------- wiring
     $('#b-open').onclick = openFolder;
