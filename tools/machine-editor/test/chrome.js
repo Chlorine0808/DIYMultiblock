@@ -10,7 +10,9 @@ module.exports = function runInPage(script, { args = [], timeout }) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'dmb-editor-')), out = path.join(dir, 'page.html');
   try {
     fs.writeFileSync(out, page.replace(/<\/body>\s*<\/html>\s*$/, () => `<script>\n${script}\n</script>\n</body>\n</html>\n`));
-    const r = spawnSync(chrome, ['--headless=new', '--no-first-run', '--enable-logging=stderr', '--v=0', ...args,
+    // Chrome's sandbox may be unavailable on a CI runner.
+    const sandbox = process.env.CI ? ['--no-sandbox'] : [];
+    const r = spawnSync(chrome, ['--headless=new', '--no-first-run', ...sandbox, '--enable-logging=stderr', '--v=0', ...args,
       '--user-data-dir=' + path.join(dir, 'profile'), '--dump-dom', pathToFileURL(out).href], { encoding: 'utf8', timeout, maxBuffer: 1 << 28 });
     if (r.error) console.error(String(r.error));
     return String(r.stderr || '').split(/\r?\n/);
