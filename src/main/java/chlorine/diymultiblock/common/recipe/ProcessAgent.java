@@ -1,11 +1,14 @@
 package chlorine.diymultiblock.common.recipe;
 
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.nbt.NBTTagList;
+import net.minecraft.util.ChunkCoordinates;
 import net.minecraftforge.common.util.Constants;
 
 import chlorine.diymultiblock.api.condition.ConditionContext;
@@ -21,6 +24,7 @@ import chlorine.diymultiblock.api.recipe.core.RecipeTickResult;
 import chlorine.diymultiblock.api.recipe.expression.VariableActions;
 import chlorine.diymultiblock.api.recipe.expression.VariableAssignment;
 import chlorine.diymultiblock.api.recipe.io.BlockInput;
+import chlorine.diymultiblock.api.recipe.io.BlockOutput;
 import chlorine.diymultiblock.api.recipe.io.IModularRecipeInput;
 import chlorine.diymultiblock.api.recipe.io.IModularRecipeOutput;
 import chlorine.diymultiblock.api.recipe.io.IRecipeInput;
@@ -150,6 +154,13 @@ public class ProcessAgent extends AbstractRecipeProcess {
         // remembers what they were. What it collects is held until the cache below is built.
         List<IRecipeOutput> collected = recipe.beforeInputsConsumed(context);
 
+        // The same moment matters to an output that adds to a block's NBT: a consuming input
+        // takes the block, and the value it adds to, with it.
+        Map<ChunkCoordinates, NBTTagCompound> cells = new HashMap<>();
+        for (IRecipeOutput output : recipe.getOutputs()) {
+            if (output instanceof BlockOutput block) cells.putAll(block.readCells(this.context));
+        }
+
         // Consume and setup state (Specific to ProcessAgent)
         RecipeExecutionVisitor consumeVisitor = new RecipeExecutionVisitor(
             RecipeExecutionVisitor.Mode.CONSUME,
@@ -169,6 +180,14 @@ public class ProcessAgent extends AbstractRecipeProcess {
             context);
         cacheVisitor.setBatchSize(currentBatchSize);
         recipe.accept(cacheVisitor);
+        if (!cells.isEmpty()) {
+            for (IRecipeOutput output : cachedOutputs) {
+                if (output instanceof BlockOutput block) block.rememberCells(cells);
+            }
+            for (IRecipeOutput output : perTickOutputs) {
+                if (output instanceof BlockOutput block) block.rememberCells(cells);
+            }
+        }
         for (IRecipeOutput output : collected) {
             addCachedOutput(output);
         }

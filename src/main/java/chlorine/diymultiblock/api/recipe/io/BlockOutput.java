@@ -52,6 +52,8 @@ public class BlockOutput extends AbstractRecipeOutput implements IModularRecipeO
     private List<IExpression> nbtExpressions; // New NBT system
     private List<NBTListOperation> nbtListOps = Collections.emptyList();
     private NBTMatchMode nbtMatchMode = NBTMatchMode.IGNORE;
+    /** The NBT of the output's cells when the run started, for {@code +=} on a cell the inputs emptied. */
+    private final Map<ChunkCoordinates, NBTTagCompound> startedCells = new HashMap<>();
     private int index = -1;
 
     @Override
@@ -129,10 +131,13 @@ public class BlockOutput extends AbstractRecipeOutput implements IModularRecipeO
         World world = context.getWorld();
         if (context.getSymbolPositions(symbol) == null) return;
 
-        NBTTagCompound nbtResult = getNbt(context, condContext);
+        ConditionContext nbtContext = condContext != null ? condContext : context.getConditionContext();
+        boolean perCell = readsCellNbt();
+        NBTTagCompound shared = perCell ? null : resolveNbt(null, nbtContext);
         List<ChunkCoordinates> changedPositions = new ArrayList<>();
         for (ChunkCoordinates pos : targets(context, multiplier, condContext)) {
-            if (setBlockAt(world, pos, getBlock(), nbtResult)) {
+            NBTTagCompound nbt = perCell ? resolveNbt(cellNbt(world, pos), nbtContext) : shared;
+            if (setBlockAt(world, pos, getBlock(), nbt)) {
                 changedPositions.add(new ChunkCoordinates(pos.posX, pos.posY, pos.posZ));
             }
         }
@@ -183,7 +188,57 @@ public class BlockOutput extends AbstractRecipeOutput implements IModularRecipeO
      * Apply this output to a specific position (used by decorators).
      */
     public void applyAt(IRecipeContext context, ChunkCoordinates pos, ConditionContext condContext) {
-        setBlockAt(context.getWorld(), pos, block, getNbt(context, condContext));
+        World world = context.getWorld();
+        NBTTagCompound before = readsCellNbt() ? cellNbt(world, pos) : null;
+        ConditionContext nbtContext = condContext != null ? condContext : context.getConditionContext();
+        setBlockAt(world, pos, block, resolveNbt(before, nbtContext));
+    }
+
+    /** Whether any line adds to a value ({@code +=} and the like) instead of setting it. */
+    boolean readsCellNbt() {
+        if (nbtExpressions == null) return false;
+        for (IExpression expr : nbtExpressions) {
+            if (expr instanceof INBTWriteExpression write && !"=".equals(write.getOperation())) return true;
+        }
+        return false;
+    }
+
+    /**
+     * The NBT in the cells this output will add to, or an empty map when it adds to none. Read
+     * before the inputs are consumed, and handed to the cached copy with {@link #rememberCells}.
+     */
+    public Map<ChunkCoordinates, NBTTagCompound> readCells(IRecipeContext context) {
+        Map<ChunkCoordinates, NBTTagCompound> cells = new HashMap<>();
+        List<ChunkCoordinates> positions = readsCellNbt() ? context.getSymbolPositions(symbol) : null;
+        if (positions == null) return cells;
+        for (ChunkCoordinates pos : positions) {
+            NBTTagCompound nbt = standingNbt(context.getWorld(), pos);
+            if (nbt != null) cells.put(new ChunkCoordinates(pos), nbt);
+        }
+        return cells;
+    }
+
+    /** Keep what {@link #readCells} found. It is saved with this output. */
+    public void rememberCells(Map<ChunkCoordinates, NBTTagCompound> cells) {
+        if (readsCellNbt()) startedCells.putAll(cells);
+    }
+
+    NBTTagCompound startedWith(ChunkCoordinates pos) {
+        return startedCells.get(pos);
+    }
+
+    /** The NBT of the block in the cell, or of the one an input took from it at the start. */
+    private NBTTagCompound cellNbt(World world, ChunkCoordinates pos) {
+        NBTTagCompound standing = standingNbt(world, pos);
+        return standing != null ? standing : startedWith(pos);
+    }
+
+    private static NBTTagCompound standingNbt(World world, ChunkCoordinates pos) {
+        TileEntity te = world.getTileEntity(pos.posX, pos.posY, pos.posZ);
+        if (te == null) return null;
+        NBTTagCompound nbt = new NBTTagCompound();
+        te.writeToNBT(nbt);
+        return nbt;
     }
 
     @Override
@@ -223,6 +278,7 @@ public class BlockOutput extends AbstractRecipeOutput implements IModularRecipeO
         result.amountExpr = ArithmeticExpression.scaled(this.amountExpr, multiplier);
         result.interval = this.interval;
         result.index = this.index;
+        result.startedCells.putAll(this.startedCells);
         return result;
     }
 
@@ -254,6 +310,19 @@ public class BlockOutput extends AbstractRecipeOutput implements IModularRecipeO
 
         // Save NBT list operations
         NBTListOperation.writeListToNBT(nbtListOps, nbt);
+
+        if (!startedCells.isEmpty()) {
+            NBTTagList cells = new NBTTagList();
+            for (Map.Entry<ChunkCoordinates, NBTTagCompound> entry : startedCells.entrySet()) {
+                NBTTagCompound cell = new NBTTagCompound();
+                cell.setInteger("x", entry.getKey().posX);
+                cell.setInteger("y", entry.getKey().posY);
+                cell.setInteger("z", entry.getKey().posZ);
+                cell.setTag("nbt", entry.getValue());
+                cells.appendTag(cell);
+            }
+            nbt.setTag("startedCells", cells);
+        }
     }
 
     @Override
@@ -292,6 +361,15 @@ public class BlockOutput extends AbstractRecipeOutput implements IModularRecipeO
 
         // Restore NBT list operations (older saves hold a single nbtListOp tag)
         this.nbtListOps = NBTListOperation.readListFromNBT(nbt);
+
+        startedCells.clear();
+        NBTTagList cells = nbt.getTagList("startedCells", 10);
+        for (int i = 0; i < cells.tagCount(); i++) {
+            NBTTagCompound cell = cells.getCompoundTagAt(i);
+            startedCells.put(
+                new ChunkCoordinates(cell.getInteger("x"), cell.getInteger("y"), cell.getInteger("z")),
+                cell.getCompoundTag("nbt"));
+        }
 
         // Restore amount expression
         this.amount = nbt.getInteger("amount");
@@ -478,15 +556,16 @@ public class BlockOutput extends AbstractRecipeOutput implements IModularRecipeO
     /**
      * Evaluate dynamic NBT once per apply.
      * Supports both legacy dynamicNbt and new nbtExpressions/nbtListOps systems.
+     *
+     * @param before what the cell held, which {@code +=} and the like add to; null for nothing
      */
-    private NBTTagCompound getNbt(IRecipeContext context, ConditionContext condContext) {
+    NBTTagCompound resolveNbt(NBTTagCompound before, ConditionContext condContext) {
         boolean hasLegacy = !dynamicNbt.isEmpty();
         boolean hasNew = (nbtExpressions != null && !nbtExpressions.isEmpty()) || !nbtListOps.isEmpty();
 
         if (!hasLegacy && !hasNew) return null;
 
         NBTTagCompound nbtResult = new NBTTagCompound();
-        if (condContext == null) condContext = context.getConditionContext();
 
         // Legacy system: Map<String, IExpression>
         if (hasLegacy) {
@@ -500,8 +579,11 @@ public class BlockOutput extends AbstractRecipeOutput implements IModularRecipeO
         // New system: nbtExpressions
         if (nbtExpressions != null) {
             for (IExpression expr : nbtExpressions) {
-                if (expr instanceof INBTWriteExpression) {
-                    ((INBTWriteExpression) expr).applyToNBT(nbtResult, condContext);
+                if (expr instanceof INBTWriteExpression write) {
+                    if (before != null && !"=".equals(write.getOperation())) {
+                        carryOver(before, nbtResult, write.getNBTKey());
+                    }
+                    write.applyToNBT(nbtResult, condContext);
                 }
             }
         }
@@ -512,6 +594,24 @@ public class BlockOutput extends AbstractRecipeOutput implements IModularRecipeO
         }
 
         return nbtResult.hasNoTags() ? null : nbtResult;
+    }
+
+    /** Copy one dotted key across, unless {@code to} already holds it from an earlier line. */
+    private static void carryOver(NBTTagCompound from, NBTTagCompound to, String key) {
+        String[] path = key.split("\\.");
+        for (int i = 0; i < path.length - 1; i++) {
+            if (!from.hasKey(path[i], 10)) return;
+            from = from.getCompoundTag(path[i]);
+            if (!to.hasKey(path[i], 10)) to.setTag(path[i], new NBTTagCompound());
+            to = to.getCompoundTag(path[i]);
+        }
+        String leaf = path[path.length - 1];
+        if (from.hasKey(leaf) && !to.hasKey(leaf)) {
+            to.setTag(
+                leaf,
+                from.getTag(leaf)
+                    .copy());
+        }
     }
 
     @Override

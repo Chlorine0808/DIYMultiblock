@@ -1,0 +1,23 @@
+[
+  {
+    "name": "selftest_block_nbt",
+    "displayName": "Selftest block NBT",
+    "recipeGroup": ["SelftestBlockNbt"],
+    "layers": [
+      { "name": "note",   "rows": ["   ", " N ", "   "] },
+      { "name": "top",    "rows": ["CCC", "CCC", "CCC"] },
+      { "name": "middle", "rows": ["CIC", "OQC", "CCC"] },
+      { "name": "bottom", "rows": ["CCC", "CCC", "CCC"] }
+    ],
+    "mappings": {
+      "C": "diymultiblock:casing_plain:0",
+      "N": { "blocks": ["minecraft:noteblock", "air"] },
+      "I": { "blocks": ["diymultiblock:item_input:0"] },
+      "O": { "blocks": ["diymultiblock:item_output:0"] }
+    },
+    "requirements": [
+      { "type": "itemInput", "min": 1 },
+      { "type": "itemOutput", "min": 1 }
+    ]
+  }
+]
