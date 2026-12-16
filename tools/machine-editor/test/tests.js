@@ -1217,3 +1217,67 @@ test('o11: the offsets list folds under its heading and stays folded', () => {
   sel('structures/pressurized_crusher.json'); sel('structures/s9.json');
   ok(!fold().open, 'still folded');
 });
+
+// ---- the shape card: grid, layer buttons, palette (written before renderShape was split up)
+const CRUSHER = 'structures/pressurized_crusher.json';
+const shapeRows = () => curObj().layers.map(l => getRows(l).join('/'));
+const gridCell = (x, z) => $('#editor table.paint').rows[z].cells[x];
+const gridMouse = (x, z, type, o = {}) => gridCell(x, z).dispatchEvent(new MouseEvent(type, { bubbles: type !== 'mouseenter', button: 0, ...o }));
+const shapeButton = label => [...document.querySelectorAll('#editor .layers button')].find(b => b.textContent === t(label));
+const openShape = (layer, brush) => { S.flipAll = false; S.layerClip = null; S.layer = layer; S.brush = brush; sel(CRUSHER); };
+test('shape: dragging paints each cell passed, and stops when the button is up', () => {
+  openShape(0, 'P');
+  gridMouse(0, 0, 'mousedown'); gridMouse(1, 0, 'mouseenter'); gridMouse(1, 0, 'mouseup'); gridMouse(2, 0, 'mouseenter');
+  eq(shapeRows()[0], 'PPC/CCC/CCC'); eq(gridCell(1, 0).textContent, 'P', 'the cell shows it at once');
+});
+test('shape: Shift + drag fills the rectangle, from any corner', () => {
+  openShape(0, 'P');
+  gridMouse(2, 2, 'mousedown', { shiftKey: true }); gridMouse(1, 1, 'mouseenter');
+  eq(document.querySelectorAll('#editor table.paint td.rect').length, 4, 'marked');
+  gridMouse(1, 1, 'mouseup');
+  eq(shapeRows()[0], 'CCC/CPP/CPP');
+});
+test('shape: a right click picks the symbol under it', () => {
+  openShape(1, 'C');
+  gridMouse(1, 2, 'mousedown', { button: 2 });
+  eq(S.brush, 'Q'); eq(shapeRows()[1], 'PPP/P P/PQP', 'not painted');
+});
+test('shape: layers are added, doubled and removed at the selected one', () => {
+  openShape(1, 'P');
+  shapeButton('dup').click(); eq([S.layer, shapeRows()[2]], [2, 'PPP/P P/PQP'], 'doubled');
+  shapeButton('del').click(); eq(shapeRows(), ['CCC/CCC/CCC', 'PPP/P P/PQP', 'CCC/CCC/CCC'], 'removed');
+  S.layer = 1; renderAll();
+  shapeButton('addAbove').click(); eq([S.layer, shapeRows()[1]], [1, '   /   /   '], 'above');
+  shapeButton('addBelow').click(); eq([S.layer, shapeRows().length], [2, 5], 'below');
+});
+test('shape: a copied layer is pasted over another', () => {
+  openShape(1, 'P');
+  shapeButton('copyLayer').click(); S.layer = 0; renderAll(); shapeButton('pasteLayer').click();
+  eq(shapeRows()[0], 'PPP/P P/PQP');
+});
+test('shape: flips turn the selected layer, or every layer when asked', () => {
+  openShape(1, 'P'); curObj().layers[0].rows = ['CPP', 'CCC', 'CCC']; curObj().layers[1].rows = ['P', 'PPQ', 'CCC']; renderAll();
+  shapeButton('flipH').click(); eq(shapeRows().slice(0, 2), ['CPP/CCC/CCC', '  P/QPP/CCC'], 'across, one layer');
+  S.flipAll = true; shapeButton('flipV').click(); eq(shapeRows().slice(0, 2), ['CCC/CCC/CPP', 'CCC/QPP/  P'], 'back to front, all');
+  S.flipAll = false;
+});
+test('shape: a quarter turn swaps width and depth', () => {
+  openShape(0, 'P'); curObj().layers = [{ rows: ['CPQ', 'PPC'] }, { rows: ['C'] }]; renderAll();
+  shapeButton('rotShape').click();
+  eq(shapeRows(), ['PC/PP/CQ', ' C/  /  ']);
+});
+test('shape: the size boxes cut and pad every layer', () => {
+  openShape(0, 'P');
+  const set = (k, v) => { const i = document.querySelectorAll('#editor .layers input[type=number][min="1"]')[k]; i.value = v; i.dispatchEvent(new Event('change')); };
+  set(0, 4); set(1, 2);
+  eq(shapeRows(), ['CCC /CCC ', 'PPP /P P ', 'CCC /CCC ']);
+});
+test('shape: the palette picks a brush, adds a symbol and takes a dropped item', () => {
+  openShape(0, 'C');
+  const sw = c => [...document.querySelectorAll('#editor .palette .sw')].find(x => x.title === describeMapping(curObj().mappings[c]));
+  sw('P').click(); eq(S.brush, 'P'); ok(sw('P').classList.contains('sel'), 'marked');
+  const drop = id => { const d = new DataTransfer(); d.setData('text/plain', id); $('#editor .palette').dispatchEvent(new DragEvent('drop', { dataTransfer: d, bubbles: true, cancelable: true })); };
+  drop('minecraft:sponge'); const c = S.brush; eq(curObj().mappings[c], 'minecraft:sponge', 'a new symbol');
+  S.brush = 'P'; drop('minecraft:sponge'); eq(S.brush, c, 'the same item again reuses it');
+  $('#editor .palette > button').click(); eq(curObj().mappings[S.brush], '', 'an empty symbol');
+});
