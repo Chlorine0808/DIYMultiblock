@@ -328,7 +328,9 @@
     "machine": {
       "structure": "Generator",
       "cells": {
-        "S*": "minecraft:sandstone:0"
+        "S*": "minecraft:sandstone:0",
+        "E#0": "diymultiblock:casing_plain:0",
+        "E#2": "diymultiblock:casing_plain:0"
       }
     },
     "inputs": [
@@ -422,7 +424,9 @@
     "machine": {
       "structure": "Generator",
       "cells": {
-        "S*": "minecraft:brick_block:0"
+        "S*": "minecraft:brick_block:0",
+        "E#0": "diymultiblock:casing_plain:0",
+        "E#2": "diymultiblock:casing_plain:0"
       }
     },
     "inputs": [
@@ -505,6 +509,102 @@
         "key": "energy",
         "min": 3200,
         "max": 5600
+      }
+    ]
+  },
+  {
+    "id": "s-defaults-generator-nether-brick",
+    "section": "defaults",
+    "title": "The shipped Generator with a nether brick wall makes 160 RF/t, which one tier 1 output port passes on",
+    "source": "src/main/resources/assets/diymultiblock/defaults/structures/generator.json; src/main/resources/assets/diymultiblock/defaults/recipes/generator.json generator_coal (tier.wall: 32, 50, 80, 160 RF/t)",
+    "machine": {
+      "structure": "Generator",
+      "cells": {
+        "S*": "minecraft:nether_brick:0",
+        "E#0": "diymultiblock:casing_plain:0",
+        "E#2": "diymultiblock:casing_plain:0"
+      }
+    },
+    "inputs": [
+      {
+        "item": "minecraft:coal:0",
+        "amount": 1
+      }
+    ],
+    "ticks": 80,
+    "steps": [
+      {
+        "at": 0,
+        "action": "setBlock",
+        "pos": [
+          0,
+          0,
+          3
+        ],
+        "block": "diymultiblock:energy_input:2"
+      },
+      {
+        "at": 0,
+        "action": "openSide",
+        "pos": [
+          0,
+          0,
+          2
+        ],
+        "side": "SOUTH"
+      },
+      {
+        "at": 0,
+        "action": "openSide",
+        "pos": [
+          0,
+          0,
+          3
+        ],
+        "side": "NORTH"
+      },
+      {
+        "at": 30,
+        "action": "recordEnergy",
+        "pos": [
+          0,
+          0,
+          3
+        ],
+        "label": "early"
+      },
+      {
+        "at": 70,
+        "action": "recordEnergy",
+        "pos": [
+          0,
+          0,
+          3
+        ],
+        "label": "late"
+      }
+    ],
+    "expect": [
+      {
+        "kind": "formed",
+        "value": true
+      },
+      {
+        "kind": "recipeStarted",
+        "value": true
+      },
+      {
+        "kind": "nbtValue",
+        "label": "early",
+        "key": "energy",
+        "min": 1
+      },
+      {
+        "kind": "nbtValue",
+        "label": "late",
+        "key": "energy",
+        "min": 6400,
+        "max": 11200
       }
     ]
   }
