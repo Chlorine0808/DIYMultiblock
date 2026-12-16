@@ -13,6 +13,7 @@ import chlorine.diymultiblock.api.structure.core.IStructureEntry;
 import chlorine.diymultiblock.common.init.MachineryBlocks;
 import chlorine.diymultiblock.structure.BlockResolver;
 import chlorine.diymultiblock.structure.BlueprintPlan;
+import chlorine.diymultiblock.structure.PlacingItem;
 import chlorine.diymultiblock.structure.StructureManager;
 
 /** The blocks a blueprint's chosen form needs, matched against an inventory (C6 P6, P7). */
@@ -41,7 +42,7 @@ public final class BlueprintMaterials {
         for (String id : required.keySet()) {
             BlockResolver.ResolvedBlock resolved = BlockResolver.resolve(id);
             if (resolved == null || resolved.block == null) continue;
-            Item item = Item.getItemFromBlock(resolved.block);
+            Item item = PlacingItem.of(resolved.block);
             int count = 0;
             for (int i = 0; i < inventory.getSizeInventory(); i++) {
                 ItemStack s = inventory.getStackInSlot(i);
@@ -58,7 +59,7 @@ public final class BlueprintMaterials {
     public static ItemStack display(String id) {
         BlockResolver.ResolvedBlock resolved = BlockResolver.resolve(id);
         if (resolved == null || resolved.block == null) return null;
-        Item item = Item.getItemFromBlock(resolved.block);
+        Item item = PlacingItem.of(resolved.block);
         return item == null ? null : new ItemStack(item, 1, resolved.anyMeta ? 0 : resolved.meta);
     }
 

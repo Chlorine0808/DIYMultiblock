@@ -168,7 +168,7 @@ public class TierByTriggerElement<T> implements IStructureElementChain<T> {
     /** Puts the removed block into the actor's inventory, or drops it where it stood. */
     static void giveToActor(World world, int x, int y, int z, EntityPlayer actor) {
         Block block = world.getBlock(x, y, z);
-        Item item = Item.getItemFromBlock(block);
+        Item item = PlacingItem.isLiquid(block) ? null : PlacingItem.of(block);
         ItemStack removed = item == null ? null
             : new ItemStack(item, 1, block.damageDropped(world.getBlockMetadata(x, y, z)));
         world.setBlockToAir(x, y, z);

@@ -22,6 +22,8 @@ A multiblock machine runs once you build its structure around a Machine Controll
 | `Shift + Right-click` a controller | Builds the structure automatically using blocks in your inventory |
 | Right-click in the air | Opens the configuration screen (choose tiers, repeat layer counts, and side structures) |
 
+If the structure contains water or lava, the automatic build uses filled buckets and gives the empty ones back.
+
 ### Configuration Screen (Tiers, Layer Counts, and Side Structures)
 
 Right-click in the air with a Blueprint to open the screen for choosing the build configuration.
