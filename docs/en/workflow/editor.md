@@ -29,15 +29,13 @@
   - **Recipes**: Target machine (group), inputs, outputs, work (duration), and required ports on the machine
 - Less frequently used options are collapsed under "Advanced settings".
 
-### Settings (Language, Theme, and 3D View)
+### Settings
 
 Click the `⚙` button in the top-right corner to open the settings. They are saved in the browser.
 
-- **Language**: Switches between Japanese and English. Descriptions in "Dictionary" and "How do I" switch as well.
-- **Theme**: Switches between light and dark.
-- **Remember the 3D view of each structure** (default: off): Keeps the 3D view for each structure.
+- **Remember the 3D view of each structure** (default: off): Saves the 3D view separately for each structure.
 - **Reverse the wheel for top / side / front cuts in the 3D view** (default: off): Reverses `Ctrl+wheel` separately for the "Top", "Side", and "Front" cuts.
-- **Reverse the wheel for top / side / front cuts while seen from below / the opposite side** (default: off): Reverses `Ctrl+wheel` only while you look from below ("Top") or from behind the starting view ("Side" and "Front"), with one setting per direction. With the plain reversal of the same direction also on, the two cancel out there.
+- **Reverse the wheel for top / side / front cuts while seen from below / the opposite side** (default: off): Reverses `Ctrl+wheel` only when looking from below ("Top") or from behind the starting view ("Side" and "Front"), with one setting per direction. If the standard reversal for the same direction is also enabled, the two cancel out on the opposite side.
 
 ### JSON Tab (Syntax Highlighting and Direct Editing)
 
@@ -72,12 +70,12 @@ To avoid colliding with the bundled examples, duplication renames the structure 
 - **Layer actions**: Copy, paste, flip horizontally, and flip front-to-back.
 - **Rotation**: "↻ Turn 90°" rotates all layers 90° clockwise. Works for both structures and structure IO, updating the 3D view as well.
 - **3D camera controls**:
-  - Left-drag: Orbit around the center of the structure, from straight above to straight below
+  - Left-drag: Orbit around the center of the structure
   - Right-drag / middle-drag / `Shift+left-drag`: Pan
   - Mouse wheel: Zoom toward the cursor
-  - `Ctrl+wheel`: Cut away one layer at a time to inspect the interior, along the direction picked with "Top", "Side", or "Front" above the 3D view. Layers are cut from the end nearest the camera, so turning the camera round swaps the end (seen from below, "Top" hides the bottom layers first). Layers other than the one at the cut are drawn darker. Changing the direction sets the hidden layers back to 0
+  - `Ctrl+wheel`: Cut away one layer at a time to inspect the interior along the direction picked with "Top", "Side", or "Front" above the 3D view. Layers are cut from the side nearest the camera, so orbiting to the opposite side swaps which end is cut (when seen from below, "Top" hides the bottom layers first). All layers except the cut layer are drawn darker, and changing the direction resets the hidden layer count to 0.
   - Double-click: Reset rotation, zoom, pan, and layer slicing (the cut direction returns to "Top")
-- **Remembered views**: By default, opening another structure resets the view. With "Remember the 3D view of each structure" turned on in the settings, the browser keeps the view (rotation, zoom, pan, and cut) for each structure name, so it comes back when you return from another structure or reopen the editor. Renaming a structure carries its view to the new name.
+- **Remembered views**: By default, opening another structure resets the view. With "Remember the 3D view of each structure" enabled in the settings, the browser saves the view (rotation, zoom, pan, and cut) per structure name, restoring it when you return to that structure or reopen the editor. Renaming a structure carries the saved view over to the new name.
 - **Direct 3D painting**: Click a block in the 3D view to paint it with the active brush symbol and select its layer.
 
 ### Repeating Layers (`repeat`) and Sets
@@ -96,7 +94,7 @@ When you select a layer in a structure, "Repeat (layers)" `min` and `max` fields
 - Use "Anchor symbol" to choose which symbol of the side structure sits on the spot. When unset, the editor shows the cell the game uses as `(Q)` or `(corner)`.
 - Clicking "+ Spot" adds a new spot mirrored left-to-right from the previous row (keeping up, back, and anchor symbol). Hovering over a row highlights that spot in red in the 3D view.
 - For structures with `tierStructures`, "Show side structures" appears below the 3D view to overlay the side structures onto the main machine (drawn with an orange outline; overlapping cells are omitted and non-clickable).
-- Click the "Spots" heading below it to fold the list of spots. The fold is kept for each structure name.
+- Click the "Spots" heading below it to collapse or expand the spot list. The collapsed state is saved per structure name.
 
 ### Materials Table
 

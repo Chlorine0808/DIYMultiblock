@@ -14,7 +14,7 @@ Registry Dump writes the game's registry data and load errors to JSON files so t
 
 ## 2. Output Location and Files
 
-All files are written to `config/diymultiblock/dump/` and overwritten on each run. Display names use the game's current language setting. A dedicated server always writes English (en_US) names, whatever language players use; to get names in another language, run the dump on a client (singleplayer). In any language, a block or item from a mod that has no translation for it is written as its lang key, such as `tile.xxx.name`.
+All files are written to `config/diymultiblock/dump/` and overwritten on each run. Display names use the game's current language setting, except on a dedicated server, which always writes English (`en_US`) names regardless of client language. To dump names in another language, run the command on a client (singleplayer). In any language, blocks and items without a translation for the current language are written as their lang keys (such as `tile.xxx.name`).
 
 | File | Main Fields per Entry | Notes |
 |---|---|---|
