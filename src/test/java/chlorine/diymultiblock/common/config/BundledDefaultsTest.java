@@ -536,8 +536,7 @@ class BundledDefaultsTest {
 
     /**
      * Condition types with no bundled example, each with the reason. {@code block_below} is
-     * kept only for old packs, and under every bundled controller sits the machine's own
-     * casing, so an example would always pass. {@code nand} / {@code nor} / {@code xor} are
+     * kept only for old packs; new ones write {@code offset}. {@code nand} / {@code nor} / {@code xor} are
      * {@code and} / {@code or} / {@code not} written another way.
      */
     private static final Set<String> CONDITIONS_WITHOUT_EXAMPLE = new HashSet<>(

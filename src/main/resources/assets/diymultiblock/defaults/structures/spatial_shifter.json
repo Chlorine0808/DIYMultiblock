@@ -1,6 +1,6 @@
 [
   {
-    "_comment": "Example machine: Spatial Shifter. A hollow room; its recipes build, replace and remove whole arrangements of blocks there (structure IO, patterns in structure_io/spatial_shifter.json). Loading ignores \"_comment\".",
+    "_comment": "Example machine: Spatial Shifter. Four pillars around an open 3x3x3 space; its recipes build, replace and remove whole arrangements of blocks there (structure IO, patterns in structure_io/spatial_shifter.json). The patterns are anchored to A, the middle of the floor: the space is open, so any floor cell would do if they named D. V, the middle of the roof, takes any casing design. The floor ring takes ports. The machine tier is the lowest tier among the C casings. Loading ignores \"_comment\".",
     "name": "SpatialShifter",
     "displayName": "Spatial Shifter",
     "recipeGroup": [
@@ -11,55 +11,56 @@
       {
         "name": "roof",
         "rows": [
-          "CCCCC",
-          "CCCCC",
-          "CCCCC",
-          "CCCCC",
-          "CCCCC"
+          "LCCCL",
+          "CVVVC",
+          "CVVVC",
+          "CVVVC",
+          "LCCCL"
         ]
       },
       {
         "name": "upper",
         "rows": [
-          "CGGGC",
-          "G   G",
-          "G   G",
-          "G   G",
-          "CGGGC"
+          "KbbbK",
+          "     ",
+          "     ",
+          "     ",
+          "K   K"
         ]
       },
       {
         "name": "middle",
         "rows": [
-          "CGGGC",
-          "G   G",
-          "G   G",
-          "G   G",
-          "CPQPC"
+          "KbbbK",
+          "     ",
+          "     ",
+          "     ",
+          "K   K"
         ]
       },
       {
         "name": "lower",
         "rows": [
-          "CGGGC",
-          "G   G",
-          "G   G",
-          "G   G",
-          "CPPPC"
+          "KbbbK",
+          "b   b",
+          "b   b",
+          "b   b",
+          "K   K"
         ]
       },
       {
         "name": "floor",
         "rows": [
-          "CCCCC",
-          "CDDDC",
-          "CDDDC",
-          "CDDDC",
-          "CCCCC"
+          "PPEPP",
+          "PDDDP",
+          "PDADP",
+          "PDDDP",
+          "IPQPO"
         ]
       }
     ],
     "mappings": {
+      "L": "minecraft:glowstone",
       "C": {
         "component": "casing",
         "tiers": {
@@ -71,7 +72,16 @@
           "diymultiblock:casing_plain:5": 6
         }
       },
-      "G": "minecraft:glass",
+      "V": {
+        "blocks": [
+          "diymultiblock:casing_circuitry:*",
+          "diymultiblock:casing_plain:*",
+          "diymultiblock:casing_reinforced:*",
+          "diymultiblock:casing_vented:*"
+        ]
+      },
+      "K": "minecraft:obsidian",
+      "b": "minecraft:iron_bars",
       "P": {
         "blocks": [
           "diymultiblock:casing_plain:*",
@@ -80,10 +90,40 @@
           "diymultiblock:energy_input:*"
         ]
       },
+      "E": {
+        "blocks": [
+          "diymultiblock:energy_input:*",
+          "diymultiblock:casing_plain:*",
+          "diymultiblock:item_input:*",
+          "diymultiblock:item_output:*"
+        ]
+      },
       "D": {
         "blocks": [
           "minecraft:stone",
           "minecraft:cobblestone"
+        ]
+      },
+      "A": {
+        "blocks": [
+          "minecraft:stone",
+          "minecraft:cobblestone"
+        ]
+      },
+      "I": {
+        "blocks": [
+          "diymultiblock:item_input:*",
+          "diymultiblock:casing_plain:*",
+          "diymultiblock:item_output:*",
+          "diymultiblock:energy_input:*"
+        ]
+      },
+      "O": {
+        "blocks": [
+          "diymultiblock:item_output:*",
+          "diymultiblock:casing_plain:*",
+          "diymultiblock:item_input:*",
+          "diymultiblock:energy_input:*"
         ]
       }
     },

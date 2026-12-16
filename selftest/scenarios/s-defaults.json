@@ -8,9 +8,7 @@
       "structure": "Assembler",
       "cells": {
         "C*": "diymultiblock:casing_plain:0",
-        "P#0": "diymultiblock:item_input:0",
-        "P#1": "diymultiblock:item_output:0",
-        "P#2": "diymultiblock:energy_input:2"
+        "E*": "diymultiblock:energy_input:2"
       }
     },
     "inputs": [
@@ -36,9 +34,7 @@
       "structure": "MetalFormer",
       "cells": {
         "C*": "diymultiblock:casing_plain:0",
-        "P#0": "diymultiblock:item_input:0",
-        "P#1": "diymultiblock:item_output:0",
-        "P#2": "diymultiblock:energy_input:2"
+        "E*": "diymultiblock:energy_input:2"
       }
     },
     "inputs": [
@@ -60,9 +56,7 @@
       "structure": "PressurizedCrusher",
       "cells": {
         "C*": "diymultiblock:casing_plain:0",
-        "P#0": "diymultiblock:item_input:0",
-        "P#1": "diymultiblock:item_output:0",
-        "P#2": "diymultiblock:energy_input:2"
+        "E*": "diymultiblock:energy_input:2"
       }
     },
     "inputs": [
@@ -84,9 +78,7 @@
       "structure": "PressurizedCrusher",
       "cells": {
         "C*": "diymultiblock:casing_plain:0",
-        "P#0": "diymultiblock:item_input:0",
-        "P#1": "diymultiblock:item_output:0",
-        "P#2": "diymultiblock:energy_input:2"
+        "E*": "diymultiblock:energy_input:2"
       }
     },
     "inputs": [
@@ -103,18 +95,16 @@
   {
     "id": "s-defaults-ore-transformer",
     "section": "defaults",
-    "title": "The shipped Ore Transformer forms and turns the iron ore in its O cell into an iron block",
+    "title": "The shipped Ore Transformer forms and turns the iron ore in its X cell into an iron block",
     "source": "docs/superpowers/specs/2026-10-28-ingame-selftest-design.md 同梱のお手本機械 6 種; src/main/resources/assets/diymultiblock/defaults/structures/ore_transformer.json; src/main/resources/assets/diymultiblock/defaults/recipes/ore_transformer.json ore_transformer_iron_ore_to_block (64 RF/t, duration 200); docs/jp/recipes/JSON_FORMAT.md 優先順位 3 (more input kinds first, so it wins over ore_transformer_iron_ore_to_ingots)",
     "machine": {
       "structure": "OreTransformer",
       "cells": {
         "C*": "diymultiblock:casing_plain:0",
-        "P#0": "diymultiblock:item_input:0",
-        "P#1": "diymultiblock:item_output:0",
-        "P#2": "diymultiblock:energy_input:2",
-        "O#0": "minecraft:iron_ore",
-        "O#1": "minecraft:air",
-        "O#2": "minecraft:air"
+        "E*": "diymultiblock:energy_input:2",
+        "X#0": "minecraft:iron_ore",
+        "X#1": "minecraft:air",
+        "X#2": "minecraft:air"
       }
     },
     "inputs": [
@@ -123,8 +113,15 @@
     ],
     "ticks": 260,
     "snapshots": {
-      "before": { "from": [-2, 1, -2], "to": [2, 1, 2], "at": 0 },
-      "after": { "from": [-2, 1, -2], "to": [2, 1, 2] }
+      "before": {
+        "from": [-2, 1, -2],
+        "to": [2, 1, 2],
+        "at": 0
+      },
+      "after": {
+        "from": [-2, 1, -2],
+        "to": [2, 1, 2]
+      }
     },
     "expect": [
       { "kind": "formed", "value": true },
@@ -144,10 +141,7 @@
       "structure": "PhasedAlloyForge",
       "cells": {
         "C*": "diymultiblock:casing_plain:0",
-        "P#0": "diymultiblock:item_input:0",
-        "P#1": "diymultiblock:item_output:0",
-        "P#2": "diymultiblock:fluid_input:0",
-        "P#3": "diymultiblock:energy_input:2"
+        "E*": "diymultiblock:energy_input:2"
       }
     },
     "inputs": [
@@ -170,9 +164,7 @@
       "structure": "SpatialShifter",
       "cells": {
         "C*": "diymultiblock:casing_plain:0",
-        "P#0": "diymultiblock:item_input:0",
-        "P#1": "diymultiblock:item_output:0",
-        "P#2": "diymultiblock:energy_input:2"
+        "E*": "diymultiblock:energy_input:2"
       }
     },
     "inputs": [
@@ -183,8 +175,15 @@
     ],
     "ticks": 260,
     "snapshots": {
-      "before": { "from": [-4, -2, -4], "to": [4, 2, 4], "at": 0 },
-      "after": { "from": [-4, -2, -4], "to": [4, 2, 4] }
+      "before": {
+        "from": [-1, 0, 1],
+        "to": [1, 3, 3],
+        "at": 0
+      },
+      "after": {
+        "from": [-1, 0, 1],
+        "to": [1, 3, 3]
+      }
     },
     "expect": [
       { "kind": "formed", "value": true },
@@ -209,9 +208,7 @@
       "slices": 3,
       "cells": {
         "C*": "diymultiblock:casing_plain:0",
-        "P#0": "diymultiblock:item_input:0",
-        "P#1": "diymultiblock:item_output:0",
-        "P#2": "diymultiblock:energy_input:2"
+        "E*": "diymultiblock:energy_input:2"
       }
     },
     "inputs": [
@@ -233,10 +230,7 @@
       "structure": "DyeMixer",
       "cells": {
         "C*": "diymultiblock:casing_plain:0",
-        "P#0": "diymultiblock:item_input:0",
-        "P#1": "diymultiblock:fluid_input:0",
-        "P#2": "diymultiblock:fluid_output:0",
-        "P#3": "diymultiblock:energy_input:2"
+        "E*": "diymultiblock:energy_input:2"
       }
     },
     "inputs": [
@@ -264,60 +258,21 @@
       }
     },
     "inputs": [
-      {
-        "item": "minecraft:paper",
-        "amount": 1
-      },
-      {
-        "item": "minecraft:dye:4",
-        "amount": 1
-      },
-      {
-        "item": "minecraft:feather",
-        "amount": 1
-      },
-      {
-        "item": "minecraft:crafting_table",
-        "amount": 1
-      }
+      { "item": "minecraft:paper", "amount": 1 },
+      { "item": "minecraft:dye:4", "amount": 1 },
+      { "item": "minecraft:feather", "amount": 1 },
+      { "item": "minecraft:crafting_table", "amount": 1 }
     ],
     "ticks": 150,
     "steps": [
-      {
-        "at": 140,
-        "action": "recordOutputNbt",
-        "label": "blueprint"
-      }
+      { "at": 140, "action": "recordOutputNbt", "label": "blueprint" }
     ],
     "expect": [
-      {
-        "kind": "formed",
-        "value": true
-      },
-      {
-        "kind": "outputCount",
-        "item": "diymultiblock:machine_blueprint",
-        "min": 1,
-        "max": 1
-      },
-      {
-        "kind": "inputCount",
-        "item": "minecraft:crafting_table",
-        "min": 1,
-        "max": 1
-      },
-      {
-        "kind": "inputCount",
-        "item": "minecraft:paper",
-        "min": 0,
-        "max": 0
-      },
-      {
-        "kind": "nbtValue",
-        "label": "blueprint",
-        "key": "customStructure",
-        "text": "Assembler"
-      }
+      { "kind": "formed", "value": true },
+      { "kind": "outputCount", "item": "diymultiblock:machine_blueprint", "min": 1, "max": 1 },
+      { "kind": "inputCount", "item": "minecraft:crafting_table", "min": 1, "max": 1 },
+      { "kind": "inputCount", "item": "minecraft:paper", "min": 0, "max": 0 },
+      { "kind": "nbtValue", "label": "blueprint", "key": "customStructure", "text": "Assembler" }
     ]
   },
   {
@@ -332,86 +287,21 @@
       }
     },
     "inputs": [
-      {
-        "item": "minecraft:coal:0",
-        "amount": 1
-      }
+      { "item": "minecraft:coal:0", "amount": 1 }
     ],
     "ticks": 80,
     "steps": [
-      {
-        "at": 0,
-        "action": "setBlock",
-        "pos": [
-          0,
-          0,
-          3
-        ],
-        "block": "diymultiblock:energy_input:2"
-      },
-      {
-        "at": 0,
-        "action": "openSide",
-        "pos": [
-          0,
-          0,
-          2
-        ],
-        "side": "SOUTH"
-      },
-      {
-        "at": 0,
-        "action": "openSide",
-        "pos": [
-          0,
-          0,
-          3
-        ],
-        "side": "NORTH"
-      },
-      {
-        "at": 30,
-        "action": "recordEnergy",
-        "pos": [
-          0,
-          0,
-          3
-        ],
-        "label": "early"
-      },
-      {
-        "at": 70,
-        "action": "recordEnergy",
-        "pos": [
-          0,
-          0,
-          3
-        ],
-        "label": "late"
-      }
+      { "at": 0, "action": "setBlock", "pos": [0, 0, 3], "block": "diymultiblock:energy_input:2" },
+      { "at": 0, "action": "openSide", "pos": [0, 0, 2], "side": "SOUTH" },
+      { "at": 0, "action": "openSide", "pos": [0, 0, 3], "side": "NORTH" },
+      { "at": 30, "action": "recordEnergy", "pos": [0, 0, 3], "label": "early" },
+      { "at": 70, "action": "recordEnergy", "pos": [0, 0, 3], "label": "late" }
     ],
     "expect": [
-      {
-        "kind": "formed",
-        "value": true
-      },
-      {
-        "kind": "recipeStarted",
-        "value": true
-      },
-      {
-        "kind": "nbtValue",
-        "label": "early",
-        "key": "energy",
-        "min": 1
-      },
-      {
-        "kind": "nbtValue",
-        "label": "late",
-        "key": "energy",
-        "min": 1280,
-        "max": 2240
-      }
+      { "kind": "formed", "value": true },
+      { "kind": "recipeStarted", "value": true },
+      { "kind": "nbtValue", "label": "early", "key": "energy", "min": 1 },
+      { "kind": "nbtValue", "label": "late", "key": "energy", "min": 1280, "max": 2240 }
     ]
   },
   {
@@ -426,86 +316,21 @@
       }
     },
     "inputs": [
-      {
-        "item": "minecraft:coal:0",
-        "amount": 1
-      }
+      { "item": "minecraft:coal:0", "amount": 1 }
     ],
     "ticks": 80,
     "steps": [
-      {
-        "at": 0,
-        "action": "setBlock",
-        "pos": [
-          0,
-          0,
-          3
-        ],
-        "block": "diymultiblock:energy_input:2"
-      },
-      {
-        "at": 0,
-        "action": "openSide",
-        "pos": [
-          0,
-          0,
-          2
-        ],
-        "side": "SOUTH"
-      },
-      {
-        "at": 0,
-        "action": "openSide",
-        "pos": [
-          0,
-          0,
-          3
-        ],
-        "side": "NORTH"
-      },
-      {
-        "at": 30,
-        "action": "recordEnergy",
-        "pos": [
-          0,
-          0,
-          3
-        ],
-        "label": "early"
-      },
-      {
-        "at": 70,
-        "action": "recordEnergy",
-        "pos": [
-          0,
-          0,
-          3
-        ],
-        "label": "late"
-      }
+      { "at": 0, "action": "setBlock", "pos": [0, 0, 3], "block": "diymultiblock:energy_input:2" },
+      { "at": 0, "action": "openSide", "pos": [0, 0, 2], "side": "SOUTH" },
+      { "at": 0, "action": "openSide", "pos": [0, 0, 3], "side": "NORTH" },
+      { "at": 30, "action": "recordEnergy", "pos": [0, 0, 3], "label": "early" },
+      { "at": 70, "action": "recordEnergy", "pos": [0, 0, 3], "label": "late" }
     ],
     "expect": [
-      {
-        "kind": "formed",
-        "value": true
-      },
-      {
-        "kind": "recipeStarted",
-        "value": true
-      },
-      {
-        "kind": "nbtValue",
-        "label": "early",
-        "key": "energy",
-        "min": 1
-      },
-      {
-        "kind": "nbtValue",
-        "label": "late",
-        "key": "energy",
-        "min": 3200,
-        "max": 5600
-      }
+      { "kind": "formed", "value": true },
+      { "kind": "recipeStarted", "value": true },
+      { "kind": "nbtValue", "label": "early", "key": "energy", "min": 1 },
+      { "kind": "nbtValue", "label": "late", "key": "energy", "min": 3200, "max": 5600 }
     ]
   },
   {
@@ -520,86 +345,88 @@
       }
     },
     "inputs": [
-      {
-        "item": "minecraft:coal:0",
-        "amount": 1
-      }
+      { "item": "minecraft:coal:0", "amount": 1 }
     ],
     "ticks": 80,
     "steps": [
-      {
-        "at": 0,
-        "action": "setBlock",
-        "pos": [
-          0,
-          0,
-          3
-        ],
-        "block": "diymultiblock:energy_input:2"
-      },
-      {
-        "at": 0,
-        "action": "openSide",
-        "pos": [
-          0,
-          0,
-          2
-        ],
-        "side": "SOUTH"
-      },
-      {
-        "at": 0,
-        "action": "openSide",
-        "pos": [
-          0,
-          0,
-          3
-        ],
-        "side": "NORTH"
-      },
-      {
-        "at": 30,
-        "action": "recordEnergy",
-        "pos": [
-          0,
-          0,
-          3
-        ],
-        "label": "early"
-      },
-      {
-        "at": 70,
-        "action": "recordEnergy",
-        "pos": [
-          0,
-          0,
-          3
-        ],
-        "label": "late"
-      }
+      { "at": 0, "action": "setBlock", "pos": [0, 0, 3], "block": "diymultiblock:energy_input:2" },
+      { "at": 0, "action": "openSide", "pos": [0, 0, 2], "side": "SOUTH" },
+      { "at": 0, "action": "openSide", "pos": [0, 0, 3], "side": "NORTH" },
+      { "at": 30, "action": "recordEnergy", "pos": [0, 0, 3], "label": "early" },
+      { "at": 70, "action": "recordEnergy", "pos": [0, 0, 3], "label": "late" }
     ],
     "expect": [
-      {
-        "kind": "formed",
-        "value": true
-      },
-      {
-        "kind": "recipeStarted",
-        "value": true
-      },
-      {
-        "kind": "nbtValue",
-        "label": "early",
-        "key": "energy",
-        "min": 1
-      },
-      {
-        "kind": "nbtValue",
-        "label": "late",
-        "key": "energy",
-        "min": 6400,
-        "max": 11200
+      { "kind": "formed", "value": true },
+      { "kind": "recipeStarted", "value": true },
+      { "kind": "nbtValue", "label": "early", "key": "energy", "min": 1 },
+      { "kind": "nbtValue", "label": "late", "key": "energy", "min": 6400, "max": 11200 }
+    ]
+  },
+  {
+    "id": "s-defaults-survival-forge",
+    "section": "defaults",
+    "title": "A survival build of the Phased Alloy Forge places cauldrons, whose item is not the block's own",
+    "source": "src/main/resources/assets/diymultiblock/defaults/structures/phased_alloy_forge.json",
+    "machine": {
+      "structure": "PhasedAlloyForge",
+      "survival": {
+        "carry": [
+          { "item": "minecraft:brick_block", "amount": 64 },
+          { "item": "minecraft:glass", "amount": 4 },
+          { "item": "minecraft:cauldron", "amount": 3 },
+          { "item": "diymultiblock:casing_plain:0", "amount": 8 },
+          { "item": "diymultiblock:item_input:0", "amount": 1 },
+          { "item": "diymultiblock:item_output:0", "amount": 1 },
+          { "item": "diymultiblock:fluid_input:0", "amount": 2 },
+          { "item": "diymultiblock:energy_input:0", "amount": 1 }
+        ]
       }
+    },
+    "ticks": 40,
+    "snapshots": {
+      "shape": {
+        "from": [-3, -1, -1],
+        "to": [3, 7, 3]
+      }
+    },
+    "expect": [
+      { "kind": "formed", "value": true },
+      { "kind": "blockCount", "snapshot": "shape", "block": "minecraft:cauldron", "min": 3, "max": 3 }
+    ]
+  },
+  {
+    "id": "s-defaults-survival-dye-mixer",
+    "section": "defaults",
+    "title": "A survival build of the Dye Mixer fills its tank from water buckets, and the water stays in",
+    "source": "src/main/resources/assets/diymultiblock/defaults/structures/dye_mixer.json",
+    "machine": {
+      "structure": "DyeMixer",
+      "survival": {
+        "carry": [
+          { "item": "minecraft:water_bucket", "amount": 6 },
+          { "item": "minecraft:glass", "amount": 32 },
+          { "item": "minecraft:stained_glass:14", "amount": 2 },
+          { "item": "minecraft:stained_glass:4", "amount": 2 },
+          { "item": "minecraft:stained_glass:11", "amount": 2 },
+          { "item": "diymultiblock:casing_plain:0", "amount": 64 },
+          { "item": "diymultiblock:item_input:0", "amount": 1 },
+          { "item": "diymultiblock:fluid_input:0", "amount": 1 },
+          { "item": "diymultiblock:fluid_output:0", "amount": 1 },
+          { "item": "diymultiblock:energy_input:0", "amount": 1 }
+        ]
+      }
+    },
+    "ticks": 40,
+    "snapshots": {
+      "shape": {
+        "from": [-3, -1, -1],
+        "to": [3, 7, 3]
+      }
+    },
+    "expect": [
+      { "kind": "formed", "value": true },
+      { "kind": "blockCount", "snapshot": "shape", "block": "minecraft:water", "min": 6, "max": 6 },
+      { "kind": "blockCount", "snapshot": "shape", "block": "minecraft:flowing_water", "min": 0, "max": 0 }
     ]
   }
 ]

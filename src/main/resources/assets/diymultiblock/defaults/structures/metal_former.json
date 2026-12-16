@@ -1,6 +1,6 @@
 [
   {
-    "_comment": "Example machine: Metal Former. The plain 3x3x3 box with item and energy ports; the recipes are the part to read. Loading ignores \"_comment\".",
+    "_comment": "Example machine: Metal Former. Two iron rollers with an open gap between them; \"_\" must be air and \" \" is not checked. The bottom layer takes ports. The machine tier is the lowest tier among the C casings. Loading ignores \"_comment\".",
     "name": "MetalFormer",
     "displayName": "Metal Former",
     "recipeGroup": [
@@ -11,25 +11,25 @@
       {
         "name": "top",
         "rows": [
-          "CCC",
-          "CCC",
-          "CCC"
+          "C   C",
+          "CMMMC",
+          "C   C"
         ]
       },
       {
         "name": "middle",
         "rows": [
-          "PPP",
-          "P P",
-          "PQP"
+          "C___C",
+          "C___C",
+          "C___C"
         ]
       },
       {
         "name": "bottom",
         "rows": [
-          "CCC",
-          "CCC",
-          "CCC"
+          "PPEPP",
+          "PMMMP",
+          "IPQPO"
         ]
       }
     ],
@@ -45,11 +45,36 @@
           "diymultiblock:casing_plain:5": 6
         }
       },
+      "M": "minecraft:iron_block",
       "P": {
         "blocks": [
           "diymultiblock:casing_plain:*",
           "diymultiblock:item_input:*",
           "diymultiblock:item_output:*",
+          "diymultiblock:energy_input:*"
+        ]
+      },
+      "E": {
+        "blocks": [
+          "diymultiblock:energy_input:*",
+          "diymultiblock:casing_plain:*",
+          "diymultiblock:item_input:*",
+          "diymultiblock:item_output:*"
+        ]
+      },
+      "I": {
+        "blocks": [
+          "diymultiblock:item_input:*",
+          "diymultiblock:casing_plain:*",
+          "diymultiblock:item_output:*",
+          "diymultiblock:energy_input:*"
+        ]
+      },
+      "O": {
+        "blocks": [
+          "diymultiblock:item_output:*",
+          "diymultiblock:casing_plain:*",
+          "diymultiblock:item_input:*",
           "diymultiblock:energy_input:*"
         ]
       }

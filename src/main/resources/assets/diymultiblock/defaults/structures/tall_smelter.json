@@ -1,6 +1,6 @@
 [
   {
-    "_comment": "Example machine: Tall Smelter. The body layer repeats 1 to 6 times (\"repeat\"), and speedMultiplier reads how many it has (slice_count), so a taller tower smelts faster. Loading ignores \"_comment\".",
+    "_comment": "Example machine: Tall Smelter. The brick layer repeats 1 to 6 times (\"repeat\"), and speedMultiplier reads how many it has (slice_count), so a taller tower smelts faster. The bottom layer takes ports. Loading ignores \"_comment\".",
     "name": "TallSmelter",
     "displayName": "Tall Smelter",
     "recipeGroup": [
@@ -12,16 +12,24 @@
         "name": "cap",
         "rows": [
           "CCC",
+          "C_C",
+          "CCC"
+        ]
+      },
+      {
+        "name": "neck",
+        "rows": [
           "CCC",
+          "C_C",
           "CCC"
         ]
       },
       {
         "name": "body",
         "rows": [
-          "CGC",
-          "G G",
-          "CGC"
+          "RRR",
+          "R_R",
+          "RRR"
         ],
         "repeat": {
           "min": 1,
@@ -31,9 +39,9 @@
       {
         "name": "base",
         "rows": [
+          "PEP",
           "PPP",
-          "PPP",
-          "PQP"
+          "IQO"
         ]
       }
     ],
@@ -49,12 +57,36 @@
           "diymultiblock:casing_plain:5": 6
         }
       },
-      "G": "minecraft:glass",
+      "R": "minecraft:brick_block",
       "P": {
         "blocks": [
           "diymultiblock:casing_plain:*",
           "diymultiblock:item_input:*",
           "diymultiblock:item_output:*",
+          "diymultiblock:energy_input:*"
+        ]
+      },
+      "E": {
+        "blocks": [
+          "diymultiblock:energy_input:*",
+          "diymultiblock:casing_plain:*",
+          "diymultiblock:item_input:*",
+          "diymultiblock:item_output:*"
+        ]
+      },
+      "I": {
+        "blocks": [
+          "diymultiblock:item_input:*",
+          "diymultiblock:casing_plain:*",
+          "diymultiblock:item_output:*",
+          "diymultiblock:energy_input:*"
+        ]
+      },
+      "O": {
+        "blocks": [
+          "diymultiblock:item_output:*",
+          "diymultiblock:casing_plain:*",
+          "diymultiblock:item_input:*",
           "diymultiblock:energy_input:*"
         ]
       }

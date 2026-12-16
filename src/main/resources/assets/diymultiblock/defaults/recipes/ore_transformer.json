@@ -8,7 +8,7 @@
       "duration": 200,
       "inputs": [
         {
-          "symbol": "O",
+          "symbol": "X",
           "amount": 1,
           "block": "minecraft:iron_ore"
         },
@@ -23,7 +23,7 @@
       ],
       "outputs": [
         {
-          "symbol": "O",
+          "symbol": "X",
           "amount": 1,
           "replace": "minecraft:iron_ore",
           "block": "minecraft:iron_block"
@@ -36,7 +36,7 @@
       "duration": 100,
       "inputs": [
         {
-          "symbol": "O",
+          "symbol": "X",
           "amount": 1,
           "block": "minecraft:iron_ore",
           "consume": true
@@ -59,7 +59,7 @@
       "duration": 100,
       "inputs": [
         {
-          "symbol": "O",
+          "symbol": "X",
           "amount": 1,
           "block": "minecraft:gold_ore",
           "consume": true
@@ -93,7 +93,7 @@
       ],
       "outputs": [
         {
-          "symbol": "O",
+          "symbol": "X",
           "amount": 1,
           "block": "minecraft:iron_block"
         }
@@ -105,7 +105,7 @@
       "duration": 60,
       "inputs": [
         {
-          "symbol": "O",
+          "symbol": "X",
           "amount": 3,
           "block": "minecraft:stone"
         },
@@ -116,7 +116,7 @@
       ],
       "outputs": [
         {
-          "symbol": "O",
+          "symbol": "X",
           "amount": 3,
           "replace": "minecraft:stone",
           "block": "minecraft:cobblestone"
@@ -126,9 +126,9 @@
         {
           "type": "per_position_probability",
           "chance": 0.25,
-          "symbol": "O",
+          "symbol": "X",
           "output": {
-            "symbol": "O",
+            "symbol": "X",
             "replace": "minecraft:cobblestone",
             "block": "minecraft:gravel"
           }
@@ -141,7 +141,7 @@
       "duration": 80,
       "inputs": [
         {
-          "symbol": "O",
+          "symbol": "X",
           "amount": 1,
           "block": "minecraft:coal_ore",
           "consume": true
@@ -166,7 +166,7 @@
       "duration": 100,
       "inputs": [
         {
-          "symbol": "O",
+          "symbol": "X",
           "amount": 3,
           "block": "minecraft:sand"
         },
@@ -177,7 +177,7 @@
       ],
       "outputs": [
         {
-          "symbol": "O",
+          "symbol": "X",
           "amount": 3,
           "replace": "minecraft:sand",
           "block": "minecraft:glass"
@@ -186,7 +186,7 @@
       "decorators": [
         {
           "type": "random_block_output",
-          "symbol": "O",
+          "symbol": "X",
           "count": 1,
           "outputs": [
             {
@@ -201,7 +201,7 @@
           "outputs": [
             {
               "type": "block",
-              "symbol": "O",
+              "symbol": "X",
               "amount": 1,
               "replace": "minecraft:glass",
               "block": "minecraft:glowstone"

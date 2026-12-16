@@ -3,7 +3,7 @@
   "key": "pressurized_crusher",
   "structures": [
    {
-    "_comment": "Example machine: Pressurized Crusher. The plain 3x3x3 box with item and energy ports; the recipes are the part to read. Loading ignores \"_comment\".",
+    "_comment": "Example machine: Pressurized Crusher. Hoppers on top, stone brick walls, and an empty chamber (\"_\" must be air). The controller is in the second layer, so the block two below it is right under the machine; one recipe looks for lava there. P takes ports. The machine tier is the lowest tier among the C casings. Loading ignores \"_comment\".",
     "name": "PressurizedCrusher",
     "displayName": "Pressurized Crusher",
     "recipeGroup": [
@@ -14,25 +14,25 @@
      {
       "name": "top",
       "rows": [
-       "CCC",
-       "CCC",
-       "CCC"
+       "CCCCC",
+       "CHHHC",
+       "CCCCC"
       ]
      },
      {
       "name": "middle",
       "rows": [
-       "PPP",
-       "P P",
-       "PQP"
+       "SPEPS",
+       "S___S",
+       "SIQOS"
       ]
      },
      {
       "name": "bottom",
       "rows": [
-       "CCC",
-       "CCC",
-       "CCC"
+       "CCCCC",
+       "CKKKC",
+       "CCCCC"
       ]
      }
     ],
@@ -48,6 +48,8 @@
        "diymultiblock:casing_plain:5": 6
       }
      },
+     "H": "minecraft:hopper:*",
+     "S": "minecraft:stonebrick:*",
      "P": {
       "blocks": [
        "diymultiblock:casing_plain:*",
@@ -55,7 +57,32 @@
        "diymultiblock:item_output:*",
        "diymultiblock:energy_input:*"
       ]
-     }
+     },
+     "E": {
+      "blocks": [
+       "diymultiblock:energy_input:*",
+       "diymultiblock:casing_plain:*",
+       "diymultiblock:item_input:*",
+       "diymultiblock:item_output:*"
+      ]
+     },
+     "I": {
+      "blocks": [
+       "diymultiblock:item_input:*",
+       "diymultiblock:casing_plain:*",
+       "diymultiblock:item_output:*",
+       "diymultiblock:energy_input:*"
+      ]
+     },
+     "O": {
+      "blocks": [
+       "diymultiblock:item_output:*",
+       "diymultiblock:casing_plain:*",
+       "diymultiblock:item_input:*",
+       "diymultiblock:energy_input:*"
+      ]
+     },
+     "K": "minecraft:obsidian"
     },
     "requirements": [
      {
@@ -578,7 +605,7 @@
   "key": "phased_alloy_forge",
   "structures": [
    {
-    "_comment": "Example machine: Phased Alloy Forge. A 3x3x3 box whose P cells also take fluid ports, for recipes that mix solids with a fluid. Loading ignores \"_comment\".",
+    "_comment": "Example machine: Phased Alloy Forge. A brick furnace over cauldrons with a glass tank on each side. The two F cells under the tanks show fluid input ports, for recipes that take two fluids. The bottom layer takes ports. The machine tier is the lowest tier among the C casings. Loading ignores \"_comment\".",
     "name": "PhasedAlloyForge",
     "displayName": "Phased Alloy Forge",
     "recipeGroup": [
@@ -589,29 +616,38 @@
      {
       "name": "top",
       "rows": [
-       "CCC",
-       "CCC",
-       "CCC"
+       " RRR ",
+       "CR_RC",
+       " RRR "
       ]
      },
      {
-      "name": "middle",
+      "name": "upper",
       "rows": [
-       "PPP",
-       "P P",
-       "PQP"
+       " RRR ",
+       "GR_RG",
+       " RRR "
+      ]
+     },
+     {
+      "name": "lower",
+      "rows": [
+       " RRR ",
+       "GR_RG",
+       " RRR "
       ]
      },
      {
       "name": "bottom",
       "rows": [
-       "CCC",
-       "CCC",
-       "CCC"
+       " PEP ",
+       "FUUUF",
+       " IQO "
       ]
      }
     ],
     "mappings": {
+     "R": "minecraft:brick_block",
      "C": {
       "component": "casing",
       "tiers": {
@@ -623,11 +659,49 @@
        "diymultiblock:casing_plain:5": 6
       }
      },
+     "G": "minecraft:glass",
      "P": {
       "blocks": [
        "diymultiblock:casing_plain:*",
        "diymultiblock:item_input:*",
        "diymultiblock:item_output:*",
+       "diymultiblock:fluid_input:*",
+       "diymultiblock:energy_input:*"
+      ]
+     },
+     "E": {
+      "blocks": [
+       "diymultiblock:energy_input:*",
+       "diymultiblock:casing_plain:*",
+       "diymultiblock:item_input:*",
+       "diymultiblock:item_output:*",
+       "diymultiblock:fluid_input:*"
+      ]
+     },
+     "F": {
+      "blocks": [
+       "diymultiblock:fluid_input:*",
+       "diymultiblock:casing_plain:*",
+       "diymultiblock:item_input:*",
+       "diymultiblock:item_output:*",
+       "diymultiblock:energy_input:*"
+      ]
+     },
+     "U": "minecraft:cauldron:*",
+     "I": {
+      "blocks": [
+       "diymultiblock:item_input:*",
+       "diymultiblock:casing_plain:*",
+       "diymultiblock:item_output:*",
+       "diymultiblock:fluid_input:*",
+       "diymultiblock:energy_input:*"
+      ]
+     },
+     "O": {
+      "blocks": [
+       "diymultiblock:item_output:*",
+       "diymultiblock:casing_plain:*",
+       "diymultiblock:item_input:*",
        "diymultiblock:fluid_input:*",
        "diymultiblock:energy_input:*"
       ]
@@ -788,7 +862,7 @@
   "key": "assembler",
   "structures": [
    {
-    "_comment": "Example machine: Assembler. A 3x3x3 box; P takes the item and energy ports. The machine tier is the lowest casing tier (\"tiers\" on C), and its recipes make the casings and ports of the next tier, so swapping in those casings moves it up. Loading ignores \"_comment\".",
+    "_comment": "Example machine: Assembler. A 3x3x3 room with a crafting table behind glass. The bottom layer takes ports; I, O and E list their port first, so the hologram shows one there. The machine tier is the lowest casing tier (\"tiers\" on C), and its recipes make the casings and ports of the next tier, so swapping in those casings moves it up. Loading ignores \"_comment\".",
     "name": "Assembler",
     "displayName": "Assembler",
     "recipeGroup": [
@@ -800,24 +874,24 @@
       "name": "top",
       "rows": [
        "CCC",
-       "CCC",
+       "CMC",
        "CCC"
       ]
      },
      {
       "name": "middle",
       "rows": [
-       "PPP",
-       "P P",
-       "PQP"
+       "CGC",
+       "GTG",
+       "CGC"
       ]
      },
      {
       "name": "bottom",
       "rows": [
-       "CCC",
-       "CCC",
-       "CCC"
+       "PEP",
+       "PPP",
+       "IQO"
       ]
      }
     ],
@@ -833,11 +907,38 @@
        "diymultiblock:casing_plain:5": 6
       }
      },
+     "M": "minecraft:iron_block",
+     "G": "minecraft:glass",
+     "T": "minecraft:crafting_table",
      "P": {
       "blocks": [
        "diymultiblock:casing_plain:*",
        "diymultiblock:item_input:*",
        "diymultiblock:item_output:*",
+       "diymultiblock:energy_input:*"
+      ]
+     },
+     "E": {
+      "blocks": [
+       "diymultiblock:energy_input:*",
+       "diymultiblock:casing_plain:*",
+       "diymultiblock:item_input:*",
+       "diymultiblock:item_output:*"
+      ]
+     },
+     "I": {
+      "blocks": [
+       "diymultiblock:item_input:*",
+       "diymultiblock:casing_plain:*",
+       "diymultiblock:item_output:*",
+       "diymultiblock:energy_input:*"
+      ]
+     },
+     "O": {
+      "blocks": [
+       "diymultiblock:item_output:*",
+       "diymultiblock:casing_plain:*",
+       "diymultiblock:item_input:*",
        "diymultiblock:energy_input:*"
       ]
      }
@@ -1840,7 +1941,7 @@
   "key": "metal_former",
   "structures": [
    {
-    "_comment": "Example machine: Metal Former. The plain 3x3x3 box with item and energy ports; the recipes are the part to read. Loading ignores \"_comment\".",
+    "_comment": "Example machine: Metal Former. Two iron rollers with an open gap between them; \"_\" must be air and \" \" is not checked. The bottom layer takes ports. The machine tier is the lowest tier among the C casings. Loading ignores \"_comment\".",
     "name": "MetalFormer",
     "displayName": "Metal Former",
     "recipeGroup": [
@@ -1851,25 +1952,25 @@
      {
       "name": "top",
       "rows": [
-       "CCC",
-       "CCC",
-       "CCC"
+       "C   C",
+       "CMMMC",
+       "C   C"
       ]
      },
      {
       "name": "middle",
       "rows": [
-       "PPP",
-       "P P",
-       "PQP"
+       "C___C",
+       "C___C",
+       "C___C"
       ]
      },
      {
       "name": "bottom",
       "rows": [
-       "CCC",
-       "CCC",
-       "CCC"
+       "PPEPP",
+       "PMMMP",
+       "IPQPO"
       ]
      }
     ],
@@ -1885,11 +1986,36 @@
        "diymultiblock:casing_plain:5": 6
       }
      },
+     "M": "minecraft:iron_block",
      "P": {
       "blocks": [
        "diymultiblock:casing_plain:*",
        "diymultiblock:item_input:*",
        "diymultiblock:item_output:*",
+       "diymultiblock:energy_input:*"
+      ]
+     },
+     "E": {
+      "blocks": [
+       "diymultiblock:energy_input:*",
+       "diymultiblock:casing_plain:*",
+       "diymultiblock:item_input:*",
+       "diymultiblock:item_output:*"
+      ]
+     },
+     "I": {
+      "blocks": [
+       "diymultiblock:item_input:*",
+       "diymultiblock:casing_plain:*",
+       "diymultiblock:item_output:*",
+       "diymultiblock:energy_input:*"
+      ]
+     },
+     "O": {
+      "blocks": [
+       "diymultiblock:item_output:*",
+       "diymultiblock:casing_plain:*",
+       "diymultiblock:item_input:*",
        "diymultiblock:energy_input:*"
       ]
      }
@@ -2187,7 +2313,7 @@
   "key": "ore_transformer",
   "structures": [
    {
-    "_comment": "Example machine: Ore Transformer. Recipes take blocks from and put blocks into the O cells on top. O accepts air and the ores and blocks the recipes use, so the machine stays formed whatever stands there. Loading ignores \"_comment\".",
+    "_comment": "Example machine: Ore Transformer. Recipes take blocks from and put blocks into the three X cells under the iron bars. X accepts air and the ores and blocks the recipes use, so the machine stays formed whatever stands there. The bottom layer takes ports. The machine tier is the lowest tier among the C casings. Loading ignores \"_comment\".",
     "name": "OreTransformer",
     "displayName": "Ore Transformer",
     "recipeGroup": [
@@ -2198,25 +2324,25 @@
      {
       "name": "top",
       "rows": [
-       "COC",
-       "COC",
-       "COC"
+       "     ",
+       "CbbbC",
+       "     "
       ]
      },
      {
       "name": "middle",
       "rows": [
-       "PPP",
-       "P P",
-       "PQP"
+       "     ",
+       "CXXXC",
+       "     "
       ]
      },
      {
       "name": "bottom",
       "rows": [
-       "CCC",
-       "CCC",
-       "CCC"
+       "PPEPP",
+       "PPPPP",
+       "IPQPO"
       ]
      }
     ],
@@ -2232,15 +2358,8 @@
        "diymultiblock:casing_plain:5": 6
       }
      },
-     "P": {
-      "blocks": [
-       "diymultiblock:casing_plain:*",
-       "diymultiblock:item_input:*",
-       "diymultiblock:item_output:*",
-       "diymultiblock:energy_input:*"
-      ]
-     },
-     "O": {
+     "b": "minecraft:iron_bars",
+     "X": {
       "blocks": [
        "air",
        "minecraft:iron_ore",
@@ -2255,6 +2374,38 @@
        "minecraft:glass",
        "minecraft:stained_glass:*",
        "minecraft:glowstone"
+      ]
+     },
+     "P": {
+      "blocks": [
+       "diymultiblock:casing_plain:*",
+       "diymultiblock:item_input:*",
+       "diymultiblock:item_output:*",
+       "diymultiblock:energy_input:*"
+      ]
+     },
+     "E": {
+      "blocks": [
+       "diymultiblock:energy_input:*",
+       "diymultiblock:casing_plain:*",
+       "diymultiblock:item_input:*",
+       "diymultiblock:item_output:*"
+      ]
+     },
+     "I": {
+      "blocks": [
+       "diymultiblock:item_input:*",
+       "diymultiblock:casing_plain:*",
+       "diymultiblock:item_output:*",
+       "diymultiblock:energy_input:*"
+      ]
+     },
+     "O": {
+      "blocks": [
+       "diymultiblock:item_output:*",
+       "diymultiblock:casing_plain:*",
+       "diymultiblock:item_input:*",
+       "diymultiblock:energy_input:*"
       ]
      }
     },
@@ -2285,7 +2436,7 @@
      "duration": 200,
      "inputs": [
       {
-       "symbol": "O",
+       "symbol": "X",
        "amount": 1,
        "block": "minecraft:iron_ore"
       },
@@ -2300,7 +2451,7 @@
      ],
      "outputs": [
       {
-       "symbol": "O",
+       "symbol": "X",
        "amount": 1,
        "replace": "minecraft:iron_ore",
        "block": "minecraft:iron_block"
@@ -2313,7 +2464,7 @@
      "duration": 100,
      "inputs": [
       {
-       "symbol": "O",
+       "symbol": "X",
        "amount": 1,
        "block": "minecraft:iron_ore",
        "consume": true
@@ -2336,7 +2487,7 @@
      "duration": 100,
      "inputs": [
       {
-       "symbol": "O",
+       "symbol": "X",
        "amount": 1,
        "block": "minecraft:gold_ore",
        "consume": true
@@ -2370,7 +2521,7 @@
      ],
      "outputs": [
       {
-       "symbol": "O",
+       "symbol": "X",
        "amount": 1,
        "block": "minecraft:iron_block"
       }
@@ -2382,7 +2533,7 @@
      "duration": 60,
      "inputs": [
       {
-       "symbol": "O",
+       "symbol": "X",
        "amount": 3,
        "block": "minecraft:stone"
       },
@@ -2393,7 +2544,7 @@
      ],
      "outputs": [
       {
-       "symbol": "O",
+       "symbol": "X",
        "amount": 3,
        "replace": "minecraft:stone",
        "block": "minecraft:cobblestone"
@@ -2403,9 +2554,9 @@
       {
        "type": "per_position_probability",
        "chance": 0.25,
-       "symbol": "O",
+       "symbol": "X",
        "output": {
-        "symbol": "O",
+        "symbol": "X",
         "replace": "minecraft:cobblestone",
         "block": "minecraft:gravel"
        }
@@ -2418,7 +2569,7 @@
      "duration": 80,
      "inputs": [
       {
-       "symbol": "O",
+       "symbol": "X",
        "amount": 1,
        "block": "minecraft:coal_ore",
        "consume": true
@@ -2443,7 +2594,7 @@
      "duration": 100,
      "inputs": [
       {
-       "symbol": "O",
+       "symbol": "X",
        "amount": 3,
        "block": "minecraft:sand"
       },
@@ -2454,7 +2605,7 @@
      ],
      "outputs": [
       {
-       "symbol": "O",
+       "symbol": "X",
        "amount": 3,
        "replace": "minecraft:sand",
        "block": "minecraft:glass"
@@ -2463,7 +2614,7 @@
      "decorators": [
       {
        "type": "random_block_output",
-       "symbol": "O",
+       "symbol": "X",
        "count": 1,
        "outputs": [
         {
@@ -2478,7 +2629,7 @@
        "outputs": [
         {
          "type": "block",
-         "symbol": "O",
+         "symbol": "X",
          "amount": 1,
          "replace": "minecraft:glass",
          "block": "minecraft:glowstone"
@@ -2495,7 +2646,7 @@
   "key": "tall_smelter",
   "structures": [
    {
-    "_comment": "Example machine: Tall Smelter. The body layer repeats 1 to 6 times (\"repeat\"), and speedMultiplier reads how many it has (slice_count), so a taller tower smelts faster. Loading ignores \"_comment\".",
+    "_comment": "Example machine: Tall Smelter. The brick layer repeats 1 to 6 times (\"repeat\"), and speedMultiplier reads how many it has (slice_count), so a taller tower smelts faster. The bottom layer takes ports. Loading ignores \"_comment\".",
     "name": "TallSmelter",
     "displayName": "Tall Smelter",
     "recipeGroup": [
@@ -2507,16 +2658,24 @@
       "name": "cap",
       "rows": [
        "CCC",
+       "C_C",
+       "CCC"
+      ]
+     },
+     {
+      "name": "neck",
+      "rows": [
        "CCC",
+       "C_C",
        "CCC"
       ]
      },
      {
       "name": "body",
       "rows": [
-       "CGC",
-       "G G",
-       "CGC"
+       "RRR",
+       "R_R",
+       "RRR"
       ],
       "repeat": {
        "min": 1,
@@ -2526,9 +2685,9 @@
      {
       "name": "base",
       "rows": [
+       "PEP",
        "PPP",
-       "PPP",
-       "PQP"
+       "IQO"
       ]
      }
     ],
@@ -2544,12 +2703,36 @@
        "diymultiblock:casing_plain:5": 6
       }
      },
-     "G": "minecraft:glass",
+     "R": "minecraft:brick_block",
      "P": {
       "blocks": [
        "diymultiblock:casing_plain:*",
        "diymultiblock:item_input:*",
        "diymultiblock:item_output:*",
+       "diymultiblock:energy_input:*"
+      ]
+     },
+     "E": {
+      "blocks": [
+       "diymultiblock:energy_input:*",
+       "diymultiblock:casing_plain:*",
+       "diymultiblock:item_input:*",
+       "diymultiblock:item_output:*"
+      ]
+     },
+     "I": {
+      "blocks": [
+       "diymultiblock:item_input:*",
+       "diymultiblock:casing_plain:*",
+       "diymultiblock:item_output:*",
+       "diymultiblock:energy_input:*"
+      ]
+     },
+     "O": {
+      "blocks": [
+       "diymultiblock:item_output:*",
+       "diymultiblock:casing_plain:*",
+       "diymultiblock:item_input:*",
        "diymultiblock:energy_input:*"
       ]
      }
@@ -2625,7 +2808,7 @@
   "key": "spatial_shifter",
   "structures": [
    {
-    "_comment": "Example machine: Spatial Shifter. A hollow room; its recipes build, replace and remove whole arrangements of blocks there (structure IO, patterns in structure_io/spatial_shifter.json). Loading ignores \"_comment\".",
+    "_comment": "Example machine: Spatial Shifter. Four pillars around an open 3x3x3 space; its recipes build, replace and remove whole arrangements of blocks there (structure IO, patterns in structure_io/spatial_shifter.json). The patterns are anchored to A, the middle of the floor: the space is open, so any floor cell would do if they named D. V, the middle of the roof, takes any casing design. The floor ring takes ports. The machine tier is the lowest tier among the C casings. Loading ignores \"_comment\".",
     "name": "SpatialShifter",
     "displayName": "Spatial Shifter",
     "recipeGroup": [
@@ -2636,55 +2819,56 @@
      {
       "name": "roof",
       "rows": [
-       "CCCCC",
-       "CCCCC",
-       "CCCCC",
-       "CCCCC",
-       "CCCCC"
+       "LCCCL",
+       "CVVVC",
+       "CVVVC",
+       "CVVVC",
+       "LCCCL"
       ]
      },
      {
       "name": "upper",
       "rows": [
-       "CGGGC",
-       "G   G",
-       "G   G",
-       "G   G",
-       "CGGGC"
+       "KbbbK",
+       "     ",
+       "     ",
+       "     ",
+       "K   K"
       ]
      },
      {
       "name": "middle",
       "rows": [
-       "CGGGC",
-       "G   G",
-       "G   G",
-       "G   G",
-       "CPQPC"
+       "KbbbK",
+       "     ",
+       "     ",
+       "     ",
+       "K   K"
       ]
      },
      {
       "name": "lower",
       "rows": [
-       "CGGGC",
-       "G   G",
-       "G   G",
-       "G   G",
-       "CPPPC"
+       "KbbbK",
+       "b   b",
+       "b   b",
+       "b   b",
+       "K   K"
       ]
      },
      {
       "name": "floor",
       "rows": [
-       "CCCCC",
-       "CDDDC",
-       "CDDDC",
-       "CDDDC",
-       "CCCCC"
+       "PPEPP",
+       "PDDDP",
+       "PDADP",
+       "PDDDP",
+       "IPQPO"
       ]
      }
     ],
     "mappings": {
+     "L": "minecraft:glowstone",
      "C": {
       "component": "casing",
       "tiers": {
@@ -2696,7 +2880,16 @@
        "diymultiblock:casing_plain:5": 6
       }
      },
-     "G": "minecraft:glass",
+     "V": {
+      "blocks": [
+       "diymultiblock:casing_circuitry:*",
+       "diymultiblock:casing_plain:*",
+       "diymultiblock:casing_reinforced:*",
+       "diymultiblock:casing_vented:*"
+      ]
+     },
+     "K": "minecraft:obsidian",
+     "b": "minecraft:iron_bars",
      "P": {
       "blocks": [
        "diymultiblock:casing_plain:*",
@@ -2705,10 +2898,40 @@
        "diymultiblock:energy_input:*"
       ]
      },
+     "E": {
+      "blocks": [
+       "diymultiblock:energy_input:*",
+       "diymultiblock:casing_plain:*",
+       "diymultiblock:item_input:*",
+       "diymultiblock:item_output:*"
+      ]
+     },
      "D": {
       "blocks": [
        "minecraft:stone",
        "minecraft:cobblestone"
+      ]
+     },
+     "A": {
+      "blocks": [
+       "minecraft:stone",
+       "minecraft:cobblestone"
+      ]
+     },
+     "I": {
+      "blocks": [
+       "diymultiblock:item_input:*",
+       "diymultiblock:casing_plain:*",
+       "diymultiblock:item_output:*",
+       "diymultiblock:energy_input:*"
+      ]
+     },
+     "O": {
+      "blocks": [
+       "diymultiblock:item_output:*",
+       "diymultiblock:casing_plain:*",
+       "diymultiblock:item_input:*",
+       "diymultiblock:energy_input:*"
       ]
      }
     },
@@ -2740,7 +2963,7 @@
       {
        "type": "structure",
        "pattern": "shifter_empty",
-       "symbol": "D"
+       "symbol": "A"
       },
       {
        "item": "minecraft:obsidian",
@@ -2763,7 +2986,7 @@
       {
        "type": "structure",
        "pattern": "shifter_core",
-       "symbol": "D"
+       "symbol": "A"
       }
      ]
     },
@@ -2778,7 +3001,7 @@
       {
        "type": "structure",
        "pattern": "shifter_core",
-       "symbol": "D"
+       "symbol": "A"
       },
       {
        "energy": 512,
@@ -2789,7 +3012,7 @@
       {
        "type": "structure",
        "pattern": "shifter_core_charged",
-       "symbol": "D"
+       "symbol": "A"
       }
      ]
     },
@@ -2804,7 +3027,7 @@
       {
        "type": "structure",
        "pattern": "shifter_core_charged",
-       "symbol": "D",
+       "symbol": "A",
        "consume": true
       },
       {
@@ -2827,7 +3050,7 @@
       {
        "type": "structure",
        "pattern": "shifter_iron_bed",
-       "symbol": "D",
+       "symbol": "A",
        "consume": true
       },
       {
@@ -2850,7 +3073,12 @@
       {
        "symbol": "D",
        "block": "minecraft:stone",
-       "amount": 9
+       "amount": 8
+      },
+      {
+       "symbol": "A",
+       "block": "minecraft:stone",
+       "amount": 1
       },
       {
        "item": "minecraft:ender_pearl",
@@ -2874,7 +3102,13 @@
        "symbol": "D",
        "replace": "minecraft:stone",
        "block": "minecraft:cobblestone",
-       "amount": 9
+       "amount": 8
+      },
+      {
+       "symbol": "A",
+       "replace": "minecraft:stone",
+       "block": "minecraft:cobblestone",
+       "amount": 1
       }
      ]
     }
@@ -3007,36 +3241,68 @@
   "key": "dye_mixer",
   "structures": [
    {
-    "_comment": "Example machine: Dye Mixer. Turns dyes and water into dye fluids, which the Port Painter takes to colour ports. P takes item, fluid and energy ports. Loading ignores \"_comment\".",
+    "_comment": "Example machine: Dye Mixer. Turns dyes and water into dye fluids, which the Port Painter takes to colour ports. Three columns of stained glass (any colour) stand on a glass tank of water source blocks; W also lists flowing_water, which a source is for a moment after a block next to it changes. The bottom layer takes ports. The machine tier is the lowest tier among the C casings. Loading ignores \"_comment\".",
     "name": "DyeMixer",
     "displayName": "Dye Mixer",
     "recipeGroup": [
      "DyeMixer"
     ],
-    "tintColor": "#C354CD",
+    "tintColor": "#9E9E9E",
     "layers": [
      {
-      "name": "top",
+      "name": "columns_top",
       "rows": [
-       "CCC",
-       "CGC",
-       "CCC"
+       "     ",
+       " CCC ",
+       "     "
       ]
      },
      {
-      "name": "middle",
+      "name": "columns_upper",
       "rows": [
-       "PGP",
-       "G G",
-       "PQP"
+       "     ",
+       " xyz ",
+       "     "
+      ]
+     },
+     {
+      "name": "columns_lower",
+      "rows": [
+       "     ",
+       " xyz ",
+       "     "
+      ]
+     },
+     {
+      "name": "lid",
+      "rows": [
+       "CCCCC",
+       "CCCCC",
+       "CCCCC"
+      ]
+     },
+     {
+      "name": "tank_upper",
+      "rows": [
+       "CGGGC",
+       "GWWWG",
+       "CGGGC"
+      ]
+     },
+     {
+      "name": "tank_lower",
+      "rows": [
+       "CGGGC",
+       "GWWWG",
+       "CGGGC"
       ]
      },
      {
       "name": "bottom",
       "rows": [
-       "CCC",
-       "CCC",
-       "CCC"
+       "PFEfP",
+       "PPPPP",
+       "PIQPP"
       ]
      }
     ],
@@ -3052,11 +3318,71 @@
        "diymultiblock:casing_plain:5": 6
       }
      },
+     "x": {
+      "blocks": [
+       "minecraft:stained_glass:14",
+       "minecraft:stained_glass:*"
+      ]
+     },
+     "y": {
+      "blocks": [
+       "minecraft:stained_glass:4",
+       "minecraft:stained_glass:*"
+      ]
+     },
+     "z": {
+      "blocks": [
+       "minecraft:stained_glass:11",
+       "minecraft:stained_glass:*"
+      ]
+     },
      "G": "minecraft:glass",
+     "W": {
+      "blocks": [
+       "minecraft:water",
+       "minecraft:flowing_water"
+      ]
+     },
      "P": {
       "blocks": [
        "diymultiblock:casing_plain:*",
        "diymultiblock:item_input:*",
+       "diymultiblock:fluid_input:*",
+       "diymultiblock:fluid_output:*",
+       "diymultiblock:energy_input:*"
+      ]
+     },
+     "F": {
+      "blocks": [
+       "diymultiblock:fluid_input:*",
+       "diymultiblock:casing_plain:*",
+       "diymultiblock:item_input:*",
+       "diymultiblock:fluid_output:*",
+       "diymultiblock:energy_input:*"
+      ]
+     },
+     "E": {
+      "blocks": [
+       "diymultiblock:energy_input:*",
+       "diymultiblock:casing_plain:*",
+       "diymultiblock:item_input:*",
+       "diymultiblock:fluid_input:*",
+       "diymultiblock:fluid_output:*"
+      ]
+     },
+     "f": {
+      "blocks": [
+       "diymultiblock:fluid_output:*",
+       "diymultiblock:casing_plain:*",
+       "diymultiblock:item_input:*",
+       "diymultiblock:fluid_input:*",
+       "diymultiblock:energy_input:*"
+      ]
+     },
+     "I": {
+      "blocks": [
+       "diymultiblock:item_input:*",
+       "diymultiblock:casing_plain:*",
        "diymultiblock:fluid_input:*",
        "diymultiblock:fluid_output:*",
        "diymultiblock:energy_input:*"

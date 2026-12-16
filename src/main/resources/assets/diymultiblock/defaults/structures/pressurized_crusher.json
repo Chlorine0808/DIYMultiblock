@@ -1,6 +1,6 @@
 [
   {
-    "_comment": "Example machine: Pressurized Crusher. The plain 3x3x3 box with item and energy ports; the recipes are the part to read. Loading ignores \"_comment\".",
+    "_comment": "Example machine: Pressurized Crusher. Hoppers on top, stone brick walls, and an empty chamber (\"_\" must be air). The controller is in the second layer, so the block two below it is right under the machine; one recipe looks for lava there. P takes ports. The machine tier is the lowest tier among the C casings. Loading ignores \"_comment\".",
     "name": "PressurizedCrusher",
     "displayName": "Pressurized Crusher",
     "recipeGroup": [
@@ -11,25 +11,25 @@
       {
         "name": "top",
         "rows": [
-          "CCC",
-          "CCC",
-          "CCC"
+          "CCCCC",
+          "CHHHC",
+          "CCCCC"
         ]
       },
       {
         "name": "middle",
         "rows": [
-          "PPP",
-          "P P",
-          "PQP"
+          "SPEPS",
+          "S___S",
+          "SIQOS"
         ]
       },
       {
         "name": "bottom",
         "rows": [
-          "CCC",
-          "CCC",
-          "CCC"
+          "CCCCC",
+          "CKKKC",
+          "CCCCC"
         ]
       }
     ],
@@ -45,6 +45,8 @@
           "diymultiblock:casing_plain:5": 6
         }
       },
+      "H": "minecraft:hopper:*",
+      "S": "minecraft:stonebrick:*",
       "P": {
         "blocks": [
           "diymultiblock:casing_plain:*",
@@ -52,7 +54,32 @@
           "diymultiblock:item_output:*",
           "diymultiblock:energy_input:*"
         ]
-      }
+      },
+      "E": {
+        "blocks": [
+          "diymultiblock:energy_input:*",
+          "diymultiblock:casing_plain:*",
+          "diymultiblock:item_input:*",
+          "diymultiblock:item_output:*"
+        ]
+      },
+      "I": {
+        "blocks": [
+          "diymultiblock:item_input:*",
+          "diymultiblock:casing_plain:*",
+          "diymultiblock:item_output:*",
+          "diymultiblock:energy_input:*"
+        ]
+      },
+      "O": {
+        "blocks": [
+          "diymultiblock:item_output:*",
+          "diymultiblock:casing_plain:*",
+          "diymultiblock:item_input:*",
+          "diymultiblock:energy_input:*"
+        ]
+      },
+      "K": "minecraft:obsidian"
     },
     "requirements": [
       {

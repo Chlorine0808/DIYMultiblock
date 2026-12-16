@@ -1,14 +1,37 @@
 [
   {
-    "_comment": "Example machine: Assembler. A 3x3x3 box; P takes the item and energy ports. The machine tier is the lowest casing tier (\"tiers\" on C), and its recipes make the casings and ports of the next tier, so swapping in those casings moves it up. Loading ignores \"_comment\".",
+    "_comment": "Example machine: Assembler. A 3x3x3 room with a crafting table behind glass. The bottom layer takes ports; I, O and E list their port first, so the hologram shows one there. The machine tier is the lowest casing tier (\"tiers\" on C), and its recipes make the casings and ports of the next tier, so swapping in those casings moves it up. Loading ignores \"_comment\".",
     "name": "Assembler",
     "displayName": "Assembler",
-    "recipeGroup": ["Assembler"],
+    "recipeGroup": [
+      "Assembler"
+    ],
     "tintColor": "#C0862E",
     "layers": [
-      { "name": "top",    "rows": ["CCC", "CCC", "CCC"] },
-      { "name": "middle", "rows": ["PPP", "P P", "PQP"] },
-      { "name": "bottom", "rows": ["CCC", "CCC", "CCC"] }
+      {
+        "name": "top",
+        "rows": [
+          "CCC",
+          "CMC",
+          "CCC"
+        ]
+      },
+      {
+        "name": "middle",
+        "rows": [
+          "CGC",
+          "GTG",
+          "CGC"
+        ]
+      },
+      {
+        "name": "bottom",
+        "rows": [
+          "PEP",
+          "PPP",
+          "IQO"
+        ]
+      }
     ],
     "mappings": {
       "C": {
@@ -22,6 +45,9 @@
           "diymultiblock:casing_plain:5": 6
         }
       },
+      "M": "minecraft:iron_block",
+      "G": "minecraft:glass",
+      "T": "minecraft:crafting_table",
       "P": {
         "blocks": [
           "diymultiblock:casing_plain:*",
@@ -29,12 +55,45 @@
           "diymultiblock:item_output:*",
           "diymultiblock:energy_input:*"
         ]
+      },
+      "E": {
+        "blocks": [
+          "diymultiblock:energy_input:*",
+          "diymultiblock:casing_plain:*",
+          "diymultiblock:item_input:*",
+          "diymultiblock:item_output:*"
+        ]
+      },
+      "I": {
+        "blocks": [
+          "diymultiblock:item_input:*",
+          "diymultiblock:casing_plain:*",
+          "diymultiblock:item_output:*",
+          "diymultiblock:energy_input:*"
+        ]
+      },
+      "O": {
+        "blocks": [
+          "diymultiblock:item_output:*",
+          "diymultiblock:casing_plain:*",
+          "diymultiblock:item_input:*",
+          "diymultiblock:energy_input:*"
+        ]
       }
     },
     "requirements": [
-      { "type": "itemInput", "min": 1 },
-      { "type": "itemOutput", "min": 1 },
-      { "type": "energyInput", "min": 1 }
+      {
+        "type": "itemInput",
+        "min": 1
+      },
+      {
+        "type": "itemOutput",
+        "min": 1
+      },
+      {
+        "type": "energyInput",
+        "min": 1
+      }
     ],
     "speedMultiplier": "tier"
   }
