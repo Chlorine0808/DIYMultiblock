@@ -59,7 +59,6 @@ The Generator burns coal, charcoal, or blocks of coal. The material of its walls
 
 - Place an Energy Output Port next to another machine's Energy Input Port to send power without cables.
 - A port opens only the side that faced you when you placed it. If the touching sides are not both open, open them with the Wrench.
-- A Tier 1 Energy Output Port sends at most 128 RF/t. Use two or more ports to get the full output of Nether Brick.
 - Burning pauses while the output ports are full, so no fuel is wasted.
 
 ---

@@ -1,6 +1,6 @@
 [
   {
-    "_comment": "Example machine: Generator. Burns coal into RF. The wall blocks S are a tiered component (\"wall\"): sandstone, stone bricks, bricks, nether bricks. The recipes read it as tier.wall, so rebuilding the wall and chimney raises the output; one weaker block holds it back. A tier 1 energy port passes 128 RF/t, so the nether brick wall needs two output ports. Loading ignores \"_comment\".",
+    "_comment": "Example machine: Generator. Burns coal into RF. The wall blocks S are a tiered component (\"wall\"): sandstone, stone bricks, bricks, nether bricks. The recipes read it as tier.wall, so rebuilding the wall and chimney raises the output; one weaker block holds it back. Loading ignores \"_comment\".",
     "name": "Generator",
     "displayName": "Generator",
     "recipeGroup": [
