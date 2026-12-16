@@ -37,6 +37,7 @@ Click the `⚙` button in the top-right corner to open the settings. They are sa
 - **Theme**: Switches between light and dark.
 - **Remember the 3D view of each structure** (default: off): Keeps the 3D view for each structure.
 - **Reverse the wheel for top / side / front cuts in the 3D view** (default: off): Reverses `Ctrl+wheel` separately for the "Top", "Side", and "Front" cuts.
+- **Reverse the cut wheel while the view is from the opposite side** (default: off): Reverses `Ctrl+wheel` only while you look from below ("Top") or from behind the starting view ("Side" and "Front"). Together with a reversal above, the two cancel out.
 
 ### JSON Tab (Syntax Highlighting and Direct Editing)
 
