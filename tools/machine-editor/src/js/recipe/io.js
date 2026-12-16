@@ -215,4 +215,3 @@ function ioList(r, key, dir, group) {
       IO_TYPES.filter(k => k !== 'item' && k !== 'fluid' && !(k === 'energy' && dir === 'in')).map(k => h('option', { value: k }, tx(IO_LABEL[k]))))));
   return box;
 }
-

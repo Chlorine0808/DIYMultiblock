@@ -95,4 +95,3 @@ function neiCard(r) {
       conds.length ? h('div', null, h('div', { class: 'head' }, t('neiConds')), conds.map(c => h('div', { class: 'line under' }, condText(c)))) : null,
       extras.length ? h('div', null, h('div', { class: 'head' }, t('neiExtras')), extras) : null));
 }
-

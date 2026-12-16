@@ -72,4 +72,3 @@ function loadSample() {
   S.sel = { fi: 1, i: 0 }; S.layer = 1;
   resetHistory(); refreshLists(); renderAll();
 }
-

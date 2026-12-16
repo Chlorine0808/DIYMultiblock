@@ -162,4 +162,3 @@ function variablesCard(st) {
   card.append(h('button', { class: 'mini', onclick: () => { (st.redstoneOutputs = st.redstoneOutputs || []).push({ signal: '' }); changed({ editor: true }); } }, t('addOutput')));
   return card;
 }
-

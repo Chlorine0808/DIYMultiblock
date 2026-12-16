@@ -152,4 +152,3 @@ function componentsForGroup(group) {
   }
   return [...set];
 }
-

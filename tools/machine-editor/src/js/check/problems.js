@@ -96,4 +96,3 @@ function renderProblems() {
   const seen = new Set();
   ul.replaceChildren(...(out.length ? out.filter(([, m]) => !seen.has(m) && seen.add(m)).map(([lv, m, node]) => h('li', { class: lv }, node || m)) : [h('li', { class: 'info' }, t('pNone'))]));
 }
-

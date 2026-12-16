@@ -122,4 +122,3 @@ function forEachCard(r) {
       h('label', null, t('feOverrides')), jsonKeyField(r, 'overrides', '[ { "for": ["Gold"], "duration": 400 } ]', 2)),
     forEachList(r));
 }
-

@@ -51,4 +51,3 @@ function renderScatter(box, c) {
     h('button', { class: 'mini', onclick: () => { for (const k of ['minTemp', 'maxTemp', 'minHumid', 'maxHumid']) delete c[k]; draw(); changed(); } }, t('scatterClear')));
   draw();
 }
-

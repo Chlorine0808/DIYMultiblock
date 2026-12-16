@@ -87,4 +87,3 @@ function jumpTo(x) {
   if (field) field.focus();
   target.classList.remove('flash'); void target.offsetWidth; target.classList.add('flash');
 }
-

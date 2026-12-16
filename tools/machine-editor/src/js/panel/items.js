@@ -122,4 +122,3 @@ function addIdLine(ta, id) {
 }
 // The line for an ID added to a tier list: one tier above the highest already there.
 function nextTierLine(id, text) { return `${id} = ${Math.max(0, ...[...text.matchAll(/=\s*(\d+)/g)].map(m => +m[1])) + 1}`; }
-

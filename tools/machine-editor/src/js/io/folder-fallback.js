@@ -45,4 +45,3 @@ function makeZip(files) {
   return new Blob([...parts, ...central, end], { type: 'application/zip' });
 }
 function download(blob, name) { const a = h('a', { href: URL.createObjectURL(blob), download: name }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); }
-

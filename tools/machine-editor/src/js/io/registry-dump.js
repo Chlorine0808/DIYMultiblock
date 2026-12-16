@@ -168,4 +168,3 @@ function candidateHits(kind, q) {
   }
   return starts.concat(rest);
 }
-

@@ -148,4 +148,3 @@ function moveToHandFile(f, r) {
   toast(t('movedTo', target.path));
   renderAll();
 }
-

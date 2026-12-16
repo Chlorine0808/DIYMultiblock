@@ -422,4 +422,3 @@ const BUILTIN_ITEMS = ['minecraft:cobblestone', 'minecraft:stone', 'minecraft:gr
   'diymultiblock:casing_circuitry:0', 'diymultiblock:item_input:*', 'diymultiblock:item_output:*', 'diymultiblock:energy_input:*',
   'diymultiblock:fluid_input:*', 'diymultiblock:fluid_output:*', ...[1, 2, 4, 6, 8, 16].flatMap(n => ['fluid', 'gas'].flatMap(k => [`diymultiblock:${k}_input_x${n}:*`, `diymultiblock:${k}_output_x${n}:*`])),
   'diymultiblock:redstone_output:*', 'diymultiblock:dust:26', 'diymultiblock:plate', 'diymultiblock:gear', 'diymultiblock:ingot'];
-

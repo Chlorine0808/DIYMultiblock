@@ -114,4 +114,3 @@ function tiersCard(r, group) {
     : h('div', { class: 'mute small' }, comps.length ? '' : t('noComponents')));
   return card;
 }
-

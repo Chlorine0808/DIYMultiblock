@@ -113,4 +113,3 @@ function confirmSave(files, zip, gone = []) {
     modal.querySelector('.foot .pri').focus();
   });
 }
-

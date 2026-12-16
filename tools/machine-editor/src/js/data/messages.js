@@ -360,4 +360,3 @@ const MSG = {
   rtBonus: ['確率で追加出力', 'Bonus output by chance'], rtBonusD: ['10% の確率で追加アイテムを出力', '10% chance to output a bonus item'],
   savedN: ['{0} ファイルを保存しました。ゲーム内で /dmb reload を実行してください', 'Saved {0} files. Run /dmb reload in game'],
 };
-

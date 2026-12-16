@@ -82,4 +82,3 @@ function renderCook() {
     no.length ? h('details', { open: !!q }, h('summary', null, t('cannot')),
       no.map(([a, b]) => h('div', { class: 'cook no' }, h('h4', null, '✕ ' + tx(a)), h('p', null, tx(b))))) : '');
 }
-

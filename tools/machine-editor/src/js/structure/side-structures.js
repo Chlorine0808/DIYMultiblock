@@ -150,4 +150,3 @@ function shade(col, k) {
   const v = parseInt(col.slice(1), 16); const r = (v >> 16) & 255, g = (v >> 8) & 255, b = v & 255;
   return `rgb(${r * k | 0},${g * k | 0},${b * k | 0})`;
 }
-

@@ -74,4 +74,3 @@ function changed(opt = {}) {
   renderTree(); renderPreview();
   if (opt.editor) renderEditor(); else { renderProblems(); const iso = $('#editor canvas.iso'); if (iso && iso._redraw) iso._redraw(); }
 }
-

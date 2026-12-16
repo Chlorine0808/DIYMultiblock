@@ -62,4 +62,3 @@ function rawJsonField(get, set, rows = 4) {
   });
   return h('div', null, ta, st);
 }
-

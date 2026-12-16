@@ -8,4 +8,3 @@ function t(key, ...args) {
   args.forEach((a, i) => { s = s.split('{' + i + '}').join(a); });
   return s;
 }
-

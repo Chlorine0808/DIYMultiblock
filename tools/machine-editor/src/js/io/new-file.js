@@ -104,4 +104,3 @@ function newRecipe(groupArg, body) {
   f.data.recipes.push({ name: 'New Recipe', duration: 100, inputs: [{ item: '', amount: 1 }], outputs: [{ item: '', amount: 1 }] });
   f.dirty = true; S.sel = { fi: S.files.indexOf(f), i: f.data.recipes.length - 1 }; renderAll();
 }
-

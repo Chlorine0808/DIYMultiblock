@@ -125,4 +125,3 @@ function renderGlobal() {
       onclick: x.fi != null ? () => { S.sel = { fi: x.fi, i: x.i }; S.layer = 0; renderAll(); } : null
     }, x.node || x.msg)))));
 }
-

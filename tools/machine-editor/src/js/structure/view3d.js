@@ -220,4 +220,3 @@ function drawIso(cv, st, hi, fast = false) {
   cv._scene = orbitScene(st, { hi, cut: view.cut, cutAxis: view.cutAxis, cutFrom: cutSide(view.cutAxis, orbitBasis(view)), side: sideCells(st, S.sideViews || {}) });
   paintOrbit(cv, cv._scene, view, fast);
 }
-

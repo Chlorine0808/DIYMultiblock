@@ -230,4 +230,3 @@ function attachComplete(inp) {
     else if (e.key === 'Escape') close();
   });
 }
-

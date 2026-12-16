@@ -87,4 +87,3 @@ function renderEditor() {
 
 function globalCard() { return h('section', { class: 'card', id: 'global-card' }); }
 function problemsCard() { return h('section', { class: 'card', id: 'probs-card' }, h('h2', null, t('checks')), h('ul', { class: 'probs', id: 'probs' })); }
-

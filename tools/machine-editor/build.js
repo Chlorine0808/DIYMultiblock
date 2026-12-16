@@ -21,9 +21,12 @@ const script = name => (name === 'templates' ? templates() : read(`js/${name}.js
 const indent = text => text.replace(/^(?=[^\n])/gm, '    ');
 
 function build() {
+  const files = fs.readdirSync(path.join(src, 'js'), { recursive: true }).filter(f => f.endsWith('.js')).map(f => f.slice(0, -3).replace(/\\/g, '/'));
+  const unlisted = files.filter(f => !SCRIPTS.includes(f));
+  if (unlisted.length) throw new Error('Not in SCRIPTS of build.js: ' + unlisted.join(', '));
   return read('page.html')
     .replace('@@STYLE@@\n', () => indent(read('style.css')))
-    .replace('@@SCRIPT@@\n', () => indent(SCRIPTS.map(script).join('')));
+    .replace('@@SCRIPT@@\n', () => indent(SCRIPTS.map(script).join('\n')));
 }
 
 const html = build();
