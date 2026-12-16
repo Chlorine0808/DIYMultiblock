@@ -57,7 +57,7 @@ public class TEEnergyOutputPort extends AbstractEnergyIOPortTE {
             int requiredTransfer = MachineryConfig.getEnergyPortTransfer(tier + 1);
             if (energyStorage.getMaxEnergyStored() != requiredCapacity) {
                 energyStorage.setCapacity(requiredCapacity);
-                energyStorage.setMaxReceive(requiredTransfer);
+                energyStorage.setMaxTransfer(requiredTransfer);
             }
             markDirty();
         }
@@ -138,7 +138,7 @@ public class TEEnergyOutputPort extends AbstractEnergyIOPortTE {
             int requiredTransfer = MachineryConfig.getEnergyPortTransfer(tier + 1);
             if (energyStorage.getMaxEnergyStored() != requiredCapacity) {
                 energyStorage.setCapacity(requiredCapacity);
-                energyStorage.setMaxReceive(requiredTransfer);
+                energyStorage.setMaxTransfer(requiredTransfer);
             }
         }
         super.readCommon(root);

@@ -209,6 +209,8 @@ public abstract class AbstractEnergyIOPortTE extends AbstractTE
     @Override
     public void setSideIO(ForgeDirection side, EnumIO state) {
         sides[side.ordinal()] = state;
+        // IC2 reads the sides only when a tile joins its net; doUpdate joins it again.
+        if (worldObj != null) deregister();
         forceRenderUpdate();
     }
 
@@ -294,20 +296,19 @@ public abstract class AbstractEnergyIOPortTE extends AbstractTE
     @Override
     @Optional.Method(modid = "IC2")
     public boolean acceptsEnergyFrom(TileEntity emitter, ForgeDirection direction) {
-        return canConnectEnergy(direction);
+        return canInput(direction);
     }
 
     @Override
     @Optional.Method(modid = "IC2")
     public double getOfferedEnergy() {
-        return (double) getEnergyStored() / MachineryConfig.rftToEU;
+        return EuExchange.offeredEu(getEnergyStored(), energyStorage.getMaxExtract(), MachineryConfig.rftToEU);
     }
 
     @Override
     @Optional.Method(modid = "IC2")
     public void drawEnergy(double amount) {
-        int rf = (int) (amount * MachineryConfig.rftToEU);
-        energyStorage.extractEnergy(rf, false);
+        energyStorage.voidEnergy(EuExchange.drawnRf(amount, MachineryConfig.rftToEU));
     }
 
     @Override
@@ -319,7 +320,7 @@ public abstract class AbstractEnergyIOPortTE extends AbstractTE
     @Override
     @Optional.Method(modid = "IC2")
     public boolean emitsEnergyTo(TileEntity receiver, ForgeDirection direction) {
-        return canConnectEnergy(direction);
+        return canOutput(direction);
     }
 
     @Override
