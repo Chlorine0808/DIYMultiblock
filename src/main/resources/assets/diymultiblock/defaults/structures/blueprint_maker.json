@@ -1,0 +1,86 @@
+[
+  {
+    "_comment": "Example machine: Blueprint Maker. The first machine to build: its own blueprint comes from a crafting table, and it makes the blueprints of the others. It needs no energy, because the Generator's blueprint is made here too. The bottom layer takes ports; I and O list their port first, so the hologram shows one there. Loading ignores \"_comment\".",
+    "name": "BlueprintMaker",
+    "displayName": "Blueprint Maker",
+    "recipeGroup": [
+      "BlueprintMaker"
+    ],
+    "tintColor": "#4A7FB5",
+    "layers": [
+      {
+        "name": "top",
+        "rows": [
+          "WWW",
+          "WCW",
+          "WWW"
+        ]
+      },
+      {
+        "name": "middle",
+        "rows": [
+          "LGL",
+          "GBG",
+          "LGL"
+        ]
+      },
+      {
+        "name": "bottom",
+        "rows": [
+          "PPP",
+          "PPP",
+          "IQO"
+        ]
+      }
+    ],
+    "mappings": {
+      "W": "minecraft:planks:*",
+      "C": "diymultiblock:casing_plain:*",
+      "L": {
+        "blocks": [
+          "minecraft:log:*",
+          "minecraft:log2:*"
+        ]
+      },
+      "G": "minecraft:glass",
+      "B": "minecraft:bookshelf",
+      "P": {
+        "blocks": [
+          "diymultiblock:casing_plain:*",
+          "diymultiblock:item_input:*",
+          "diymultiblock:item_output:*",
+          "diymultiblock:energy_input:*",
+          "diymultiblock:energy_output:*"
+        ]
+      },
+      "I": {
+        "blocks": [
+          "diymultiblock:item_input:*",
+          "diymultiblock:casing_plain:*",
+          "diymultiblock:item_output:*",
+          "diymultiblock:energy_input:*",
+          "diymultiblock:energy_output:*"
+        ]
+      },
+      "O": {
+        "blocks": [
+          "diymultiblock:item_output:*",
+          "diymultiblock:casing_plain:*",
+          "diymultiblock:item_input:*",
+          "diymultiblock:energy_input:*",
+          "diymultiblock:energy_output:*"
+        ]
+      }
+    },
+    "requirements": [
+      {
+        "type": "itemInput",
+        "min": 1
+      },
+      {
+        "type": "itemOutput",
+        "min": 1
+      }
+    ]
+  }
+]

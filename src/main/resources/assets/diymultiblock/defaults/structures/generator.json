@@ -1,0 +1,97 @@
+[
+  {
+    "_comment": "Example machine: Generator. Burns coal into RF. The wall blocks S are a tiered component (\"wall\"): sandstone, stone bricks, bricks, nether bricks. The recipes read it as tier.wall, so rebuilding the wall and chimney raises the output; one weaker block holds it back. A tier 1 energy port passes 128 RF/t, so the nether brick wall needs two output ports. Loading ignores \"_comment\".",
+    "name": "Generator",
+    "displayName": "Generator",
+    "recipeGroup": [
+      "Generator"
+    ],
+    "tintColor": "#D9A83A",
+    "layers": [
+      {
+        "name": "chimney_top",
+        "rows": [
+          " S ",
+          "   ",
+          "   "
+        ]
+      },
+      {
+        "name": "chimney",
+        "rows": [
+          " S ",
+          "   ",
+          "   "
+        ]
+      },
+      {
+        "name": "roof",
+        "rows": [
+          "CCC",
+          "CCC",
+          "CCC"
+        ]
+      },
+      {
+        "name": "firebox",
+        "rows": [
+          "SSS",
+          "SFS",
+          "SSS"
+        ]
+      },
+      {
+        "name": "base",
+        "rows": [
+          "EEE",
+          "PPP",
+          "IQP"
+        ]
+      }
+    ],
+    "mappings": {
+      "S": {
+        "component": "wall",
+        "tiers": {
+          "minecraft:sandstone:*": 1,
+          "minecraft:stonebrick:*": 2,
+          "minecraft:brick_block:*": 3,
+          "minecraft:nether_brick:*": 4
+        }
+      },
+      "C": "diymultiblock:casing_plain:*",
+      "F": "minecraft:furnace:*",
+      "P": {
+        "blocks": [
+          "diymultiblock:casing_plain:*",
+          "diymultiblock:item_input:*",
+          "diymultiblock:energy_output:*"
+        ]
+      },
+      "I": {
+        "blocks": [
+          "diymultiblock:item_input:*",
+          "diymultiblock:casing_plain:*",
+          "diymultiblock:energy_output:*"
+        ]
+      },
+      "E": {
+        "blocks": [
+          "diymultiblock:energy_output:*",
+          "diymultiblock:casing_plain:*",
+          "diymultiblock:item_input:*"
+        ]
+      }
+    },
+    "requirements": [
+      {
+        "type": "itemInput",
+        "min": 1
+      },
+      {
+        "type": "energyOutput",
+        "min": 1
+      }
+    ]
+  }
+]

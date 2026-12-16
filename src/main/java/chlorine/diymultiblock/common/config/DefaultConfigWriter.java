@@ -29,6 +29,8 @@ public final class DefaultConfigWriter {
         manifest.put(
             STRUCTURES,
             Arrays.asList(
+                "blueprint_maker.json",
+                "generator.json",
                 "assembler.json",
                 "metal_former.json",
                 "pressurized_crusher.json",
@@ -40,6 +42,8 @@ public final class DefaultConfigWriter {
         manifest.put(
             RECIPES,
             Arrays.asList(
+                "blueprint_maker.json",
+                "generator.json",
                 "assembler.json",
                 "metal_former.json",
                 "pressurized_crusher.json",

@@ -43,7 +43,9 @@ import chlorine.diymultiblock.api.structure.core.IStructureEntry;
 import chlorine.diymultiblock.api.structure.io.StructureJsonReader;
 import chlorine.diymultiblock.api.structure.visitor.StructureValidationVisitor;
 import chlorine.diymultiblock.common.fluid.EnumFluidMaterial;
+import chlorine.diymultiblock.common.init.MachineryRecipes;
 import chlorine.diymultiblock.common.item.EnumMaterial;
+import chlorine.diymultiblock.common.item.ItemMachineBlueprint;
 import chlorine.diymultiblock.common.recipe.MachineryRecipeLoader;
 import chlorine.diymultiblock.common.recipe.RecipeForEach;
 import chlorine.diymultiblock.config.MachineryConfig;
@@ -390,6 +392,8 @@ class BundledDefaultsTest {
     }
 
     private static boolean placesWithoutReplacing(JsonObject recipe) {
+        // A child may take its outputs from its parent.
+        if (!recipe.has("outputs")) return false;
         for (JsonElement o : recipe.getAsJsonArray("outputs")) {
             JsonObject out = o.getAsJsonObject();
             if (out.has("symbol") && out.has("block") && !out.has("replace")) return true;
@@ -447,6 +451,49 @@ class BundledDefaultsTest {
             assertTrue(
                 items <= slots,
                 recipe.getRegistryName() + " takes " + items + " item stacks, a tier 1 port holds " + slots);
+        }
+    }
+
+    /**
+     * A controller runs only with a blueprint naming its structure, and survival has no other source of one than the
+     * Blueprint Maker. Its own blueprint comes from a crafting table, so it must run without energy: the Generator's
+     * blueprint is made in it.
+     */
+    @Test
+    void everyMachineHasABlueprintRecipe() {
+        Set<String> made = new TreeSet<>();
+        for (JsonObject recipe : recipeJsons()) {
+            if (isAbstract(recipe) || !"BlueprintMaker".equals(group(recipe))) continue;
+            String nbt = recipe.getAsJsonArray("outputs")
+                .get(0)
+                .getAsJsonObject()
+                .getAsJsonArray("nbt")
+                .get(0)
+                .getAsString();
+            Matcher m = Pattern.compile("nbt\\('" + ItemMachineBlueprint.STRUCTURE_NBT_KEY + "'\\) = '(\\w+)'")
+                .matcher(nbt);
+            assertTrue(m.matches(), recipe.get("registryName") + " writes " + nbt);
+            assertTrue(made.add(m.group(1)), "two recipes make the blueprint of " + m.group(1));
+        }
+        Set<String> machines = new TreeSet<>(structures().keySet());
+        assertTrue(machines.remove(MachineryRecipes.FIRST_MACHINE), "no " + MachineryRecipes.FIRST_MACHINE);
+        assertEquals(machines, made);
+    }
+
+    @Test
+    void theBlueprintMakerNeedsNoEnergyAndOneTierOnePort() {
+        int slots = MachineryConfig.getItemPortSlots(1);
+        for (IModularRecipe recipe : MachineryRecipeLoader.load(recipeJsons())) {
+            if (!"BlueprintMaker".equals(recipe.getRecipeGroup())) continue;
+            assertTrue(
+                recipe.getInputs()
+                    .stream()
+                    .allMatch(i -> i instanceof ItemInput),
+                recipe.getRegistryName() + " takes more than items");
+            assertTrue(
+                recipe.getInputs()
+                    .size() <= slots,
+                recipe.getRegistryName() + " does not fit a tier 1 port");
         }
     }
 
@@ -660,7 +707,8 @@ class BundledDefaultsTest {
         for (String design : new String[] { "plain", "reinforced", "vented", "circuitry" }) {
             blocks.add("casing_" + design);
         }
-        Set<String> items = new HashSet<>(java.util.Arrays.asList("wrench", "structure_wand", "fluid_canister"));
+        Set<String> items = new HashSet<>(
+            java.util.Arrays.asList("wrench", "structure_wand", "fluid_canister", "machine_blueprint"));
         Set<String> parts = new HashSet<>(java.util.Arrays.asList("ingot", "plate", "gear", "dust"));
         Pattern id = Pattern.compile("\"diymultiblock:([a-z_]+)(?::(\\d+|\\*))?\"");
 

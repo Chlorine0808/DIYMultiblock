@@ -18,6 +18,9 @@ import chlorine.diymultiblock.testsupport.JavaSource;
 /**
  * The crafting-table recipes that let survival reach the first machine.
  *
+ * A controller also needs a blueprint naming its structure, so the Blueprint Maker, which makes the others, has its
+ * own blueprint here; the energy output lets the Generator stand before the Assembler has power.
+ *
  * Every machine part is made in the Assembler, but the Assembler is itself a machine, so the
  * blocks it is built from have to come from a crafting table. Nothing registered a crafting
  * recipe before this, so a survival world could not form a single machine. The set here is
@@ -41,9 +44,20 @@ class MachineryRecipesTest {
             "diymultiblock:item_input:0",
             "diymultiblock:item_output:0",
             "diymultiblock:energy_input:0",
+            "diymultiblock:energy_output:0",
             "diymultiblock:wrench:0")) {
             assertTrue(outputs.contains(needed), "no crafting recipe makes " + needed);
         }
+    }
+
+    /** A blank blueprint starts no machine, so the one made here must name a structure. */
+    @Test
+    void theBlueprintMadeHereIsTheFirstMachines() {
+        List<String> named = MachineryRecipes.SHAPES.stream()
+            .filter(s -> s.output.equals("diymultiblock:machine_blueprint"))
+            .map(s -> s.structure)
+            .collect(Collectors.toList());
+        assertEquals(Arrays.asList(MachineryRecipes.FIRST_MACHINE), named);
     }
 
     @Test

@@ -11,11 +11,13 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraftforge.oredict.ShapedOreRecipe;
 
+import chlorine.diymultiblock.common.item.ItemMachineBlueprint;
+import chlorine.diymultiblock.structure.StructureManager;
 import chlorine.diymultiblock.util.Logger;
 import cpw.mods.fml.common.registry.GameRegistry;
 
 /**
- * Crafting-table recipes for the blocks the Assembler is built from.
+ * Crafting-table recipes for what survival needs before its first machines run.
  */
 public final class MachineryRecipes {
 
@@ -28,8 +30,15 @@ public final class MachineryRecipes {
         public final String[] rows;
         /** Symbol to material: an ore dictionary name, or {@code mod:name[:meta]}. */
         public final Map<Character, String> key;
+        /** The structure a blueprint output is made for; null for every other output. */
+        public final String structure;
 
         Shape(String output, int meta, int count, String[] rows, Object... key) {
+            this(null, output, meta, count, rows, key);
+        }
+
+        private Shape(String structure, String output, int meta, int count, String[] rows, Object... key) {
+            this.structure = structure;
             this.output = output;
             this.meta = meta;
             this.count = count;
@@ -39,6 +48,9 @@ public final class MachineryRecipes {
             this.key = Collections.unmodifiableMap(map);
         }
     }
+
+    /** The machine that makes the blueprints of the others, so its own comes from a crafting table. */
+    public static final String FIRST_MACHINE = "BlueprintMaker";
 
     private static final String CASING = "diymultiblock:casing_plain:0";
 
@@ -54,6 +66,8 @@ public final class MachineryRecipes {
             'H', "minecraft:hopper", 'C', CASING, 'T', "minecraft:chest"),
         new Shape("diymultiblock:energy_input", 0, 1, new String[] { " R ", "ICI", " R " },
             'R', "minecraft:redstone_block", 'I', "ingotIron", 'C', CASING),
+        new Shape("diymultiblock:energy_output", 0, 1, new String[] { " I ", "RCR", " I " },
+            'R', "minecraft:redstone_block", 'I', "ingotIron", 'C', CASING),
         new Shape("diymultiblock:redstone_output", 0, 1, new String[] { " Q ", "RCR", " Q " },
             'Q', "minecraft:comparator", 'R', "minecraft:redstone", 'C', CASING),
         new Shape("diymultiblock:redstone_input", 0, 1, new String[] { " Q ", "RCR", " Q " },
@@ -63,18 +77,24 @@ public final class MachineryRecipes {
         new Shape("diymultiblock:port_painter", 0, 1, new String[] { "RGB", " I ", " S " },
             'R', "dyeRed", 'G', "dyeGreen", 'B', "dyeBlue", 'I', "ingotIron", 'S', "stickWood"),
         new Shape("diymultiblock:scanner", 0, 1, new String[] { " G ", "ICI", " R " },
-            'G', "paneGlass", 'I', "ingotIron", 'C', "minecraft:compass", 'R', "minecraft:redstone")));
+            'G', "paneGlass", 'I', "ingotIron", 'C', "minecraft:compass", 'R', "minecraft:redstone"),
+        new Shape(FIRST_MACHINE, "diymultiblock:machine_blueprint", 0, 1, new String[] { " F ", " D ", " P " },
+            'F', "minecraft:feather", 'D', "dyeBlue", 'P', "minecraft:paper")));
     // spotless:on
 
     private MachineryRecipes() {}
 
     public static void init() {
         for (Shape shape : SHAPES) {
+            // A pack may have deleted the example machine; its blueprint would then be of nothing.
+            if (shape.structure != null && StructureManager.getInstance()
+                .getCustomStructure(shape.structure) == null) continue;
             ItemStack output = stack(shape.output, shape.meta, shape.count);
             if (output == null) {
                 Logger.warn("Crafting recipe skipped, no such item: " + shape.output);
                 continue;
             }
+            if (shape.structure != null) ItemMachineBlueprint.setStructureName(output, shape.structure);
             List<Object> args = new ArrayList<>(Arrays.asList((Object[]) shape.rows));
             boolean resolved = true;
             for (Map.Entry<Character, String> entry : shape.key.entrySet()) {
