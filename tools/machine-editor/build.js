@@ -11,16 +11,19 @@ const SCRIPTS = [
   'recipe/io', 'recipe/conditions', 'recipe/nei', 'recipe/for-each', 'recipe/form',
   'check/problems', 'io/registry-dump', 'panel/search', 'panel/biomes', 'panel/items',
   'check/all-files', 'check/load-errors', 'core/history', 'io/preview', 'io/folder',
-  'data/templates', 'io/new-file', 'panel/reference-tabs', 'io/folder-fallback', 'data/sample', 'core/boot',
+  'templates', 'io/new-file', 'panel/reference-tabs', 'io/folder-fallback', 'data/sample', 'core/boot',
 ];
 
 const read = file => fs.readFileSync(path.join(src, file), 'utf8').replace(/\r\n/g, '\n');
+// The example machines, written to templates.json by sync_templates.js.
+const templates = () => `const TEMPLATES = ${JSON.stringify(JSON.parse(read('templates.json')))};\n`;
+const script = name => (name === 'templates' ? templates() : read(`js/${name}.js`));
 const indent = text => text.replace(/^(?=[^\n])/gm, '    ');
 
 function build() {
   return read('page.html')
     .replace('@@STYLE@@\n', () => indent(read('style.css')))
-    .replace('@@SCRIPT@@\n', () => indent(SCRIPTS.map(name => read(`js/${name}.js`)).join('')));
+    .replace('@@SCRIPT@@\n', () => indent(SCRIPTS.map(script).join('')));
 }
 
 const html = build();
