@@ -160,7 +160,7 @@ Comparison expressions (such as `day > 100`) evaluate to `1` (true) or `0` (fals
 - `recipe_tick`: Ticks elapsed since the current recipe started
 - `progress_tick`: Raw tick progress of the current recipe
 - `redstone_signal`: Redstone signal strength received directly by the controller (`0–15`)
-- `random_seed`: Evaluation seed for the current recipe session
+- `seed` / `random_seed`: Evaluation seed for the current recipe session
 - `world_seed`: World seed
 - `facing`: Machine facing (`0`: down, `1`: up, `2`: north, `3`: south, `4`: west, `5`: east)
 - `pi`: π (~3.14159), `e`: Euler's number (~2.71828)

@@ -160,7 +160,7 @@ DIY Multiblock! の式パーサー（`ExpressionParser`）で使用できる演�
 - `recipe_tick`: 現在のレシピ開始からの経過 tick
 - `progress_tick`: 現在のレシピ進捗の生 tick 値
 - `redstone_signal`: コントローラー本体が受けているレッドストーン信号強度（0〜15）
-- `random_seed`: レシピ評価セッションの評価シード
+- `seed` / `random_seed`: レシピ評価セッションの評価シード
 - `world_seed`: ワールドシード
 - `facing`: 機械の向き（0: 下、1: 上、2: 北、3: 南、4: 西、5: 東）
 - `pi`: 円周率（約 3.14159）、`e`: ネイピア数（約 2.71828）
