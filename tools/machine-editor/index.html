@@ -2427,7 +2427,7 @@
     }
 
     // ---------------------------------------------------------------- expression evaluation for the trial
-    // Follows docs/recipes/EXPRESSION_REFERENCE.md: numbers are doubles, true is 1, ^ binds from the right and
+    // Follows docs/<lang>/recipes/expressions.md: numbers are doubles, true is 1, ^ binds from the right and
     // above unary minus. Machine and world state come from env.get(name), which also records what was asked.
     const fact = n => { n = Math.floor(n); let r = 1; for (let k = 2; k <= n; k++) r *= k; return n < 0 ? 0 : r; };
     const MATH = {
@@ -3207,7 +3207,7 @@
         tr.append(fileRow(f, fi));
         f.data.forEach((p, i) => tr.append(h('div', { class: 'item' + (isSel(fi, i) ? ' sel' : ''), onclick: pick(fi, i) }, mark(fi, i), p.name || t('noName'))));
       });
-      if (tab !== 'recipe') return;
+      if (tab !== 'recipe') return followTree();
       tr.append(h('h3', null, t('recipes'), h('button', { class: 'mini', onclick: () => openRecipeMenu() }, t('newBtn'))));
       S.files.forEach((f, fi) => {
         if (f.kind !== 'recipe') return;
@@ -3224,6 +3224,19 @@
       tr.append(h('div', { class: 'help' },
         h('b', null, t('captureHelp')), h('br'),
         t('captureStep1'), h('br'), t('captureStep2'), h('br'), t('captureStep3'), h('br'), t('captureStep4')));
+      followTree();
+    }
+    // Scrolls the list to the open object when another one was opened, so an edit leaves the list where the user scrolled it.
+    function followTree() {
+      const key = S.sel && curFile() ? curFile().path + ':' + S.sel.i : null;
+      if (key === S.treeAt) return;
+      const row = $('#tree .item.sel');
+      if (key && !row) return;
+      S.treeAt = key;
+      if (!row) return;
+      const list = $('aside'), box = list.getBoundingClientRect(), r = row.getBoundingClientRect();
+      if (r.top >= $('#tree .treetabs').getBoundingClientRect().bottom && r.bottom <= box.bottom) return;
+      list.scrollTop += (r.top + r.bottom) / 2 - (box.top + box.bottom) / 2;
     }
 
     // ---------------------------------------------------------------- editor
