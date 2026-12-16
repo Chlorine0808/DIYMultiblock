@@ -189,6 +189,20 @@ Item inputs and outputs support matching NBT (inputs) and modifying NBT (both in
 > [!WARNING]
 > **Adding `nbt` or `nbtList` enables NBT matching even without `nbtMatch`.** Whenever either is present (outside the `exact` case above), expression matching runs and items without NBT fail to match. The default `ignore` applies only when both are omitted.
 
+### Recipes That Make Blueprints
+
+A controller does not run without a Blueprint, so a machine meant for survival needs a way to get one. Writing the structure's `name` into the `customStructure` tag makes the Blueprint of that machine.
+
+```json
+"outputs": [{
+  "item": "diymultiblock:machine_blueprint",
+  "amount": 1,
+  "nbt": [ "nbt('customStructure') = 'MyMachine'" ]
+}]
+```
+
+With `group` set to `BlueprintMaker`, the example Blueprint Maker makes it. Copy a recipe from the bundled `recipes/blueprint_maker.json`, then change its `registryName`, `name`, marker item, and structure `name`. If two recipes share a marker, one of them never runs.
+
 ### `nbtList` (Matching and Editing List NBT)
 
 Matches and modifies list-type NBT such as `ench` (enchantments) or `Items` (inventories):

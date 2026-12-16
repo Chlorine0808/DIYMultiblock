@@ -27,6 +27,41 @@ A multiblock machine runs once you build its structure around a Machine Controll
 Right-click in the air with a Blueprint to open the screen for choosing the build configuration.
 The selected configuration is saved on the Blueprint and displayed in its tooltip.
 
+### Getting Blueprints (Example Machines)
+
+A machine runs only with its Blueprint in the slot of the controller's GUI. In survival, make Blueprints with the Blueprint Maker, one of the example machines.
+
+1. In a crafting table, place a feather, blue dye (such as lapis lazuli), and paper in the middle column, from top to bottom. This makes the Blueprint of the Blueprint Maker.
+2. Build the Blueprint Maker, then insert one each of paper, blue dye, a feather, and a marker item. The marker decides which Blueprint you get. No power is needed, and the marker is not used up.
+
+| Blueprint | Marker |
+|---|---|
+| Generator | Furnace |
+| Assembler | Crafting Table |
+| Pressurized Crusher | Piston |
+| Metal Former | Block of Iron |
+| Ore Transformer | Iron Pickaxe |
+| Phased Alloy Forge | Bricks (block) |
+| Tall Smelter | Glass |
+| Dye Mixer | Cauldron |
+| Spatial Shifter | Ender Pearl |
+
+### First Power (Generator)
+
+The Generator burns coal, charcoal, or blocks of coal. The material of its walls and chimney sets the output. If you mix materials, the lowest one counts.
+
+| Material | Output |
+|---|---|
+| Sandstone | 32 RF/t |
+| Stone Bricks | 50 RF/t |
+| Bricks | 80 RF/t |
+| Nether Brick | 160 RF/t |
+
+- Place an Energy Output Port next to another machine's Energy Input Port to send power without cables.
+- A port opens only the side that faced you when you placed it. If the touching sides are not both open, open them with the Wrench.
+- A Tier 1 Energy Output Port sends at most 128 RF/t. Use two or more ports to get the full output of Nether Brick.
+- Burning pauses while the output ports are full, so no fuel is wasted.
+
 ---
 
 ## 2. Tools

@@ -189,6 +189,20 @@
 > [!WARNING]
 > **`nbt` または `nbtList` を記述すると、`nbtMatch` がなくても照合が有効になります。** いずれかが記述されている場合（上の `exact` を除く）は式で照合され、NBT を持たないアイテムは一致しません。既定の `ignore` が機能するのは両方とも省略した場合のみです。
 
+### 設計図を作るレシピ
+
+コントローラーは設計図がないと動作しないため、サバイバルモードで使う機械には設計図の入手手段が必要です。設計図の `customStructure` タグに構造の `name` を書き込むと、その機械の設計図になります。
+
+```json
+"outputs": [{
+  "item": "diymultiblock:machine_blueprint",
+  "amount": 1,
+  "nbt": [ "nbt('customStructure') = 'MyMachine'" ]
+}]
+```
+
+`group` を `BlueprintMaker` にすれば、サンプルの Blueprint Maker で作れます。同梱の `recipes/blueprint_maker.json` のレシピを複製し、`registryName`・`name`・目印のアイテム・構造の `name` を変更してください。目印が他のレシピと同じだと、一方のレシピは実行されません。
+
 ### `nbtList`（リスト型 NBT の照合・書き換え）
 
 `ench`（エンチャント）や `Items`（インベントリ）のようなリスト型 NBT を操作します。

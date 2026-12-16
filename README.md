@@ -17,7 +17,7 @@ A Minecraft 1.7.10 multiblock mod where you define every machine yourself.
 ### Example machines
 
 On first launch, DIY Multiblock! generates example machines in `config/diymultiblock/`.
-Machines run on RF, and DIY Multiblock! adds no generator (though you can build your own).
+Most machines run on RF. The examples include a coal-burning Generator, so you can start without another power mod.
 
 ### Integrations
 
@@ -85,7 +85,7 @@ Report bugs on the [issue tracker](https://github.com/Chlorine0808/DIYMultiblock
 ### サンプルの機械
 
 初回起動時に `config/diymultiblock/` へサンプルの機械が生成される。
-機械は RF で動作するが、DIY Multiblock! 自体は発電機を追加しない（もちろん自分で作れる）。
+多くの機械は RF で動作する。サンプルに石炭を燃やす発電機（Generator）があるため、他の発電 Mod がなくても始められる。
 
 ### 連携 Mod
 
