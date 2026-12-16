@@ -4276,7 +4276,7 @@
       const mode = blockNbtMode(o, dir), key = hasLine(o);
       const opt = (v, l, rare) => h('option', { value: v, selected: v === mode, hidden: rare && v !== mode }, l);
       const choices = dir === 'out' ? [opt('', t('nbtNoWrite')), opt('write', t('nbtWrite'))]
-        : [opt('', t('nbtIgnore')), opt('none', t('nbtNone')), opt('has', t('nbtHas')), opt('nothas', t('nbtHasNot')), opt('expr', t('nbtByLines'), true), opt('exact', t('nbtBlockExact'), true)];
+        : [opt('', t('nbtIgnore')), opt('none', t('nbtNone')), opt('has', t('nbtHas')), opt('nothas', t('nbtHasNot')), opt('expr', t('nbtByLines'), true), ...(mode === 'exact' ? [opt('exact', t('nbtBlockExact'))] : [])];
       return h('span', { class: 'f blocknbt', title: t(dir === 'out' ? 'nbtBlockOutTip' : 'nbtBlockInTip') }, h('span', null, 'NBT'),
         h('select', { onchange: e => { setBlockNbtMode(o, e.target.value); onStructural(); } }, choices),
         key ? h('input', { class: 'nbtkey', style: 'width:110px', value: key.key, placeholder: 'energy', 'aria-label': t('nbtKeyLabel'), title: t('nbtKeyLabel'),
