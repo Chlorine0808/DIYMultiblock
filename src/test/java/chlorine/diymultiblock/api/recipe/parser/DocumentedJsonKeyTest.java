@@ -97,7 +97,8 @@ public class DocumentedJsonKeyTest {
         "m");
 
     /**
-     * パーサが読むのに docs に一言も無いキー。**今は空。**
+     * Keys the parser reads but docs do not mention. `modifierKey` was removed and is read only to warn;
+     * `controllerOffset` has no effect (the controller stands at `Q`). Docs must not offer either.
      *
      * 最後まで残っていた `recipeprocessed` / `recipeprocessedtype` は、
      * EXPRESSION_REFERENCE が別名をすべて並べるようになって docs に載った。
@@ -118,7 +119,7 @@ public class DocumentedJsonKeyTest {
      *
      * **docs に書けるかどうかは、その機能が動くかの検査になる。**
      */
-    private static final List<String> UNDOCUMENTED = Collections.emptyList();
+    private static final List<String> UNDOCUMENTED = Arrays.asList("modifierKey", "controllerOffset");
 
     @Test
     @DisplayName("docs の JSON 例に出るキーを実装が読んでいる")
@@ -225,12 +226,13 @@ public class DocumentedJsonKeyTest {
         return joined.toString();
     }
 
+    /** The player docs. docs/superpowers holds untracked design notes, which CI does not have. */
     private static List<Path> markdownFiles() {
         List<Path> found = new ArrayList<>();
         try (Stream<Path> files = Files.walk(DOCS)) {
             files.filter(
                 p -> p.toString()
-                    .endsWith(".md"))
+                    .endsWith(".md") && !p.startsWith(DOCS.resolve("superpowers")))
                 .forEach(found::add);
         } catch (IOException e) {
             throw new UncheckedIOException("辿れない: " + DOCS, e);

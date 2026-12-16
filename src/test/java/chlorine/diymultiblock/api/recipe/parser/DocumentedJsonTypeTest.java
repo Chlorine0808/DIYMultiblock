@@ -46,7 +46,7 @@ import org.junit.jupiter.api.Test;
  * ① JSON 例の中の type: "X"     → いずれかのレジストリに X がある
  * ② 条件の一覧表の 1 列目        → ConditionParserRegistry に登録がある
  * ③ デコレータの一覧表の 1 列目  → DecoratorParser に登録がある
- * ④ 「利用可能なタイプ:」の列挙  → RequirementRegistry に登録がある
+ * ④ 「使用できるタイプは」の列挙  → RequirementRegistry に登録がある
  * </pre>
  *
  * ① を**レジストリ横断**で見るのは、docs 上の `type` がレシピ入出力・条件・デコレータ・
@@ -129,8 +129,8 @@ public class DocumentedJsonTypeTest {
     /** `"type": "x"` と、表のセルに出てくる `type: "x"` の両方。 */
     private static final Pattern DOCUMENTED_TYPE = Pattern.compile("\"?type\"?\\s*:\\s*\"([A-Za-z_][A-Za-z0-9_]*)\"");
 
-    /** 「利用可能なタイプ: `a`, `b`, ...」の行。 */
-    private static final Pattern AVAILABLE_TYPES = Pattern.compile("(?:Available types|利用可能なタイプ)\\s*[:：](.*)");
+    /** The sentence "Valid types are `a`, `b`, ..."; it ends at the full stop, before the note on unknown names. */
+    private static final Pattern AVAILABLE_TYPES = Pattern.compile("(?:Valid types are|使用できるタイプは)([^.。\\r\\n]*)");
 
     private static final Pattern BACKTICKED = Pattern.compile("`([^`]+)`");
 
@@ -182,7 +182,7 @@ public class DocumentedJsonTypeTest {
     @Test
     @DisplayName("条件の一覧表に載っている型は登録されている")
     public void test条件の一覧表が実装と揃っている() {
-        Set<String> documented = typeTableEntries("CONDITIONS.md");
+        Set<String> documented = typeTableEntries("conditions.md");
         assertFalse(documented.isEmpty(), "CONDITIONS.md から条件の型が抽出できていない。表の見出しが変わった可能性がある");
 
         List<String> missing = missingFrom(registered(CONDITION_REGISTRY), documented);
@@ -195,7 +195,7 @@ public class DocumentedJsonTypeTest {
     @Test
     @DisplayName("デコレータの一覧表に載っている型は登録されている")
     public void testデコレータの一覧表が実装と揃っている() {
-        Set<String> documented = typeTableEntries("DECORATORS.md");
+        Set<String> documented = typeTableEntries("decorators.md");
         assertFalse(documented.isEmpty(), "DECORATORS.md からデコレータの型が抽出できていない。表の見出しが変わった可能性がある");
 
         List<String> missing = missingFrom(registered(DECORATOR_REGISTRY), documented);
@@ -206,7 +206,7 @@ public class DocumentedJsonTypeTest {
     // ========== ④ 構造 requirement の列挙 ==========
 
     @Test
-    @DisplayName("「利用可能なタイプ」に並んでいる requirement は登録されている")
+    @DisplayName("「使用できるタイプ」に並んでいる requirement は登録されている")
     public void test構造の要求タイプが実装と揃っている() {
         Set<String> documented = new LinkedHashSet<>();
         for (Path doc : docs()) {
@@ -217,7 +217,7 @@ public class DocumentedJsonTypeTest {
             }
         }
 
-        assertFalse(documented.isEmpty(), "「利用可能なタイプ」の行が見つからない。docs の書き方が変わった可能性がある");
+        assertFalse(documented.isEmpty(), "「使用できるタイプ」の行が見つからない。docs の書き方が変わった可能性がある");
 
         List<String> missing = missingFrom(registered(REQUIREMENT_REGISTRY), documented);
 
@@ -235,7 +235,7 @@ public class DocumentedJsonTypeTest {
         for (Path doc : docs()) {
             if (!doc.getFileName()
                 .toString()
-                .equals(fileName)) continue;
+                .equalsIgnoreCase(fileName)) continue;
 
             String[] lines = read(doc).split("\\R");
             boolean inTypeTable = false;
@@ -253,7 +253,8 @@ public class DocumentedJsonTypeTest {
                 if (!inTypeTable) {
                     // ヘッダ行か。次の行が区切り（|---|）であることまで見る
                     boolean isHeader = TYPE_COLUMN_HEADERS.contains(
-                        first.toLowerCase()
+                        first.replace("`", "")
+                            .toLowerCase()
                             .trim());
                     boolean separatorFollows = i + 1 < lines.length && lines[i + 1].trim()
                         .startsWith("|-");
