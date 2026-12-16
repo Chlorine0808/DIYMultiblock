@@ -265,6 +265,18 @@ final class MachineRig {
         throw new IllegalStateException(item + " did not fit the item outputs");
     }
 
+    /** The NBT of the first stack in the item output ports, flattened; empty when there is no stack or no NBT. */
+    Map<String, String> firstOutputNbt() {
+        for (AbstractItemIOPortTE port : ports(false, IPortType.Type.ITEM, AbstractItemIOPortTE.class)) {
+            for (int slot = 0; slot < port.getSizeInventory(); slot++) {
+                ItemStack stack = port.getStackInSlot(slot);
+                if (stack != null)
+                    return stack.hasTagCompound() ? NbtFlat.flatten(stack.getTagCompound()) : new HashMap<>();
+            }
+        }
+        return new HashMap<>();
+    }
+
     void clearInputs() {
         for (AbstractItemIOPortTE port : ports(true, IPortType.Type.ITEM, AbstractItemIOPortTE.class)) {
             for (int slot = 0; slot < port.getSizeInventory(); slot++) port.setInventorySlotContents(slot, null);

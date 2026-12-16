@@ -35,7 +35,10 @@ public final class Step {
             "paint",
             "putContainer",
             "recordPort",
-            "selectTank"));
+            "selectTank",
+            "openSide",
+            "recordEnergy",
+            "recordOutputNbt"));
 
     public final int at;
     public final String action;

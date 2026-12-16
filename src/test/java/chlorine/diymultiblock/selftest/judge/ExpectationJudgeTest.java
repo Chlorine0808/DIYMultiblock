@@ -375,6 +375,20 @@ class ExpectationJudgeTest {
     }
 
     @Test
+    void nbtValueComparesText() {
+        Observation o = new Observation();
+        o.nbt.put("out", java.util.Collections.singletonMap("customStructure", "Assembler"));
+        assertTrue(
+            judge(
+                "{\"kind\":\"nbtValue\",\"label\":\"out\",\"key\":\"customStructure\",\"text\":\"Assembler\"}",
+                o).passed);
+        assertFalse(
+            judge(
+                "{\"kind\":\"nbtValue\",\"label\":\"out\",\"key\":\"customStructure\",\"text\":\"Generator\"}",
+                o).passed);
+    }
+
+    @Test
     void nbtValueReadsOneRecordedKey() {
         Observation o = obs();
         o.nbt.put("run", new HashMap<>(Collections.singletonMap("variables.heat", "7")));

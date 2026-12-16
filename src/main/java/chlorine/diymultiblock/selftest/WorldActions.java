@@ -1,10 +1,13 @@
 package chlorine.diymultiblock.selftest;
 
+import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 import java.util.UUID;
 
 import net.minecraft.block.Block;
+import net.minecraft.tileentity.TileEntity;
 import net.minecraft.world.WorldServer;
 import net.minecraft.world.biome.BiomeGenBase;
 import net.minecraft.world.chunk.Chunk;
@@ -21,6 +24,7 @@ import chlorine.diymultiblock.common.recipe.capture.RecipeCapture;
 import chlorine.diymultiblock.common.recipe.capture.RecipeDraft;
 import chlorine.diymultiblock.common.recipe.capture.RecipeDraftManager;
 import chlorine.diymultiblock.common.recipe.capture.ResourceEntries;
+import chlorine.diymultiblock.common.tile.energy.AbstractEnergyIOPortTE;
 import chlorine.diymultiblock.selftest.judge.Observation;
 import chlorine.diymultiblock.selftest.scenario.Region;
 import chlorine.diymultiblock.selftest.scenario.ScenarioParser;
@@ -124,6 +128,22 @@ final class WorldActions {
                 break;
             case "recordPort":
                 PortProbe.record(machine(rig, step), a, str(a, "label"), obs);
+                break;
+            case "openSide": {
+                // A port set without a player has every side closed; a player opens one by placing or with the wrench.
+                AbstractEnergyIOPortTE port = energyPort(site, triple(a, "pos"));
+                port.setSideIO(ForgeDirection.valueOf(str(a, "side")), port.getIOLimit());
+                break;
+            }
+            case "recordEnergy":
+                obs.nbt.put(
+                    str(a, "label"),
+                    Collections.singletonMap(
+                        "energy",
+                        Integer.toString(energyPort(site, triple(a, "pos")).getEnergyStored())));
+                break;
+            case "recordOutputNbt":
+                obs.nbt.put(str(a, "label"), machine(rig, step).firstOutputNbt());
                 break;
             case "recordRedstone":
                 if (a.has("pos")) {
@@ -346,6 +366,12 @@ final class WorldActions {
             }
         }
         throw new IllegalArgumentException("unknown biome \"" + name + "\"");
+    }
+
+    private static AbstractEnergyIOPortTE energyPort(TestSites.Site site, int[] p) {
+        TileEntity te = site.world.getTileEntity(site.x + p[0], site.y + p[1], site.z + p[2]);
+        if (te instanceof AbstractEnergyIOPortTE port) return port;
+        throw new IllegalStateException("no energy port at " + Arrays.toString(p));
     }
 
     private static MachineRig machine(MachineRig rig, Step step) {

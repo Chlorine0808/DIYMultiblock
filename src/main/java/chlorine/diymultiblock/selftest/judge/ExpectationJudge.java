@@ -435,6 +435,10 @@ public final class ExpectationJudge {
             return new CheckResult(e.kind, got == null, key + " absent in " + label, key + " = " + got);
         }
         if (got == null) return new CheckResult(e.kind, false, key + " present in " + label, "absent");
+        if (e.args.has("text")) {
+            String want = str(e.args, "text");
+            return new CheckResult(e.kind, want.equals(got), key + " = " + want + " in " + label, key + " = " + got);
+        }
         double v = Double.parseDouble(got);
         if (e.args.has("value")) {
             double want = num(e.args, "value");
