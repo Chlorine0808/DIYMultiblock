@@ -130,6 +130,10 @@ A structure IO's Basics section shows jump buttons to every machine and recipe t
   - Every type supports `perTick`. Outputs default to "once at completion" (amounts decided at start). Because the mod treats omitted `perTick` on energy as per-tick, the editor displays "every tick" when omitted and writes `"perTick": false` when you choose once.
 - **Conditions (`conditions`)**: Nest `and`, `or`, `not`, `xor`, `nand`, and `nor` groups freely.
   - Selecting a biome condition shows a "Pick by temperature × humidity" button. It plots biomes from the registry on a temperature (horizontal) × humidity (vertical) scatter chart; drag a box to fill in `minTemp`, `maxTemp`, `minHumid`, and `maxHumid` (in game, temperature drops with altitude, so high elevations read slightly lower than plotted).
+- **Block NBT**:
+  - An input's NBT field offers "ignore", "no NBT only", "has key", and "does not have key". The last two take a key name, write a `has_nbt('key')` / `!has_nbt('key')` line, and open a list below for conditions such as `nbt('energy') >= 1000` and assignments. Going back to "ignore" or "no NBT only" removes the lines.
+  - Choosing "write" in an output's NBT field opens the assignments written to the placed block.
+  - Both can add list operations with "+ nbtList" (see [Recipe JSON Reference](../recipes/format.md#checking-block-nbt)).
 - **NBT assignments and `nbtList`**:
   - Below the NBT assignment field, clickable examples insert lines for display name, repair cost, unbreakable, and leather armor color.
   - Output `nbtList` entries take a list path and one element operation per line. Click the example paths (`ench`, `StoredEnchantments`, `CustomPotionEffects`, `Items`) or operation examples to insert them.

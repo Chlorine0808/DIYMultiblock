@@ -275,7 +275,8 @@ On inputs, every operation must match; on outputs, edits apply in order.
 | `consume` | Set `true` to remove the block (inputs only) |
 | `optional` | Set `true` to let the recipe start and finish even if no target block exists |
 | `amount` | Maximum number of blocks to affect (accepts expressions) |
-| `nbt` | On outputs, NBT written to the placed block's TileEntity; on inputs, conditions the target block's TileEntity must satisfy (`nbtList` and `nbtMatch` work as on items) |
+| `nbt` | On outputs, NBT written to the placed block's TileEntity; on inputs, conditions the target block's TileEntity must satisfy ([details](#checking-block-nbt)). `nbtList` also works |
+| `nbtMatch` | Inputs only. `none` accepts only blocks with no NBT |
 
 | # | Case | Section | Example Keys | Behavior |
 | :--- | :--- | :--- | :--- | :--- |
@@ -289,6 +290,27 @@ On inputs, every operation must match; on outputs, edits apply in order.
 
 > [!NOTE]
 > Some TileEntities may crash when placed (observed with beacons under Angelica + Et Futurum). Report any crashes on the issue tracker.
+
+### Checking Block NBT
+
+Conditions in an input's `nbt` let only blocks match for which every line holds. `nbt('key')` and `has_nbt('key')` read the target block's NBT.
+
+```json
+"inputs": [{
+  "symbol": "C",
+  "block": "modid:battery",
+  "nbt": [
+    "has_nbt('energy')",
+    "!has_nbt('owner')",
+    "nbt('energy') >= 1000",
+    "nbt('energy') -= 1000"
+  ]
+}]
+```
+
+- Assignment lines (`=`, `+=`, `-=`, and so on) are not conditions; they change the target block when the recipe starts. They do not check whether there is enough, so add a `>=` line as above.
+- With `nbt` or `nbtList`, a block without a TileEntity never matches (even with only `!has_nbt(...)`).
+- Blocks have no exact matching as items do. `"nbtMatch": "exact"` alone works like `none`, and is ignored when `nbt` or `nbtList` is present. A TileEntity that saves anything besides its coordinates and `id` counts as having NBT.
 
 ### Writing Block NBT
 
@@ -305,9 +327,21 @@ Write assignment expressions in `nbt`. The left side writes to the placed block'
 }]
 ```
 
+`+=`, `-=`, `*=`, and `/=` start from the value of the block that was at the output position:
+
 ```json
-"nbt": [ "nbt('stored_energy') += 1000" ]
+"outputs": [{
+  "symbol": "D",
+  "replace": "modid:battery",
+  "block": "modid:battery",
+  "nbt": [ "nbt('stored_energy') += 1000" ]
+}]
 ```
+
+- A block still standing on completion counts with its value at that moment; a block consumed by an input counts with its value when the recipe started. A missing key counts as 0.
+- Only the keys written in the expressions carry over. Other NBT takes the placed block's defaults (or stays as it was when a block is replaced with the same block).
+- An output's `nbtList` does not take over the old block's list; it starts from an empty one.
+- Outputs of `per_position_probability` and `random_block_output` do not take over the value of a block consumed by an input.
 
 ---
 
