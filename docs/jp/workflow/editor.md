@@ -54,6 +54,8 @@
 
 > [!NOTE]
 > テンプレートは `src/main/resources/assets/diymultiblock/defaults` からエディターへ同期されています。元のファイルを変更した場合は `node tools/machine-editor/sync_templates.js` を実行してください。
+>
+> `index.html` は `tools/machine-editor/src` から生成しています。エディター自体を変更する場合は `src` のファイルを編集し、`node tools/machine-editor/build.js` で生成し直したうえで、`node tools/machine-editor/test/run.js` でテストしてください（Node.js と Chrome が必要です）。
 
 ### マッピングとポート番号
 

@@ -56,6 +56,8 @@ To avoid colliding with the bundled examples, duplication renames the structure 
 
 > [!NOTE]
 > Templates are synced into the editor from `src/main/resources/assets/diymultiblock/defaults`. If you edit those source files, run `node tools/machine-editor/sync_templates.js`.
+>
+> `index.html` is built from `tools/machine-editor/src`. To change the editor itself, edit the files in `src`, run `node tools/machine-editor/build.js`, then run the tests with `node tools/machine-editor/test/run.js` (requires Node.js and Chrome).
 
 ### Mappings and Port Indexes
 
