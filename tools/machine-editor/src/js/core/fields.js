@@ -37,11 +37,12 @@ function exprField(o, k, opt = {}) {
   return h('span', { class: 'exprwrap' }, inp, q, st);
 }
 // a key that holds one expression string or an array of them
-function exprListField(o, k, mode, ph, ctx = mode === 'action' ? 'action' : undefined) {
+// keepEmpty leaves [] when the last line goes; onSync runs after each change to the list.
+function exprListField(o, k, mode, ph, ctx = mode === 'action' ? 'action' : undefined, { keepEmpty = false, onSync } = {}) {
   const wasString = typeof o[k] === 'string';
   const arr = o[k] == null ? [] : Array.isArray(o[k]) ? [...o[k]] : [o[k]];
   const box = h('div');
-  const sync = () => { if (!arr.length) delete o[k]; else o[k] = arr.length === 1 && wasString ? arr[0] : [...arr]; changed(); };
+  const sync = () => { if (!arr.length && !keepEmpty) delete o[k]; else o[k] = arr.length === 1 && wasString ? arr[0] : [...arr]; changed(); if (onSync) onSync(); };
   const draw = () => {
     box.replaceChildren(...arr.map((_, j) => {
       const holder = { v: arr[j] };

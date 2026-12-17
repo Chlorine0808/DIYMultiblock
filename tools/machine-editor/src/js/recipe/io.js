@@ -159,6 +159,15 @@ function clearNbt(o) { delete o.nbtMatch; delete o.nbt; delete o.nbtList; delete
 function setNbtMemo(o, memo) { Object.defineProperty(o, '_nbtMemo', { value: memo, writable: true, configurable: true, enumerable: false }); }
 const clone = v => JSON.parse(JSON.stringify(v));
 const NBT_LINE_MODES = ['has', 'nothas', 'expr', 'write'];
+// A has line without a key says nothing, so it is not worth bringing back; null when nothing is left to remember.
+function nbtToRemember(o) {
+  let nbt = o.nbt;
+  if (nbt != null && !isNbtObject(o)) {
+    const kept = nbtLines(o).filter(s => (HAS_LINE.exec(s) || [])[3] !== '');
+    if (kept.length !== nbtLines(o).length) nbt = kept.length ? kept : undefined;
+  }
+  return nbt == null && o.nbtList == null ? null : { nbt, nbtList: o.nbtList };
+}
 function setBlockNbtMode(o, v) {
   if (NBT_LINE_MODES.includes(v)) {
     delete o.nbtMatch;
@@ -169,7 +178,7 @@ function setBlockNbtMode(o, v) {
     else if (o.nbt == null && o.nbtList == null) o.nbt = [];
     return;
   }
-  if (o.nbt != null || o.nbtList != null) setNbtMemo(o, { nbt: o.nbt, nbtList: o.nbtList });
+  const memo = nbtToRemember(o); if (memo) setNbtMemo(o, memo);
   delete o.nbtMatch; delete o.nbt; delete o.nbtList;
   if (v === 'none') o.nbtMatch = v;
 }
@@ -192,30 +201,67 @@ function restoreNbtMemos(f, memos) {
 const MINUS_LINE = /^\s*nbt\(\s*(['"])([^'"]*)\1\s*\)\s*-=\s*(.+?)\s*$/;
 const NUM = /^[+-]?\d+(?:\.\d+)?$/;
 const reEsc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-function lowerBounds(lines, key) {
-  const k = n => `nbt\\(\\s*(['"])${reEsc(key)}\\${n}\\s*\\)`, a = new RegExp(`^${k(1)}\\s*(>=|>|==)\\s*(.+)$`), b = new RegExp(`^(.+?)\\s*(<=|<|==)\\s*${k(3)}$`);
-  const out = [];
-  for (const line of lines) {
-    if (typeof line !== 'string' || line.includes('||')) continue;
-    for (let part of line.split('&&')) {
-      part = part.trim();
-      while (part.startsWith('(') && part.endsWith(')')) part = part.slice(1, -1).trim();
-      const ma = a.exec(part), mb = b.exec(part);
-      if (ma) out.push(ma[3].trim()); else if (mb) out.push(mb[1].trim());
-    }
+// Walks an expression and calls fn(i, depth) for each character outside a string.
+function scanTop(text, fn) {
+  let q = null, depth = 0;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (q) { if (c === '\\') i++; else if (c === q) q = null; continue; }
+    if (c === "'" || c === '"') { q = c; continue; }
+    if (c === '(' || c === '[') { fn(i, depth); depth++; continue; }
+    if (c === ')' || c === ']') depth--;
+    fn(i, depth);
   }
-  return out;
 }
+// Takes off parentheses only while the first one closes at the very end.
+function stripParens(text) {
+  text = text.trim();
+  while (text.startsWith('(') && text.endsWith(')')) {
+    let paired = true, depth = 0, q = null;
+    for (let i = 0; i < text.length; i++) {
+      const c = text[i];
+      if (q) { if (c === '\\') i++; else if (c === q) q = null; continue; }
+      if (c === "'" || c === '"') q = c; else if (c === '(') depth++; else if (c === ')' && --depth === 0 && i < text.length - 1) { paired = false; break; }
+    }
+    if (!paired) break;
+    text = text.slice(1, -1).trim();
+  }
+  return text;
+}
+// Indices of op at the top level of the expression (outside strings and brackets).
+function topLevelAt(text, op) {
+  const at = [];
+  scanTop(text, (i, d) => { if (d === 0 && text.startsWith(op, i)) at.push(i); });
+  return at;
+}
+const COMPARE_OPS = ['>=', '<=', '==', '!=', '>', '<'];
+// The bounds a condition puts on key from below, as the text of the value.
+function boundsOf(expr, key) {
+  expr = stripParens(expr);
+  if (topLevelAt(expr, '||').length) return [];
+  const parts = [], cuts = topLevelAt(expr, '&&');
+  if (cuts.length) { let from = 0; for (const c of cuts) { parts.push(expr.slice(from, c)); from = c + 2; } parts.push(expr.slice(from)); return parts.flatMap(p => boundsOf(p, key)); }
+  let found = null;
+  scanTop(expr, (i, d) => { if (!found && d === 0) { const op = COMPARE_OPS.find(o => expr.startsWith(o, i)); if (op) found = { i, op }; } });
+  if (!found) return [];
+  const lhs = stripParens(expr.slice(0, found.i)), rhs = stripParens(expr.slice(found.i + found.op.length));
+  const isKey = s => { const m = /^nbt\(\s*(['"])([^'"]*)\1\s*\)$/.exec(s); return !!m && m[2] === key; };
+  if (isKey(lhs) && ['>=', '>', '=='].includes(found.op)) return [rhs];
+  if (isKey(rhs) && ['<=', '<', '=='].includes(found.op)) return [lhs];
+  return [];
+}
+function lowerBounds(lines, key) { return lines.flatMap(line => typeof line === 'string' ? boundsOf(line, key).map(stripParens) : []); }
 // For each -= line that lacks a lower bound: its position, key, quote, amount, and the biggest numeric bound it has (low).
 function minusProblems(o, dir) {
   if (dir !== 'in' || isNbtObject(o)) return [];
   const lines = nbtLines(o), out = [];
   lines.forEach((line, at) => {
     const m = typeof line === 'string' && MINUS_LINE.exec(line); if (!m) return;
-    const [, q, key, v] = m;
-    if (NUM.test(v) && Number(v) <= 0) return;
+    const [, q, key, v0] = m, v = v0;
+    const num = stripParens(v);
+    if (NUM.test(num) && Number(num) <= 0) return;
     const bounds = lowerBounds(lines, key);
-    if (bounds.some(x => !NUM.test(x) || !NUM.test(v) || Number(x) >= Number(v))) return;
+    if (bounds.some(x => !NUM.test(x) || !NUM.test(num) || Number(x) >= Number(num))) return;
     out.push({ at, key, q, v, low: bounds.length ? String(Math.max(...bounds.map(Number))) : null });
   });
   return out;
@@ -223,24 +269,41 @@ function minusProblems(o, dir) {
 // An item input whose nbt lines are all assignments asks nothing of the item, so a plain item is accepted too;
 // only exact with literal = lines compares the whole tag. An nbtList needs its list, so it never accepts a plain item.
 const ASSIGN_LINE = /^\s*nbt\(.*\)\s*(=|\+=|-=|\*=|\/=)\s*[^=]/;
-const LITERAL_SET = /^\s*nbt\([^)]*\)\s*=\s*(-?\d+(\.\d+)?[bslfdBSLFD]?|'[^']*'|"[^"]*"|true|false)\s*$/;
+const LITERAL_SET = /^\s*nbt\([^)]*\)\s*=\s*(.+?)\s*$/;
+const SCALAR_LITERAL = /^(-?\d+(\.\d+)?[bslfdBSLFD]?|'(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*"|true|false)$/;
+// A number, a string, true or false, or an array of literals (the game reads the inside of an array too).
+function isLiteralText(text) {
+  text = text.trim();
+  if (text.startsWith('[') && text.endsWith(']')) {
+    const inner = text.slice(1, -1); if (!inner.trim()) return true;
+    const cuts = topLevelAt(inner, ','); let from = 0; const parts = [];
+    for (const c of cuts) { parts.push(inner.slice(from, c)); from = c + 1; } parts.push(inner.slice(from));
+    return parts.every(isLiteralText);
+  }
+  return SCALAR_LITERAL.test(text);
+}
+const isLiteralSet = s => { const m = LITERAL_SET.exec(s); return !!m && isLiteralText(m[1]); };
 function itemNbtAcceptsPlain(io) {
   const lines = nbtLines(io);
   if (io.nbtList != null || isNbtObject(io) || !lines.length || !lines.every(s => typeof s === 'string' && ASSIGN_LINE.test(s))) return false;
-  return !(io.nbtMatch === 'exact' && lines.every(s => LITERAL_SET.test(s)));
+  return !(io.nbtMatch === 'exact' && lines.every(isLiteralSet));
 }
 // Adds nbt('K') >= V just above the -= line; an amount that is an expression goes in parentheses.
-function addMinusFloor(o, p) {
-  const lines = nbtLines(o), v = /^[\w.]+$|^\w+\([^()]*\)$/.test(p.v) ? p.v : `(${p.v})`;
-  lines.splice(p.at, 0, `nbt(${p.q}${p.key}${p.q}) >= ${v}`); o.nbt = lines;
-}
+function minusFloorLine(p) { const simple = /^[\w.]+$|^\w+\([^()]*\)$/.test(p.v) || stripParens(p.v) !== p.v; return `nbt(${p.q}${p.key}${p.q}) >= ${simple ? p.v : `(${p.v})`}`; }
+function addMinusFloor(o, p) { const lines = nbtLines(o); lines.splice(p.at, 0, minusFloorLine(p)); o.nbt = lines; }
 // The choice, and for has / not has its key. refill redraws the line list, which shows the same line.
 function blockNbtField(o, dir, onStructural, refill) {
+  const field = h('span', { class: 'f blocknbt', title: t(dir === 'out' ? 'nbtBlockOutTip' : 'nbtBlockInTip') });
+  fillBlockNbtField(field, o, dir, onStructural, refill);
+  return field;
+}
+// Also redraws the choices when a line typed in the list changes what the card is.
+function fillBlockNbtField(field, o, dir, onStructural, refill) {
   const mode = blockNbtMode(o, dir), key = hasLine(o);
   const opt = (v, l, rare) => h('option', { value: v, selected: v === mode, hidden: rare && v !== mode }, l);
   const choices = dir === 'out' ? [opt('', t('nbtNoWrite')), opt('write', t('nbtWrite'))]
     : [opt('', t('nbtIgnore')), opt('none', t('nbtNone')), opt('has', t('nbtHas')), opt('nothas', t('nbtHasNot')), ...(key ? [] : [opt('expr', t('nbtByLines'))]), ...(mode === 'exact' ? [opt('exact', t('nbtBlockExact'))] : [])];
-  return h('span', { class: 'f blocknbt', title: t(dir === 'out' ? 'nbtBlockOutTip' : 'nbtBlockInTip') }, h('span', null, 'NBT'),
+  field.replaceChildren(h('span', null, 'NBT'),
     h('select', { onchange: e => { setBlockNbtMode(o, e.target.value); onStructural(); } }, choices),
     key ? h('input', { class: 'nbtkey', style: 'width:110px', value: key.key, placeholder: 'energy', 'aria-label': t('nbtKeyLabel'), title: t('nbtKeyLabel'),
       oninput: e => { setHasLine(o, (hasLine(o) || key).not, e.target.value); changed(); refill(); } }) : null,
@@ -296,13 +359,12 @@ function ioCard(o, list, j, dir, group, onStructural) {
     [['', t('nbtIgnore')], ['exact', t('nbtExact')], ...(dir === 'in' ? [['none', t('nbtNone')]] : [])], { editor: true }),
     o.nbtMatch || o.nbt || o.nbtList ? h('button', { class: 'mini del', title: t('nbtClear'), onclick: () => { clearNbt(o); onStructural(); } }, '×') : null));
   const lineBox = h('div'), isBlock = ty === 'symbol', blockMode = isBlock ? blockNbtMode(o, dir) : '';
+  let field = null;
+  // An input keeps an empty list as conditions only; a line typed or deleted in the list moves the choice and the key box.
   const fillLines = () => lineBox.replaceChildren(exprListField(o, 'nbt', isBlock && dir === 'in' ? 'nbtLine' : 'action',
-    isBlock ? BLOCK_NBT_EXAMPLES[dir][0] : "nbt('display.Name') = 'Ticket'", isBlock ? (dir === 'in' ? 'nbtBlockIn' : 'nbtBlockOut') : 'nbt'));
-  if (isBlock) {
-    const field = blockNbtField(o, dir, onStructural, fillLines); card.append(field);
-    // A has line typed in the list shows in the key field too.
-    lineBox.addEventListener('input', () => { const has = hasLine(o), inp = field.querySelector('.nbtkey'); if (has && inp) inp.value = has.key; field.querySelector('select').value = blockNbtMode(o, dir); });
-  }
+    isBlock ? BLOCK_NBT_EXAMPLES[dir][0] : "nbt('display.Name') = 'Ticket'", isBlock ? (dir === 'in' ? 'nbtBlockIn' : 'nbtBlockOut') : 'nbt',
+    isBlock ? { keepEmpty: dir === 'in', onSync: () => field && fillBlockNbtField(field, o, dir, onStructural, fillLines) } : undefined));
+  if (isBlock) { field = blockNbtField(o, dir, onStructural, fillLines); card.append(field); }
   // Block and structure IO read an index only off cells that are ports, so the field shows only once one is written.
   const cellIo = ty === 'symbol' || ty === 'structure';
   if (IO_INDEXED(ty, dir) && (!cellIo || o.index !== undefined)) card.append(h('span', { class: 'f', title: t(cellIo ? 'portIndexCellTip' : 'portIndexTip') }, h('span', null, t('portIndex')), textField(o, 'index', { num: true, w: 50, ph: t(cellIo ? 'portIndexAnyCell' : 'portIndexAny') })));

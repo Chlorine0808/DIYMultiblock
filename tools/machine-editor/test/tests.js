@@ -946,6 +946,93 @@ test('nbt messages: conditions only, and accept in place of match', () => {
   ok(/受け付け/.test(MSG.pNbtNoMatch[0]) && /accept/.test(MSG.pNbtNoMatch[1]), 'warning');
 });
 
+// ---- block NBT, second pass: parentheses, keeping an empty list, following line edits, empty has keys
+test('nbt minus: parentheses around a bound, a comparison or a whole line are read as written', () => {
+  const sub = "nbt('k') -= 5";
+  for (const c of ["(nbt('k') >= 5 && nbt('k') < 9)", "(var('y') * 2) <= nbt('k')", "(nbt('k')) >= (5)", "((nbt('k') >= 5))", "nbt('k') >= (5)", "nbt('k') >= 5 && (var('a') || var('b'))",
+    "nbt('s') == 'a && (b' && nbt('k') >= 5", "nbt('s') == 'x || y' && nbt('k') >= 5", "(nbt('k') >= 5) && (nbt('s') == 'q')"]) eq(minus(MN(sub, c)), 0, c);
+  for (const c of ["!(nbt('k') >= 5)", "(nbt('k') >= 5) || (nbt('k') >= 5)", "(nbt('k') >= 5 || var('a'))", "nbt('s') == 'a && nbt(\\'k\\') >= 5'", "(nbt('k') >= 5", "nbt('k') != 5"]) eq(minus(MN(sub, c)), 1, c);
+  eq(minus(MN("nbt('k') -= 9", "(nbt('k')) >= (5)")), 1, 'low bound in parentheses');
+  eq(minus(MN("nbt('k') -= (5)", "nbt('k') >= 5")), 0, 'amount in parentheses');
+});
+test('nbt minus: the button shows the line it adds', () => {
+  for (const [line, shown] of [["nbt('a') -= 3", "nbt('a') >= 3"], ["nbt(\"x\") -= nbt('C', 'y') * 2", "nbt(\"x\") >= (nbt('C', 'y') * 2)"], ["nbt('a') -= var('n')", "nbt('a') >= var('n')"]]) {
+    const f = bnOpen(MN(line), 'in'); renderProblems();
+    const b = $('#probs button'); eq(b.textContent, '+ ' + shown, line); b.click();
+    eq(bnIo(f, 'in').nbt[0], shown, 'added');
+  }
+});
+const bnLineDel = () => $('#editor .nbtlines .row button.del').click();
+test('block nbt: deleting the last condition line of an input keeps conditions only', () => {
+  const f = bnOpen({ symbol: 'C', nbt: ["nbt('a') >= 5"] }, 'in');
+  bnLineDel();
+  eq(bnIo(f, 'in').nbt, [], 'empty array stays');
+  eq($('#editor .blocknbt select').value, 'expr', 'select');
+  ok($('#editor .nbtlines'), 'box stays');
+  const g = bnOpen({ symbol: 'C', nbt: "has_nbt('a')" }, 'in'); bnLineDel();
+  eq(bnIo(g, 'in').nbt, [], 'string form');
+  eq($('#editor .blocknbt select').value, 'expr', 'has line gone');
+  ok(!$('#editor .blocknbt .nbtkey'), 'no key box');
+  const h2 = bnOpen({ symbol: 'C', nbt: ["nbt('a') = 1"] }, 'out'); bnLineDel();
+  eq(bnIo(h2, 'out'), { symbol: 'C' }, 'output as before');
+  eq($('#editor .blocknbt select').value, '', 'output select');
+  const i2 = bnOpen({ item: 'minecraft:paper', nbtMatch: 'exact', nbt: ["nbt('a') = 1"] }, 'in'); bnLineDel();
+  eq('nbt' in bnIo(i2, 'in'), false, 'item as before');
+});
+const bnLine = v => { const i = $('#editor .nbtlines input.expr'); i.focus(); i.value = v; i.dispatchEvent(new Event('input', { bubbles: true })); return i; };
+test('block nbt: editing a line moves the choice and the key box, and the line keeps focus', () => {
+  const f = bnOpen({ symbol: 'C', nbt: ["has_nbt('a')"] }, 'in');
+  let i = bnLine("nbt('a') >= 1");
+  eq($('#editor .blocknbt select').value, 'expr', 'to conditions only');
+  ok(!$('#editor .blocknbt .nbtkey'), 'key box gone');
+  ok(bnChoices().includes('expr'), 'choice listed');
+  ok(i.isConnected && document.activeElement === i, 'focus');
+  i = bnLine("!has_nbt('z')");
+  eq($('#editor .blocknbt select').value, 'nothas', 'to not has');
+  eq($('#editor .blocknbt .nbtkey').value, 'z', 'key box');
+  ok(!bnChoices().includes('expr'), 'not listed while a has line is there');
+  ok(i.isConnected && document.activeElement === i, 'focus kept');
+  i = bnLine("has_nbt('zz')");
+  eq($('#editor .blocknbt .nbtkey').value, 'zz', 'key follows');
+  eq(bnIo(f, 'in').nbt, ["has_nbt('zz')"], 'json');
+});
+test('block nbt: a has key that was never typed is not remembered', () => {
+  const f = bnOpen({ symbol: 'C' }, 'in');
+  bnPick('has'); bnPick(''); bnPick('expr');
+  eq(bnIo(f, 'in').nbt, [], 'nothing comes back');
+  const g = bnOpen({ symbol: 'C', nbt: ["has_nbt('')", "nbt('a') >= 5"] }, 'in');
+  bnPick('none'); bnPick('expr');
+  eq(bnIo(g, 'in').nbt, ["nbt('a') >= 5"], 'only the empty has line is dropped');
+  const k = bnOpen({ symbol: 'C', nbt: ["has_nbt('a')"] }, 'in');
+  bnPick(''); bnPick('has');
+  eq(bnIo(k, 'in').nbt, ["has_nbt('a')"], 'a has line with a key comes back');
+});
+test('item nbt: exact with an array literal compares the whole tag', () => {
+  const ex = line => itemNbtAcceptsPlain({ item: 'x', nbtMatch: 'exact', nbt: [line] });
+  eq(ex("nbt('a') = [1, 2]"), false, 'numbers');
+  eq(ex("nbt('a') = []"), false, 'empty');
+  eq(ex("nbt('a') = [[1], [2]]"), false, 'nested');
+  eq(ex("nbt('a') = ['x,y', \"z\"]"), false, 'strings with a comma');
+  eq(ex("nbt('a') = [1, var('x')]"), true, 'an element that is not a literal');
+  eq(ex("nbt('a') = [1, 2"), true, 'broken');
+});
+test('block nbt: undo after reordering gives each row its own memory', () => {
+  const rec = { group: 'PressurizedCrusher', recipes: [{ registryName: 'bn', duration: 20, inputs: [{ symbol: 'C', nbt: ["nbt('a') >= 1"] }, { symbol: 'D', nbt: ["nbt('b') >= 2"] }], outputs: [{ item: 'minecraft:book', amount: 1 }] }] };
+  addFile('recipes/bn.json', rec); sel('recipes/bn.json'); flushStep();
+  const selects = () => [...document.querySelectorAll('#editor .blocknbt select')];
+  const pickAt = (n, v) => { const s = selects()[n]; s.value = v; s.dispatchEvent(new Event('change')); };
+  pickAt(0, 'none'); pickAt(1, 'none'); flushStep();
+  const ins = fileAt('recipes/bn.json').data.recipes[0].inputs; ins.reverse(); changed({ editor: true }); flushStep();
+  undo();
+  eq(bnReopen().data.recipes[0].inputs.map(x => x.symbol), ['C', 'D'], 'order back');
+  const memoOf = n => (bnReopen().data.recipes[0].inputs[n]._nbtMemo || {}).nbt;
+  eq([memoOf(0), memoOf(1)], [["nbt('a') >= 1"], ["nbt('b') >= 2"]], 'memory after undo');
+  redo();
+  eq(bnReopen().data.recipes[0].inputs.map(x => x.symbol), ['D', 'C'], 'order again');
+  eq([memoOf(0), memoOf(1)], [["nbt('b') >= 2"], ["nbt('a') >= 1"]], 'memory follows its row after redo');
+  pickAt(1, 'expr'); eq(bnReopen().data.recipes[0].inputs[1].nbt, ["nbt('a') >= 1"], 'row C comes back');
+});
+
 // ---- nbtList: one object or an array of them
 const NL_ENCH = { path: 'ench', ops: [{ id: 34, lvl: 3 }] };
 const NL_POT = { path: 'CustomPotionEffects', ops: [{ Id: 1, Amplifier: 0, Duration: 3600 }] };

@@ -81,7 +81,7 @@ function renderProblems() {
       if (['item', 'ore', 'fluid', 'gas'].includes(ty) && !io[ty]) add('err', t('pEmptyIo', tx(IO_LABEL[ty])));
       if (ty === 'item' && dir === 'in' && itemNbtAcceptsPlain(io)) add('warn', t('pNbtNoMatch'));
       if (ty === 'symbol' || ty === 'item') for (const p of minusProblems(io, dir)) {
-        const line = `nbt(${p.q}${p.key}${p.q}) >= ${p.v}`;
+        const line = minusFloorLine(p);
         add('warn', null, [p.low != null ? t('pNbtMinusLow', p.key, p.v, p.low) : t('pNbtMinus', p.key, p.v), ' ',
           h('button', { class: 'mini', onclick: () => { addMinusFloor(io, p); changed({ editor: true }); } }, '+ ' + line)]);
       }
