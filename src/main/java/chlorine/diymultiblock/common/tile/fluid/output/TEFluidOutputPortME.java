@@ -315,6 +315,13 @@ public class TEFluidOutputPortME extends AbstractFluidPortTE implements IGridPro
             }
         }
 
+        // resetStatus() zeroes the old entries but keeps them, so the sum is of the loaded ones only.
+        // Without this the amount stays 0, nothing flushes or saves, and the next flush goes negative.
+        cachedFluidAmount = 0;
+        for (IAEFluidStack s : fluidCache) {
+            cachedFluidAmount += s.getStackSize();
+        }
+
         // Load proxy state
         if (getProxy() != null) {
             getProxy().readFromNBT(root);

@@ -298,6 +298,13 @@ public class TEItemOutputPortME extends TEItemOutputPort implements IGridProxyab
             }
         }
 
+        // resetStatus() zeroes the old entries but keeps them, so the sum is of the loaded ones only.
+        // Without this the count stays 0, nothing flushes or saves, and the next flush goes negative.
+        cachedItemCount = 0;
+        for (IAEItemStack s : itemCache) {
+            cachedItemCount += s.getStackSize();
+        }
+
         // Load proxy state
         if (getProxy() != null) {
             getProxy().readFromNBT(root);
