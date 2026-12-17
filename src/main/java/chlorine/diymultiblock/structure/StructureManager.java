@@ -204,11 +204,18 @@ public class StructureManager {
 
         loadCustomStructures();
 
+        // Before the callback builds every repeat combination: if that is too many to finish, the
+        // file already names the structure.
+        if (errorCollector.hasErrors()) {
+            errorCollector.writeToFile();
+        }
+        int written = errorCollector.getErrorCount();
+
         if (reloadCallback != null) {
             reloadCallback.run();
         }
 
-        if (errorCollector.hasErrors()) {
+        if (errorCollector.getErrorCount() > written) {
             errorCollector.writeToFile();
         }
     }

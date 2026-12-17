@@ -300,6 +300,38 @@ public class StructureSlicesTest {
                 .isEmpty());
     }
 
+    /** A single repeat is checked count by count just the same, so it warns past the same limit. */
+    @Test
+    @DisplayName("繰り返しが 1 つでも，1,024 通りを超えたら警告する")
+    public void test一つの繰り返しの通り数() {
+        assertTrue(
+            StructureSlices.notes(repeats(new LayerRepeat(1, 1024)))
+                .isEmpty());
+        List<StructureSlices.Problem> notes = StructureSlices.notes(repeats(new LayerRepeat(1, 1025)));
+        assertEquals(1, notes.size());
+        assertTrue(notes.get(0).message.startsWith("The repeats make 1025 combinations"), notes.get(0).message);
+    }
+
+    /** Past the range of int or long the count stays large; wrapped round it would read as few. */
+    @Test
+    @DisplayName("通り数が桁あふれしても警告する")
+    public void test通り数の桁あふれ() {
+        LayerRepeat all = new LayerRepeat(0, Integer.MAX_VALUE);
+        assertEquals(1L << 31, StructureSlices.combinations(StructureSlices.slices(repeats(all))));
+        assertEquals(Long.MAX_VALUE, StructureSlices.combinations(StructureSlices.slices(repeats(all, all, all))));
+        assertEquals(
+            1,
+            StructureSlices.notes(repeats(all, all, all))
+                .size());
+    }
+
+    private static List<IStructureLayer> repeats(LayerRepeat... repeats) {
+        List<IStructureLayer> layers = new java.util.ArrayList<>();
+        layers.add(layer("base", null, "PQ"));
+        for (LayerRepeat repeat : repeats) layers.add(layer(null, repeat, "PP"));
+        return layers;
+    }
+
     private static List<StructureSlices.Problem> setProblems(IStructureLayer member) {
         return StructureSlices.problems(Arrays.asList(layer("q", null, "QP"), member));
     }

@@ -50,12 +50,12 @@ public final class StructureSlices {
         }
 
         /** How many counts the slice can take. */
-        public int choices() {
-            return repeat.getMax() - repeat.getMin() + 1;
+        public long choices() {
+            return (long) repeat.getMax() - repeat.getMin() + 1;
         }
     }
 
-    /** More combinations than this load with a warning: each is a piece checked while unformed. */
+    /** More combinations than this load with a warning: each is a piece the structure check may try. */
     public static final int MANY_COMBINATIONS = 1024;
 
     private StructureSlices() {}
@@ -104,10 +104,13 @@ public final class StructureSlices {
         return out;
     }
 
-    /** How many count combinations the slices make; 1 without slices. */
+    /** How many count combinations the slices make, at most {@link Long#MAX_VALUE}; 1 without slices. */
     public static long combinations(List<Slice> slices) {
         long n = 1;
-        for (Slice s : slices) n *= s.choices();
+        for (Slice s : slices) {
+            if (n > Long.MAX_VALUE / s.choices()) return Long.MAX_VALUE;
+            n *= s.choices();
+        }
         return n;
     }
 
@@ -220,16 +223,19 @@ public final class StructureSlices {
     public static List<Problem> notes(List<? extends IStructureLayer> layers) {
         List<Problem> out = new ArrayList<>();
         List<Slice> slices = slices(layers);
-        if (slices.size() < 2) return out;
+        if (slices.isEmpty()) return out;
         long n = combinations(slices);
         if (n > MANY_COMBINATIONS) {
             out.add(
                 new Problem(
                     "layers",
                     "The repeats make " + n
-                        + " combinations; each is checked while the machine is unformed, which can be slow"));
+                        + " combinations. The machine tries them from the longest, every tick while unformed"
+                        + " and every 5 ticks once formed, which can put a heavy load on the game"));
             return out;
         }
+        // One repeat gives each count a height of its own, so only two or more can read alike.
+        if (slices.size() < 2) return out;
         Map<String, int[]> seen = new HashMap<>();
         for (int[] counts : combinationsToTry(slices)) {
             String shape = Arrays.deepToString(expand(layers, counts));

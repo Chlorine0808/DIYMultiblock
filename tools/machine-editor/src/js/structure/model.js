@@ -104,9 +104,11 @@ function repeatProblems(st) {
 // Warnings the game writes for repeats that load: too many combinations, or two combinations with one shape.
 function repeatNotes(st) {
   const reps = slicesOf(st);
-  if (reps.length < 2 || repeatProblems(st).length) return [];
+  if (!reps.length || repeatProblems(st).length) return [];
   const n = reps.reduce((a, r) => a * (r.max - r.min + 1), 1);
   if (n > 1024) return [['pRepeatMany', n]];
+  // One repeat gives each count a height of its own, so only two or more can read alike.
+  if (reps.length < 2) return [];
   const seen = new Map(), counts = reps.map(r => r.max);
   for (; ;) {
     const key = JSON.stringify(expandedLayers(st, counts).map(l => l.rows));

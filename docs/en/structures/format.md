@@ -432,7 +432,7 @@ Adding `repeat` to a layer lets the machine form with that layer stacked anywher
 | `repeat.max` | Integer | Maximum count (`>= min` and `>= 1`, no upper cap; defaults to `min`) |
 
 - Layers extend along the `layers` axis (vertically for horizontal machines, or along depth when `defaultFacing` is `UP` or `DOWN`). Surrounding layers shift accordingly.
-- If the built stack fits within `min`–`max`, the machine forms with the largest valid count. Unformed machines test every count, so wide ranges increase load and check cost.
+- If the built stack fits within `min`–`max`, the machine forms with the largest valid count. Machines test counts from the largest down, every tick while unformed and every 5 ticks once formed, so wide ranges increase load and check cost.
 - Read the formed count in expressions with `slice_count` (total across all repeats) or `slice_count('body')` (by name). Structures without repeats return `0`.
 
 ### Multiple Repeats and Repeating Sets
@@ -453,7 +453,8 @@ A structure can have multiple repeating layers. To repeat several layers togethe
 
 - Repeating layers and repeating sets are both referred to as repeats and distinguished by `name`. Only layers referenced by repeats, sets, or `slice_count('...')` need a `name`.
 - Earlier repeats prefer larger counts first during matching.
-- If total combinations (the product of `max - min + 1` across repeats) exceed 1,024, or if adjacent repeats can produce identical shapes, a warning is logged to `errors.txt` (the structure still registers; separate identical adjacent repeats with a distinct layer in between).
+- If total combinations (the product of `max - min + 1` across repeats) exceed 1,024, even with a single repeat, a warning about a possible heavy load is logged to `errors.txt` (the structure still registers). The load continues after forming, because the machine still tries combinations from the longest every 5 ticks.
+- If adjacent repeats can produce identical shapes, a warning is also logged to `errors.txt` (the structure still registers; separate them with a distinct layer in between).
 - The following cause load errors:
   - A repeating layer or set contains controller `Q`
   - `min < 0`, `max < min`, or `max < 1`

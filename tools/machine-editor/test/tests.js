@@ -95,6 +95,10 @@ test('pk6: a machine links to recipes that name its group one by one', () => {
 const repeatProbs = rep => { const st = { name: 'x', layers: [{ rows: ['A'], repeat: rep }, { rows: ['Q'] }] }; return repeatProblems(st).map(([, k]) => k); };
 test('repeat: min 0 and a max past 256 are fine', () => { eq(repeatProbs({ min: 0, max: 1000 }), []); eq(repeatProbs({ min: 300 }), []); });
 test('repeat: min over max and a negative min are refused', () => { eq(repeatProbs({ min: 3, max: 2 }), ['pRepeatRange']); eq(repeatProbs({ min: -1, max: 2 }), ['pRepeatRange']); });
+test('repeat: a single repeat past 1,024 counts warns, and never as the same shape', () => {
+  const notes = max => repeatNotes({ name: 'x', layers: [{ rows: ['A'], repeat: { min: 1, max } }, { rows: ['Q'] }] });
+  eq(notes(1024), []); eq(notes(1025), [['pRepeatMany', 1025]]);
+});
 test('repeat: the boxes have no upper bound and say what is wrong in the editor language', async () => {
   sel('structures/heated_smelter.json'); S.layer = 0; renderAll();
   const boxes = [...document.querySelectorAll('#editor input[placeholder=min], #editor input[placeholder=max]')];

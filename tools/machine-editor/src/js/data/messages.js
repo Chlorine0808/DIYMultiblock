@@ -175,7 +175,7 @@ const MSG = {
   pSetNested: ['層 {0}: セット {1} の中にセットがあります（読み込みエラー。保存すると外側のセットに統合されます）', 'Layer {0}: set {1} holds another set (load error; saving merges it into the outer set)'],
   pSetInnerRepeat: ['層 {0}: セット {1} 内の層は個別に繰り返せません（読み込みエラー）', 'Layer {0}: a layer in set {1} cannot repeat on its own (load error)'],
   pSetQ: ['層 {0}: セット {1} は Q を含むため繰り返せません（読み込みエラー）', 'Layer {0}: set {1} holds Q and cannot repeat (load error)'],
-  pRepeatMany: ['繰り返し回数の組み合わせが {0} 通りあります。未形成時に全通りを検証するため負荷が高くなります（警告）', 'The repeats make {0} combinations; an unformed machine checks them all (warning)'],
+  pRepeatMany: ['繰り返し回数の組み合わせが {0} 通りあります。機械は未形成の間は毎 tick、形成後も 5 tick ごとに長い組から順に試すため、負荷が高くなる可能性があります（警告）', 'The repeats make {0} combinations. The machine tries them from the longest, every tick while unformed and every 5 ticks once formed, which can put a heavy load on the game (warning)'],
   pRepeatSame: ['繰り返し回数「{0}」と「{1}」で同一の形状になります。先に判定される「{0}」が優先されます。繰り返し層の間に形状の異なる層を 1 つ挟むと区別できます（警告）', 'Repeat counts "{0}" and "{1}" build the same shape, so the machine forms with the one tried first, "{0}". Put a layer of a different shape between the repeating layers to tell the counts apart (warning)'],
   pRepeatQ: ['層 {0} は Q を含むため繰り返せません（読み込みエラー）', 'Layer {0} holds Q and cannot repeat (load error)'],
   pRepeatRange: ['層 {0} の repeat は 0 ≦ min ≦ max かつ 1 ≦ max にしてください（読み込みエラー）', 'Layer {0} repeat needs 0 <= min <= max and 1 <= max (load error)'],
