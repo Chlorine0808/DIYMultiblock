@@ -125,6 +125,7 @@ const MSG = {
   nbtHas: ['キーがある', 'has key'], nbtHasNot: ['キーがない', 'does not have key'], nbtKeyLabel: ['NBT のキー（ドットで階層を指定）', 'NBT key (dots for nested keys)'],
   nbtByLines: ['条件の行だけ', 'conditions only'], nbtBlockExact: ['完全一致（ブロックでは「NBT なしのみ」と同じ）', 'exact (same as "no NBT only" on blocks)'],
   nbtNoWrite: ['書き込まない', 'do not write'], nbtWrite: ['書き込む', 'write'], nbtOldObject: ['NBT（旧形式: キーと値）', 'NBT (old form: keys and values)'],
+  nbtItemInTip: ['スロットのアイテムの NBT で、受け付けるかを決める。「条件の行だけ」を選ぶと条件の行を書ける。NBT のないアイテムは空の NBT として調べる', 'Decides whether to accept the item in the slot by its NBT. Choosing conditions only lets you write condition lines. An item without NBT is asked as an empty one'],
   nbtBlockInTip: ['対象ブロックのタイルエンティティの NBT で、受け付けるかを決める。「キーがある」「キーがない」「条件の行だけ」を選ぶと条件の行を書ける。タイルエンティティのないブロックは、行があると（「キーがない」だけでも）受け付けない', 'Decides whether to accept the block by the NBT of its TileEntity. Choosing has key, does not have key or conditions only lets you write condition lines. A block without a TileEntity is not accepted when it has any line, even only "does not have key"'],
   pNbtMinus: ["nbt('{0}') -= {1} は足りるかを調べません（マイナスになりえます）。下限の条件が必要です", "nbt('{0}') -= {1} does not check there is enough (it can go negative). Add a lower bound"],
   pNbtMinusLow: ["nbt('{0}') -= {1} に対し、下限の条件が {2} までしかありません", "The lower bound for nbt('{0}') -= {1} only goes up to {2}"],

@@ -263,6 +263,11 @@ const FIELD_INFO = {
     tips: [['数値には型サフィックスを付ける（3i、3s など）', 'Add a type suffix to numbers (such as 3i, 3s)'], ['照合が「完全一致」のときは、= で数値・文字列を代入する式のみでタグを生成する', 'With exact matching, only = assignments with numbers or strings build the tag']],
     ex: ["nbt('display.Name') = 'Ticket'", "nbt('uses') = 3i", "nbt('stage') += 1"]
   },
+  nbtItemIn: {
+    t: ['アイテムの NBT の条件と代入', 'Item NBT conditions and assignments'], when: ['条件: 開始前の照合 / 代入: 消費したあと', 'Conditions: checked before the start / assignments: after consuming'],
+    tips: [["nbt('キー') はスロットのアイテムの NBT を読む", "nbt('key') reads the item in the slot"], ['条件の行がすべて成り立つと受け付ける。NBT のないアイテムは空の NBT として調べる', 'The item is accepted when every condition line holds. An item without NBT is asked as an empty one'], ['代入の行は条件にならない。スロットに残ったアイテムへ書き込む', 'An assignment is no condition. It writes to the items left in the slot']],
+    ex: ["nbt('uses') < 3", "!has_nbt('owner')", "nbt('uses') += 1"]
+  },
   nbtBlockIn: {
     t: ['ブロックの NBT の条件と代入', 'Block NBT conditions and assignments'], when: ['条件: 開始前の照合 / 代入: レシピ開始時', 'Conditions: matched before the start / assignments: when the recipe starts'],
     tips: [["nbt('キー') は対象ブロックの NBT を読む", "nbt('key') reads the block this input looks at"], ['条件の行がすべて成り立つと一致する', 'The block matches when every condition line holds'], ['代入の行は値の大小を調べない。足りるかどうかは >= の行で調べる', 'An assignment does not check the amount. Ask whether there is enough with a >= line']],

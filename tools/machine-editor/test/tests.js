@@ -1011,6 +1011,42 @@ test('block nbt: a has key that was never typed is not remembered', () => {
   bnPick(''); bnPick('has');
   eq(bnIo(k, 'in').nbt, ["has_nbt('a')"], 'a has line with a key comes back');
 });
+// ---- item input NBT: conditions only, as on a block
+const inPick = v => { const s = $('#editor .itemnbt select'); s.value = v; s.dispatchEvent(new Event('change')); };
+const inMode = () => $('#editor .itemnbt select').value;
+test('item nbt: an input offers conditions only, and picking it opens the lines', () => {
+  const f = bnOpen({ item: 'minecraft:paper' }, 'in');
+  eq([...$('#editor .itemnbt select').options].map(o => o.value), ['', 'exact', 'none', 'expr']);
+  eq(inMode(), '', 'chosen'); ok(!$('#editor .nbtlines'), 'no lines yet');
+  inPick('expr');
+  eq(bnIo(f, 'in'), { item: 'minecraft:paper', nbt: [] }, 'json'); eq(inMode(), 'expr'); ok($('#editor .nbtlines'), 'lines');
+});
+test('item nbt: what is written shows as what the game does', () => {
+  for (const [io, mode] of [[{ nbt: ["nbt('uses') < 3"] }, 'expr'], [{ nbt: "has_nbt('a')" }, 'expr'], [{ nbtList: { path: 'ench', ops: [] } }, 'expr'], [{ nbtMatch: 'none', nbt: ["nbt('uses') < 3"] }, 'expr'],
+    [{ nbtMatch: 'none' }, 'none'], [{ nbtMatch: 'exact' }, 'exact'], [{ nbtMatch: 'exact', nbt: ["nbt('a') = 1"] }, 'exact']]) {
+    const f = bnOpen({ item: 'minecraft:paper', ...io }, 'in');
+    eq(inMode(), mode, JSON.stringify(io)); eq(bnIo(f, 'in'), { item: 'minecraft:paper', ...io }, 'opening changes nothing');
+  }
+});
+test('item nbt: lines switched away are remembered, through exact and undo too', () => {
+  const L = { nbt: ["nbt('uses') < 3"], nbtList: { path: 'ench', ops: [{ id: 1 }] } };
+  const f = bnOpen({ item: 'minecraft:paper', ...L }, 'in'); flushStep();
+  inPick('none'); eq(bnIo(f, 'in'), { item: 'minecraft:paper', nbtMatch: 'none' }, 'none');
+  inPick(''); eq(bnIo(f, 'in'), { item: 'minecraft:paper' }, 'ignore');
+  inPick('expr'); eq(bnIo(f, 'in'), { item: 'minecraft:paper', ...L }, 'back');
+  inPick(''); inPick('exact'); eq(bnIo(f, 'in'), { item: 'minecraft:paper', ...L, nbtMatch: 'exact' }, 'exact takes the lines');
+  inPick('expr'); eq(bnIo(f, 'in'), { item: 'minecraft:paper', ...L }, 'exact to conditions only');
+  inPick('none'); $('#editor .itemnbt .del').click(); inPick('expr'); eq(bnIo(f, 'in').nbt, [], 'the x button forgets');
+});
+test('item nbt: a condition line is no error, and deleting the last one keeps conditions only', () => {
+  const f = bnOpen({ item: 'minecraft:paper', nbt: ["nbt('uses') < 3"] }, 'in');
+  ok(!$('#editor .nbtlines .err'), 'no error under the line');
+  bnLineDel(); eq(bnIo(f, 'in').nbt, []); eq(inMode(), 'expr');
+});
+test('item nbt: an output keeps its two choices', () => {
+  bnOpen({ item: 'minecraft:paper', nbt: ["nbt('a') = 1"] }, 'out');
+  ok(!$('#editor .ioc.out .itemnbt'), 'old field'); ok($('#editor .nbtlines'), 'lines');
+});
 test('item nbt: exact with an array literal compares the whole tag', () => {
   const ex = line => itemNbtAcceptsPlain({ item: 'x', nbtMatch: 'exact', nbt: [line] });
   eq(ex("nbt('a') = [1, 2]"), false, 'numbers');

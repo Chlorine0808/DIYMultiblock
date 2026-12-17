@@ -137,6 +137,9 @@ A structure IO's Basics section shows jump buttons to every machine and recipe t
   - When an item input's `nbt` has only assignments (other than an `exact` match or `nbtList`), a warning says that an item without NBT is accepted too.
   - Choosing "write" in an output's NBT field opens the assignments written to the placed block.
   - Both can add list operations with "+ nbtList" (see [Recipe JSON Reference](../recipes/format.md#checking-block-nbt)).
+- **Item input NBT**:
+  - The NBT field offers "ignore", "exact", "no NBT only", and "conditions only". "Conditions only" accepts or refuses by the lines in the list below alone, such as `nbt('uses') < 3` and `!has_nbt('owner')` (see [Recipe JSON Reference](../recipes/format.md#checking-item-nbt)).
+  - Switching to "ignore" or "no NBT only" sets the written lines aside. As with blocks, the editor remembers them, and switching back to "conditions only" or "exact" restores them.
 - **NBT assignments and `nbtList`**:
   - Below the NBT assignment field, clickable examples insert lines for display name, repair cost, unbreakable, and leather armor color.
   - Output `nbtList` entries take a list path and one element operation per line. Click the example paths (`ench`, `StoredEnchantments`, `CustomPotionEffects`, `Items`) or operation examples to insert them.
