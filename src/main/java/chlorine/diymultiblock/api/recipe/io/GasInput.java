@@ -152,7 +152,8 @@ public class GasInput extends AbstractModularRecipeInput {
         nbt.setString("id", "gas");
         nbt.setInteger("interval", interval);
         nbt.setBoolean("consume", consume);
-        nbt.setString("gas", gasName);
+        // setString rejects null; an unnamed (any-gas) input has no key.
+        if (gasName != null) nbt.setString("gas", gasName);
         nbt.setInteger("amount", amount);
         if (!(amountExpr instanceof ConstantExpression)) {
             nbt.setString("amountExpr", amountExpr.toString());
@@ -164,7 +165,7 @@ public class GasInput extends AbstractModularRecipeInput {
     public void readFromNBT(NBTTagCompound nbt) {
         this.interval = nbt.getInteger("interval");
         this.consume = nbt.getBoolean("consume");
-        this.gasName = nbt.getString("gas");
+        this.gasName = nbt.hasKey("gas") ? nbt.getString("gas") : null;
         this.amount = nbt.getInteger("amount");
         if (nbt.hasKey("amountExpr")) {
             this.amountExpr = ExpressionParser.parseExpression(nbt.getString("amountExpr"));
