@@ -11,6 +11,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.IIcon;
+import net.minecraft.util.MovingObjectPosition;
 import net.minecraft.util.StatCollector;
 import net.minecraft.world.World;
 
@@ -64,12 +65,22 @@ public class BlockItemOutputPortME extends AbstractPortBlock<TEItemOutputPortME>
     }
 
     @Override
-    public void breakBlock(World world, int x, int y, int z, Block block, int meta) {
-        TileEntity tileEntity = world.getTileEntity(x, y, z);
-        if (tileEntity instanceof TEItemOutputPortME me) {
+    protected void beforeTileDestroyed(World world, int x, int y, int z, TileEntity tile) {
+        // Drop the cache before the NBT is taken, or the item carries a second copy of it.
+        if (tile instanceof TEItemOutputPortME me) {
             me.dropCachedItems();
         }
-        super.breakBlock(world, x, y, z, block, meta);
+    }
+
+    @Override
+    public ItemStack getPickBlock(MovingObjectPosition target, World world, int x, int y, int z, EntityPlayer player) {
+        ItemStack stack = super.getPickBlock(target, world, x, y, z, player);
+        // A middle-click copy must not carry the buffered items.
+        if (stack != null && stack.hasTagCompound()) {
+            stack.getTagCompound()
+                .removeTag("cachedItems");
+        }
+        return stack;
     }
 
     @Override

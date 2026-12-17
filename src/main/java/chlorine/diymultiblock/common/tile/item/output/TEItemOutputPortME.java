@@ -351,12 +351,19 @@ public class TEItemOutputPortME extends TEItemOutputPort implements IGridProxyab
 
             ItemStack stack = aeStack.getItemStack();
             if (stack == null) continue;
-            stack.stackSize = (int) aeStack.getStackSize();
-
-            InventoryHelpers.dropItems(worldObj, stack, getPos());
+            long left = aeStack.getStackSize();
+            int max = Math.max(1, stack.getMaxStackSize());
+            while (left > 0) {
+                ItemStack part = stack.copy();
+                part.stackSize = (int) Math.min(left, max);
+                left -= part.stackSize;
+                InventoryHelpers.dropItems(worldObj, part, getPos());
+            }
         }
 
+        // Empty on the way out, or the tile NBT taken next still holds what was just dropped.
         itemCache.resetStatus();
+        cachedItemCount = 0;
     }
 
     @Override
