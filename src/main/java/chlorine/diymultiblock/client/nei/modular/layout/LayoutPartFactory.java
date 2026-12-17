@@ -126,7 +126,7 @@ public class LayoutPartFactory {
             EssentiaInput essIn = (EssentiaInput) in;
             ItemStack aspectStack = NEIRendererFactory.createEssentiaItemStack(essIn.getAspectTag());
             if (aspectStack != null) {
-                aspectStack.stackSize = essIn.getAmount();
+                aspectStack.stackSize = Math.max(1, essIn.getAmount());
                 return new LayoutPartItem(aspectStack);
             }
             INEIPositionedRenderer r = NEIRendererFactory.createAspectRenderer(in, null, new Rectangle(0, 0, 16, 16));
@@ -136,7 +136,7 @@ public class LayoutPartFactory {
             EssentiaOutput essOut = (EssentiaOutput) out;
             ItemStack aspectStack = NEIRendererFactory.createEssentiaItemStack(essOut.getAspectTag());
             if (aspectStack != null) {
-                aspectStack.stackSize = essOut.getAmount();
+                aspectStack.stackSize = Math.max(1, essOut.getAmount());
                 return new LayoutPartItem(aspectStack);
             }
             INEIPositionedRenderer r = NEIRendererFactory.createAspectRenderer(null, out, new Rectangle(0, 0, 16, 16));

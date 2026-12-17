@@ -147,6 +147,8 @@ public final class NeiRecipePage {
     private final List<String> energyOut = new ArrayList<>();
     private INEIPositionedRenderer manaIn;
     private INEIPositionedRenderer manaOut;
+    private final List<String> manaInNotes = new ArrayList<>();
+    private final List<String> manaOutNotes = new ArrayList<>();
     private String name;
     private String shownName;
     private String workValue;
@@ -240,6 +242,8 @@ public final class NeiRecipePage {
         energyOut.clear();
         manaIn = null;
         manaOut = null;
+        manaInNotes.clear();
+        manaOutNotes.clear();
         inputStacks.clear();
         outputStacks.clear();
         tanks.clear();
@@ -342,10 +346,18 @@ public final class NeiRecipePage {
         shownName = NeiIcons.fit(name, layout.name.width);
 
         if (manaInput != null && layout.inputs.manaBarAt != null) {
-            manaIn = NEIRendererFactory.createManaRenderer(manaInput, null, new Rectangle(layout.inputs.manaBarAt));
+            Long amount = amount(manaInput.getAmountExpression(), manaInput.getRequiredAmount(), preview, manaInNotes);
+            manaIn = NEIRendererFactory
+                .createManaBar(amount, manaInput.isPerTick(), new Rectangle(layout.inputs.manaBarAt));
         }
         if (manaOutput != null && layout.outputs.manaBarAt != null) {
-            manaOut = NEIRendererFactory.createManaRenderer(null, manaOutput, new Rectangle(layout.outputs.manaBarAt));
+            Long amount = amount(
+                manaOutput.getAmountExpression(),
+                manaOutput.getRequiredAmount(),
+                preview,
+                manaOutNotes);
+            manaOut = NEIRendererFactory
+                .createManaBar(amount, manaOutput.isPerTick(), new Rectangle(layout.outputs.manaBarAt));
         }
         place();
 
@@ -392,7 +404,7 @@ public final class NeiRecipePage {
         } else if (in instanceof FluidInput fluid) {
             part = fluidPart(fluid.getFluid(), amount, notes);
         } else {
-            part = LayoutPartFactory.create(in);
+            part = LayoutPartFactory.create(amount == null ? in : NeiAmounts.with(in, amount));
         }
         return slotOrLine(part, notes, amount, catalyst, false, ioLines);
     }
@@ -411,7 +423,7 @@ public final class NeiRecipePage {
         } else if (out instanceof FluidOutput fluid) {
             part = fluidPart(fluid.getFluid(), amount, notes);
         } else {
-            part = LayoutPartFactory.create(out);
+            part = LayoutPartFactory.create(amount == null ? out : NeiAmounts.with(out, amount));
         }
         return slotOrLine(part, notes, amount, false, true, ioLines);
     }
@@ -430,8 +442,14 @@ public final class NeiRecipePage {
         slot.catalyst = catalyst;
         slot.output = output;
         if (amount == null) slot.amountText = "?";
-        if (!(part instanceof LayoutPartItem) && !(part instanceof LayoutPartFluid)) slot.tooltip.addAll(notes);
+        if (!holdsNotes(part)) slot.tooltip.addAll(notes);
         return slot;
+    }
+
+    /** Whether the part was built with the notes in its own tooltip; essentia shown as an item was not. */
+    private static boolean holdsNotes(RecipeLayoutPart<?> part) {
+        return part instanceof LayoutPartFluid
+            || part instanceof LayoutPartItem item && item.getStack() instanceof PositionedStackAdv;
     }
 
     private Slot picture(String pattern, String text, boolean output) {
@@ -762,9 +780,15 @@ public final class NeiRecipePage {
         if (contains(layout.inputs.energyBarAt, mouse)) tip.addAll(energyIn);
         if (contains(layout.outputs.energyBarAt, mouse)) tip.addAll(energyOut);
         if (manaIn != null && manaIn.getPosition()
-            .contains(mouse)) manaIn.handleTooltip(tip);
+            .contains(mouse)) {
+            manaIn.handleTooltip(tip);
+            tip.addAll(manaInNotes);
+        }
         if (manaOut != null && manaOut.getPosition()
-            .contains(mouse)) manaOut.handleTooltip(tip);
+            .contains(mouse)) {
+            manaOut.handleTooltip(tip);
+            tip.addAll(manaOutNotes);
+        }
         for (Line line : lines) {
             if (mouse.y >= line.y && mouse.y < line.y + RecipePageLayout.LINE_HEIGHT) tip.addAll(line.tooltip);
         }

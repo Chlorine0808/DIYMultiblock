@@ -38,6 +38,14 @@ public class NEIRendererFactory {
         return null;
     }
 
+    /** A mana bar for {@code amount}; null draws "?", for an amount only the machine can tell. */
+    public static INEIPositionedRenderer createManaBar(Long amount, boolean perTick, Rectangle rect) {
+        if (Mods.Botania.isLoaded()) {
+            return BotaniaHelper.createManaBar(amount, perTick, rect);
+        }
+        return null;
+    }
+
     // Helper classes to isolate mod dependencies
 
     private static class MekanismHelper {
@@ -133,14 +141,18 @@ public class NEIRendererFactory {
 
     private static class BotaniaHelper {
 
+        public static INEIPositionedRenderer createManaBar(Long amount, boolean perTick, Rectangle rect) {
+            return new PositionedManaBar(amount, perTick, rect);
+        }
+
         public static INEIPositionedRenderer createManaRenderer(Object input, Object output, Rectangle rect) {
             try {
                 if (input instanceof ManaInput) {
                     ManaInput manaIn = (ManaInput) input;
-                    return new PositionedManaBar(manaIn.getAmount(), manaIn.isPerTick(), rect);
+                    return new PositionedManaBar((long) manaIn.getAmount(), manaIn.isPerTick(), rect);
                 } else if (output instanceof ManaOutput) {
                     ManaOutput manaOut = (ManaOutput) output;
-                    return new PositionedManaBar(manaOut.getAmount(), manaOut.isPerTick(), rect);
+                    return new PositionedManaBar((long) manaOut.getAmount(), manaOut.isPerTick(), rect);
                 }
             } catch (Throwable e) {
                 e.printStackTrace();
