@@ -267,7 +267,7 @@ Out-of-domain inputs (negative `sqrt`, `|x| > 1` for `asin`/`acos`, `x <= 0` or 
 
 ### NBT Access
 
-- `nbt('key')` / `nbt('symbol', 'key')`: Reads NBT from the machine itself (or the TileEntity at a structure symbol). Use dots for nested paths (for example, `nbt('S', 'a.b.c')`).
+- `nbt('key')` / `nbt('symbol', 'key')`: Reads NBT from the machine itself (or the TileEntity at a structure symbol). Use dots for nested paths (for example, `nbt('S', 'a.b.c')`). Inside the `nbt` lines of an item input, however, `nbt('key')` and `has_nbt('key')` without a symbol read the NBT of the item in the slot ([Checking Item NBT](./format.md#checking-item-nbt)). With a symbol, they still read the structure position.
 - `has_nbt('key')` / `has_nbt('symbol', 'key')`: Checks whether the key exists.
 - **Writing (assignment)**: Write on the left side, such as `nbt('customData.level') = 7` or `nbt('display.Name') = 'Excalibur'` (`=`, `+=`, `-=`, `*=`, `/=`; intermediate compounds are created automatically). Writing through a symbol (`nbt('S', 'x') = 1`) is not allowed; writes target only the input or output carrying the expression.
 

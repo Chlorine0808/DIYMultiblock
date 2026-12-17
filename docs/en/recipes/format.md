@@ -187,7 +187,32 @@ Item inputs and outputs support matching NBT (inputs) and modifying NBT (both in
 - Only literal `=` assignments build the expected tag; using `+=`, variables such as `tier`, conditional expressions, or `nbtList` switches to expression-based matching.
 
 > [!WARNING]
-> **Adding `nbt` or `nbtList` enables NBT matching even without `nbtMatch`.** Whenever either is present (outside the `exact` case above), expression matching runs and items without NBT fail to match. The default `ignore` applies only when both are omitted.
+> **Adding `nbt` or `nbtList` enables NBT matching even without `nbtMatch`.** Whenever either is present (outside the `exact` case above), the lines are evaluated as expressions. The default `ignore` applies only when both are omitted.
+>
+> - An item without NBT is checked as an empty NBT. With `!has_nbt('owner')` or `nbt('uses') < 3`, a fresh item with no NBT is accepted.
+> - An `nbt` made only of assignments (other than `exact`) has no condition, so an item without NBT is accepted too.
+> - With `nbtList`, an item that does not have the target list is not accepted.
+
+### Checking Item NBT
+
+Conditions in an input's `nbt` accept only items for which every line holds. Inside these lines, `nbt('key')` and `has_nbt('key')` read the NBT of the item in the slot.
+
+```json
+"inputs": [{
+  "item": "minecraft:paper",
+  "amount": 1,
+  "nbt": [
+    "!has_nbt('owner')",
+    "nbt('uses') < 3"
+  ]
+}]
+```
+
+- The example above accepts paper that has no `owner` and a `uses` below 3, including fresh paper with no `uses`.
+- Compare string NBT as in `nbt('owner') == 'Steve'`.
+- Assignment lines (`=` `+=` `-=` `*=` `/=`) are not conditions. They write to the items left in the slot after consumption. The right side's `nbt('key')` also reads the item's value from before any write. When there is no line to write, the remaining items get no NBT.
+- `nbt('C', 'key')` reads the TileEntity at structure symbol `C`. An `nbt('key')` in the same input's `amount` or `meta` expression reads the machine itself.
+
 
 ### Recipes That Make Blueprints
 
@@ -259,7 +284,7 @@ To operate on two or more lists in one input or output, write `nbtList` as an ar
 ]
 ```
 
-On inputs, every operation must match; on outputs, edits apply in order.
+On inputs, an item is accepted only when every operation holds; on outputs, edits apply in order.
 
 ---
 
@@ -293,7 +318,7 @@ On inputs, every operation must match; on outputs, edits apply in order.
 
 ### Checking Block NBT
 
-Conditions in an input's `nbt` let only blocks match for which every line holds. `nbt('key')` and `has_nbt('key')` read the target block's NBT.
+Conditions in an input's `nbt` accept only blocks for which every line holds. `nbt('key')` and `has_nbt('key')` read the target block's NBT.
 
 ```json
 "inputs": [{
@@ -309,7 +334,8 @@ Conditions in an input's `nbt` let only blocks match for which every line holds.
 ```
 
 - Assignment lines (`=`, `+=`, `-=`, and so on) are not conditions; they change the target block when the recipe starts. They do not check whether there is enough, so add a `>=` line as above.
-- With `nbt` or `nbtList`, a block without a TileEntity never matches (even with only `!has_nbt(...)`).
+- With `nbt` or `nbtList`, a block without a TileEntity is not accepted (even with only `!has_nbt(...)`).
+- Compare string NBT as in `nbt('owner') == 'Steve'`.
 - Blocks have no exact matching as items do. `"nbtMatch": "exact"` alone works like `none`, and is ignored when `nbt` or `nbtList` is present. A TileEntity that saves anything besides its coordinates and `id` counts as having NBT.
 
 ### Writing Block NBT
