@@ -219,7 +219,7 @@ fluid_f_out("lava")   item_f_in("minecraft:coal")
 - `batch` / `batch_size` / `current_batch`: 現在のバッチサイズ（数量には自動適用されるため、式の中で掛けないでください）
 - `speed_multi` / `speed_multiplier` / `multiplier_speed`: 速度倍率
 - `energy_multi` / `energy_multiplier` / `multiplier_energy`: エネルギー倍率
-- `slice_count` / `slice_count('名前')`: 構造の繰り返し層の形成段数（合計 / 名前指定。未定義や繰り返しなしは 0）
+- `slice_count` / `slice_count('名前')`: 構造の繰り返し層の形成段数（合計 / 名前指定。未定義や繰り返しなしは 0）。グループを使うどの構造にもない名前を書くと、0 のまま `errors.txt` に警告が出ます（レシピは登録されます）
 
 ---
 

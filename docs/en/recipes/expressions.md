@@ -219,7 +219,7 @@ fluid_f_out("lava")   item_f_in("minecraft:coal")
 - `batch` / `batch_size` / `current_batch`: Current batch size (applied to amounts automatically; do not multiply by it)
 - `speed_multi` / `speed_multiplier` / `multiplier_speed`: Speed multiplier
 - `energy_multi` / `energy_multiplier` / `multiplier_energy`: Energy multiplier
-- `slice_count` / `slice_count('name')`: Formed count of repeating layers (total or by name; `0` if undefined or no repeats)
+- `slice_count` / `slice_count('name')`: Formed count of repeating layers (total or by name; `0` if undefined or no repeats). A name that no structure running the group has still reads `0`, and a warning is logged to `errors.txt` (the recipe still registers)
 
 ---
 

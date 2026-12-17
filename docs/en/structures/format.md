@@ -433,7 +433,7 @@ Adding `repeat` to a layer lets the machine form with that layer stacked anywher
 
 - Layers extend along the `layers` axis (vertically for horizontal machines, or along depth when `defaultFacing` is `UP` or `DOWN`). Surrounding layers shift accordingly.
 - If the built stack fits within `min`–`max`, the machine forms with the largest valid count. Machines test counts from the largest down, every tick while unformed and every 5 ticks once formed, so wide ranges increase load and check cost.
-- Read the formed count in expressions with `slice_count` (total across all repeats) or `slice_count('body')` (by name). Structures without repeats return `0`.
+- Read the formed count in expressions with `slice_count` (total across all repeats) or `slice_count('body')` (by name). Structures without repeats return `0`. If a structure's own expression names a repeat it does not have, it reads `0` and a warning is logged to `errors.txt`.
 
 ### Multiple Repeats and Repeating Sets
 

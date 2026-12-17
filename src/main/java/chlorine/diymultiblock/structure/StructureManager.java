@@ -2,6 +2,8 @@ package chlorine.diymultiblock.structure;
 
 import java.io.File;
 import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -187,6 +189,18 @@ public class StructureManager {
             errorCollector.collect(
                 new StructureException(StructureException.ErrorType.VALIDATION_ERROR, source, note.message)
                     .at(relativeFile, entry.getName(), note.key));
+        }
+
+        for (Map.Entry<String, String> unknown : SliceNameCheck.unknownInStructure(entry)
+            .entrySet()) {
+            errorCollector.collect(
+                new StructureException(
+                    StructureException.ErrorType.VALIDATION_ERROR,
+                    source,
+                    "slice_count('" + unknown.getKey()
+                        + "') names no repeat of structure '"
+                        + entry.getName()
+                        + "' and reads 0").at(relativeFile, entry.getName(), unknown.getValue()));
         }
 
         // Also add to customStructures if this is a custom structure
@@ -381,6 +395,10 @@ public class StructureManager {
 
     public Set<String> getCustomStructureNames() {
         return customStructures.keySet();
+    }
+
+    public Collection<IStructureEntry> getCustomStructures() {
+        return Collections.unmodifiableCollection(customStructures.values());
     }
 
     public boolean hasCustomStructure(String name) {
