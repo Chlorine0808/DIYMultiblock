@@ -119,15 +119,13 @@ public final class NeiRecipePage {
     private static final class Line {
 
         final ItemStack icon;
-        final boolean globe;
         final String text;
         final int color;
         final List<String> tooltip = new ArrayList<>();
         int y;
 
-        Line(ItemStack icon, boolean globe, String text, int color) {
+        Line(ItemStack icon, String text, int color) {
             this.icon = icon;
-            this.globe = globe;
             this.text = text;
             this.color = color;
         }
@@ -433,7 +431,7 @@ public final class NeiRecipePage {
         List<Line> ioLines) {
         if (part == null) return null;
         if (part instanceof LayoutPartRenderer renderer && renderer.getRenderer() instanceof PositionedText text) {
-            Line line = new Line(NeiIcons.stack("minecraft:redstone"), false, text.getText(), TEXT);
+            Line line = new Line(NeiIcons.stack("minecraft:redstone"), text.getText(), TEXT);
             line.tooltip.add(text.getText());
             ioLines.add(line);
             return null;
@@ -529,12 +527,12 @@ public final class NeiRecipePage {
     private void buildInfo(NeiTierPreview preview, List<Line> ioLines) {
         // Energy leads the information lines (NR-2)
         for (String energy : energyIn) {
-            Line line = new Line(null, false, energy, TEXT);
+            Line line = new Line(null, energy, TEXT);
             line.tooltip.add(EnumChatFormatting.RED + StatCollector.translateToLocal("diymultiblock.nei.energy_in"));
             lines.add(line);
         }
         for (String energy : energyOut) {
-            Line line = new Line(null, false, energy, TEXT);
+            Line line = new Line(null, energy, TEXT);
             line.tooltip.add(EnumChatFormatting.RED + StatCollector.translateToLocal("diymultiblock.nei.energy_out"));
             lines.add(line);
         }
@@ -545,7 +543,6 @@ public final class NeiRecipePage {
             String component = translated.startsWith("diymultiblock.component.") ? required.getKey() : translated;
             Line line = new Line(
                 NeiIcons.stack("minecraft:anvil"),
-                false,
                 StatCollector.translateToLocalFormatted("diymultiblock.nei.info.tier", component, required.getValue()),
                 TEXT);
             line.tooltip.add(
@@ -571,7 +568,7 @@ public final class NeiRecipePage {
                 if (description.getKey()
                     .equals("diymultiblock.nei.decorator.requirement.catalysts")) continue;
                 String text = format(description);
-                Line line = new Line(NeiIcons.stack("minecraft:book"), false, text, TEXT);
+                Line line = new Line(NeiIcons.stack("minecraft:book"), text, TEXT);
                 line.tooltip.add(text);
                 lines.add(line);
             }
@@ -585,7 +582,10 @@ public final class NeiRecipePage {
             for (int id : ids) names.add(dimensions.name(id, NeiRecipePage::forgeDimensionName));
             String icon = ids.isEmpty() ? null : dimensions.icon(ids.get(0));
             ItemStack stack = NeiIcons.stack(icon);
-            Line line = new Line(stack, stack == null, String.join(", ", names), TEXT);
+            Line line = new Line(
+                stack != null ? stack : NeiIcons.stack(NeiDimensionIcons.UNKNOWN),
+                String.join(", ", names),
+                TEXT);
             line.tooltip.add(
                 GameTranslator.resolve(LangText.key("diymultiblock.condition.dimension", String.join(", ", names))));
             return line;
@@ -593,7 +593,7 @@ public final class NeiRecipePage {
         Boolean met = preview.isMet(condition);
         int color = met == null ? TEXT : met ? MET : UNMET;
         String text = GameTranslator.resolve(condition.describe());
-        Line line = new Line(NeiIcons.stack(conditionIcon(condition)), false, text, color);
+        Line line = new Line(NeiIcons.stack(conditionIcon(condition)), text, color);
         line.tooltip.add(text);
         if (met != null) {
             line.tooltip.add(grey(met ? "diymultiblock.nei.condition_met" : "diymultiblock.nei.condition_unmet", tier));
@@ -660,8 +660,7 @@ public final class NeiRecipePage {
             NeiIcons.drawItem(machineIcon(machines.get(i)), at.x, at.y, at.width);
         }
         for (Line line : lines) {
-            if (line.globe) NeiIcons.drawGlobe(0, line.y, LINE_ICON);
-            else if (line.icon != null) NeiIcons.drawItem(line.icon, 0, line.y, LINE_ICON);
+            if (line.icon != null) NeiIcons.drawItem(line.icon, 0, line.y, LINE_ICON);
         }
         if (tierShown) {
             drawButton(tierDown);

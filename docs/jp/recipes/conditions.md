@@ -85,7 +85,7 @@
 
 ### 各タイプの詳細プロパティ
 
-- **`dimension`**: `ids`（数値の配列）で複数指定できます。NEI ではディメンションごとにアイコンが表示され、`config/diymultiblock/NEIdimensions.json` を配置するとアイコンをカスタマイズできます。
+- **`dimension`**: `ids`（数値の配列）で複数指定できます。NEI ではディメンションごとにアイコンが表示され、`config/diymultiblock/NEIdimensions.json` を配置するとアイコンをカスタマイズできます。アイコンの指定がないディメンションにはエンダーアイが表示されます。
   ```json
   { "dimensions": [ { "id": 7, "name": "Twilight", "catalystItem": "modid:item:0", "catalystMeta": 0 } ] }
   ```

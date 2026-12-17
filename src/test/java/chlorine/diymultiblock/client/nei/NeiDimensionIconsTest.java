@@ -31,7 +31,7 @@ class NeiDimensionIconsTest {
     @Test
     void anUnknownDimensionHasNoIconAndANumberedName() {
         NeiDimensionIcons icons = NeiDimensionIcons.builtIn();
-        assertNull(icons.icon(7), "null means the globe");
+        assertNull(icons.icon(7), "null means the unknown icon");
         assertEquals("Dim 7", icons.name(7));
     }
 

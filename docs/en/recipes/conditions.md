@@ -85,7 +85,7 @@ When `type` is omitted, the parser infers it from the keys present.
 
 ### Type-Specific Properties
 
-- **`dimension`**: Use `ids` (array of integers) to allow multiple dimensions. NEI shows an icon per dimension; place `config/diymultiblock/NEIdimensions.json` to customize dimension icons:
+- **`dimension`**: Use `ids` (array of integers) to allow multiple dimensions. NEI shows an icon per dimension; place `config/diymultiblock/NEIdimensions.json` to customize dimension icons (a dimension without an icon shows an Eye of Ender):
   ```json
   { "dimensions": [ { "id": 7, "name": "Twilight", "catalystItem": "modid:item:0", "catalystMeta": 0 } ] }
   ```
