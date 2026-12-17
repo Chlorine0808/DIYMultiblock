@@ -267,7 +267,7 @@ fluid_f_out("lava")   item_f_in("minecraft:coal")
 
 ### NBT へのアクセス
 
-- `nbt('key')` / `nbt('symbol', 'key')`: 機械本体（または構造内の指定記号位置の TileEntity）の NBT を取得します（階層パスはドット区切り、例: `nbt('S', 'a.b.c')`）。ただし、アイテム入力の `nbt` の行の中では、記号なしの `nbt('key')` と `has_nbt('key')` はスロットのアイテムの NBT を読みます（[アイテムの NBT を調べる](./format.md#アイテムの-nbt-を調べる)）。記号付きは、そこでも構造内の記号位置を読みます。
+- `nbt('key')` / `nbt('symbol', 'key')`: 機械本体（または構造内の指定記号位置の TileEntity）の NBT を取得します（階層パスはドット区切り、例: `nbt('S', 'a.b.c')`）。ただし、アイテム入力の `nbt` の行の中では、記号なしの `nbt('key')` と `has_nbt('key')` はスロットのアイテムの NBT を読みます（[アイテムの NBT を調べる](./format.md#アイテムの-nbt-を調べる)）。ブロック入力の `nbt` の行の中では、対象ブロックの NBT を読みます（[ブロックの NBT を調べる](./format.md#ブロックの-nbt-を調べる)）。記号付きは、どちらの行の中でも構造内の記号位置を読みます。
 - `has_nbt('key')` / `has_nbt('symbol', 'key')`: キーの存在を判定します。
 - **書き込み（代入）**: `nbt('customData.level') = 7` や `nbt('display.Name') = 'Excalibur'` のように左辺に記述します（演算子は `=` `+=` `-=` `*=` `/=`、途中の compound は自動生成）。記号経由の代入（`nbt('S', 'x') = 1`）は不可で、書き込み先は式を記述した入出力自身のみです。
 

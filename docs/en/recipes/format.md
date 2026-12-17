@@ -213,7 +213,6 @@ Conditions in an input's `nbt` accept only items for which every line holds. Ins
 - Assignment lines (`=` `+=` `-=` `*=` `/=`) are not conditions. They write to the items left in the slot after consumption. The right side's `nbt('key')` also reads the item's value from before any write. When there is no line to write, the remaining items get no NBT.
 - `nbt('C', 'key')` reads the TileEntity at structure symbol `C`. An `nbt('key')` in the same input's `amount` or `meta` expression reads the machine itself.
 
-
 ### Recipes That Make Blueprints
 
 A controller does not run without a Blueprint, so a machine meant for survival needs a way to get one. Writing the structure's `name` into the `customStructure` tag makes the Blueprint of that machine.
