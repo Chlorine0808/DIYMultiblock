@@ -12,6 +12,8 @@ import net.minecraft.nbt.NBTTagShort;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
+import chlorine.diymultiblock.api.condition.ConditionContext;
+
 /**
  * NBT アクセス記法の検証。
  *
@@ -223,6 +225,42 @@ public class NbtAccessSyntaxTest {
         base.setDouble("x", 10);
         ((INBTWriteExpression) parse("nbt('x') += 5")).applyToNBT(base, null);
         assertEquals(15.0, base.getDouble("x"), "既存値に加算されるべき");
+    }
+
+    /** nbt('b') alone yields the tag itself, which the arithmetic used to skip without a word. */
+    @Test
+    @DisplayName("右辺が nbt(...) だけの複合代入も数として計算する")
+    public void test右辺がNBTだけの複合代入() {
+        assertEquals(13.0, compound("nbt('a') += nbt('b')").getDouble("a"));
+        assertEquals(7.0, compound("nbt('a') -= nbt('b')").getDouble("a"));
+        assertEquals(30.0, compound("nbt('a') *= nbt('b')").getDouble("a"));
+        assertEquals(10.0 / 3, compound("nbt('a') /= nbt('b')").getDouble("a"));
+        assertEquals(15.0, compound("nbt('a') += 5b").getDouble("a"), "型つきの数も同じ");
+    }
+
+    @Test
+    @DisplayName("数にならない NBT を右辺に置いた複合代入は何も書かない")
+    public void test右辺が数でないNBT() {
+        assertEquals(10, compound("nbt('a') -= nbt('name')").getInteger("a"));
+        assertEquals(10, compound("nbt('a') -= nbt('inner')").getInteger("a"));
+    }
+
+    @Test
+    @DisplayName("= は元のタグの型のまま写す")
+    public void test代入は型を保つ() {
+        assertEquals(new NBTTagInt(3), compound("nbt('a') = nbt('b')").getTag("a"));
+    }
+
+    /** {a: 10, b: 3, name: "5", inner: {}} after the line, with nbt() reading the same tag. */
+    private static NBTTagCompound compound(String line) {
+        NBTTagCompound nbt = new NBTTagCompound();
+        nbt.setInteger("a", 10);
+        nbt.setInteger("b", 3);
+        nbt.setString("name", "5");
+        nbt.setTag("inner", new NBTTagCompound());
+        ConditionContext context = new ConditionContext(null, 0, 0, 0).withNbtSubject((NBTTagCompound) nbt.copy());
+        ((INBTWriteExpression) parse(line)).applyToNBT(nbt, context);
+        return nbt;
     }
 
     @Test

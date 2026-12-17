@@ -79,7 +79,8 @@ public class NBTAssignmentExpression implements IAction, IExpression, INBTWriteE
             targetNbt.setString(targetKey, evalVal.asString());
         } else if (evalVal.isBoolean()) {
             targetNbt.setBoolean(targetKey, evalVal.asBoolean());
-        } else if (evalVal.isNumeric()) {
+        } else if (evalVal.isNumeric() || evalVal.asNbt() instanceof NBTBase.NBTPrimitive) {
+            // nbt('b') on its own yields the tag, not its number; a string or compound tag is none
             double numValue = evalVal.asDouble();
             if (!operation.equals("=")) {
                 double current = targetNbt.hasKey(targetKey) ? targetNbt.getDouble(targetKey) : 0.0;

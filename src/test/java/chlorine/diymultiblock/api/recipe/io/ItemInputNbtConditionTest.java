@@ -228,13 +228,23 @@ class ItemInputNbtConditionTest {
         assertNull(slot.getTagCompound());
     }
 
-    /** += of a raw tag is not applied, so this line is a write that leaves the tag empty. */
+    /** A string is no number to add, so this line is a write that leaves the tag empty. */
     @Test
     void aWriteThatWritesNothingLeavesNoTag() {
         ItemStack slot = new ItemStack(ITEM, 5);
-        assertTrue(consume(input("nbt('copy') += nbt('C', 'uses')"), false, slot));
+        assertTrue(consume(input("nbt('copy') += nbt('C', 'owner')"), false, slot));
         assertEquals(4, slot.stackSize);
         assertNull(slot.getTagCompound());
+    }
+
+    @Test
+    void aRawTagIsANumberToAddAndSubtract() {
+        ItemStack slot = stack(5, tag(3, "Steve"));
+        assertTrue(consume(input("nbt('uses') += nbt('C', 'uses')"), false, slot));
+        assertEquals(
+            10,
+            slot.getTagCompound()
+                .getInteger("uses"));
     }
 
     @Test
