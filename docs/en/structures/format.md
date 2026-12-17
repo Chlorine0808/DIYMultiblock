@@ -379,9 +379,9 @@ Building side structures around the main machine can raise a component's tier or
 | Key | Default | Meaning |
 |---|---|---|
 | `name` | Required | Side structure name. Entries without `name` are skipped without error. Referenced side structures load even without a controller `Q`; placing `Q` acts as an anchor marker |
-| `tier` | `1` | Tier granted when formed (or increment per side structure in `mode: "count"`) |
+| `tier` | `1` | Tier granted when formed (not used in `mode: "count"`) |
 | `component` | `"structure"` | Component name whose tier increases |
-| `mode` | `"tier"` | `"tier"` raises the tier; `"count"` counts formed side structures |
+| `mode` | `"tier"` | `"tier"` raises the tier; `"count"` counts the placement spots that formed (1 per spot; the `tier` value is not added). Read either in expressions with `component_tier('component name')`. To scale the count, multiply in the expression, such as `component_tier('cooling') * 2` |
 | `offsets` | None | Placement spots relative to the main controller (multiple allowed) |
 
 ### `offsets` and Anchor Cells (`anchor`)
