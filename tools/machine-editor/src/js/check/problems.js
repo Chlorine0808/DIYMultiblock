@@ -74,11 +74,17 @@ function renderProblems() {
       if (!(o.outputs || []).length && !(o.decorators || []).length) add('warn', t('pNoOutput'));
     }
     const syms = symbolsForGroup(group);
-    for (const io of [...(o.inputs || []), ...(o.outputs || [])]) {
+    const ios = [...(o.inputs || []).map(io => [io, 'in']), ...(o.outputs || []).map(io => [io, 'out'])];
+    for (const [io, dir] of ios) {
       const ty = ioType(io);
       if ((ty === 'symbol' || ty === 'structure') && io.symbol != null && !syms.includes(io.symbol)) add('err', t('pSymMissing', io.symbol));
       if (['item', 'ore', 'fluid', 'gas'].includes(ty) && !io[ty]) add('err', t('pEmptyIo', tx(IO_LABEL[ty])));
-      if (ty === 'item' && io.nbt && !io.nbtMatch) add('warn', t('pNbtNoMatch'));
+      if (ty === 'item' && dir === 'in' && itemNbtAcceptsPlain(io)) add('warn', t('pNbtNoMatch'));
+      if (ty === 'symbol' || ty === 'item') for (const p of minusProblems(io, dir)) {
+        const line = `nbt(${p.q}${p.key}${p.q}) >= ${p.v}`;
+        add('warn', null, [p.low != null ? t('pNbtMinusLow', p.key, p.v, p.low) : t('pNbtMinus', p.key, p.v), ' ',
+          h('button', { class: 'mini', onclick: () => { addMinusFloor(io, p); changed({ editor: true }); } }, '+ ' + line)]);
+      }
       if (ty === 'symbol' && !isNbtObject(io) && nbtLines(io).some(line => (HAS_LINE.exec(line) || [])[3] === '')) add('err', t('pNbtNoKey'));
     }
     if (o.registryName) {
@@ -95,5 +101,5 @@ function renderProblems() {
     out.unshift(...loadErrs.map(e => ['err', (e.key ? e.key + ': ' : '') + e.message, loadErrNode(e.key ? e.key + ':' : '', e.message)]));
   }
   const seen = new Set();
-  ul.replaceChildren(...(out.length ? out.filter(([, m]) => !seen.has(m) && seen.add(m)).map(([lv, m, node]) => h('li', { class: lv }, node || m)) : [h('li', { class: 'info' }, t('pNone'))]));
+  ul.replaceChildren(...(out.length ? out.filter(([, m, node]) => { const k = m ?? node.map(x => x.textContent ?? x).join(''); return !seen.has(k) && seen.add(k); }).map(([lv, m, node]) => h('li', { class: lv }, node || m)) : [h('li', { class: 'info' }, t('pNone'))]));
 }

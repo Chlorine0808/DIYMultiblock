@@ -149,22 +149,97 @@ function setHasLine(o, not, key) {
 function blockNbtMode(o, dir) {
   if (dir === 'out') return o.nbt != null || o.nbtList != null ? 'write' : '';
   const has = hasLine(o); if (has) return has.not ? 'nothas' : 'has';
-  if (nbtLines(o).length || o.nbtList != null) return 'expr';
+  // An empty nbt array is conditions only too, unless a written nbtMatch is what the game reads.
+  if (nbtLines(o).length || o.nbtList != null || (Array.isArray(o.nbt) && !o.nbtMatch)) return 'expr';
   return o.nbtMatch === 'none' || o.nbtMatch === 'exact' ? o.nbtMatch : '';
 }
-function clearNbt(o) { delete o.nbtMatch; delete o.nbt; delete o.nbtList; }
+function clearNbt(o) { delete o.nbtMatch; delete o.nbt; delete o.nbtList; delete o._nbtMemo; }
+// The nbt and nbtList that a switch to ignore / none took off, kept on the object (not enumerable, so it never reaches JSON)
+// until the choice comes back. History carries it in the snapshot (see fileSnap).
+function setNbtMemo(o, memo) { Object.defineProperty(o, '_nbtMemo', { value: memo, writable: true, configurable: true, enumerable: false }); }
+const clone = v => JSON.parse(JSON.stringify(v));
+const NBT_LINE_MODES = ['has', 'nothas', 'expr', 'write'];
 function setBlockNbtMode(o, v) {
-  if (v === 'has' || v === 'nothas') { delete o.nbtMatch; setHasLine(o, v === 'nothas', (hasLine(o) || { key: '' }).key); return; }
-  clearNbt(o);
+  if (NBT_LINE_MODES.includes(v)) {
+    delete o.nbtMatch;
+    const memo = o._nbtMemo; delete o._nbtMemo;
+    // Lines the card already has are the newest; the memory only fills an empty card.
+    if (o.nbt == null && o.nbtList == null && memo) { if (memo.nbt != null) o.nbt = clone(memo.nbt); if (memo.nbtList != null) o.nbtList = clone(memo.nbtList); }
+    if (v === 'has' || v === 'nothas') setHasLine(o, v === 'nothas', (hasLine(o) || { key: '' }).key);
+    else if (o.nbt == null && o.nbtList == null) o.nbt = [];
+    return;
+  }
+  if (o.nbt != null || o.nbtList != null) setNbtMemo(o, { nbt: o.nbt, nbtList: o.nbtList });
+  delete o.nbtMatch; delete o.nbt; delete o.nbtList;
   if (v === 'none') o.nbtMatch = v;
-  if (v === 'write') o.nbt = [];
+}
+// History snapshots of a recipe file: the memory of each input and output, by position.
+function collectNbtMemos(f) {
+  if (f.kind !== 'recipe') return undefined;
+  const m = {};
+  (f.data.recipes || []).forEach((r, ri) => ['inputs', 'outputs'].forEach(k => (r[k] || []).forEach((io, j) => { if (io && io._nbtMemo) m[ri + '.' + k + '.' + j] = io._nbtMemo; })));
+  return Object.keys(m).length ? m : undefined;
+}
+function restoreNbtMemos(f, memos) {
+  if (!memos || f.kind !== 'recipe') return;
+  for (const [pos, memo] of Object.entries(memos)) {
+    const [ri, k, j] = pos.split('.'), io = ((f.data.recipes[ri] || {})[k] || [])[j];
+    if (io) setNbtMemo(io, memo);
+  }
+}
+// -= does not check there is enough, so the card should say so. A lower bound is a condition on the same key that
+// cannot be false while the key is below the amount: >=, >, ==, or the same with the sides swapped, alone or joined by &&.
+const MINUS_LINE = /^\s*nbt\(\s*(['"])([^'"]*)\1\s*\)\s*-=\s*(.+?)\s*$/;
+const NUM = /^[+-]?\d+(?:\.\d+)?$/;
+const reEsc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+function lowerBounds(lines, key) {
+  const k = n => `nbt\\(\\s*(['"])${reEsc(key)}\\${n}\\s*\\)`, a = new RegExp(`^${k(1)}\\s*(>=|>|==)\\s*(.+)$`), b = new RegExp(`^(.+?)\\s*(<=|<|==)\\s*${k(3)}$`);
+  const out = [];
+  for (const line of lines) {
+    if (typeof line !== 'string' || line.includes('||')) continue;
+    for (let part of line.split('&&')) {
+      part = part.trim();
+      while (part.startsWith('(') && part.endsWith(')')) part = part.slice(1, -1).trim();
+      const ma = a.exec(part), mb = b.exec(part);
+      if (ma) out.push(ma[3].trim()); else if (mb) out.push(mb[1].trim());
+    }
+  }
+  return out;
+}
+// For each -= line that lacks a lower bound: its position, key, quote, amount, and the biggest numeric bound it has (low).
+function minusProblems(o, dir) {
+  if (dir !== 'in' || isNbtObject(o)) return [];
+  const lines = nbtLines(o), out = [];
+  lines.forEach((line, at) => {
+    const m = typeof line === 'string' && MINUS_LINE.exec(line); if (!m) return;
+    const [, q, key, v] = m;
+    if (NUM.test(v) && Number(v) <= 0) return;
+    const bounds = lowerBounds(lines, key);
+    if (bounds.some(x => !NUM.test(x) || !NUM.test(v) || Number(x) >= Number(v))) return;
+    out.push({ at, key, q, v, low: bounds.length ? String(Math.max(...bounds.map(Number))) : null });
+  });
+  return out;
+}
+// An item input whose nbt lines are all assignments asks nothing of the item, so a plain item is accepted too;
+// only exact with literal = lines compares the whole tag. An nbtList needs its list, so it never accepts a plain item.
+const ASSIGN_LINE = /^\s*nbt\(.*\)\s*(=|\+=|-=|\*=|\/=)\s*[^=]/;
+const LITERAL_SET = /^\s*nbt\([^)]*\)\s*=\s*(-?\d+(\.\d+)?[bslfdBSLFD]?|'[^']*'|"[^"]*"|true|false)\s*$/;
+function itemNbtAcceptsPlain(io) {
+  const lines = nbtLines(io);
+  if (io.nbtList != null || isNbtObject(io) || !lines.length || !lines.every(s => typeof s === 'string' && ASSIGN_LINE.test(s))) return false;
+  return !(io.nbtMatch === 'exact' && lines.every(s => LITERAL_SET.test(s)));
+}
+// Adds nbt('K') >= V just above the -= line; an amount that is an expression goes in parentheses.
+function addMinusFloor(o, p) {
+  const lines = nbtLines(o), v = /^[\w.]+$|^\w+\([^()]*\)$/.test(p.v) ? p.v : `(${p.v})`;
+  lines.splice(p.at, 0, `nbt(${p.q}${p.key}${p.q}) >= ${v}`); o.nbt = lines;
 }
 // The choice, and for has / not has its key. refill redraws the line list, which shows the same line.
 function blockNbtField(o, dir, onStructural, refill) {
   const mode = blockNbtMode(o, dir), key = hasLine(o);
   const opt = (v, l, rare) => h('option', { value: v, selected: v === mode, hidden: rare && v !== mode }, l);
   const choices = dir === 'out' ? [opt('', t('nbtNoWrite')), opt('write', t('nbtWrite'))]
-    : [opt('', t('nbtIgnore')), opt('none', t('nbtNone')), opt('has', t('nbtHas')), opt('nothas', t('nbtHasNot')), opt('expr', t('nbtByLines'), true), ...(mode === 'exact' ? [opt('exact', t('nbtBlockExact'))] : [])];
+    : [opt('', t('nbtIgnore')), opt('none', t('nbtNone')), opt('has', t('nbtHas')), opt('nothas', t('nbtHasNot')), ...(key ? [] : [opt('expr', t('nbtByLines'))]), ...(mode === 'exact' ? [opt('exact', t('nbtBlockExact'))] : [])];
   return h('span', { class: 'f blocknbt', title: t(dir === 'out' ? 'nbtBlockOutTip' : 'nbtBlockInTip') }, h('span', null, 'NBT'),
     h('select', { onchange: e => { setBlockNbtMode(o, e.target.value); onStructural(); } }, choices),
     key ? h('input', { class: 'nbtkey', style: 'width:110px', value: key.key, placeholder: 'energy', 'aria-label': t('nbtKeyLabel'), title: t('nbtKeyLabel'),
@@ -179,6 +254,7 @@ function ioCard(o, list, j, dir, group, onStructural) {
     onchange: e => {
       const amount = o.amount;
       for (const k of Object.keys(o)) delete o[k];
+      delete o._nbtMemo;
       Object.assign(o, ioDefault(e.target.value, group, amount));
       onStructural();
     }

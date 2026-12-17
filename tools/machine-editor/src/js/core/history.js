@@ -9,7 +9,7 @@ class History {
 // A snapshot is { path -> file JSON } for every file. Edits within a quiet gap of 600 ms make one step,
 // so typing a word is undone at once. Unchanged files share their string with the previous snapshot.
 const HIST = { history: new History(200), current: new Map(), timer: 0 };
-function fileSnap(f) { return JSON.stringify({ kind: f.kind, data: f.data, single: f.single, form: f.form, wrapper: f.wrapper, captured: f.captured }); }
+function fileSnap(f) { return JSON.stringify({ kind: f.kind, data: f.data, single: f.single, form: f.form, wrapper: f.wrapper, captured: f.captured, memos: collectNbtMemos(f) }); }
 function takeSnapshot() {
   const m = new Map();
   for (const f of S.files) { const snap = fileSnap(f); const old = HIST.current.get(f.path); m.set(f.path, old === snap ? old : snap); }
@@ -47,6 +47,7 @@ function applySnapshot(m) {
     const gone = !old.has(path) && S.removed.get(path);
     const v = JSON.parse(snap), f = old.get(path) || { path, orig: gone ? gone.orig : null, handle: gone ? gone.handle : undefined };
     Object.assign(f, { kind: v.kind, data: v.data, single: v.single, form: v.form, wrapper: v.wrapper, captured: v.captured });
+    restoreNbtMemos(f, v.memos);
     f.dirty = fileText(f) !== f.orig;
     return f;
   });

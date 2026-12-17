@@ -2054,9 +2054,11 @@
       nbtIgnore: ['照合しない', 'ignore'], nbtExact: ['完全一致', 'exact'], nbtNone: ['NBT なしのみ', 'no NBT only'], weight: ['重み', 'Weight'],
       nbtAssign: ['NBT の代入', 'NBT assignments'], nbtLinesIn: ['NBT の条件と代入', 'NBT conditions and assignments'],
       nbtHas: ['キーがある', 'has key'], nbtHasNot: ['キーがない', 'does not have key'], nbtKeyLabel: ['NBT のキー（ドットで階層を指定）', 'NBT key (dots for nested keys)'],
-      nbtByLines: ['下の行で照合', 'by the lines below'], nbtBlockExact: ['完全一致（ブロックでは「NBT なしのみ」と同じ）', 'exact (same as "no NBT only" on blocks)'],
+      nbtByLines: ['条件の行だけ', 'conditions only'], nbtBlockExact: ['完全一致（ブロックでは「NBT なしのみ」と同じ）', 'exact (same as "no NBT only" on blocks)'],
       nbtNoWrite: ['書き込まない', 'do not write'], nbtWrite: ['書き込む', 'write'], nbtOldObject: ['NBT（旧形式: キーと値）', 'NBT (old form: keys and values)'],
-      nbtBlockInTip: ['対象ブロックのタイルエンティティの NBT を照合する。「キーがある」「キーがない」を選ぶと条件の行も書ける。タイルエンティティのないブロックは、行があると一致しない', 'Matches the NBT of the block\'s TileEntity. Choosing has or does not have key also opens the condition lines. With any line, a block without a TileEntity never matches'],
+      nbtBlockInTip: ['対象ブロックのタイルエンティティの NBT で、受け付けるかを決める。「キーがある」「キーがない」「条件の行だけ」を選ぶと条件の行を書ける。タイルエンティティのないブロックは、行があると（「キーがない」だけでも）受け付けない', 'Decides whether to accept the block by the NBT of its TileEntity. Choosing has key, does not have key or conditions only lets you write condition lines. A block without a TileEntity is not accepted when it has any line, even only "does not have key"'],
+      pNbtMinus: ["nbt('{0}') -= {1} は足りるかを調べません（マイナスになりえます）。下限の条件が必要です", "nbt('{0}') -= {1} does not check there is enough (it can go negative). Add a lower bound"],
+      pNbtMinusLow: ["nbt('{0}') -= {1} に対し、下限の条件が {2} までしかありません", "The lower bound for nbt('{0}') -= {1} only goes up to {2}"],
       nbtBlockOutTip: ['設置したブロックのタイルエンティティへ書き込む', 'Writes to the TileEntity of the placed block'], extraKeys: ['フォーム非対応キー（そのまま保存）: {0}', 'Keys the form does not show (saved as is): {0}'],
       addOther: ['+ 他の種類…', '+ Other type…'], addOtherTip: ['鉱石辞書・ガス・マナ・エッセンシア・ビス・レッドストーン・構造内ブロック・構造 IO などを追加', 'Add an ore dictionary entry, gas, mana, essentia, vis, redstone, block, structure and so on'],
       addItem: ['+ アイテム', '+ Item'], addFluid: ['+ 液体', '+ Fluid'], addEnergy: ['+ エネルギー（RF）', '+ Energy (RF)'],
@@ -2114,7 +2116,7 @@
       pNoComponent: ['記号 {0}: Tier 部品に component が設定されていません', 'Symbol {0}: tier component without component'], pNoRecipes: ['グループ {0} のレシピがまだありません', 'No recipes for group {0} yet'],
       pNoStructure: ['グループ {0} に対応する構造がありません', 'No structure serves group {0}'], pNoDuration: ['duration が未設定です', 'No duration'], pNoOutput: ['出力がありません', 'No outputs'],
       pSymMissing: ['記号 {0} は構造に定義されていません', 'Symbol {0} is not in the structure'], pEmptyIo: ['{0}の名前が空です', '{0} name is empty'],
-      pNbtNoMatch: ['NBT が設定されていますが照合が「照合しない」です（通常のアイテムも一致します）', 'NBT is written but matching is "ignore" (plain items pass too)'],
+      pNbtNoMatch: ['nbt が代入だけです。代入は条件にならないので、NBT のないアイテムも受け付けます', 'The nbt has only assignments. An assignment is not a condition, so an item without NBT is accepted too'],
       pNbtNoKey: ['NBT のキーが空です', 'The NBT key is empty'],
       pDupReg: ['registryName「{0}」が重複しています', 'registryName "{0}" is used twice'], pUndeclaredVar: ['変数 {0} を宣言している構造がありません（0 として評価されます）', 'No structure declares variable {0} (reads as 0)'],
       pFieldErrors: ['式または JSON のエラーが {0} 件あります（赤枠の欄）', '{0} expression or JSON errors (red fields)'], pNone: ['問題なし', 'No problems'],
@@ -4261,22 +4263,97 @@
     function blockNbtMode(o, dir) {
       if (dir === 'out') return o.nbt != null || o.nbtList != null ? 'write' : '';
       const has = hasLine(o); if (has) return has.not ? 'nothas' : 'has';
-      if (nbtLines(o).length || o.nbtList != null) return 'expr';
+      // An empty nbt array is conditions only too, unless a written nbtMatch is what the game reads.
+      if (nbtLines(o).length || o.nbtList != null || (Array.isArray(o.nbt) && !o.nbtMatch)) return 'expr';
       return o.nbtMatch === 'none' || o.nbtMatch === 'exact' ? o.nbtMatch : '';
     }
-    function clearNbt(o) { delete o.nbtMatch; delete o.nbt; delete o.nbtList; }
+    function clearNbt(o) { delete o.nbtMatch; delete o.nbt; delete o.nbtList; delete o._nbtMemo; }
+    // The nbt and nbtList that a switch to ignore / none took off, kept on the object (not enumerable, so it never reaches JSON)
+    // until the choice comes back. History carries it in the snapshot (see fileSnap).
+    function setNbtMemo(o, memo) { Object.defineProperty(o, '_nbtMemo', { value: memo, writable: true, configurable: true, enumerable: false }); }
+    const clone = v => JSON.parse(JSON.stringify(v));
+    const NBT_LINE_MODES = ['has', 'nothas', 'expr', 'write'];
     function setBlockNbtMode(o, v) {
-      if (v === 'has' || v === 'nothas') { delete o.nbtMatch; setHasLine(o, v === 'nothas', (hasLine(o) || { key: '' }).key); return; }
-      clearNbt(o);
+      if (NBT_LINE_MODES.includes(v)) {
+        delete o.nbtMatch;
+        const memo = o._nbtMemo; delete o._nbtMemo;
+        // Lines the card already has are the newest; the memory only fills an empty card.
+        if (o.nbt == null && o.nbtList == null && memo) { if (memo.nbt != null) o.nbt = clone(memo.nbt); if (memo.nbtList != null) o.nbtList = clone(memo.nbtList); }
+        if (v === 'has' || v === 'nothas') setHasLine(o, v === 'nothas', (hasLine(o) || { key: '' }).key);
+        else if (o.nbt == null && o.nbtList == null) o.nbt = [];
+        return;
+      }
+      if (o.nbt != null || o.nbtList != null) setNbtMemo(o, { nbt: o.nbt, nbtList: o.nbtList });
+      delete o.nbtMatch; delete o.nbt; delete o.nbtList;
       if (v === 'none') o.nbtMatch = v;
-      if (v === 'write') o.nbt = [];
+    }
+    // History snapshots of a recipe file: the memory of each input and output, by position.
+    function collectNbtMemos(f) {
+      if (f.kind !== 'recipe') return undefined;
+      const m = {};
+      (f.data.recipes || []).forEach((r, ri) => ['inputs', 'outputs'].forEach(k => (r[k] || []).forEach((io, j) => { if (io && io._nbtMemo) m[ri + '.' + k + '.' + j] = io._nbtMemo; })));
+      return Object.keys(m).length ? m : undefined;
+    }
+    function restoreNbtMemos(f, memos) {
+      if (!memos || f.kind !== 'recipe') return;
+      for (const [pos, memo] of Object.entries(memos)) {
+        const [ri, k, j] = pos.split('.'), io = ((f.data.recipes[ri] || {})[k] || [])[j];
+        if (io) setNbtMemo(io, memo);
+      }
+    }
+    // -= does not check there is enough, so the card should say so. A lower bound is a condition on the same key that
+    // cannot be false while the key is below the amount: >=, >, ==, or the same with the sides swapped, alone or joined by &&.
+    const MINUS_LINE = /^\s*nbt\(\s*(['"])([^'"]*)\1\s*\)\s*-=\s*(.+?)\s*$/;
+    const NUM = /^[+-]?\d+(?:\.\d+)?$/;
+    const reEsc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    function lowerBounds(lines, key) {
+      const k = n => `nbt\\(\\s*(['"])${reEsc(key)}\\${n}\\s*\\)`, a = new RegExp(`^${k(1)}\\s*(>=|>|==)\\s*(.+)$`), b = new RegExp(`^(.+?)\\s*(<=|<|==)\\s*${k(3)}$`);
+      const out = [];
+      for (const line of lines) {
+        if (typeof line !== 'string' || line.includes('||')) continue;
+        for (let part of line.split('&&')) {
+          part = part.trim();
+          while (part.startsWith('(') && part.endsWith(')')) part = part.slice(1, -1).trim();
+          const ma = a.exec(part), mb = b.exec(part);
+          if (ma) out.push(ma[3].trim()); else if (mb) out.push(mb[1].trim());
+        }
+      }
+      return out;
+    }
+    // For each -= line that lacks a lower bound: its position, key, quote, amount, and the biggest numeric bound it has (low).
+    function minusProblems(o, dir) {
+      if (dir !== 'in' || isNbtObject(o)) return [];
+      const lines = nbtLines(o), out = [];
+      lines.forEach((line, at) => {
+        const m = typeof line === 'string' && MINUS_LINE.exec(line); if (!m) return;
+        const [, q, key, v] = m;
+        if (NUM.test(v) && Number(v) <= 0) return;
+        const bounds = lowerBounds(lines, key);
+        if (bounds.some(x => !NUM.test(x) || !NUM.test(v) || Number(x) >= Number(v))) return;
+        out.push({ at, key, q, v, low: bounds.length ? String(Math.max(...bounds.map(Number))) : null });
+      });
+      return out;
+    }
+    // An item input whose nbt lines are all assignments asks nothing of the item, so a plain item is accepted too;
+    // only exact with literal = lines compares the whole tag. An nbtList needs its list, so it never accepts a plain item.
+    const ASSIGN_LINE = /^\s*nbt\(.*\)\s*(=|\+=|-=|\*=|\/=)\s*[^=]/;
+    const LITERAL_SET = /^\s*nbt\([^)]*\)\s*=\s*(-?\d+(\.\d+)?[bslfdBSLFD]?|'[^']*'|"[^"]*"|true|false)\s*$/;
+    function itemNbtAcceptsPlain(io) {
+      const lines = nbtLines(io);
+      if (io.nbtList != null || isNbtObject(io) || !lines.length || !lines.every(s => typeof s === 'string' && ASSIGN_LINE.test(s))) return false;
+      return !(io.nbtMatch === 'exact' && lines.every(s => LITERAL_SET.test(s)));
+    }
+    // Adds nbt('K') >= V just above the -= line; an amount that is an expression goes in parentheses.
+    function addMinusFloor(o, p) {
+      const lines = nbtLines(o), v = /^[\w.]+$|^\w+\([^()]*\)$/.test(p.v) ? p.v : `(${p.v})`;
+      lines.splice(p.at, 0, `nbt(${p.q}${p.key}${p.q}) >= ${v}`); o.nbt = lines;
     }
     // The choice, and for has / not has its key. refill redraws the line list, which shows the same line.
     function blockNbtField(o, dir, onStructural, refill) {
       const mode = blockNbtMode(o, dir), key = hasLine(o);
       const opt = (v, l, rare) => h('option', { value: v, selected: v === mode, hidden: rare && v !== mode }, l);
       const choices = dir === 'out' ? [opt('', t('nbtNoWrite')), opt('write', t('nbtWrite'))]
-        : [opt('', t('nbtIgnore')), opt('none', t('nbtNone')), opt('has', t('nbtHas')), opt('nothas', t('nbtHasNot')), opt('expr', t('nbtByLines'), true), ...(mode === 'exact' ? [opt('exact', t('nbtBlockExact'))] : [])];
+        : [opt('', t('nbtIgnore')), opt('none', t('nbtNone')), opt('has', t('nbtHas')), opt('nothas', t('nbtHasNot')), ...(key ? [] : [opt('expr', t('nbtByLines'))]), ...(mode === 'exact' ? [opt('exact', t('nbtBlockExact'))] : [])];
       return h('span', { class: 'f blocknbt', title: t(dir === 'out' ? 'nbtBlockOutTip' : 'nbtBlockInTip') }, h('span', null, 'NBT'),
         h('select', { onchange: e => { setBlockNbtMode(o, e.target.value); onStructural(); } }, choices),
         key ? h('input', { class: 'nbtkey', style: 'width:110px', value: key.key, placeholder: 'energy', 'aria-label': t('nbtKeyLabel'), title: t('nbtKeyLabel'),
@@ -4291,6 +4368,7 @@
         onchange: e => {
           const amount = o.amount;
           for (const k of Object.keys(o)) delete o[k];
+          delete o._nbtMemo;
           Object.assign(o, ioDefault(e.target.value, group, amount));
           onStructural();
         }
@@ -4953,11 +5031,17 @@
           if (!(o.outputs || []).length && !(o.decorators || []).length) add('warn', t('pNoOutput'));
         }
         const syms = symbolsForGroup(group);
-        for (const io of [...(o.inputs || []), ...(o.outputs || [])]) {
+        const ios = [...(o.inputs || []).map(io => [io, 'in']), ...(o.outputs || []).map(io => [io, 'out'])];
+        for (const [io, dir] of ios) {
           const ty = ioType(io);
           if ((ty === 'symbol' || ty === 'structure') && io.symbol != null && !syms.includes(io.symbol)) add('err', t('pSymMissing', io.symbol));
           if (['item', 'ore', 'fluid', 'gas'].includes(ty) && !io[ty]) add('err', t('pEmptyIo', tx(IO_LABEL[ty])));
-          if (ty === 'item' && io.nbt && !io.nbtMatch) add('warn', t('pNbtNoMatch'));
+          if (ty === 'item' && dir === 'in' && itemNbtAcceptsPlain(io)) add('warn', t('pNbtNoMatch'));
+          if (ty === 'symbol' || ty === 'item') for (const p of minusProblems(io, dir)) {
+            const line = `nbt(${p.q}${p.key}${p.q}) >= ${p.v}`;
+            add('warn', null, [p.low != null ? t('pNbtMinusLow', p.key, p.v, p.low) : t('pNbtMinus', p.key, p.v), ' ',
+              h('button', { class: 'mini', onclick: () => { addMinusFloor(io, p); changed({ editor: true }); } }, '+ ' + line)]);
+          }
           if (ty === 'symbol' && !isNbtObject(io) && nbtLines(io).some(line => (HAS_LINE.exec(line) || [])[3] === '')) add('err', t('pNbtNoKey'));
         }
         if (o.registryName) {
@@ -4974,7 +5058,7 @@
         out.unshift(...loadErrs.map(e => ['err', (e.key ? e.key + ': ' : '') + e.message, loadErrNode(e.key ? e.key + ':' : '', e.message)]));
       }
       const seen = new Set();
-      ul.replaceChildren(...(out.length ? out.filter(([, m]) => !seen.has(m) && seen.add(m)).map(([lv, m, node]) => h('li', { class: lv }, node || m)) : [h('li', { class: 'info' }, t('pNone'))]));
+      ul.replaceChildren(...(out.length ? out.filter(([, m, node]) => { const k = m ?? node.map(x => x.textContent ?? x).join(''); return !seen.has(k) && seen.add(k); }).map(([lv, m, node]) => h('li', { class: lv }, node || m)) : [h('li', { class: 'info' }, t('pNone'))]));
     }
 
     // ---------------------------------------------------------------- registry dump (config/diymultiblock/dump, written by the game)
@@ -5618,7 +5702,7 @@
     // A snapshot is { path -> file JSON } for every file. Edits within a quiet gap of 600 ms make one step,
     // so typing a word is undone at once. Unchanged files share their string with the previous snapshot.
     const HIST = { history: new History(200), current: new Map(), timer: 0 };
-    function fileSnap(f) { return JSON.stringify({ kind: f.kind, data: f.data, single: f.single, form: f.form, wrapper: f.wrapper, captured: f.captured }); }
+    function fileSnap(f) { return JSON.stringify({ kind: f.kind, data: f.data, single: f.single, form: f.form, wrapper: f.wrapper, captured: f.captured, memos: collectNbtMemos(f) }); }
     function takeSnapshot() {
       const m = new Map();
       for (const f of S.files) { const snap = fileSnap(f); const old = HIST.current.get(f.path); m.set(f.path, old === snap ? old : snap); }
@@ -5656,6 +5740,7 @@
         const gone = !old.has(path) && S.removed.get(path);
         const v = JSON.parse(snap), f = old.get(path) || { path, orig: gone ? gone.orig : null, handle: gone ? gone.handle : undefined };
         Object.assign(f, { kind: v.kind, data: v.data, single: v.single, form: v.form, wrapper: v.wrapper, captured: v.captured });
+        restoreNbtMemos(f, v.memos);
         f.dirty = fileText(f) !== f.orig;
         return f;
       });

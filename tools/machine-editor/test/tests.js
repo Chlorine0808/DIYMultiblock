@@ -749,9 +749,9 @@ const bnIo = (f, dir) => JSON.parse(fileText(f)).recipes[0][dir === 'in' ? 'inpu
 const bnPick = v => { const s = $('#editor .blocknbt select'); s.value = v; s.dispatchEvent(new Event('change')); };
 const bnKey = v => { const i = $('#editor .blocknbt .nbtkey'); i.value = v; i.dispatchEvent(new Event('input')); };
 const bnChoices = () => [...$('#editor .blocknbt select').options].filter(o => !o.hidden).map(o => o.value);
-test('block nbt: an input offers ignore, none, has and not has', () => {
+test('block nbt: an input offers ignore, none, has, not has and conditions only', () => {
   bnOpen({ symbol: 'C', block: 'minecraft:chest' }, 'in');
-  eq(bnChoices(), ['', 'none', 'has', 'nothas']);
+  eq(bnChoices(), ['', 'none', 'has', 'nothas', 'expr']);
   eq($('#editor .blocknbt select').value, '', 'chosen');
 });
 test('block nbt: has and not has write the key as a line, and switching keeps it', () => {
@@ -810,6 +810,140 @@ test('nbt lines: a block input line may be a condition or an assignment, an outp
 test('block nbt problems: an empty key is an error', () => {
   bnOpen({ symbol: 'C', nbt: ["has_nbt('')"] }, 'in'); renderProblems();
   ok($('#probs').textContent.includes(t('pNbtNoKey')));
+});
+
+// ---- block NBT: "conditions only", remembered lines, the -= warning
+const bnReopen = () => fileAt('recipes/bn.json');
+test('block nbt: conditions only is offered, and an empty nbt array shows as that', () => {
+  bnOpen({ symbol: 'C', block: 'minecraft:chest' }, 'in');
+  eq(bnChoices(), ['', 'none', 'has', 'nothas', 'expr']);
+  eq([...$('#editor .blocknbt select').options].find(o => o.value === 'expr').textContent, t('nbtByLines'));
+  const f = bnOpen({ symbol: 'C', nbt: [] }, 'in');
+  eq($('#editor .blocknbt select').value, 'expr', 'empty array');
+  ok($('#editor .nbtlines'), 'lines box to start writing');
+  bnPick(''); bnPick('expr');
+  eq(bnIo(f, 'in').nbt, [], 'picked from nothing');
+  ok($('#editor .nbtlines'), 'lines box');
+});
+test('block nbt: has is not offered while a has line exists, and a string nbt counts', () => {
+  bnOpen({ symbol: 'C', nbt: "nbt('a') >= 1" }, 'in');
+  eq($('#editor .blocknbt select').value, 'expr', 'string');
+  bnOpen({ symbol: 'C', nbt: "has_nbt('a')" }, 'in');
+  eq($('#editor .blocknbt select').value, 'has');
+  ok(!bnChoices().includes('expr'), 'no conditions-only choice');
+  bnOpen({ symbol: 'C', nbt: [], nbtMatch: 'none' }, 'in');
+  eq($('#editor .blocknbt select').value, 'none', 'none with an empty array');
+});
+test('block nbt: lines switched away are remembered and come back', () => {
+  const L = { nbt: ["nbt('a') >= 5", "nbt('a') -= 5"], nbtList: { path: 'Items', ops: [{ Slot: 0 }] } };
+  const f = bnOpen({ symbol: 'C', ...JSON.parse(JSON.stringify(L)) }, 'in');
+  bnPick('none'); eq(bnIo(f, 'in'), { symbol: 'C', nbtMatch: 'none' }, 'none');
+  bnPick('expr'); eq(bnIo(f, 'in'), { symbol: 'C', ...L }, 'back in conditions only');
+  bnPick(''); eq(bnIo(f, 'in'), { symbol: 'C' }, 'ignore');
+  bnPick('nothas'); eq(bnIo(f, 'in').nbt, ["!has_nbt('')", ...L.nbt], 'not has restores and adds its line once');
+  eq(bnIo(f, 'in').nbtList, L.nbtList, 'list');
+  bnPick('none'); bnPick('none'); bnPick('has');
+  eq(bnIo(f, 'in').nbt.filter(x => /has_nbt/.test(x)).length, 1, 'no second has line');
+  eq(bnIo(f, 'in').nbt.length, 3, 'no doubled lines');
+});
+test('block nbt: the x button also forgets what was remembered', () => {
+  const f = bnOpen({ symbol: 'C', nbt: ["nbt('a') >= 5"] }, 'in');
+  bnPick('none'); $('#editor .blocknbt .del').click();
+  eq(bnIo(f, 'in'), { symbol: 'C' }, 'cleared');
+  bnPick('expr'); eq(bnIo(f, 'in').nbt, [], 'nothing comes back');
+});
+test('block nbt: an output remembers its lines between do not write and write', () => {
+  const f = bnOpen({ symbol: 'C', nbt: ["nbt('a') = 1"], nbtList: { path: 'Items', ops: [] } }, 'out');
+  bnPick(''); eq(bnIo(f, 'out'), { symbol: 'C' }, 'dropped');
+  bnPick('write'); eq(bnIo(f, 'out'), { symbol: 'C', nbt: ["nbt('a') = 1"], nbtList: { path: 'Items', ops: [] } }, 'back');
+});
+test('block nbt: what is remembered stays out of the JSON and copies', () => {
+  const f = bnOpen({ symbol: 'C', nbt: ["nbt('a') >= 5"] }, 'in');
+  bnPick('none');
+  ok(!fileText(f).includes('_nbtMemo') && !fileText(f).includes("nbt('a')"), 'file text');
+  const io = f.data.recipes[0].inputs[0];
+  eq(Object.keys(io), ['symbol', 'nbtMatch'], 'keys');
+  eq(JSON.parse(JSON.stringify(io)), { symbol: 'C', nbtMatch: 'none' }, 'a copy');
+});
+test('block nbt: undo and redo keep the lines once and the memory', () => {
+  bnOpen({ symbol: 'C', nbt: ["nbt('a') >= 5"] }, 'in'); flushStep();
+  bnPick('none'); flushStep();
+  undo(); eq(bnIo(bnReopen(), 'in'), { symbol: 'C', nbt: ["nbt('a') >= 5"] }, 'undo');
+  eq($('#editor .blocknbt select').value, 'expr', 'shown');
+  redo(); eq(bnIo(bnReopen(), 'in'), { symbol: 'C', nbtMatch: 'none' }, 'redo');
+  bnPick('expr'); eq(bnIo(bnReopen(), 'in'), { symbol: 'C', nbt: ["nbt('a') >= 5"] }, 'memory survived the redo');
+  flushStep(); bnPick('');
+  flushStep(); undo(); bnPick(''); bnPick('expr');
+  eq(bnIo(bnReopen(), 'in').nbt, ["nbt('a') >= 5"], 'not doubled');
+});
+test('block nbt: changing the type of the row drops the memory', () => {
+  const f = bnOpen({ symbol: 'C', nbt: ["nbt('a') >= 5"] }, 'in');
+  bnPick('none');
+  ok(f.data.recipes[0].inputs[0]._nbtMemo, 'memory');
+  const typeSel = $('#editor .ioc select'); typeSel.value = 'item'; typeSel.dispatchEvent(new Event('change'));
+  ok(!f.data.recipes[0].inputs[0]._nbtMemo, 'gone');
+});
+const MN = (...lines) => ({ symbol: 'C', nbt: lines });
+const minus = (io, dir = 'in') => minusProblems(io, dir).length;
+test('nbt minus: a -= line asks for a lower bound, and any of the usual forms is one', () => {
+  const sub = "nbt('energy') -= 1000";
+  eq(minus(MN(sub)), 1, 'none');
+  for (const c of ["nbt('energy') >= 1000", "nbt('energy') > 1000", "1000 <= nbt('energy')", "1000 < nbt('energy')", "nbt('energy') == 1000", 'nbt("energy") >= 1000',
+    "nbt('energy') >= 2000", "has_nbt('energy') && nbt('energy') >= 1000", "(nbt('energy') >= 1000) && var('x') > 1"]) eq(minus(MN(sub, c)), 0, c);
+});
+test('nbt minus: lines that are not a lower bound still warn', () => {
+  const sub = "nbt('energy') -= 1000";
+  for (const c of ["nbt('energy') >= 1000 || var('x') > 1", "nbt('energy') <= 1000", "nbt('other') >= 1000", "nbt('C', 'energy') >= 1000", "nbt('energy') >= 500",
+    "nbt('energy') > 999", "has_nbt('energy')", "nbt('energy.sub') >= 1000"]) eq(minus(MN(sub, c)), 1, c);
+});
+test('nbt minus: += , zero, negative and nested keys', () => {
+  eq(minus(MN("nbt('energy') += 1000")), 0, '+=');
+  eq(minus(MN("nbt('energy') -= 0")), 0, 'zero');
+  eq(minus(MN("nbt('energy') -= -5")), 0, 'negative');
+  eq(minus(MN("nbt('a.b') -= 3", "nbt('a.b') >= 3")), 0, 'nested key');
+  eq(minus(MN("nbt('a.b') -= 3", "nbt('a') >= 3")), 1, 'parent key is another key');
+  eq(minus(MN("nbt('C', 'energy') -= 1000")), 0, 'two arguments is another thing');
+  eq(minus(MN("nbt('uses') -= var('n')")), 1, 'expression value');
+  eq(minus(MN("nbt('uses') -= var('n')", "nbt('uses') >= var('n')")), 0, 'expression bound');
+});
+test('nbt minus: a string nbt, items and outputs', () => {
+  eq(minus({ symbol: 'C', nbt: "nbt('energy') -= 1000" }), 1, 'string');
+  eq(minus({ item: 'minecraft:paper', nbt: ["nbt('uses') -= 1"] }), 1, 'item input');
+  eq(minus({ item: 'minecraft:paper', nbt: ["nbt('uses') -= 1"] }, 'out'), 0, 'output');
+  eq(minus({ symbol: 'C', nbt: { energy: 5 } }), 0, 'old object form');
+});
+test('nbt minus: the warning has a button that adds the bound above the line', () => {
+  const f = bnOpen(MN("nbt('a') >= 1", "nbt('energy') -= 1000"), 'in'); renderProblems();
+  ok($('#probs').textContent.includes(t('pNbtMinus', 'energy', '1000')), 'warning');
+  const b = $('#probs button'); ok(b, 'button'); b.click();
+  eq(bnIo(f, 'in').nbt, ["nbt('a') >= 1", "nbt('energy') >= 1000", "nbt('energy') -= 1000"], 'added above');
+  ok(!$('#probs').textContent.includes(t('pNbtMinus', 'energy', '1000')), 'gone');
+  const g = bnOpen(MN("nbt(\"x\") -= nbt('C', 'y') * 2"), 'in'); renderProblems(); $('#probs button').click();
+  eq(bnIo(g, 'in').nbt[0], "nbt(\"x\") >= (nbt('C', 'y') * 2)", 'expression in parentheses, same quote');
+  const h2 = bnOpen({ item: 'minecraft:paper', nbt: ["nbt('uses') -= 1"] }, 'in'); renderProblems(); $('#probs button').click();
+  eq(bnIo(h2, 'in').nbt, ["nbt('uses') >= 1", "nbt('uses') -= 1"], 'item');
+});
+test('nbt minus: a bound that is too small is told apart', () => {
+  bnOpen(MN("nbt('energy') -= 1000", "nbt('energy') >= 500"), 'in'); renderProblems();
+  ok($('#probs').textContent.includes(t('pNbtMinusLow', 'energy', '1000', '500')), 'low');
+});
+const noMatch = (io, dir = 'in') => { bnOpen(io, dir); renderProblems(); return $('#probs').textContent.includes(t('pNbtNoMatch')); };
+test('nbt problems: only an item input of assignments without exact says plain items pass', () => {
+  eq(noMatch({ item: 'minecraft:paper', nbt: ["nbt('display.Name') = 'Ticket'"] }), true, 'assignment');
+  eq(noMatch({ item: 'minecraft:paper', nbtMatch: 'none', nbt: ["nbt('uses') += 1"] }), true, 'none and +=');
+  eq(noMatch({ item: 'minecraft:paper', nbtMatch: 'exact', nbt: ["nbt('display.Name') = 'Ticket'"] }), false, 'exact');
+  eq(noMatch({ item: 'minecraft:paper', nbtMatch: 'exact', nbt: ["nbt('uses') += 1"] }), true, 'exact with +=');
+  eq(noMatch({ item: 'minecraft:paper', nbt: ["nbt('uses') < 3"] }), false, 'condition');
+  eq(noMatch({ item: 'minecraft:paper', nbt: ["!has_nbt('owner')", "nbt('uses') = 0"] }), false, 'a condition among them');
+  eq(noMatch({ item: 'minecraft:paper', nbt: ["nbt('uses') = 0"], nbtList: { path: 'ench', ops: [] } }), false, 'nbtList');
+  eq(noMatch({ item: 'minecraft:paper', nbt: ["nbt('uses') = 0"] }, 'out'), false, 'output');
+  eq(noMatch({ item: 'minecraft:paper', nbtMatch: 'exact' }), false, 'no lines');
+});
+test('nbt messages: conditions only, and accept in place of match', () => {
+  eq(MSG.nbtByLines, ['条件の行だけ', 'conditions only']);
+  ok(!/一致し|match/i.test(MSG.nbtBlockInTip.join('')), 'tooltip says accept');
+  ok(/受け付け/.test(MSG.nbtBlockInTip[0]) && /accept/.test(MSG.nbtBlockInTip[1]), 'tooltip');
+  ok(/受け付け/.test(MSG.pNbtNoMatch[0]) && /accept/.test(MSG.pNbtNoMatch[1]), 'warning');
 });
 
 // ---- nbtList: one object or an array of them
