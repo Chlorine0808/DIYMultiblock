@@ -164,6 +164,16 @@ class ItemInputNbtConditionTest {
         assertNull(item.getTagCompound());
     }
 
+    @ParameterizedTest
+    @CsvSource(
+        delimiter = '|',
+        quoteCharacter = '"',
+        value = { "nbt('owner') == 'Steve' | true", "nbt('owner') == 'Alex' | false", "nbt('owner') != 'Alex' | true",
+            "nbt('owner') != 'Steve' | false", "nbt('C', 'owner') == 'Symbol' | true" })
+    void aStringTagComparesByItsText(String line, boolean accepted) {
+        assertEquals(accepted, input(line).stacksMatch(stack(1, tag(3, "Steve")), machine()));
+    }
+
     @Test
     void everyLineHasToHold() {
         ItemInput input = input("has_nbt('uses')", "nbt('uses') < 3");

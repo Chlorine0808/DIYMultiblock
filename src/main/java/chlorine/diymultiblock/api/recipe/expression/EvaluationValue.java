@@ -97,6 +97,8 @@ public final class EvaluationValue {
             return String.valueOf(numericValue);
         }
         if (type == Type.BOOLEAN) return String.valueOf(booleanValue);
+        // A string tag's toString adds quotes, which no literal would ever equal
+        if (nbtValue instanceof NBTTagString str) return str.func_150285_a_();
         if (type == Type.NBT && nbtValue != null) return nbtValue.toString();
         return "";
     }
