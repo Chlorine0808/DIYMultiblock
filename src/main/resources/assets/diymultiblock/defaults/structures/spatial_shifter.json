@@ -1,6 +1,6 @@
 [
   {
-    "_comment": "Example machine: Spatial Shifter. Four pillars around an open 3x3x3 space; its recipes build, replace and remove whole arrangements of blocks there (structure IO, patterns in structure_io/spatial_shifter.json). The patterns are anchored to A, the middle of the floor: the space is open, so any floor cell would do if they named D. V, the middle of the roof, takes any casing design. The floor ring takes ports. The machine tier is the lowest tier among the C casings. Loading ignores \"_comment\".",
+    "_comment": "Example machine: Spatial Shifter. Four pillars around an open 3x3x3 space; its recipes build, replace and remove whole arrangements of blocks there (structure IO, patterns in structure_io/spatial_shifter.json). The patterns are anchored to A, the middle of the floor: the space is open, so any floor cell would do if they named D. V, the middle of the roof, takes only the circuitry casing, of any tier. The floor ring takes ports. The machine tier is the lowest tier among the C casings. Loading ignores \"_comment\".",
     "name": "SpatialShifter",
     "displayName": "Spatial Shifter",
     "recipeGroup": [
@@ -72,14 +72,7 @@
           "diymultiblock:casing_plain:5": 6
         }
       },
-      "V": {
-        "blocks": [
-          "diymultiblock:casing_circuitry:*",
-          "diymultiblock:casing_plain:*",
-          "diymultiblock:casing_reinforced:*",
-          "diymultiblock:casing_vented:*"
-        ]
-      },
+      "V": "diymultiblock:casing_circuitry:*",
       "K": "minecraft:obsidian",
       "b": "minecraft:iron_bars",
       "P": {
