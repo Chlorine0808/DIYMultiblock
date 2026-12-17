@@ -16,12 +16,12 @@ import chlorine.diymultiblock.api.condition.ConditionContext;
 import chlorine.diymultiblock.api.structure.core.StructureSymbols;
 
 /**
- * Reads a value out of a TileEntity's NBT.
+ * Reads a value out of a TileEntity's NBT, or an item's in the nbt lines of an item input.
  * <p>
  * This is the single way to reach NBT from a recipe script:
  *
  * <pre>
- * nbt('energy')             the machine's own NBT
+ * nbt('energy')             the machine's own NBT (an item input's line: the item's)
  * nbt('display.Name')       a nested path, dots inside the string
  * nbt('S', 'stored')        the TileEntity at structure symbol S
  * nbt('S', 'a.b.c')         a nested path on that TileEntity
@@ -72,7 +72,11 @@ public class NbtExpression implements IExpression {
      * questions, and {@link NbtPresenceExpression} needs to tell them apart.
      */
     public NBTBase resolveTag(ConditionContext context) {
-        if (context == null || context.getWorld() == null) return null;
+        if (context == null) return null;
+        if (symbol == '\0' && context.getNbtSubject() != null) {
+            return navigatePath(context.getNbtSubject(), pathSegments);
+        }
+        if (context.getWorld() == null) return null;
 
         ChunkCoordinates pos = null;
         if (symbol != '\0' && context.getRecipeContext() != null) {

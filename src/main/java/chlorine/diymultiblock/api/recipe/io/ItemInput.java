@@ -159,23 +159,18 @@ public class ItemInput extends AbstractModularRecipeInput {
     }
 
     /**
-     * Apply NBT write operations to the ItemStack.
+     * Apply NBT write operations to the ItemStack. A stack nothing was written to keeps having no
+     * tag, so that what is left of it still stacks.
      */
     private void applyNBTModifications(ItemStack stack, ConditionContext context) {
-        if (nbtExpressions == null && nbtListOps.isEmpty()) {
-            return; // No modifications
-        }
-
-        // Ensure NBT exists
-        if (stack.getTagCompound() == null) {
-            stack.setTagCompound(new NBTTagCompound());
-        }
+        if (!writesNBT()) return;
 
         NBTTagCompound nbt = stack.getTagCompound();
-        ConditionContext ctx = context != null ? context : new ConditionContext(null, 0, 0, 0);
+        if (nbt == null) nbt = new NBTTagCompound();
 
-        // Apply expression-based NBT writes
+        // Apply expression-based NBT writes; the right-hand sides read the item as it was
         if (nbtExpressions != null) {
+            ConditionContext ctx = askingAbout((NBTTagCompound) nbt.copy(), context);
             for (IExpression expr : nbtExpressions) {
                 if (expr instanceof INBTWriteExpression nbtWriteExpr) {
                     nbtWriteExpr.applyToNBT(nbt, ctx);
@@ -187,6 +182,23 @@ public class ItemInput extends AbstractModularRecipeInput {
         if (!nbtListOps.isEmpty()) {
             NBTListOperation.applyAll(nbtListOps, nbt);
         }
+
+        stack.setTagCompound(nbt.hasNoTags() ? null : nbt);
+    }
+
+    private boolean writesNBT() {
+        if (!nbtListOps.isEmpty()) return true;
+        if (nbtExpressions == null) return false;
+        for (IExpression expr : nbtExpressions) {
+            if (expr instanceof INBTWriteExpression) return true;
+        }
+        return false;
+    }
+
+    /** The caller's context, with nbt() reading the item's tag instead of the machine. */
+    private static ConditionContext askingAbout(NBTTagCompound itemTag, ConditionContext context) {
+        ConditionContext base = context != null ? context : new ConditionContext(null, 0, 0, 0);
+        return base.withNbtSubject(itemTag);
     }
 
     protected boolean stacksMatch(ItemStack input, ConditionContext context) {
@@ -224,40 +236,21 @@ public class ItemInput extends AbstractModularRecipeInput {
     }
 
     /**
-     * Check if the ItemStack's NBT matches all NBT conditions (PARTIAL mode).
-     * This is the original checkNBTConditions logic for expression-based matching.
+     * Check if the ItemStack's NBT matches all NBT conditions (PARTIAL mode). An item without a tag
+     * is asked as an empty tag.
      */
     private boolean checkNBTConditions(ItemStack stack, ConditionContext context) {
-        if (nbtExpressions == null && nbtListOps.isEmpty()) {
-            return true; // No NBT conditions
-        }
-
         NBTTagCompound nbt = stack.getTagCompound();
-        if (nbt == null) {
-            // No NBT on item - only matches if no NBT requirements
-            return (nbtExpressions == null || nbtExpressions.isEmpty()) && nbtListOps.isEmpty();
-        }
+        if (nbt == null) nbt = new NBTTagCompound();
 
-        // Check expression-based NBT conditions
         if (nbtExpressions != null) {
-            ConditionContext ctx = context != null ? context : new ConditionContext(null, 0, 0, 0);
+            ConditionContext ctx = askingAbout(nbt, context);
             for (IExpression expr : nbtExpressions) {
-                // For condition checking, evaluate as boolean (non-zero = true)
-                if (expr.evaluate(ctx)
-                    .isZero()) {
-                    return false;
-                }
+                if (!NbtLines.holds(expr, ctx)) return false;
             }
         }
 
-        // Check NBT list conditions
-        if (!nbtListOps.isEmpty()) {
-            if (!NBTListOperation.matchesAll(nbtListOps, nbt)) {
-                return false;
-            }
-        }
-
-        return true;
+        return NBTListOperation.matchesAll(nbtListOps, nbt);
     }
 
     /**

@@ -9,6 +9,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import net.minecraft.nbt.NBTTagCompound;
+
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -213,5 +215,25 @@ public class DerivedContextTest {
         new BiomePatternCondition(new String[0], keys).isMet(outerContext());
 
         assertEquals(Collections.emptyList(), inner.seen);
+    }
+
+    // ========== nbt() が読むタグ ==========
+
+    @Test
+    @DisplayName("同じ場所を聞き直す派生は nbt() の読み先を引き継ぎ，cell の派生は引き継がない")
+    public void testNbtの読み先() {
+        NBTTagCompound item = new NBTTagCompound();
+        item.setInteger("uses", 3);
+        ConditionContext outer = outerContext();
+        ConditionContext asking = outer.withNbtSubject(item);
+
+        assertEquals(SEED, asking.getEvaluationSeed());
+        assertSame(outer.getRecipeContext(), asking.getRecipeContext());
+        assertEquals(3, evaluate("nbt('uses')", asking));
+        assertEquals(3, evaluate("nbt('uses')", asking.forDraw(1)));
+        assertEquals(3, evaluate("nbt('uses')", asking.forDecorator(1)));
+        assertEquals(3, evaluate("nbt('uses')", asking.withPerformance(null)));
+        assertEquals(0, evaluate("nbt('uses')", ConditionContext.forCell(asking, 0, 0, 0, 0, 0, 0)));
+        assertEquals(0, evaluate("nbt('uses')", outer));
     }
 }

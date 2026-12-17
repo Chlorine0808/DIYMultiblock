@@ -121,6 +121,16 @@ public class DurationParser implements IRecipePropertyParser {
         }
 
         @Override
+        public ConditionContext withNbtSubject(NBTTagCompound subject) {
+            throw asked();
+        }
+
+        @Override
+        public NBTTagCompound getNbtSubject() {
+            throw asked();
+        }
+
+        @Override
         public void clearCache() {
             throw asked();
         }
