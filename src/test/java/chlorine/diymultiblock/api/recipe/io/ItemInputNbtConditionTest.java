@@ -156,7 +156,8 @@ class ItemInputNbtConditionTest {
         quoteCharacter = '"',
         value = { "nbt('uses') < 3 | true", "nbt('uses') == 0 | true", "!has_nbt('owner') | true",
             "nbt('uses') >= 1 | false", "nbt('uses') == 99 | false", "nbt('uses') | false", "has_nbt('owner') | false",
-            "nbt('uses') = 1 | true" })
+            "nbt('uses') = 1 | true", "nbt('owner') == 'Steve' | false", "nbt('owner') != 'Steve' | true",
+            "nbt('uses') == '0' | true" })
     void anItemWithoutATagIsAskedAsAnEmptyOne(String line, boolean accepted) {
         ItemStack item = new ItemStack(ITEM);
         assertEquals(accepted, input(line).stacksMatch(item, machine()));

@@ -177,16 +177,37 @@ public final class EvaluationValue {
      * Loose (duck-typed) equality for use in recipe expression comparisons (==,
      * !=).
      * If either side is numeric, both are compared as doubles with a small
-     * tolerance (1e-4).
+     * tolerance (1e-4), unless the other side is text that does not read as a
+     * number: that is never equal to a number.
      * Otherwise compared as strings.
      */
     public boolean looseEquals(EvaluationValue that) {
         if (this == that) return true;
         if (that == null) return false;
-        if (this.isNumeric() || that.isNumeric()) return Math.abs(this.asDouble() - that.asDouble()) < 1e-4;
+        if (this.isNumeric() || that.isNumeric()) {
+            // A missing NBT key reads as 0, and so did any word, so nbt('owner') == 'Steve'
+            // held on an item without the key.
+            if (this.isNonNumericText() || that.isNonNumericText()) return false;
+            return Math.abs(this.asDouble() - that.asDouble()) < 1e-4;
+        }
         if (this.type == that.type) return this.equals(that);
         return this.asString()
             .equals(that.asString());
+    }
+
+    /** A string, or a string tag, whose text does not parse as a number. */
+    private boolean isNonNumericText() {
+        String text;
+        if (type == Type.STRING) text = stringValue;
+        else if (nbtValue instanceof NBTTagString str) text = str.func_150285_a_();
+        else return false;
+        if (text == null) return true;
+        try {
+            Double.parseDouble(text);
+            return false;
+        } catch (NumberFormatException e) {
+            return true;
+        }
     }
 
     @Override
