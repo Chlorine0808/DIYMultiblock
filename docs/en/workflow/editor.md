@@ -100,7 +100,7 @@ When you select a layer in a structure, "Repeat (layers)" `min` and `max` fields
 
 The "Materials" table on the structure editor totals every block needed to build the structure.
 
-- For structures with tier components, adjust "Blueprints stacked" to calculate materials using the same rule as in-game blueprints. Candidate-list mappings count their first candidate.
+- For structures with tier components, adjust "Component tier" to count every component at its Nth lowest tier (a component with fewer tiers uses its highest). An in-game blueprint picks a tier per component; this field applies the same position to all of them. Candidate-list mappings count their first candidate.
 - For structures with repeating layers, counts use "Layers shown in 3D" and recalculate immediately when you change it.
 
 ### Editing Structure IO
