@@ -1,5 +1,7 @@
 package chlorine.diymultiblock.api.recipe.expression;
 
+import java.math.BigDecimal;
+
 import com.google.gson.JsonObject;
 
 import chlorine.diymultiblock.api.condition.ConditionContext;
@@ -30,10 +32,19 @@ public class ConstantExpression implements IExpression {
         return new EvaluationValue(value);
     }
 
+    /**
+     * Written as plain digits, because a running recipe saves this text and parses it back, and the
+     * parser reads no exponent: 0.0005 has to stay 0.0005, not 5.0E-4.
+     * <p>
+     * NaN and the infinities have no digits and are written as Java names them, which does not
+     * parse back.
+     */
     @Override
     public String toString() {
-        if (value == (long) value) return String.valueOf((long) value);
-        return String.valueOf(value);
+        if (Double.isNaN(value) || Double.isInfinite(value)) return String.valueOf(value);
+        return BigDecimal.valueOf(value)
+            .stripTrailingZeros()
+            .toPlainString();
     }
 
     public static IExpression fromJson(JsonObject json) {
