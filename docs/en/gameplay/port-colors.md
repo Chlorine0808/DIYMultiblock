@@ -45,7 +45,7 @@ Only one recipe runs at a time; this is not parallel processing.
 
 - **Storing and consuming dye**: The Port Painter stores dye internally and draws from its tanks. When a tank runs low, it automatically consumes 1 matching dye from your inventory to refill.
 - **Liquid dye refilling**: The Port Painter accepts liquid dyes (`dye_white` to `dye_black`) and can be refilled by any machine or tank that fills fluid containers. The example Dye Mixer makes 200 mB of liquid dye from 1 dye and 200 mB of water.
-- **No-cost actions**: Washing off, painting a block the same color, and painting in Creative mode consume no dye. Check remaining amounts in the tooltips of the color selection screen.
+- **No-cost actions**: Washing off, painting a block the same color, and painting in Creative mode consume no stored dye. When the store holds less than one paint, though, 1 matching dye from your inventory moves into the store first, even if the block already has that color. Check remaining amounts in the tooltips of the color selection screen.
 - **Config settings (`config/diymultiblock/general.cfg`)**:
   - `painterDyeCapacity`: Capacity per color (default `25000` mB)
   - `painterDyePerPaint`: Dye consumed per paint action (default `25` mB; `0` disables consumption)
