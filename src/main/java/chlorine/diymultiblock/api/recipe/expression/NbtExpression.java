@@ -135,13 +135,13 @@ public class NbtExpression implements IExpression {
      */
     @Override
     public String toString() {
-        StringBuilder text = new StringBuilder("nbt('");
+        StringBuilder text = new StringBuilder("nbt(");
         if (symbol != '\0') {
-            text.append(symbol)
-                .append("', '");
+            text.append(StringLiteralExpression.quoted(String.valueOf(symbol), '\''))
+                .append(", ");
         }
-        return text.append(nbtKey)
-            .append("')")
+        return text.append(StringLiteralExpression.quoted(nbtKey, '\''))
+            .append(")")
             .toString();
     }
 

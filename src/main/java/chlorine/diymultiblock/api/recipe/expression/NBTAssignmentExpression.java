@@ -119,7 +119,7 @@ public class NBTAssignmentExpression implements IAction, IExpression, INBTWriteE
      */
     @Override
     public String toString() {
-        return "nbt('" + nbtKey + "') " + operation + " " + valueExpression;
+        return "nbt(" + StringLiteralExpression.quoted(nbtKey, '\'') + ") " + operation + " " + valueExpression;
     }
 
     public static NBTAssignmentExpression fromJson(JsonObject json) {
