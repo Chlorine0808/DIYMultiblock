@@ -487,6 +487,7 @@ public class BlockOutput extends AbstractRecipeOutput implements IModularRecipeO
             "a block output");
         String block = json.has("block") ? json.get("block")
             .getAsString() : null;
+        requireNumericMeta(block);
         String replace = json.has("replace") ? json.get("replace")
             .getAsString() : null;
         boolean optional = json.has("optional") && json.get("optional")
@@ -551,6 +552,23 @@ public class BlockOutput extends AbstractRecipeOutput implements IModularRecipeO
         output.nbtExpressions = nbtExpressions;
         output.nbtListOps = nbtListOps;
         return output;
+    }
+
+    /**
+     * Placing parses the meta as a number when the recipe finishes, so a wildcard ("modid:name:*") has to be
+     * refused here instead. The wildcard is only meaningful for replace, BlockInput and StructureOutput.
+     */
+    private static void requireNumericMeta(String block) {
+        if (block == null) return;
+        String[] parts = block.split(":");
+        if (parts.length < 3) return;
+        try {
+            Integer.parseInt(parts[2]);
+        } catch (NumberFormatException e) {
+            throw new IllegalArgumentException(
+                "A block output's \"block\" needs a number for the meta, but got \"" + block
+                    + "\". A wildcard such as \"*\" only works in \"replace\", block inputs and structure outputs.");
+        }
     }
 
     /**

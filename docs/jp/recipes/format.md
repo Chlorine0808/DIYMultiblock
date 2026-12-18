@@ -305,6 +305,8 @@
 
 ブロック ID は `modid:name`、`modid:name:meta`、`modid:name:*` の形で書きます（`minecraft:` も省略できません）。
 
+出力の `block` のメタは数字に限ります。`modid:name:*` は読み込みエラーになり、そのレシピは飛ばされて理由が errors.txt に書かれます。`*` が使えるのは `replace` と入力だけです。
+
 | # | ケース | 入出力 | 設定例 | 挙動 |
 | :--- | :--- | :--- | :--- | :--- |
 | 1 | 存在確認 | `inputs` | `"block": "minecraft:stone"` | 石の存在を確認 |
