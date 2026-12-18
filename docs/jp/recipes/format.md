@@ -303,15 +303,17 @@
 | `nbt` | 出力では設置ブロックの TileEntity へ書き込む NBT、入力では対象ブロックの TileEntity が満たすべき条件（[詳細](#ブロックの-nbt-を調べる)）。`nbtList` も使用可 |
 | `nbtMatch` | 入力専用。`none` なら NBT を持たないブロックのみ受け付けます |
 
+ブロック ID は `modid:name`、`modid:name:meta`、`modid:name:*` の形で書きます（`minecraft:` も省略できません）。
+
 | # | ケース | 入出力 | 設定例 | 挙動 |
 | :--- | :--- | :--- | :--- | :--- |
-| 1 | 存在確認 | `inputs` | `"block": "stone"` | 石の存在を確認 |
-| 2 | 必須消費 | `inputs` | `"block": "stone", "consume": true` | 開始時に石を除去 |
+| 1 | 存在確認 | `inputs` | `"block": "minecraft:stone"` | 石の存在を確認 |
+| 2 | 必須消費 | `inputs` | `"block": "minecraft:stone", "consume": true` | 開始時に石を除去 |
 | 3 | 任意消費 | `inputs` | `"consume": true, "optional": true` | 開始時にブロックがあれば除去 |
 | 4 | 入力置換 | `inputs` | `"replace": "A", "block": "B"` | 開始時に A を B に変換 |
-| 5 | 新規設置 | `outputs` | `"block": "gold"` | 完了時に金を設置 |
-| 6 | 必須置換 | `outputs` | `"replace": "stone", "block": "gold"` | 完了時に石を金に置換 |
-| 7 | 任意置換 | `outputs` | `"replace": "stone", "block": "gold", "optional": true` | 完了時に石があれば金に置換 |
+| 5 | 新規設置 | `outputs` | `"block": "minecraft:gold_block"` | 完了時に金を設置 |
+| 6 | 必須置換 | `outputs` | `"replace": "minecraft:stone", "block": "minecraft:gold_block"` | 完了時に石を金に置換 |
+| 7 | 任意置換 | `outputs` | `"replace": "minecraft:stone", "block": "minecraft:gold_block", "optional": true` | 完了時に石があれば金に置換 |
 
 > [!NOTE]
 > 一部の TileEntity は設置時にクラッシュの原因になる場合があります（Angelica + Et Futurum 環境のビーコンで確認）。不具合を発見した場合は Issue で報告してください。

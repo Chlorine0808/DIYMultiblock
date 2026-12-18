@@ -303,15 +303,17 @@ On inputs, an item is accepted only when every operation holds; on outputs, edit
 | `nbt` | On outputs, NBT written to the placed block's TileEntity; on inputs, conditions the target block's TileEntity must satisfy ([details](#checking-block-nbt)). `nbtList` also works |
 | `nbtMatch` | Inputs only. `none` accepts only blocks with no NBT |
 
+Write block IDs as `modid:name`, `modid:name:meta`, or `modid:name:*` (`minecraft:` cannot be left out).
+
 | # | Case | Section | Example Keys | Behavior |
 | :--- | :--- | :--- | :--- | :--- |
-| 1 | Presence check | `inputs` | `"block": "stone"` | Requires stone to be present |
-| 2 | Required consume | `inputs` | `"block": "stone", "consume": true` | Removes stone on start |
+| 1 | Presence check | `inputs` | `"block": "minecraft:stone"` | Requires stone to be present |
+| 2 | Required consume | `inputs` | `"block": "minecraft:stone", "consume": true` | Removes stone on start |
 | 3 | Optional consume | `inputs` | `"consume": true, "optional": true` | Removes any block if present on start |
 | 4 | Input transform | `inputs` | `"replace": "A", "block": "B"` | Transforms A into B on start |
-| 5 | Place block | `outputs` | `"block": "gold"` | Places gold on completion |
-| 6 | Required replace | `outputs` | `"replace": "stone", "block": "gold"` | Replaces stone with gold on completion |
-| 7 | Optional replace | `outputs` | `"replace": "stone", "block": "gold", "optional": true` | Replaces stone with gold if present on completion |
+| 5 | Place block | `outputs` | `"block": "minecraft:gold_block"` | Places gold on completion |
+| 6 | Required replace | `outputs` | `"replace": "minecraft:stone", "block": "minecraft:gold_block"` | Replaces stone with gold on completion |
+| 7 | Optional replace | `outputs` | `"replace": "minecraft:stone", "block": "minecraft:gold_block", "optional": true` | Replaces stone with gold if present on completion |
 
 > [!NOTE]
 > Some TileEntities may crash when placed (observed with beacons under Angelica + Et Futurum). Report any crashes on the issue tracker.
