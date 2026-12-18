@@ -26,6 +26,7 @@ A structure is registered only if it passes all of the following checks. Failed 
 - Every layer has the same number of rows as the first layer, and every row has the same length as the first row.
 - Every symbol other than space, `_`, and `Q` has a mapping in `mappings` or `default`.
 - The structure contains exactly 1 controller `Q`.
+- Each entry in `requirements` has a `min` of 0 or more and a `max` no less than `min`.
 - `name` is present and unique across all files (if two structures share a `name`, **neither is registered** and both are logged in `errors.txt`; if `name` is missing, only that structure is skipped).
 
 ---
@@ -385,6 +386,8 @@ Building side structures around the main machine can raise a component's tier or
 | `offsets` | None | Placement spots relative to the main controller (multiple allowed) |
 
 The blocks and ports of a formed side structure count as part of the machine, and a recipe's `symbol` also reaches the side structure's cells of the same symbol. A side structure that does not form adds none of its blocks or ports, even where part of it matched.
+
+A component's tier is the lowest tier among the cells with that component name. When a side structure for the same component forms, its value replaces the component's tier. The machine's tier (`tier` in expressions) is the lowest of all component tiers, and a `mode: "count"` count also takes part in that minimum.
 
 ### `offsets` and Anchor Cells (`anchor`)
 
