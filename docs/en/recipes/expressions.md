@@ -273,7 +273,7 @@ Out-of-domain inputs (negative `sqrt`, `|x| > 1` for `asin`/`acos`, `x <= 0` or 
 
 #### Type Suffixes
 
-Add a suffix to numeric literals to specify the NBT tag type (defaults to `double`). Use uppercase `L` for `long` to avoid confusion with the digit `1`:
+Add a suffix to numeric literals to specify the NBT tag type (defaults to `double`). Use uppercase `L` for `long` to avoid confusion with the digit `1`. A suffix applies only to `=`: `+=`, `-=`, `*=`, and `/=` always write a `double`, whatever the stored value or the right side's type:
 
 | Suffix | Type | Example |
 |---|---|---|
@@ -357,7 +357,7 @@ Expressions can also be written as JSON objects. String form is recommended for 
 
 - **Quoting expressions**: In JSON, write expressions as strings, such as `"amount": "tier * 2"`.
 - **Case and characters**: All variable names are lowercase (`tier`, not `Tier`), and operators and names must use standard ASCII characters.
-- **Division by zero**: When dividing by a fill ratio or stored amount, guard against zero: `energy_p > 0 ? floor(1000 / energy_p) : 0`.
+- **Division by zero**: `/` and `%` with a right side of 0 give 0 rather than an error. When dividing by a fill ratio or stored amount, guard against zero: `energy_p > 0 ? floor(1000 / energy_p) : 0`.
 - **Writing `speed_multi` in `duration`**: Because the engine applies the speed multiplier every tick, **writing it in `duration` applies it twice**. (Energy works the opposite way: writing `energy_multi` in `energy` is intentional.)
 
 Expression parse errors are logged in `logs/latest.log`.
