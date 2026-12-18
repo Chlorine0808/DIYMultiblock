@@ -57,6 +57,15 @@ public class GasInput extends AbstractModularRecipeInput {
         return port.getPortType() == IPortType.Type.GAS && port instanceof IGasHandler;
     }
 
+    /** An input that names no gas draws whatever the port gives first. */
+    @Override
+    Object claimKind(IModularPort port) {
+        if (gasName != null && !gasName.isEmpty()) return gasName;
+        GasStack first = ((IGasHandler) port).drawGas(ForgeDirection.UNKNOWN, 1, false);
+        return first != null && first.getGas() != null ? first.getGas()
+            .getName() : null;
+    }
+
     @Override
     protected long consume(IModularPort port, long remaining, boolean simulate, ConditionContext context) {
         IGasHandler gasPort = (IGasHandler) port;

@@ -16,6 +16,7 @@ import chlorine.diymultiblock.api.recipe.io.IModularRecipeInput;
 import chlorine.diymultiblock.api.recipe.io.IModularRecipeOutput;
 import chlorine.diymultiblock.api.recipe.io.IRecipeInput;
 import chlorine.diymultiblock.api.recipe.io.IRecipeOutput;
+import chlorine.diymultiblock.api.recipe.io.SharedPorts;
 import chlorine.diymultiblock.api.recipe.visitor.IRecipeVisitor;
 import chlorine.diymultiblock.api.structure.core.ConditionPolicy;
 
@@ -132,15 +133,18 @@ public class ModularRecipe implements IModularRecipe {
      * and the name says so.
      */
     private boolean inputsAvailable(List<IModularPort> inputPorts) {
+        List<SharedPorts.Need<IModularRecipeInput>> drawn = new ArrayList<>();
         for (IRecipeInput input : inputs) {
             if (input instanceof IModularRecipeInput modularInput) {
                 List<IModularPort> filtered = filterByType(inputPorts, modularInput.getPortType());
                 if (!modularInput.process(filtered, true)) {
                     return false;
                 }
+                if (!modularInput.isPerTick()) drawn.add(new SharedPorts.Need<>(modularInput, 1));
             }
         }
-        return true;
+        return SharedPorts.planInputs(inputPorts, drawn, null)
+            .getMissing() == null;
     }
 
     public boolean matchesInput(List<IModularPort> inputPorts) {
@@ -194,14 +198,17 @@ public class ModularRecipe implements IModularRecipe {
 
     @Override
     public IPortType.Type checkOutputCapacity(List<IModularPort> outputPorts) {
+        List<SharedPorts.Need<IModularRecipeOutput>> payout = new ArrayList<>();
         for (IRecipeOutput output : outputs) {
             if (output instanceof IModularRecipeOutput modularOutput) {
                 if (!modularOutput.checkCapacity(outputPorts)) {
                     return modularOutput.getPortType();
                 }
+                if (!modularOutput.isPerTick()) payout.add(new SharedPorts.Need<>(modularOutput, 1));
             }
         }
-        return null;
+        IModularRecipeOutput crowded = SharedPorts.firstWithoutRoom(outputPorts, payout, null);
+        return crowded != null ? crowded.getPortType() : null;
     }
 
     @Override

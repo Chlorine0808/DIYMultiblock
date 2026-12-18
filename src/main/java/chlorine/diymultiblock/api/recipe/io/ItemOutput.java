@@ -234,7 +234,7 @@ public class ItemOutput extends AbstractModularRecipeOutput {
         int invLimit = itemPort.getInventoryStackLimit();
         int limit = Math.min(invLimit, maxStackSize);
         int min = 0;
-        int max = itemPort.getSizeInventory();
+        int max = itemPort.getSizeInventory() - 1;
         if (itemPort instanceof IItemPort iiPort) {
             min = iiPort.getMinItemOutput();
             max = iiPort.getMaxItemOutput();
@@ -251,6 +251,36 @@ public class ItemOutput extends AbstractModularRecipeOutput {
             }
         }
         return available;
+    }
+
+    @Override
+    long claimFrom(IModularPort port, long wanted, ConditionContext context, PortClaims claims) {
+        if (output == null) return wanted;
+        ItemStack made = madeStack(context);
+        ItemStack[] slots = claims.slots(port);
+        int limit = Math.min(((IInventory) port).getInventoryStackLimit(), output.getMaxStackSize());
+        int min = 0;
+        int max = slots.length - 1;
+        if (port instanceof IItemPort iiPort) {
+            min = iiPort.getMinItemOutput();
+            max = iiPort.getMaxItemOutput();
+        }
+
+        // Stacks first, then empty slots, as apply() does.
+        long left = wanted;
+        for (int pass = 0; pass < 2; pass++) {
+            for (int i = min; i <= max && left > 0; i++) {
+                ItemStack stack = slots[i];
+                if (pass == 0 ? stack == null || !stacksMatch(stack, made) : stack != null) continue;
+                int held = stack != null ? stack.stackSize : 0;
+                int added = (int) Math.min(left, limit - held);
+                if (added <= 0) continue;
+                if (stack == null) slots[i] = stack = made.copy();
+                stack.stackSize = held + added;
+                left -= added;
+            }
+        }
+        return wanted - left;
     }
 
     @Override

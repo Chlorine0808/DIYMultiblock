@@ -3,6 +3,8 @@ package chlorine.diymultiblock.api.recipe.io;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.function.IntConsumer;
+import java.util.function.IntFunction;
 
 import net.minecraft.inventory.IInventory;
 import net.minecraft.item.Item;
@@ -126,6 +128,24 @@ public class ItemInput extends AbstractModularRecipeInput {
     @Override
     protected long consume(IModularPort port, long remaining, boolean simulate, ConditionContext context) {
         IInventory itemPort = (IInventory) port;
+        return take(
+            itemPort,
+            itemPort::getStackInSlot,
+            i -> itemPort.setInventorySlotContents(i, null),
+            remaining,
+            simulate,
+            context);
+    }
+
+    @Override
+    long claimFrom(IModularPort port, long wanted, ConditionContext context, PortClaims claims) {
+        ItemStack[] slots = claims.slots(port);
+        return take((IInventory) port, i -> slots[i], i -> slots[i] = null, wanted, false, context);
+    }
+
+    /** Takes from the slots as {@code slot} shows them, which are the port's own or a claim's copies. */
+    private long take(IInventory itemPort, IntFunction<ItemStack> slot, IntConsumer clear, long remaining,
+        boolean simulate, ConditionContext context) {
         long consumed = 0;
 
         int min = 0;
@@ -139,7 +159,7 @@ public class ItemInput extends AbstractModularRecipeInput {
         if (min < 0) return 0;
 
         for (int i = min; i <= max && remaining > 0; i++) {
-            ItemStack stack = itemPort.getStackInSlot(i);
+            ItemStack stack = slot.apply(i);
             if (stack != null && stacksMatch(stack, context)) {
                 int consume = (int) Math.min(stack.stackSize, remaining);
                 if (!simulate) {
@@ -148,7 +168,7 @@ public class ItemInput extends AbstractModularRecipeInput {
 
                     stack.stackSize -= consume;
                     if (stack.stackSize <= 0) {
-                        itemPort.setInventorySlotContents(i, null);
+                        clear.accept(i);
                     }
                 }
                 remaining -= consume;

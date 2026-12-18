@@ -1,5 +1,6 @@
 package chlorine.diymultiblock.api.recipe.io;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import net.minecraft.nbt.NBTTagCompound;
@@ -79,6 +80,24 @@ public class FluidOutput extends AbstractModularRecipeOutput {
     @Override
     protected boolean isCorrectPort(IModularPort port) {
         return port.getPortType() == IPortType.Type.FLUID && port instanceof IFluidHandler;
+    }
+
+    @Override
+    long claimFrom(IModularPort port, long wanted, ConditionContext context, PortClaims claims) {
+        FluidStack output = getOutput();
+        if (output == null) return wanted;
+        List<PortClaims.Tank> tanks = claims.tanks(port);
+        if (tanks == null) {
+            tanks = claims.setTanks(port, new ArrayList<>());
+            FluidTankInfo[] infos = ((IFluidHandler) port).getTankInfo(ForgeDirection.UNKNOWN);
+            if (infos != null) {
+                for (FluidTankInfo info : infos) {
+                    tanks.add(
+                        new PortClaims.Tank(info.fluid, info.fluid != null ? info.fluid.amount : 0, info.capacity));
+                }
+            }
+        }
+        return PortClaims.pour(tanks, output, wanted);
     }
 
     @Override

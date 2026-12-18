@@ -192,7 +192,10 @@ public class PerTickScheduleTest {
             0,
             countOf(packed, "progress%"),
             "生の progress %% interval が復活している。ProcessAgent は dueThisTick だけを通ること");
-        assertEquals(5, countOf(packed, "dueThisTick("), "確認 2 箇所・消費 2 箇所・定義 1 箇所で 5。数が変わった");
+        assertEquals(
+            6,
+            countOf(packed, "dueThisTick("),
+            "1 つずつの確認 2 箇所・まとめた確認と消費が共用する 2 箇所・出力の支払い 1 箇所・定義 1 箇所で 6。数が変わった");
         assertEquals(
             1,
             countOf(packed, "PerTickSchedule.dueCount("),

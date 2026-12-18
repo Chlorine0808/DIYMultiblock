@@ -1,0 +1,30 @@
+{
+  "group": "SelftestSharedPorts",
+  "recipes": [
+    {
+      "registryName": "selftest_shared_three_outputs",
+      "name": "Selftest shared ports: one stick to three tools that do not stack",
+      "duration": 5,
+      "inputs": [
+        { "item": "minecraft:stick", "amount": 1 }
+      ],
+      "outputs": [
+        { "item": "minecraft:wooden_sword", "amount": 1 },
+        { "item": "minecraft:wooden_axe", "amount": 1 },
+        { "item": "minecraft:wooden_hoe", "amount": 1 }
+      ]
+    },
+    {
+      "registryName": "selftest_shared_two_inputs",
+      "name": "Selftest shared ports: cobblestone by name and by ore name to one brick",
+      "duration": 5,
+      "inputs": [
+        { "item": "minecraft:cobblestone", "amount": 1 },
+        { "ore": "cobblestone", "amount": 1 }
+      ],
+      "outputs": [
+        { "item": "minecraft:brick", "amount": 1 }
+      ]
+    }
+  ]
+}

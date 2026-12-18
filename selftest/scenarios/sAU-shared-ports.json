@@ -1,0 +1,34 @@
+[
+  {
+    "id": "sAU-outputs-share-slots",
+    "section": "AU",
+    "title": "A recipe with three outputs does not start when one free slot is all that is left, and loses nothing",
+    "source": "run/audit_2026-12-17.md AU1. selftest/config/diymultiblock/recipes/selftest_shared_ports.json: one stick makes three tools that do not stack; the tier-0 item output port has 4 slots, so the first run leaves one slot free. Each tool fits there on its own, so the second run used to start and two tools were lost",
+    "machine": { "structure": "selftest_shared_ports" },
+    "inputs": [ { "item": "minecraft:stick", "amount": 2 } ],
+    "ticks": 200,
+    "expect": [
+      { "kind": "formed", "value": true },
+      { "kind": "recipeStarted", "value": true, "from": 0, "to": 40 },
+      { "kind": "outputCount", "item": "minecraft:wooden_sword", "min": 1, "max": 1 },
+      { "kind": "outputCount", "item": "minecraft:wooden_axe", "min": 1, "max": 1 },
+      { "kind": "outputCount", "item": "minecraft:wooden_hoe", "min": 1, "max": 1 },
+      { "kind": "inputCount", "item": "minecraft:stick", "min": 1, "max": 1 }
+    ]
+  },
+  {
+    "id": "sAU-inputs-share-items",
+    "section": "AU",
+    "title": "One cobblestone does not serve two inputs that both accept it",
+    "source": "run/audit_2026-12-17.md AU2. The recipe asks for cobblestone by name and by ore name, so three make one brick and one is left; the last one used to make a second brick",
+    "machine": { "structure": "selftest_shared_ports" },
+    "inputs": [ { "item": "minecraft:cobblestone", "amount": 3 } ],
+    "ticks": 200,
+    "expect": [
+      { "kind": "formed", "value": true },
+      { "kind": "recipeStarted", "value": true, "from": 0, "to": 40 },
+      { "kind": "outputCount", "item": "minecraft:brick", "min": 1, "max": 1 },
+      { "kind": "inputCount", "item": "minecraft:cobblestone", "min": 1, "max": 1 }
+    ]
+  }
+]

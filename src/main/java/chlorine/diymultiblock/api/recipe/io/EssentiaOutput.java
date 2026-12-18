@@ -70,6 +70,11 @@ public class EssentiaOutput extends AbstractModularRecipeOutput {
     }
 
     @Override
+    Object claimKind() {
+        return aspectTag;
+    }
+
+    @Override
     protected long getPortCapacity(IModularPort port) {
         if (port instanceof IAspectContainer) {
             IAspectContainer container = (IAspectContainer) port;

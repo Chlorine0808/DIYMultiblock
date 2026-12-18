@@ -57,6 +57,31 @@ public class FluidInput extends AbstractModularRecipeInput {
     }
 
     @Override
+    Object claimKind(IModularPort port) {
+        return new FluidKind(required);
+    }
+
+    /** A fluid and its tag, whatever the amount; FluidStack's own hash and equality disagree on that. */
+    private static final class FluidKind {
+
+        private final FluidStack fluid;
+
+        FluidKind(FluidStack fluid) {
+            this.fluid = fluid;
+        }
+
+        @Override
+        public boolean equals(Object other) {
+            return other instanceof FluidKind kind && fluid.isFluidEqual(kind.fluid);
+        }
+
+        @Override
+        public int hashCode() {
+            return fluid.getFluidID();
+        }
+    }
+
+    @Override
     protected long consume(IModularPort port, long remaining, boolean simulate, ConditionContext context) {
         IFluidHandler fluidPort = (IFluidHandler) port;
         // A multi port keeps each fluid in its own tank, so count the required fluid over every tank.

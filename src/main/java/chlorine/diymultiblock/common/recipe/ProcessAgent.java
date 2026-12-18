@@ -1,5 +1,6 @@
 package chlorine.diymultiblock.common.recipe;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -29,6 +30,7 @@ import chlorine.diymultiblock.api.recipe.io.IModularRecipeInput;
 import chlorine.diymultiblock.api.recipe.io.IModularRecipeOutput;
 import chlorine.diymultiblock.api.recipe.io.IRecipeInput;
 import chlorine.diymultiblock.api.recipe.io.IRecipeOutput;
+import chlorine.diymultiblock.api.recipe.io.SharedPorts;
 import chlorine.diymultiblock.api.recipe.parser.InputNBTRegistry;
 import chlorine.diymultiblock.api.recipe.parser.OutputNBTRegistry;
 import chlorine.diymultiblock.api.recipe.visitor.RecipeExecutionVisitor;
@@ -169,6 +171,7 @@ public class ProcessAgent extends AbstractRecipeProcess {
             context);
         consumeVisitor.setBatchSize(currentBatchSize);
         recipe.accept(consumeVisitor);
+        consumeVisitor.drawInputs();
 
         clearCaches();
 
@@ -323,6 +326,12 @@ public class ProcessAgent extends AbstractRecipeProcess {
             }
         }
 
+        // Then all of them together, since they draw on the same ports.
+        IModularRecipeInput missing = planPerTickInputs(inputPorts, context).getMissing();
+        if (missing != null) return mapResult(missing.getFailureResult(true));
+        IModularRecipeOutput blocked = SharedPorts.firstWithoutRoom(outputPorts, duePerTickOutputs(), context);
+        if (blocked != null) return mapResult(blocked.getFailureResult(true));
+
         // Continuous condition check for non-consuming inputs
         if (currentRecipe != null) {
             RecipeExecutionVisitor checker = new RecipeExecutionVisitor(
@@ -386,10 +395,7 @@ public class ProcessAgent extends AbstractRecipeProcess {
         }
 
         // Process generalized per-tick inputs
-        for (IModularRecipeInput input : perTickInputs) {
-            int due = dueThisTick(input.getInterval());
-            if (due > 0) input.process(inputPorts, due, false, context);
-        }
+        planPerTickInputs(inputPorts, context).draw(inputPorts, context);
 
         // Process generalized per-tick outputs
         for (IModularRecipeOutput output : perTickOutputs) {
@@ -411,6 +417,24 @@ public class ProcessAgent extends AbstractRecipeProcess {
         if (workProgress >= maxProgress) {
             handleCompletion();
         }
+    }
+
+    private SharedPorts.InputPlan planPerTickInputs(List<IModularPort> ports, ConditionContext context) {
+        List<SharedPorts.Need<IModularRecipeInput>> needs = new ArrayList<>();
+        for (IModularRecipeInput input : perTickInputs) {
+            int due = dueThisTick(input.getInterval());
+            if (due > 0) needs.add(new SharedPorts.Need<>(input, due));
+        }
+        return SharedPorts.planInputs(ports, needs, context);
+    }
+
+    private List<SharedPorts.Need<IModularRecipeOutput>> duePerTickOutputs() {
+        List<SharedPorts.Need<IModularRecipeOutput>> needs = new ArrayList<>();
+        for (IModularRecipeOutput output : perTickOutputs) {
+            int due = dueThisTick(output.getInterval());
+            if (due > 0) needs.add(new SharedPorts.Need<>(output, due));
+        }
+        return needs;
     }
 
     /**
@@ -494,14 +518,17 @@ public class ProcessAgent extends AbstractRecipeProcess {
             return true;
         }
 
-        // 1. Check capacity for all
+        // 1. Check capacity for all, each and then together
+        List<SharedPorts.Need<IModularRecipeOutput>> payout = new ArrayList<>();
         for (IRecipeOutput output : cachedOutputs) {
             if (output instanceof IModularRecipeOutput o) {
                 if (!o.checkCapacity(outputPorts, 1, context)) {
                     return false;
                 }
+                payout.add(new SharedPorts.Need<>(o, 1));
             }
         }
+        if (SharedPorts.firstWithoutRoom(outputPorts, payout, context) != null) return false;
 
         // 2. Last moment the blocks an output is about to overwrite are still there.
         // produceExtraOutputs below is too late: by then a BlockOutput has replaced them.

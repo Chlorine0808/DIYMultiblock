@@ -37,6 +37,28 @@ public abstract class AbstractModularRecipeOutput extends AbstractRecipeOutput i
         return totalCapacity >= getRequiredAmount(context) * multiplier;
     }
 
+    /** Claims the room this output would take. False when the claims before it left too little. */
+    boolean claim(List<IModularPort> ports, int multiplier, ConditionContext context, PortClaims claims) {
+        long remaining = getRequiredAmount(context) * multiplier;
+        for (IModularPort port : ports) {
+            if (remaining <= 0) break;
+            if (port.getPortDirection() != IPortType.Direction.OUTPUT
+                && port.getPortDirection() != IPortType.Direction.BOTH) continue;
+            if (getIndex() != -1 && port.getAssignedIndex() != getIndex()) continue;
+            if (isCorrectPort(port)) remaining -= claimFrom(port, remaining, context, claims);
+        }
+        return remaining <= 0;
+    }
+
+    long claimFrom(IModularPort port, long wanted, ConditionContext context, PortClaims claims) {
+        return claims.claim(port, claimKind(), getPortCapacity(port, context), wanted);
+    }
+
+    /** What this output puts in a port; outputs of different kinds do not compete there. */
+    Object claimKind() {
+        return null;
+    }
+
     /**
      * Check if the port is of the correct type and instance for this output.
      * Also checks IPortType.Type.

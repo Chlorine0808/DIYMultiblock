@@ -54,6 +54,11 @@ public class EssentiaInput extends AbstractModularRecipeInput {
     }
 
     @Override
+    Object claimKind(IModularPort port) {
+        return aspectTag;
+    }
+
+    @Override
     protected long consume(IModularPort port, long remaining, boolean simulate, ConditionContext context) {
         Aspect aspect = Aspect.getAspect(aspectTag);
         if (aspect == null) return 0;

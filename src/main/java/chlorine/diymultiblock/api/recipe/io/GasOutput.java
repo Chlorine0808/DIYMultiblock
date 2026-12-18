@@ -1,5 +1,6 @@
 package chlorine.diymultiblock.api.recipe.io;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import net.minecraft.nbt.NBTTagCompound;
@@ -71,6 +72,28 @@ public class GasOutput extends AbstractModularRecipeOutput {
     @Override
     protected boolean isCorrectPort(IModularPort port) {
         return port.getPortType() == IPortType.Type.GAS && port instanceof IGasHandler;
+    }
+
+    @Override
+    long claimFrom(IModularPort port, long wanted, ConditionContext context, PortClaims claims) {
+        Gas gas = gasName == null ? null : GasRegistry.getGas(gasName);
+        if (gas == null) return wanted;
+        List<PortClaims.Tank> tanks = claims.tanks(port);
+        if (tanks == null) {
+            tanks = claims.setTanks(port, new ArrayList<>());
+            GasTankInfo[] infos = ((IGasHandler) port).getTankInfo(ForgeDirection.UNKNOWN);
+            if (infos != null) {
+                for (GasTankInfo info : infos) {
+                    boolean holds = info.gas != null;
+                    tanks.add(
+                        new PortClaims.Tank(
+                            holds ? info.gas.getGas() : null,
+                            holds ? info.gas.amount : 0,
+                            info.capacity));
+                }
+            }
+        }
+        return PortClaims.pour(tanks, gas, wanted);
     }
 
     @Override
