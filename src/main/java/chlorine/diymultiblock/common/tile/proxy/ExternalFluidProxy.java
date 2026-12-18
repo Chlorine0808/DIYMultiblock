@@ -37,7 +37,7 @@ public class ExternalFluidProxy extends AbstractExternalProxy implements IFluidH
         IFluidHandler handler = getTargetAs(IFluidHandler.class);
         if (handler == null) return 0;
 
-        ForgeDirection targetSide = (from == ForgeDirection.UNKNOWN) ? findFillSide(handler) : from;
+        ForgeDirection targetSide = (from == ForgeDirection.UNKNOWN) ? findFillSide(handler, fluidOf(resource)) : from;
         return handler.fill(targetSide, resource, doFill);
     }
 
@@ -46,7 +46,7 @@ public class ExternalFluidProxy extends AbstractExternalProxy implements IFluidH
         IFluidHandler handler = getTargetAs(IFluidHandler.class);
         if (handler == null) return null;
 
-        ForgeDirection targetSide = (from == ForgeDirection.UNKNOWN) ? findDrainSide(handler) : from;
+        ForgeDirection targetSide = (from == ForgeDirection.UNKNOWN) ? findDrainSide(handler, fluidOf(resource)) : from;
         return handler.drain(targetSide, resource, doDrain);
     }
 
@@ -55,7 +55,7 @@ public class ExternalFluidProxy extends AbstractExternalProxy implements IFluidH
         IFluidHandler handler = getTargetAs(IFluidHandler.class);
         if (handler == null) return null;
 
-        ForgeDirection targetSide = (from == ForgeDirection.UNKNOWN) ? findDrainSide(handler) : from;
+        ForgeDirection targetSide = (from == ForgeDirection.UNKNOWN) ? findDrainSide(handler, null) : from;
         return handler.drain(targetSide, maxDrain, doDrain);
     }
 
@@ -64,7 +64,7 @@ public class ExternalFluidProxy extends AbstractExternalProxy implements IFluidH
         IFluidHandler handler = getTargetAs(IFluidHandler.class, true);
         if (handler == null) return false;
 
-        ForgeDirection targetSide = (from == ForgeDirection.UNKNOWN) ? findFillSide(handler) : from;
+        ForgeDirection targetSide = (from == ForgeDirection.UNKNOWN) ? findFillSide(handler, fluid) : from;
         return handler.canFill(targetSide, fluid);
     }
 
@@ -73,7 +73,7 @@ public class ExternalFluidProxy extends AbstractExternalProxy implements IFluidH
         IFluidHandler handler = getTargetAs(IFluidHandler.class, true);
         if (handler == null) return false;
 
-        ForgeDirection targetSide = (from == ForgeDirection.UNKNOWN) ? findDrainSide(handler) : from;
+        ForgeDirection targetSide = (from == ForgeDirection.UNKNOWN) ? findDrainSide(handler, fluid) : from;
         return handler.canDrain(targetSide, fluid);
     }
 
@@ -86,17 +86,21 @@ public class ExternalFluidProxy extends AbstractExternalProxy implements IFluidH
         return handler.getTankInfo(targetSide);
     }
 
+    private static Fluid fluidOf(FluidStack stack) {
+        return stack == null ? null : stack.getFluid();
+    }
+
     /**
-     * Finds a side that can fill fluid.
+     * Finds a side that can fill the fluid. A side that throws for the fluid is skipped.
      */
-    private ForgeDirection findFillSide(IFluidHandler handler) {
-        if (cachedSide != ForgeDirection.UNKNOWN && handler.canFill(cachedSide, null)) return cachedSide;
-        if (handler.canFill(ForgeDirection.UNKNOWN, null)) {
+    private ForgeDirection findFillSide(IFluidHandler handler, Fluid fluid) {
+        if (cachedSide != ForgeDirection.UNKNOWN && canFillOn(handler, cachedSide, fluid)) return cachedSide;
+        if (canFillOn(handler, ForgeDirection.UNKNOWN, fluid)) {
             cachedSide = ForgeDirection.UNKNOWN;
             return cachedSide;
         }
         for (ForgeDirection dir : ForgeDirection.VALID_DIRECTIONS) {
-            if (handler.canFill(dir, null)) {
+            if (canFillOn(handler, dir, fluid)) {
                 cachedSide = dir;
                 return cachedSide;
             }
@@ -105,21 +109,43 @@ public class ExternalFluidProxy extends AbstractExternalProxy implements IFluidH
     }
 
     /**
-     * Finds a side that can drain fluid.
+     * Finds a side that can drain the fluid. With no fluid named, a simulated drain stands in for the null that some
+     * tanks cannot take.
      */
-    private ForgeDirection findDrainSide(IFluidHandler handler) {
-        if (cachedSide != ForgeDirection.UNKNOWN && handler.canDrain(cachedSide, null)) return cachedSide;
-        if (handler.canDrain(ForgeDirection.UNKNOWN, null)) {
+    private ForgeDirection findDrainSide(IFluidHandler handler, Fluid fluid) {
+        if (cachedSide != ForgeDirection.UNKNOWN && canDrainOn(handler, cachedSide, fluid)) return cachedSide;
+        if (canDrainOn(handler, ForgeDirection.UNKNOWN, fluid)) {
             cachedSide = ForgeDirection.UNKNOWN;
             return cachedSide;
         }
         for (ForgeDirection dir : ForgeDirection.VALID_DIRECTIONS) {
-            if (handler.canDrain(dir, null)) {
+            if (canDrainOn(handler, dir, fluid)) {
                 cachedSide = dir;
                 return cachedSide;
             }
         }
         return ForgeDirection.UNKNOWN;
+    }
+
+    private static boolean canFillOn(IFluidHandler handler, ForgeDirection dir, Fluid fluid) {
+        if (fluid == null) return false;
+        try {
+            return handler.canFill(dir, fluid);
+        } catch (RuntimeException e) {
+            return false;
+        }
+    }
+
+    private static boolean canDrainOn(IFluidHandler handler, ForgeDirection dir, Fluid fluid) {
+        try {
+            if (fluid == null) {
+                FluidStack probe = handler.drain(dir, 1, false);
+                return probe != null && probe.amount > 0;
+            }
+            return handler.canDrain(dir, fluid);
+        } catch (RuntimeException e) {
+            return false;
+        }
     }
 
     /**

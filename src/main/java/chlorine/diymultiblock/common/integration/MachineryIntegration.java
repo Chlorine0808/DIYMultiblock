@@ -30,7 +30,6 @@ import chlorine.diymultiblock.common.tile.proxy.ExternalManaProxy;
 import chlorine.diymultiblock.core.energy.IDMBEnergyTile;
 import chlorine.diymultiblock.core.energy.capability.EnergyIntegrationRegistry;
 import chlorine.diymultiblock.core.energy.capability.IEnergyIntegrationDelegate;
-import chlorine.diymultiblock.core.gas.IGasHandler;
 import chlorine.diymultiblock.structure.BlockResolver;
 import chlorine.diymultiblock.util.Mods;
 // import chlorine.diymultiblock.common.tile.proxy.ExternalVisProxy;
@@ -123,7 +122,7 @@ public class MachineryIntegration {
 
             // Gas Proxy (Mekanism integration)
             BlockResolver.registerProxyFactory(IPortType.Type.GAS, (controller, coords, tile, io) -> {
-                if (tile instanceof IGasHandler) {
+                if (tile instanceof mekanism.api.gas.IGasHandler) {
                     return new ExternalGasProxy((TEMachineController) controller, coords, io);
                 }
                 return null;

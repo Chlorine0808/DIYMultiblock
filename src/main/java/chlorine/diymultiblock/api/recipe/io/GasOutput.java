@@ -82,7 +82,11 @@ public class GasOutput extends AbstractModularRecipeOutput {
         if (tanks == null) {
             tanks = claims.setTanks(port, new ArrayList<>());
             GasTankInfo[] infos = ((IGasHandler) port).getTankInfo(ForgeDirection.UNKNOWN);
-            if (infos != null) {
+            if (infos == null || infos.length == 0) {
+                // A machine of another mod lists no tanks; what it would take is all we can know.
+                long room = simulatedRoom(port, gas);
+                if (room > 0) tanks.add(new PortClaims.Tank(null, 0, room));
+            } else {
                 for (GasTankInfo info : infos) {
                     boolean holds = info.gas != null;
                     tanks.add(
@@ -112,7 +116,19 @@ public class GasOutput extends AbstractModularRecipeOutput {
             }
             return totalAvailable;
         }
-        return 0;
+        Gas gas = gasName == null ? null : GasRegistry.getGas(gasName);
+        return gas == null ? 0 : simulatedRoom(port, gas);
+    }
+
+    /** How much of the gas the port would take, by a receive that changes nothing. */
+    private static long simulatedRoom(IModularPort port, Gas gas) {
+        try {
+            return Math.max(
+                0,
+                ((IGasHandler) port).receiveGas(ForgeDirection.UNKNOWN, new GasStack(gas, Integer.MAX_VALUE), false));
+        } catch (RuntimeException e) {
+            return 0;
+        }
     }
 
     @Override

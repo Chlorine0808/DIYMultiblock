@@ -32,43 +32,46 @@ public class ExternalGasProxy extends AbstractExternalProxy implements IGasHandl
     }
 
     // ========== IGasHandler Implementation (Delegated) ==========
+    // The target is a Mekanism handler: a Mekanism machine does not implement DMB's own IGasHandler (it adds
+    // getTankInfo, which only DMB ports have).
 
     @Override
     public int receiveGas(ForgeDirection from, GasStack stack, boolean doTransfer) {
-        IGasHandler handler = getTargetAs(IGasHandler.class);
+        mekanism.api.gas.IGasHandler handler = getTargetAs(mekanism.api.gas.IGasHandler.class);
         if (handler == null) return 0;
 
-        ForgeDirection targetSide = (from == ForgeDirection.UNKNOWN) ? findReceiveSide(handler) : from;
+        ForgeDirection targetSide = (from == ForgeDirection.UNKNOWN) ? findReceiveSide(handler, gasOf(stack)) : from;
         return handler.receiveGas(targetSide, stack, doTransfer);
     }
 
     @Override
     public GasStack drawGas(ForgeDirection from, int amount, boolean doDraw) {
-        IGasHandler handler = getTargetAs(IGasHandler.class);
+        mekanism.api.gas.IGasHandler handler = getTargetAs(mekanism.api.gas.IGasHandler.class);
         if (handler == null) return null;
 
-        ForgeDirection targetSide = (from == ForgeDirection.UNKNOWN) ? findDrawSide(handler) : from;
+        ForgeDirection targetSide = (from == ForgeDirection.UNKNOWN) ? findDrawSide(handler, null) : from;
         return handler.drawGas(targetSide, amount, doDraw);
     }
 
     @Override
     public boolean canReceiveGas(ForgeDirection from, Gas gas) {
-        IGasHandler handler = getTargetAs(IGasHandler.class, true);
+        mekanism.api.gas.IGasHandler handler = getTargetAs(mekanism.api.gas.IGasHandler.class, true);
         if (handler == null) return false;
 
-        ForgeDirection targetSide = (from == ForgeDirection.UNKNOWN) ? findReceiveSide(handler) : from;
+        ForgeDirection targetSide = (from == ForgeDirection.UNKNOWN) ? findReceiveSide(handler, gas) : from;
         return handler.canReceiveGas(targetSide, gas);
     }
 
     @Override
     public boolean canDrawGas(ForgeDirection from, Gas gas) {
-        IGasHandler handler = getTargetAs(IGasHandler.class, true);
+        mekanism.api.gas.IGasHandler handler = getTargetAs(mekanism.api.gas.IGasHandler.class, true);
         if (handler == null) return false;
 
-        ForgeDirection targetSide = (from == ForgeDirection.UNKNOWN) ? findDrawSide(handler) : from;
+        ForgeDirection targetSide = (from == ForgeDirection.UNKNOWN) ? findDrawSide(handler, gas) : from;
         return handler.canDrawGas(targetSide, gas);
     }
 
+    /** A Mekanism machine reports no tanks; only a DMB port behind the proxy can. */
     @Override
     public GasTankInfo[] getTankInfo(ForgeDirection from) {
         IGasHandler handler = getTargetAs(IGasHandler.class, true);
@@ -78,13 +81,18 @@ public class ExternalGasProxy extends AbstractExternalProxy implements IGasHandl
         return handler.getTankInfo(targetSide);
     }
 
+    private static Gas gasOf(GasStack stack) {
+        return stack == null ? null : stack.getGas();
+    }
+
     /**
-     * Finds a side that can receive gas.
+     * Finds a side that can receive the gas. A side that throws for the gas (some machines do not expect null when the
+     * gas is not known yet) is skipped.
      */
-    private ForgeDirection findReceiveSide(IGasHandler handler) {
-        if (cachedSide != ForgeDirection.UNKNOWN && handler.canReceiveGas(cachedSide, null)) return cachedSide;
+    private ForgeDirection findReceiveSide(mekanism.api.gas.IGasHandler handler, Gas gas) {
+        if (cachedSide != ForgeDirection.UNKNOWN && canReceiveOn(handler, cachedSide, gas)) return cachedSide;
         for (ForgeDirection dir : ForgeDirection.VALID_DIRECTIONS) {
-            if (handler.canReceiveGas(dir, null)) {
+            if (canReceiveOn(handler, dir, gas)) {
                 cachedSide = dir;
                 return cachedSide;
             }
@@ -93,17 +101,42 @@ public class ExternalGasProxy extends AbstractExternalProxy implements IGasHandl
     }
 
     /**
-     * Finds a side that can draw gas.
+     * Finds a side that can draw the gas, skipping a side that throws.
      */
-    private ForgeDirection findDrawSide(IGasHandler handler) {
-        if (cachedSide != ForgeDirection.UNKNOWN && handler.canDrawGas(cachedSide, null)) return cachedSide;
+    private ForgeDirection findDrawSide(mekanism.api.gas.IGasHandler handler, Gas gas) {
+        if (cachedSide != ForgeDirection.UNKNOWN && canDrawOn(handler, cachedSide, gas)) return cachedSide;
         for (ForgeDirection dir : ForgeDirection.VALID_DIRECTIONS) {
-            if (handler.canDrawGas(dir, null)) {
+            if (canDrawOn(handler, dir, gas)) {
                 cachedSide = dir;
                 return cachedSide;
             }
         }
         return ForgeDirection.UNKNOWN;
+    }
+
+    private static boolean canReceiveOn(mekanism.api.gas.IGasHandler handler, ForgeDirection dir, Gas gas) {
+        try {
+            return handler.canReceiveGas(dir, gas);
+        } catch (RuntimeException e) {
+            return false;
+        }
+    }
+
+    private static boolean canDrawOn(mekanism.api.gas.IGasHandler handler, ForgeDirection dir, Gas gas) {
+        if (gas == null) {
+            // No gas named: ask by a simulated draw instead of passing null.
+            try {
+                GasStack probe = handler.drawGas(dir, 1, false);
+                return probe != null && probe.amount > 0;
+            } catch (RuntimeException e) {
+                return false;
+            }
+        }
+        try {
+            return handler.canDrawGas(dir, gas);
+        } catch (RuntimeException e) {
+            return false;
+        }
     }
 
     /**
