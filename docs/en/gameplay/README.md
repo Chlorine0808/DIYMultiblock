@@ -70,8 +70,10 @@ The Generator burns coal, charcoal, or blocks of coal. The material of its walls
 ### Using the Wrench
 
 1. `Shift + Right-click` a controller to link the Wrench.
-2. Right-click a port that allows external connections (`externalPorts`) to cycle that side's IO mode (Input / Output / Both / None).
+2. Right-click in the air to choose a port type (item, fluid, energy, and so on). `Shift + Right-click` in the air steps back. The Wrench's name shows the chosen type.
+3. `Shift + Right-click` a position that allows external connections (`externalPorts`) to cycle that type's IO mode (Input / Output / Both / None). The setting is per type at that position, not per side.
    - Ports pinned by the structure with `inputOnly`, `outputOnly`, or `bothOnly` cannot be changed.
+4. A normal right-click cycles the clicked side of this mod's own ports (left-click cycles backward). Clicking the middle of a face cycles that side, near an edge the side beyond that edge, and near a corner the opposite side.
 
 ### Using the Structure Wand
 
