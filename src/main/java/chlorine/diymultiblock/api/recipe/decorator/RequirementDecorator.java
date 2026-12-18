@@ -66,6 +66,16 @@ public class RequirementDecorator extends RecipeDecorator {
     }
 
     /**
+     * The condition holds at the start as well. The engine asks this, not
+     * {@link #isConditionMet}, before it takes the inputs.
+     */
+    @Override
+    public boolean canStart(ConditionContext context) {
+        if (extraCondition != null && !extraCondition.isMet(context)) return false;
+        return internal.canStart(context);
+    }
+
+    /**
      * The recipe's own inputs plus this decorator's requirements.
      * <p>
      * The requirements are non-consuming, so appending them here is enough: every
