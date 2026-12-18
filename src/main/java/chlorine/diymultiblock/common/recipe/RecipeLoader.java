@@ -189,8 +189,8 @@ public class RecipeLoader {
             }
 
             for (JsonObject mat : materials) {
-                String group = mat.has("group") ? mat.get("group")
-                    .getAsString() : (mat.has("parent") ? null : "default");
+                String group = mat.has("group") ? RecipeKeyCheck.textOrNull(mat, "group")
+                    : (mat.has("parent") ? null : "default");
                 if (group != null && !groups.contains(group)) {
                     groups.add(group);
                 }

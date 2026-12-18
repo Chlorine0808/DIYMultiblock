@@ -62,8 +62,16 @@ public class MachineryJsonReader extends AbstractJsonReader<List<JsonObject>> {
                 .isJsonArray()) {
                 // Header format: { "group": "...", "recipes": [...] }
                 JsonKeyRenames.upgrade(obj, JsonKeyRenames.Scope.RECIPE);
-                String group = obj.has("group") ? obj.get("group")
-                    .getAsString() : null;
+                String group = RecipeKeyCheck.textOrNull(obj, "group");
+                if (obj.has("group") && group == null) {
+                    String message = String.format(
+                        "Failed to read 'group' of %s: it must be a string, not %s. The file is read as if it had no group.",
+                        file.getName(),
+                        RecipeKeyCheck.describe(obj.get("group")));
+                    Logger.error(message);
+                    RecipeLoader.getInstance()
+                        .recordError(message, RecipeKeyCheck.entry(pathBelowRoot(file), null, "group", message));
+                }
 
                 JsonArray recipesArr = obj.getAsJsonArray("recipes");
                 Logger.debug(

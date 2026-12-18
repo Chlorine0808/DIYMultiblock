@@ -49,6 +49,8 @@ public class MachineryRecipeLoader {
             JsonKeyRenames.upgrade(json, JsonKeyRenames.Scope.RECIPE);
         }
 
+        recipeJsons = skipBadKeys(recipeJsons);
+
         // 1. Index recipes by registryName and validate basic info
         assignRegistryNames(recipeJsons);
         for (JsonObject json : recipeJsons) {
@@ -90,6 +92,25 @@ public class MachineryRecipeLoader {
         }
 
         return recipes;
+    }
+
+    /** Drops the recipes whose group, name, registryName, parent or abstract is not a plain value, saying so. */
+    private static List<JsonObject> skipBadKeys(List<JsonObject> recipeJsons) {
+        List<JsonObject> kept = new ArrayList<>(recipeJsons.size());
+        for (JsonObject json : recipeJsons) {
+            String key = RecipeKeyCheck.firstBadKey(json);
+            if (key == null) {
+                kept.add(json);
+                continue;
+            }
+            int index = json.has(MachineryJsonReader.SOURCE_INDEX_KEY) ? json.get(MachineryJsonReader.SOURCE_INDEX_KEY)
+                .getAsInt() : -1;
+            String message = RecipeKeyCheck
+                .message(resolveFileName(json), index + 1, key, json.get(key), "Skipping this recipe.");
+            Logger.error(message);
+            collectQuietly(message, entryFor(json, key, message));
+        }
+        return kept;
     }
 
     /**
