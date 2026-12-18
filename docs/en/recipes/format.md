@@ -245,7 +245,7 @@ Matches and modifies list-type NBT such as `ench` (enchantments) or `Items` (inv
 
 | Key | Default | Meaning |
 |---|---|---|
-| `path` | `"Items"` | NBT path of the target list |
+| `path` | `"Items"` | Key of the target list (top level only; no dotted paths) |
 | `ops` | None | Array of conditions and operations on list elements |
 
 Each value in an `ops` entry decides whether it is a condition or an edit:
