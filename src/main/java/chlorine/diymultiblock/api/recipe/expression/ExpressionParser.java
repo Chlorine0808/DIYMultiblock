@@ -155,9 +155,12 @@ public class ExpressionParser {
                     return cond.isMet(context) ? EvaluationValue.TRUE : EvaluationValue.FALSE;
                 }
 
+                // Bracketed, because a comparison is written bare and binds looser than the
+                // arithmetic around it: (a < b) + 1 written as (a < b + 1) reads back as
+                // a < (b + 1), and nbt('k') = a < b does not read back at all.
                 @Override
                 public String toString() {
-                    return cond.toString();
+                    return "(" + cond + ")";
                 }
             };
         }
