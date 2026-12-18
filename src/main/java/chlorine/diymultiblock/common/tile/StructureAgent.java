@@ -615,7 +615,11 @@ public class StructureAgent {
         int[] base = SideAnchor.baseOffset(subDef, offsetPair);
         if (base == null) return false;
 
-        return def.check(
+        // The side structure's elements record cells, symbols and ports like the main one's. A
+        // formed side structure belongs to the machine; one that matched part way must not.
+        ScanRecord before = ScanRecord
+            .capture(structureBlockPositions, symbolPositions, posToSymbol, symbolCells, controller.getPortManager());
+        boolean formed = def.check(
             controller,
             SideAnchor.sidePiece(subDef.getName()),
             controller.getWorldObj(),
@@ -627,6 +631,15 @@ public class StructureAgent {
             base[1],
             base[2],
             false);
+        if (!formed) {
+            before.restore(
+                structureBlockPositions,
+                symbolPositions,
+                posToSymbol,
+                symbolCells,
+                controller.getPortManager());
+        }
+        return formed;
     }
 
     public int getSliceCount() {

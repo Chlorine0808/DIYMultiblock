@@ -384,6 +384,8 @@ Building side structures around the main machine can raise a component's tier or
 | `mode` | `"tier"` | `"tier"` raises the tier; `"count"` counts the placement spots that formed (1 per spot; the `tier` value is not added). Read either in expressions with `component_tier('component name')`. To scale the count, multiply in the expression, such as `component_tier('cooling') * 2` |
 | `offsets` | None | Placement spots relative to the main controller (multiple allowed) |
 
+The blocks and ports of a formed side structure count as part of the machine, and a recipe's `symbol` also reaches the side structure's cells of the same symbol. A side structure that does not form adds none of its blocks or ports, even where part of it matched.
+
 ### `offsets` and Anchor Cells (`anchor`)
 
 Each entry in `offsets` uses one of two forms:

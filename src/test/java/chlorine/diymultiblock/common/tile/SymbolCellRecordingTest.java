@@ -115,6 +115,17 @@ public class SymbolCellRecordingTest {
         assertTrue(body.contains("StructureCellLocator.toWorld("), "getCellPosition が逆変換を自前で書いている。往復が崩れても例外は出ない");
     }
 
+    /** A side structure that matched part way must not leave its cells and ports on the machine. */
+    @Test
+    @DisplayName("成立しなかった副構造の記録を戻す")
+    public void test成立しなかった副構造を戻す() {
+        String body = methodBody(read(AGENT), "private boolean checkSubStructure(");
+
+        assertTrue(
+            body.contains("ScanRecord") && body.contains(".restore("),
+            "checkSubStructure does not take back what a failed side structure recorded");
+    }
+
     /**
      * メソッド本体を波括弧の対応で切り出す。
      * ファイル全体に対する `contains` だと**別のメソッドにある呼び出しを拾って**
