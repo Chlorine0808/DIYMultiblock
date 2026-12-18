@@ -58,8 +58,12 @@ public abstract class AbstractExternalProxy implements IExternalPortProxy {
     @Override
     public TileEntity getTargetTileEntity() {
         if (targetTileEntity == null || targetTileEntity.isInvalid()) {
-            if (getWorld() != null) {
-                targetTileEntity = getWorld().getTileEntity(getX(), getY(), getZ());
+            World world = getWorld();
+            // getTileEntity would load an unloaded chunk, every tick; wait until it is loaded.
+            if (world != null && world.blockExists(getX(), getY(), getZ())) {
+                targetTileEntity = world.getTileEntity(getX(), getY(), getZ());
+            } else {
+                targetTileEntity = null;
             }
         }
         return targetTileEntity;
