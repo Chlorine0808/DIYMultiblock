@@ -78,5 +78,5 @@ The Generator burns coal, charcoal, or blocks of coal. The material of its walls
 ### Using the Structure Wand
 
 1. Right-click the start block to set Position 1.
-2. `Shift + Right-click` the end block to set Position 2 and prepare the scan.
+2. `Shift + Right-click` the end block to set Position 2 and prepare the scan. The area can hold up to 1,000,000 blocks.
 3. Run `/dmb wand save <name>` to save the scanned area as a structure definition.
