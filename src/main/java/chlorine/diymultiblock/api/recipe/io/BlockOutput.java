@@ -419,6 +419,11 @@ public class BlockOutput extends AbstractRecipeOutput implements IModularRecipeO
         }
 
         if (json.has("amount")) {
+            if (json.get("amount")
+                .isJsonNull()) {
+                throw new IllegalArgumentException(
+                    "A block output's \"amount\" is null. Give a number or drop the key.");
+            }
             this.amountExpr = ExpressionsParser.parse(json.get("amount"));
             if (amountExpr instanceof ConstantExpression) {
                 this.amount = (int) amountExpr.evaluateDouble(null);
@@ -480,6 +485,14 @@ public class BlockOutput extends AbstractRecipeOutput implements IModularRecipeO
     public static BlockOutput fromJson(JsonObject json) {
         // Decorators call this directly, so it does not pass through OutputParserRegistry.
         JsonKeyRenames.upgrade(json, JsonKeyRenames.Scope.IO);
+        if (!json.has("symbol") || json.get("symbol")
+            .isJsonNull()
+            || json.get("symbol")
+                .getAsString()
+                .isEmpty()) {
+            throw new IllegalArgumentException(
+                "A block output needs a \"symbol\": the structure symbol of the cells it writes to.");
+        }
         char symbol = StructureSymbols.requireAddressable(
             json.get("symbol")
                 .getAsString()

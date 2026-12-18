@@ -259,6 +259,11 @@ public class RandomBlockOutputDecorator extends RecipeDecorator {
     }
 
     private static char symbolOf(JsonElement element) {
+        if (element.isJsonNull() || element.getAsString()
+            .isEmpty()) {
+            throw new IllegalArgumentException(
+                "random_block_output needs a \"symbol\" of one character, but it is empty or null.");
+        }
         return StructureSymbols.requireAddressable(
             element.getAsString()
                 .charAt(0),

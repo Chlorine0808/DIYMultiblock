@@ -48,6 +48,7 @@ Decorators add extra behavior during or at the end of a recipe, such as success 
 - In `weighted_random`, omitting `rolls` defaults to `1`, and omitting `weight` defaults to `1`.
 - Total weights in one `outputs` list (`weighted_random` or `random_block_output`) are capped at `2147483647` (weights `<= 0` are excluded).
 - In `per_position_probability`, `output` needs its own `symbol`. In `bonus_block_output`, each entry in `outputs` needs both its own `symbol` and `"type": "block"`; omitting it prevents the recipe from loading.
+- In `per_position_probability`, `chance` is required; leaving it out or writing `null` is a load error.
 - `chance` accepts expressions as well as numbers (for example, `"chance": "0.1 + tier * 0.05"`). Machine stats such as `tier` are fixed at recipe start, so modifying the structure mid-run does not change the chance ([Expression Reference](./expressions.md#6-supported-fields-and-evaluation-timing)).
 
 ---

@@ -48,6 +48,7 @@
 - `weighted_random` で `rolls` を省略すると 1 回抽選、`weight` を省略すると 1 として扱われます。
 - 1 つの `outputs`（`weighted_random` および `random_block_output`）の重み合計の上限は `2147483647` です（0 以下の重みは除外）。
 - `per_position_probability` の `output` と、`bonus_block_output` の `outputs` の各要素には、それぞれ自身の `symbol` 指定が必要です。後者の各要素には `"type": "block"` も必須であり、欠けているとレシピ全体が読み込まれません。
+- `per_position_probability` には `chance` が必須です。欠けている・`null` のときは読み込みエラーになります。
 - `chance` には数値だけでなく式も記述できます（例: `"chance": "0.1 + tier * 0.05"`）。式が参照する `tier` などの性能値はレシピ開始時の値で固定されるため、完了前に構造を組み替えても確率は変わりません（[式リファレンス](./expressions.md#6-記述可能フィールドと評価タイミング)）。
 
 ---
