@@ -377,7 +377,7 @@ final class MachineRig {
         int remaining = amount;
         for (AbstractManaPortTE port : ports(true, IPortType.Type.MANA, AbstractManaPortTE.class)) {
             int n = Math.min(port.getAvailableSpaceForMana(), remaining);
-            port.recieveMana(n);
+            port.moveMana(n);
             remaining -= n;
         }
         if (remaining > 0) throw new IllegalStateException(remaining + " mana did not fit the mana inputs");

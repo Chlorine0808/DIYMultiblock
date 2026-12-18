@@ -14,6 +14,7 @@ import org.lwjgl.opengl.GL11;
 
 import chlorine.diymultiblock.api.enums.EnumIO;
 import chlorine.diymultiblock.api.modular.IVisitablePort;
+import chlorine.diymultiblock.api.modular.port.IManaPort;
 import chlorine.diymultiblock.api.recipe.visitor.IRecipeVisitor;
 import chlorine.diymultiblock.config.MachineryConfig;
 import chlorine.diymultiblock.core.persist.nbt.NBTPersist;
@@ -26,7 +27,8 @@ import vazkii.botania.api.mana.spark.ISparkEntity;
 import vazkii.botania.client.core.handler.HUDHandler;
 import vazkii.botania.common.core.handler.ManaNetworkHandler;
 
-public abstract class AbstractManaPortTE extends AbstractTE implements IVisitablePort, ISparkAttachable, IManaPool {
+public abstract class AbstractManaPortTE extends AbstractTE
+    implements IVisitablePort, ISparkAttachable, IManaPool, IManaPort {
 
     @NBTPersist
     protected int tier = 0; // 0-15 (display: 1-16)
@@ -68,6 +70,11 @@ public abstract class AbstractManaPortTE extends AbstractTE implements IVisitabl
         } else {
             manaStorage.extractMana(-amount, false);
         }
+    }
+
+    @Override
+    public void moveMana(int amount) {
+        manaStorage.setMana(manaStorage.getManaStored() + amount);
     }
 
     @Override

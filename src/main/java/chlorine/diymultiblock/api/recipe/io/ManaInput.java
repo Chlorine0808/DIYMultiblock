@@ -7,6 +7,7 @@ import com.google.gson.JsonObject;
 import chlorine.diymultiblock.api.condition.ConditionContext;
 import chlorine.diymultiblock.api.modular.IModularPort;
 import chlorine.diymultiblock.api.modular.IPortType;
+import chlorine.diymultiblock.api.modular.port.IManaPort;
 import chlorine.diymultiblock.api.recipe.core.RecipeTickResult;
 import chlorine.diymultiblock.api.recipe.expression.ArithmeticExpression;
 import chlorine.diymultiblock.api.recipe.expression.ConstantExpression;
@@ -63,7 +64,8 @@ public class ManaInput extends AbstractModularRecipeInput {
         if (stored > 0) {
             int extract = (int) Math.min((long) stored, remaining);
             if (!simulate) {
-                manaPort.recieveMana(-extract);
+                if (port instanceof IManaPort own) own.moveMana(-extract);
+                else manaPort.recieveMana(-extract);
             }
             return (long) extract;
         }
