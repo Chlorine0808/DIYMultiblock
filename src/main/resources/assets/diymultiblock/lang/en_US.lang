@@ -424,6 +424,7 @@ gui.status.block_mismatch=Block mismatch or incomplete structure
 gui.status.structure_mismatch=Structure mismatch
 gui.status.structure_not_formed=Structure not formed
 gui.status.missing_definition=Structure definition missing
+gui.status.structure_not_found=Blueprint structure %s was not found
 gui.status.invalid_definition=Invalid structure definition
 gui.status.requirements_not_met=Requirement not met
 gui.status.unknown=Unknown error

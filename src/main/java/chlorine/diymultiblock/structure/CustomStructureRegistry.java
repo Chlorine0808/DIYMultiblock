@@ -46,6 +46,7 @@ public class CustomStructureRegistry {
     }
 
     public static void registerAll() {
+        chlorine.diymultiblock.common.tile.StructureAgent.resetMissingLog();
         structureDefinitions.clear();
         controllerOffsets.clear();
 

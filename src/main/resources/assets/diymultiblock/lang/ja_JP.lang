@@ -422,6 +422,7 @@ gui.status.block_mismatch=ブロックの不一致または構造が未完成で
 gui.status.structure_mismatch=構造の不一致があります
 gui.status.structure_not_formed=構造が未形成です
 gui.status.missing_definition=構造が定義されていません
+gui.status.structure_not_found=設計図の構造 %s が見つかりません
 gui.status.invalid_definition=無効な構造です
 gui.status.requirements_not_met=構造の要件を満たしていません
 gui.status.unknown=不明なエラー

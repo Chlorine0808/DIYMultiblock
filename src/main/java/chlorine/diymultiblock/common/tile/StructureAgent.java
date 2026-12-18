@@ -59,6 +59,9 @@ public class StructureAgent {
     private LangText lastValidationError = null;
     private boolean isPhysicallyValid = false;
 
+    /** Shared by all agents; CustomStructureRegistry.registerAll resets it so a reload may log again. */
+    static final MissingStructureLog MISSING = new MissingStructureLog();
+
     private final Map<Character, List<ChunkCoordinates>> symbolPositions = new HashMap<>();
     private final Map<ChunkCoordinates, Character> posToSymbol = new HashMap<>();
 
@@ -266,7 +269,16 @@ public class StructureAgent {
 
         IStructureDefinition<IMachineController> def = getStructureDefinition();
         if (def == null) {
-            Logger.error("StructureAgent: Structure definition is null for piece '{}'!", piece);
+            // No blueprint at all is the "insert blueprint" state, not a missing structure.
+            boolean named = customStructureName != null && !customStructureName.isEmpty();
+            if (named && MISSING.firstTime(customStructureName)) {
+                Logger.error(
+                    "StructureAgent: no structure named '{}' (JSON missing or failed to load); machines using it are unformed.",
+                    customStructureName);
+            }
+            // A formed machine must not stay formed on a blueprint that no longer exists.
+            dropFormation(oldPositions);
+            if (named) lastValidationError = LangText.key("gui.status.structure_not_found", customStructureName);
             return false;
         }
 
@@ -316,25 +328,7 @@ public class StructureAgent {
 
         } else {
             // Physical structure does NOT match.
-            isPhysicallyValid = false;
-            if (controller.isFormed()) {
-                controller.setFormed(false);
-                structureTintColor = null;
-                // Full reset if it was formed but now invalid
-                if (!controller.getWorldObj().isRemote) {
-                    sendClearPacket(oldPositions);
-                    controller.getWorldObj()
-                        .markBlockForUpdate(controller.xCoord, controller.yCoord, controller.zCoord);
-                }
-            } else {
-                // Not formed and still invalid - ensure bits are cleared if it was partially
-                // matched before
-                if (!controller.getWorldObj().isRemote && !oldPositions.isEmpty()) {
-                    sendClearPacket(oldPositions);
-                }
-            }
-
-            clearInternalData();
+            dropFormation(oldPositions);
 
             if (customStructureName != null) {
                 // Perform detailed scan to find the first error
@@ -343,6 +337,25 @@ public class StructureAgent {
         }
 
         return controller.isFormed();
+    }
+
+    /** Unforms the machine and clears what the failed or missing structure left behind. */
+    private void dropFormation(Set<ChunkCoordinates> oldPositions) {
+        isPhysicallyValid = false;
+        if (controller.isFormed()) {
+            controller.setFormed(false);
+            structureTintColor = null;
+            // Full reset if it was formed but now invalid
+            if (!controller.getWorldObj().isRemote) {
+                sendClearPacket(oldPositions);
+                controller.getWorldObj()
+                    .markBlockForUpdate(controller.xCoord, controller.yCoord, controller.zCoord);
+            }
+        } else if (!controller.getWorldObj().isRemote && !oldPositions.isEmpty()) {
+            // Not formed and still invalid - ensure bits are cleared if it was partially matched before
+            sendClearPacket(oldPositions);
+        }
+        clearInternalData();
     }
 
     private boolean checkPiece(IStructureDefinition<IMachineController> def, String piece, int ox, int oy, int oz) {
@@ -701,6 +714,10 @@ public class StructureAgent {
         // Update controller itself
         controller.getWorldObj()
             .markBlockForUpdate(controller.xCoord, controller.yCoord, controller.zCoord);
+    }
+
+    public static void resetMissingLog() {
+        MISSING.reset();
     }
 
     public LangText getLastValidationError() {
