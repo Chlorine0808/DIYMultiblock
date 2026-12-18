@@ -205,9 +205,12 @@ public class ItemPortPainter extends ItemDMB implements IGuiHolder<PlayerInvento
     /** Sixteen dyes in a 4 x 4 grid and washing below; a click picks and closes. */
     @Override
     public ModularPanel buildUI(PlayerInventoryGuiData data, PanelSyncManager syncManager, UISettings settings) {
-        IntSyncValue picked = new IntSyncValue(
-            () -> colorOf(data.getUsedItemStack()).ordinal(),
-            index -> select(data.getUsedItemStack(), PortColor.values()[index]));
+        IntSyncValue picked = new IntSyncValue(() -> colorOf(data.getUsedItemStack()).ordinal(), index -> {
+            // C2S value: a forged client can send any int.
+            if (index >= 0 && index < PortColor.values().length) {
+                select(data.getUsedItemStack(), PortColor.values()[index]);
+            }
+        });
         picked.allowC2S();
         syncManager.syncValue("picked", picked);
 
