@@ -23,7 +23,7 @@
 | `fluids.json` | `name`、`displayName`、`mod`（登録元 Mod）、`temperature`、`gaseous` | |
 | `oredict.json` | `name`、`entries`（`modid:name:meta` の配列。任意のメタ値は `*`） | |
 | `biomes.json` | `name`、`id`、`temperature`、`rainfall`、`types`（BiomeDictionary のタグ） | |
-| `dimensions.json` | `id`、`name`、`provider` | プロバイダーを生成できない場合 `name` は `null` |
+| `dimensions.json` | `id`、`name`、`provider` | プロバイダーを生成できない場合、`name` と `provider` は出力されません |
 | `enchantments.json` | `id`、`name`（lang キー）、`displayName`、`mod`、`maxLevel` | `mod` は jar から推定 |
 | `potions.json` | `id`、`name`（lang キー）、`displayName`、`mod` | Thaumcraft の歪みなど Mod 追加効果も収録 |
 | `entities.json` | `name`（EntityList 名）、`displayName`（lang 存在時）、`mod`、`id`（グローバル ID 存在時）、`class`、`living`、`monster`、`egg`（スポーンエッグ有無） | |
@@ -63,7 +63,7 @@
 - 試行回数に基づく集計のため確率は目安であり、1% 未満のドロップは漏れる場合があります。
 - 初期生成状態の Mob で集計するため、装備や個体種別（羊の色、スライムのサイズなど）は初期値時のドロップになります。
 - 計測時は `LivingDropsEvent` を発火させるため他 Mod のイベント追加ドロップも含まれます。
-生成不可・例外発生の Mob はスキップされ、失敗件数に計上されます。
+例外が出た Mob は失敗件数に入り、生成できない Mob は件数に入らず省かれます。
 
 ---
 

@@ -23,7 +23,7 @@ All files are written to `config/diymultiblock/dump/` and overwritten on each ru
 | `fluids.json` | `name`, `displayName`, `mod` (registering mod), `temperature`, `gaseous` | |
 | `oredict.json` | `name`, `entries` (array of `modid:name:meta`; wildcard meta is `*`) | |
 | `biomes.json` | `name`, `id`, `temperature`, `rainfall`, `types` (BiomeDictionary tags) | |
-| `dimensions.json` | `id`, `name`, `provider` | `name` is `null` if the provider cannot be instantiated |
+| `dimensions.json` | `id`, `name`, `provider` | `name` and `provider` are left out if the provider cannot be instantiated |
 | `enchantments.json` | `id`, `name` (lang key), `displayName`, `mod`, `maxLevel` | `mod` is inferred from the jar |
 | `potions.json` | `id`, `name` (lang key), `displayName`, `mod` | Includes mod effects such as Thaumcraft warp |
 | `entities.json` | `name` (EntityList name), `displayName` (if localized), `mod`, `id` (if global ID exists), `class`, `living`, `monster`, `egg` (whether a spawn egg exists) | |
@@ -63,7 +63,7 @@ Broken entries do not abort the dump; they are skipped, logged as warnings, and 
 - Because rates are sampled, probabilities are approximate and drops rarer than 1% may be missed.
 - Sampling uses default-spawned mobs, so drops reflect default equipment and variants (such as sheep color or slime size).
 - `LivingDropsEvent` fires during sampling, so drops added by other mods' event handlers are included.
-- Mobs that cannot be instantiated or throw exceptions are skipped and counted as failures.
+- Mobs that throw an exception are counted as failures; mobs that cannot be instantiated are left out without being counted.
 
 ---
 
