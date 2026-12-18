@@ -45,7 +45,7 @@ public class EnergyOutput extends AbstractModularRecipeOutput {
 
     @Override
     public void apply(List<IModularPort> ports, int multiplier, ConditionContext context) {
-        long remaining = getRequiredAmount(context) * multiplier;
+        long remaining = Amounts.times(getRequiredAmount(context), multiplier);
 
         for (IModularPort port : ports) {
             if (port.getPortType() != IPortType.Type.ENERGY) continue;

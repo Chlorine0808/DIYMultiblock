@@ -20,7 +20,7 @@ public abstract class AbstractModularRecipeInput extends AbstractRecipeInput imp
 
     @Override
     public boolean process(List<IModularPort> ports, int multiplier, boolean simulate, ConditionContext context) {
-        long remaining = getRequiredAmount(context) * multiplier;
+        long remaining = Amounts.times(getRequiredAmount(context), multiplier);
         boolean actualSimulate = simulate || !consume;
 
         for (IModularPort port : ports) {
@@ -55,7 +55,7 @@ public abstract class AbstractModularRecipeInput extends AbstractRecipeInput imp
 
     /** Claims what this input would take. False when the claims before it left too little. */
     boolean claim(List<IModularPort> ports, int multiplier, ConditionContext context, PortClaims claims) {
-        long remaining = getRequiredAmount(context) * multiplier;
+        long remaining = Amounts.times(getRequiredAmount(context), multiplier);
         for (IModularPort port : ports) {
             if (remaining <= 0) break;
             if (drawsFrom(port)) remaining -= claimFrom(port, remaining, context, claims);
@@ -67,7 +67,7 @@ public abstract class AbstractModularRecipeInput extends AbstractRecipeInput imp
     long available(List<IModularPort> ports, ConditionContext context) {
         long total = 0;
         for (IModularPort port : ports) {
-            if (drawsFrom(port)) total += consume(port, Long.MAX_VALUE, true, context);
+            if (drawsFrom(port)) total = Amounts.plus(total, consume(port, Long.MAX_VALUE, true, context));
         }
         return total;
     }

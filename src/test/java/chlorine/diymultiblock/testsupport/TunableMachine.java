@@ -32,6 +32,8 @@ public final class TunableMachine implements IRecipeContext, ITieredMachine {
     public double energyMultiplier = 1.0;
     public long energy = 0;
     public int batch = 1;
+    /** batchMax when set above zero; otherwise batchMax is {@link #batch} too. */
+    public int maxBatch = 0;
     public int redstoneOutput = 0;
     public final Map<String, Integer> components = new HashMap<>();
     public final List<String> variableErrors = new java.util.ArrayList<>();
@@ -81,7 +83,7 @@ public final class TunableMachine implements IRecipeContext, ITieredMachine {
 
     @Override
     public int getBatchMax() {
-        return batch;
+        return maxBatch > 0 ? maxBatch : batch;
     }
 
     @Override

@@ -105,9 +105,9 @@ public class ItemInput extends AbstractModularRecipeInput {
     @Override
     public long getRequiredAmount(ConditionContext context) {
         if (countExpr != null && context != null) {
-            return (long) countExpr.evaluateDouble(context);
+            return Math.max(0, (long) countExpr.evaluateDouble(context));
         }
-        return required != null ? required.stackSize : count;
+        return Math.max(0, required != null ? required.stackSize : count);
     }
 
     @Override

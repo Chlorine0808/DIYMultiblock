@@ -15,6 +15,7 @@ import chlorine.diymultiblock.api.modular.IModularPort;
 import chlorine.diymultiblock.api.modular.IPortType;
 import chlorine.diymultiblock.api.recipe.core.IModularRecipe;
 import chlorine.diymultiblock.api.recipe.expression.SeedMixer;
+import chlorine.diymultiblock.api.recipe.io.Amounts;
 import chlorine.diymultiblock.api.recipe.io.IModularRecipeOutput;
 import chlorine.diymultiblock.api.recipe.io.IRecipeOutput;
 import chlorine.diymultiblock.api.recipe.parser.JsonKeyRenames;
@@ -59,7 +60,7 @@ public class WeightedRandomDecorator extends RecipeDecorator {
      * than restarting per run in the batch, so no two land on the same point of the stream.
      */
     int totalRolls(ConditionContext context) {
-        return rolls * batchSizeOf(context);
+        return Amounts.toInt(Amounts.times(rolls, batchSizeOf(context)));
     }
 
     /**

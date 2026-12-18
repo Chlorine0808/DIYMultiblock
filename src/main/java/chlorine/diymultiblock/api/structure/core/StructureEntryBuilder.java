@@ -135,6 +135,11 @@ public class StructureEntryBuilder {
     }
 
     public StructureEntryBuilder setBatchMin(int value) {
+        return setBatchMin((double) value);
+    }
+
+    /** A number as written, which may lie past the int range; it is held inside it when read. */
+    public StructureEntryBuilder setBatchMin(double value) {
         this.batchMin = value;
         this.batchMinExpr = new ConstantExpression(value);
         return this;
@@ -149,6 +154,11 @@ public class StructureEntryBuilder {
     }
 
     public StructureEntryBuilder setBatchMax(int value) {
+        return setBatchMax((double) value);
+    }
+
+    /** A number as written, which may lie past the int range; it is held inside it when read. */
+    public StructureEntryBuilder setBatchMax(double value) {
         this.batchMax = value;
         this.batchMaxExpr = new ConstantExpression(value);
         return this;

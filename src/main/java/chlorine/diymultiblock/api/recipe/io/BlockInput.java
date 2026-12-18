@@ -132,7 +132,7 @@ public class BlockInput extends AbstractRecipeInput implements IModularRecipeInp
             }
         }
 
-        return optional || chosen.size() >= Amounts.toInt(getRequiredAmount(condContext) * multiplier);
+        return optional || chosen.size() >= Amounts.toInt(Amounts.times(getRequiredAmount(condContext), multiplier));
     }
 
     /**
@@ -153,7 +153,7 @@ public class BlockInput extends AbstractRecipeInput implements IModularRecipeInp
             Block currentBlock = world.getBlock(pos.posX, pos.posY, pos.posZ);
             int meta = world.getBlockMetadata(pos.posX, pos.posY, pos.posZ);
             return matchesBlockId(getBlockId(currentBlock, meta), condition) && checkNBTConditions(world, pos, context);
-        }, Amounts.toInt(getRequiredAmount(condContext) * multiplier));
+        }, Amounts.toInt(Amounts.times(getRequiredAmount(condContext), multiplier)));
     }
 
     /**

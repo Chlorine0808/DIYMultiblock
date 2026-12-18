@@ -34,12 +34,12 @@ public abstract class AbstractModularRecipeOutput extends AbstractRecipeOutput i
             }
         }
 
-        return totalCapacity >= getRequiredAmount(context) * multiplier;
+        return totalCapacity >= Amounts.times(getRequiredAmount(context), multiplier);
     }
 
     /** Claims the room this output would take. False when the claims before it left too little. */
     boolean claim(List<IModularPort> ports, int multiplier, ConditionContext context, PortClaims claims) {
-        long remaining = getRequiredAmount(context) * multiplier;
+        long remaining = Amounts.times(getRequiredAmount(context), multiplier);
         for (IModularPort port : ports) {
             if (remaining <= 0) break;
             if (port.getPortDirection() != IPortType.Direction.OUTPUT
@@ -99,12 +99,12 @@ public abstract class AbstractModularRecipeOutput extends AbstractRecipeOutput i
     @Override
     public void resolveAmount(ConditionContext context, int draws) {
         if (amountExpr == null) {
-            this.amount *= draws;
+            this.amount = Amounts.toInt(Amounts.times(amount, draws));
             return;
         }
         long total = 0;
         for (int i = 0; i < draws; i++) {
-            total += evaluateAmount(context.forDraw(i));
+            total = Amounts.plus(total, evaluateAmount(context.forDraw(i)));
         }
         this.amount = Amounts.toInt(total);
         this.amountExpr = null;

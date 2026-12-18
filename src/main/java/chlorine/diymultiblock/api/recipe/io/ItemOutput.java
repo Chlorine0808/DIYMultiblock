@@ -82,7 +82,7 @@ public class ItemOutput extends AbstractModularRecipeOutput {
     @Override
     public void apply(List<IModularPort> ports, int multiplier, ConditionContext context) {
         if (output == null) return;
-        int remaining = Amounts.toInt(getRequiredAmount(context) * multiplier);
+        int remaining = Amounts.toInt(Amounts.times(getRequiredAmount(context), multiplier));
         ItemStack made = madeStack(context);
         for (IModularPort port : ports) {
             if (port.getPortType() != IPortType.Type.ITEM) continue;
@@ -302,11 +302,11 @@ public class ItemOutput extends AbstractModularRecipeOutput {
         // base implementation would write somewhere nothing reads.
         long total;
         if (amountExpr == null) {
-            total = getRequiredAmount() * draws;
+            total = Amounts.times(getRequiredAmount(), draws);
         } else {
             total = 0;
             for (int i = 0; i < draws; i++) {
-                total += getRequiredAmount(context.forDraw(i));
+                total = Amounts.plus(total, getRequiredAmount(context.forDraw(i)));
             }
             this.amountExpr = null;
         }

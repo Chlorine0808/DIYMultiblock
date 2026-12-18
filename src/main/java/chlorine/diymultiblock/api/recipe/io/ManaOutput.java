@@ -48,7 +48,7 @@ public class ManaOutput extends AbstractModularRecipeOutput {
     @Override
     public void apply(List<IModularPort> ports, int multiplier, ConditionContext context) {
         long req = amountExpr != null ? (long) amountExpr.evaluateDouble(context) : amount;
-        long remaining = req * multiplier;
+        long remaining = Amounts.times(req, multiplier);
 
         for (IModularPort port : ports) {
             if (port.getPortType() != IPortType.Type.MANA) continue;

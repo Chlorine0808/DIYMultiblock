@@ -102,7 +102,7 @@ public class BlockOutput extends AbstractRecipeOutput implements IModularRecipeO
         if (recipeContext.getSymbolPositions(symbol) == null) return false;
 
         return targets(recipeContext, multiplier, context).size()
-            >= Amounts.toInt(getRequiredAmount(context) * multiplier);
+            >= Amounts.toInt(Amounts.times(getRequiredAmount(context), multiplier));
     }
 
     @Override
@@ -159,7 +159,7 @@ public class BlockOutput extends AbstractRecipeOutput implements IModularRecipeO
         return CellSelection.firstMatching(
             context.getSymbolPositions(symbol),
             pos -> acceptsAt(context, pos),
-            Amounts.toInt(getRequiredAmount(condContext) * multiplier));
+            Amounts.toInt(Amounts.times(getRequiredAmount(condContext), multiplier)));
     }
 
     /**
@@ -397,7 +397,7 @@ public class BlockOutput extends AbstractRecipeOutput implements IModularRecipeO
         // writeToNBT keys on.
         long total = 0;
         for (int i = 0; i < draws; i++) {
-            total += getRequiredAmount(context.forDraw(i));
+            total = Amounts.plus(total, getRequiredAmount(context.forDraw(i)));
         }
         this.amount = Amounts.toInt(total);
         this.amountExpr = new ConstantExpression(amount);

@@ -106,36 +106,8 @@ public class ProcessAgent extends AbstractRecipeProcess {
             batchMax = Math.max(batchMin, tiered.getBatchMax());
         }
 
-        int selectedBatch = -1;
-        for (int b = batchMax; b >= batchMin; b--) {
-            // Check inputs for this batch size
-            RecipeExecutionVisitor checker = new RecipeExecutionVisitor(
-                RecipeExecutionVisitor.Mode.CHECK,
-                inputPorts,
-                this,
-                context);
-            checker.setBatchSize(b);
-            recipe.accept(checker);
-
-            if (checker.isSatisfied()) {
-                // Check if output ports have capacity for this batch size
-                RecipeExecutionVisitor outChecker = new RecipeExecutionVisitor(
-                    RecipeExecutionVisitor.Mode.CACHE,
-                    outputPorts,
-                    this,
-                    context);
-                outChecker.setBatchSize(b);
-                recipe.accept(outChecker);
-
-                if (outChecker.isSatisfied()) {
-                    selectedBatch = b;
-                    break;
-                }
-            }
-            // Clear current process state if check failed (energyPerTick etc might have
-            // been modified by visitors)
-            this.reset();
-        }
+        int selectedBatch = BatchSearch
+            .largest(batchMin, batchMax, b -> batchFits(recipe, b, inputPorts, outputPorts, context));
 
         if (selectedBatch == -1) return false;
 
@@ -203,6 +175,35 @@ public class ProcessAgent extends AbstractRecipeProcess {
         runVariableActions(recipe.getStartActions(), context);
 
         return true;
+    }
+
+    /**
+     * Whether the inputs are there and the outputs have room for a batch of this size. The
+     * visitors leave cached outputs behind, so the state is cleared after each probe either way.
+     */
+    private boolean batchFits(IModularRecipe recipe, int batch, List<IModularPort> inputPorts,
+        List<IModularPort> outputPorts, ConditionContext context) {
+        try {
+            RecipeExecutionVisitor checker = new RecipeExecutionVisitor(
+                RecipeExecutionVisitor.Mode.CHECK,
+                inputPorts,
+                this,
+                context);
+            checker.setBatchSize(batch);
+            recipe.accept(checker);
+            if (!checker.isSatisfied()) return false;
+
+            RecipeExecutionVisitor outChecker = new RecipeExecutionVisitor(
+                RecipeExecutionVisitor.Mode.CACHE,
+                outputPorts,
+                this,
+                context);
+            outChecker.setBatchSize(batch);
+            recipe.accept(outChecker);
+            return outChecker.isSatisfied();
+        } finally {
+            this.reset();
+        }
     }
 
     /** Once per item of the batch, the way a batch of n is n runs everywhere else. */

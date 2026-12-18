@@ -50,7 +50,7 @@ public class GasOutput extends AbstractModularRecipeOutput {
         Gas gas = GasRegistry.getGas(gasName);
         if (gas == null) return;
 
-        long remaining = getRequiredAmount(context) * multiplier;
+        long remaining = Amounts.times(getRequiredAmount(context), multiplier);
 
         for (IModularPort port : ports) {
             if (port.getPortType() != IPortType.Type.GAS) continue;

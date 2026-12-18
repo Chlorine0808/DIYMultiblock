@@ -198,22 +198,34 @@ public class StructureEntry implements IStructureEntry {
 
     @Override
     public int getBatchMin() {
-        return (int) Math.round(batchMin);
+        return toBatch(batchMin);
     }
 
     @Override
     public int evaluateBatchMin(ConditionContext context) {
-        return (int) Math.round(batchMinExpr.evaluateDouble(context));
+        return toBatch(batchMinExpr.evaluateDouble(context));
+    }
+
+    /**
+     * Rounds an expression's batch into the int range. A plain cast wrapped: three billion came
+     * out negative and Infinity as -1, both of which the machine then raised to a batch of one.
+     */
+    static int toBatch(double value) {
+        if (Double.isNaN(value)) return 1;
+        long rounded = Math.round(value);
+        if (rounded > Integer.MAX_VALUE) return Integer.MAX_VALUE;
+        if (rounded < Integer.MIN_VALUE) return Integer.MIN_VALUE;
+        return (int) rounded;
     }
 
     @Override
     public int getBatchMax() {
-        return (int) Math.round(batchMax);
+        return toBatch(batchMax);
     }
 
     @Override
     public int evaluateBatchMax(ConditionContext context) {
-        return (int) Math.round(batchMaxExpr.evaluateDouble(context));
+        return toBatch(batchMaxExpr.evaluateDouble(context));
     }
 
     @Override
