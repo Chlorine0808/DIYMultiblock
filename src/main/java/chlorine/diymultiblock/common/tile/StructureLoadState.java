@@ -25,19 +25,19 @@ final class StructureLoadState {
     private StructureLoadState() {}
 
     /**
-     * @param cells       the cells of the last successful check; may be empty right after a world load
-     * @param useArea     whether to also test the square of {@code radius} around the controller, for cells that
-     *                    are not recorded (an empty list, or side structures)
+     * @param cells       the cells of the last successful check, side structures' included; saved with the
+     *                    machine, so empty only before the first check
+     * @param radius      when no cell is recorded, the square of this radius around the controller stands in
      * @param chunkLoaded takes a chunk's x and z
      */
-    static State of(Collection<ChunkCoordinates> cells, boolean useArea, int controllerX, int controllerZ, int radius,
+    static State of(Collection<ChunkCoordinates> cells, int controllerX, int controllerZ, int radius,
         BiPredicate<Integer, Integer> chunkLoaded) {
         Set<Long> seen = new HashSet<>();
         for (ChunkCoordinates c : cells) {
             int cx = c.posX >> 4, cz = c.posZ >> 4;
             if (seen.add(pack(cx, cz)) && !chunkLoaded.test(cx, cz)) return State.UNLOADED;
         }
-        if (useArea) {
+        if (cells.isEmpty()) {
             for (int cx = (controllerX - radius) >> 4; cx <= (controllerX + radius) >> 4; cx++) {
                 for (int cz = (controllerZ - radius) >> 4; cz <= (controllerZ + radius) >> 4; cz++) {
                     if (seen.add(pack(cx, cz)) && !chunkLoaded.test(cx, cz)) return State.MAYBE_UNLOADED;

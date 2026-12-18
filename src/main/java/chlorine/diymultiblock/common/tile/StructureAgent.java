@@ -262,21 +262,18 @@ public class StructureAgent {
 
     /**
      * Whether every chunk the formed structure stands in is loaded, judged without loading any. The cells of
-     * the last check are exact; with none (a world just loaded) or with side structures, the square around the
-     * controller that the structure sizes could reach stands in for them.
+     * the last check are exact: they include the side structures' cells and are saved with the machine, so they
+     * hold right after a world load too. Only with none recorded does the square around the controller that the
+     * structure sizes could reach stand in for them.
      */
     StructureLoadState.State loadState() {
         World world = controller.getWorldObj();
-        IStructureEntry entry = getCustomProperties();
-        boolean guess = structureBlockPositions.isEmpty() || (entry != null && entry.getTierStructures() != null
-            && !entry.getTierStructures()
-                .isEmpty());
+        boolean guess = structureBlockPositions.isEmpty();
         return StructureLoadState.of(
             structureBlockPositions,
-            guess,
             controller.xCoord,
             controller.zCoord,
-            guess ? reachOf(entry) : 0,
+            guess ? reachOf(getCustomProperties()) : 0,
             (cx, cz) -> world.blockExists((cx << 4) + 8, 64, (cz << 4) + 8));
     }
 
