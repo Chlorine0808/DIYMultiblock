@@ -227,6 +227,19 @@ public class NbtAccessSyntaxTest {
         assertEquals(15.0, base.getDouble("x"), "既存値に加算されるべき");
     }
 
+    /** The docs say a string right-hand side writes only with =; a literal 'abc' overwrote with += too. */
+    @Test
+    @DisplayName("右辺が文字列リテラルなら = 以外は書き込まない")
+    public void test文字列リテラルの複合代入は書かない() {
+        for (String op : new String[] { "+=", "-=", "*=", "/=" }) {
+            NBTTagCompound base = new NBTTagCompound();
+            base.setDouble("x", 10);
+            ((INBTWriteExpression) parse("nbt('x') " + op + " 'abc'")).applyToNBT(base, null);
+            assertEquals(10.0, base.getDouble("x"), op + " must leave the value alone");
+        }
+        assertEquals("abc", applyAssignment("nbt('x') = 'abc'").getString("x"), "= still writes the string");
+    }
+
     /** nbt('b') alone yields the tag itself, which the arithmetic used to skip without a word. */
     @Test
     @DisplayName("右辺が nbt(...) だけの複合代入も数として計算する")

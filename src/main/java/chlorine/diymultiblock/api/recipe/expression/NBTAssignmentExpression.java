@@ -76,7 +76,8 @@ public class NBTAssignmentExpression implements IAction, IExpression, INBTWriteE
             // through the numeric path below would flatten every type to double.
             targetNbt.setTag(targetKey, evalVal.asNbt());
         } else if (evalVal.isString()) {
-            targetNbt.setString(targetKey, evalVal.asString());
+            // A string is no number to add to, so only = writes it, the same as a string tag
+            if ("=".equals(operation)) targetNbt.setString(targetKey, evalVal.asString());
         } else if (evalVal.isBoolean()) {
             targetNbt.setBoolean(targetKey, evalVal.asBoolean());
         } else if (evalVal.isNumeric() || evalVal.asNbt() instanceof NBTBase.NBTPrimitive) {
