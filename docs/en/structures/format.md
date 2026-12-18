@@ -44,7 +44,7 @@ A structure is registered only if it passes all of the following checks. Failed 
 | `layers` | Array | Vertical layers of the structure from top to bottom. Each entry is an array of row strings, `{ "rows": [...] }`, or a repeating set |
 | `requirements` | Array / Object | Required port counts for structure formation ([§4](#4-requirements-and-external-connections)) |
 | `tintColor` | String | Machine tint color (for example, `#FF0000`) |
-| `tier` | Integer | Base tier of the machine (default: `0`) |
+| `tier` | Integer | Currently unused. The machine's tier is the lowest of its component tiers, or 1 if it has none. |
 | `speedMultiplier` | Float / Expression | Processing speed multiplier (default: `1.0`; [§5](#5-performance-multipliers-and-progress-display-advanced)) |
 | `energyMultiplier` | Float / Expression | Energy consumption multiplier (default: `1.0`) |
 | `batchMin` | Integer / Expression | Minimum recipe batch size (default: `1`) |
