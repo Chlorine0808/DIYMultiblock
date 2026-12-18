@@ -406,7 +406,7 @@ For example, if `coolant_tower` is defined top-to-bottom as `G`, `C`, `B` (1 blo
 
 ### In-Game Display
 
-- **WAILA**: Formed machines display each component's tier (for example, `Tier: booster 2, casing 3`).
+- **WAILA**: Formed machines display each component's tier (for example, `Tiers: booster 2, casing 3`).
 - **NEI**: Side structures without `Q` do not get their own page; instead, the main structure's page shows a slider for the component and a note such as `Tier: booster 2 if … stands at 1 of 2 spots` (`tier` mode places qualifying side structures on all `offsets`; `count` mode places the chosen count starting from the first offset). Checking uses of blocks in a side structure also opens the main machine's page.
 - **Blueprints**: The blueprint configuration screen adds a row for the component and builds/previews the selected tier's side structures.
 
