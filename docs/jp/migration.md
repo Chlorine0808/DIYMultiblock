@@ -8,7 +8,7 @@
 
 | 項目 | 現在 |
 |---|---|
-| 名称 | OK Modular | DIY Multiblock! |
+| 名称 | DIY Multiblock! |
 | modid・ID ドメイン | `diymultiblock:` |
 | 設定フォルダ | `config/diymultiblock/` |
 | コマンド | `/diymultiblock`（短縮形 `/dmb`） |
