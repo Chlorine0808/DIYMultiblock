@@ -340,7 +340,7 @@ const COOKBOOK = [
     apply: (r, f) => { const c = componentsForGroup(recipeGroupOf(f, r))[0]; if (!c) throw new Error(t('cookNoComponent')); (r.tiers = r.tiers || {})[c] = 2; }
   },
   {
-    cat: C_CHANCE, kind: 'recipe', t: ['10% の確率で追加出力する', '10% chance for a bonus output'], d: ['追加出力は項目ごとに個別に抽選される。', 'Each bonus output is rolled separately.'], json: '{ "bonus": { "chance": 0.1, "outputs": [ … ] } }',
+    cat: C_CHANCE, kind: 'recipe', t: ['10% の確率で追加出力する', '10% chance for a bonus output'], d: ['bonus ごとに 1 回抽選し、当たると outputs をすべて出す。', 'Each bonus decorator rolls once; a hit gives all of its outputs.'], json: '{ "bonus": { "chance": 0.1, "outputs": [ … ] } }',
     apply: r => pushTo(r, 'decorators', { bonus: { chance: 0.1, outputs: [{ item: '', amount: 1 }] } })
   },
   { cat: C_CHANCE, kind: 'recipe', t: ['一定確率で失敗させる', 'Fail with a set chance'], d: ['失敗すると何も出力されない（材料は消費済み）。', 'Produces nothing on failure (ingredients are already consumed).'], json: '{ "chance": 0.8 }', apply: r => pushTo(r, 'decorators', { chance: 0.8 }) },
