@@ -76,7 +76,7 @@ Resource types are inferred automatically from the keys present (or specified ex
 
 | Key | Type | Notes |
 |---|---|---|
-| `item` | Item | Use `meta` for metadata |
+| `item` | Item | Use `meta` for metadata. An input without it matches metadata 0 only (use `32767` to accept any) |
 | `ore` | Item | Ore Dictionary name. On outputs, produces the first registered item |
 | `fluid` | Fluid | `amount` in mB |
 | `gas` | Gas | `amount` in mB |
@@ -94,7 +94,7 @@ Resource types are inferred automatically from the keys present (or specified ex
 { "essentia": "ignis", "amount": 10 }
 ```
 
-- **Catalysts (non-consumed inputs)**: Set `"consume": false` so the input is required without being consumed.
+- **Catalysts (non-consumed inputs)**: Set `"consume": false` so the input is required without being consumed. Assignments in such an input's `nbt` are not applied either, so a catalyst cannot count its uses in NBT.
 - **Inputs and outputs sharing ports**: Consumed inputs are checked together, so two inputs never count the same item (a recipe asking for one `cobblestone` by name and one by ore name needs two). When the listed order falls short, the input that accepts the fewest items is served first. Outputs are checked together too: a recipe does not start without room for all of them, and on completion it waits until all of them fit. Catalysts, and the start-time and `perTick` amounts, do not compete with each other.
 - **Port indexing**: Set `index` to target only ports assigned that same `index` in the structure's mappings (except vis inputs).
 - **Numeric limit**: Literal amounts and durations are capped at `2147483647` (higher literals cause a load error). For larger values, write an expression such as `"amount": "3000 * 1000000"` (inputs use `long` at runtime; fluid and similar outputs are still capped at `2147483647` per output).
