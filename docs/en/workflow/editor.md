@@ -168,7 +168,7 @@ Selecting any expression field opens the "Try it" panel directly underneath it.
 
 The recipe editor displays an approximate NEI preview card.
 
-- Decorator and condition text matches in-game NEI ([Decorators](../recipes/decorators.md#6-how-decorators-appear-in-nei)). Chances and durations written as expressions display as written (in game, NEI evaluates them for the selected tier). Decorators without dedicated preview formatting show their type name only.
+- Decorator and condition text follows in-game NEI ([Decorators](../recipes/decorators.md#6-how-decorators-appear-in-nei)), except that weather, dimension, block, and biome conditions show a short form such as `weather RAIN`. Chances and durations written as expressions display as written (in game, NEI evaluates them for the selected tier). Decorators without dedicated preview formatting show their type name only.
 - The "Icon" field in a structure's Basics section sets `icon`, the item NEI displays for the machine. It autocompletes like other item fields; clearing it removes `icon` and falls back to the blueprint.
 
 ---
