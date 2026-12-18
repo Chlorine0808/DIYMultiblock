@@ -167,6 +167,7 @@ Add `"description"` to any condition object to provide custom display text:
 - Starting with `@` treats the rest of the string as a lang key and translates it into the client's language. To start a literal string with `@`, write `@@`.
 - Lang keys do not take format arguments; write the complete sentence in your lang file.
 - String shorthand (`"tier >= 2"`) cannot carry `description`; use `{ "expression": "tier >= 2", "description": "..." }` instead.
+- String shorthand works only in the `condition` of a `requirement` decorator. It cannot be written in `conditions` (a recipe fails to load, and a structure drops just that condition).
 - For where to place pack lang files and how priority works, see [Commands, Auto-Reload, and Config Management](../workflow/commands-and-reload.md#5-pack-specific-translations-advanced).
 
 ---
