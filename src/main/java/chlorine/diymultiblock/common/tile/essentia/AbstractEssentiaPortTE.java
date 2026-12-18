@@ -82,6 +82,11 @@ public abstract class AbstractEssentiaPortTE extends AbstractTE
         return true;
     }
 
+    /** True when at least one more unit of the aspect fits. */
+    public boolean hasRoomFor(Aspect tag) {
+        return tag != null && aspects.getAmount(tag) < maxCapacityPerAspect;
+    }
+
     @Override
     public int addToContainer(Aspect tag, int amount) {
         int current = aspects.getAmount(tag);

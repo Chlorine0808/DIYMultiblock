@@ -83,6 +83,8 @@ dependencies {
     testRuntimeOnly("com.github.GTNewHorizons:ModularUI:1.3.4:dev")
     // Mekanism: the canister's gas side is tested against the real GasStack.
     testImplementation(rfg.deobf("com.github.Thorfusion:Mekanism-Community-Edition:9.10.46:DEV"))
+    // Thaumcraft: the essentia port tests read Aspect and the port tile entities.
+    testImplementation('thaumcraft:Thaumcraft:1.7.10-4.2.3.5:dev')
     // Botania: the mana input and mana port tests read its tile entities.
     testRuntimeOnly("com.github.GTNewHorizons:Botania:1.13.25-GTNH:dev") { transitive = false }
     // AE2: the ME output port test subclasses the port to stand in for the grid.

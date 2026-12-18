@@ -134,6 +134,10 @@ public class TEEssentiaInputPort extends AbstractEssentiaPortTE implements IEsse
             if (aspect != null && source.getEssentiaAmount(opposite) <= 0) {
                 continue;
             }
+            // Taking from a full aspect would lose the essentia, so leave it in the source.
+            if (!hasRoomFor(aspect)) {
+                continue;
+            }
             int suction = source.getSuctionAmount(opposite);
             if (suction >= SUCTION_AMOUNT) {
                 continue;
