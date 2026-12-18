@@ -67,7 +67,7 @@ public class CommandModularWandSave extends ModCommand {
             return Command.SINGLE_SUCCESS;
         }
 
-        int blockCount = pending.getBlockCount();
+        long blockCount = pending.getBlockCount();
         if (blockCount > StructureConstants.MAX_WAND_SCAN_BLOCKS) {
             printErrorToChat(
                 sender,

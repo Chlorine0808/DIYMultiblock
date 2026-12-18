@@ -74,7 +74,7 @@ public class ItemStructureWand extends ItemDMB {
             int sizeX = Math.abs(x - pos1.posX) + 1;
             int sizeY = Math.abs(y - pos1.posY) + 1;
             int sizeZ = Math.abs(z - pos1.posZ) + 1;
-            int blockCount = sizeX * sizeY * sizeZ;
+            long blockCount = WandSelectionManager.volume(pos1.posX, pos1.posY, pos1.posZ, x, y, z);
 
             if (blockCount > StructureConstants.MAX_WAND_SCAN_BLOCKS) {
                 player.addChatMessage(
