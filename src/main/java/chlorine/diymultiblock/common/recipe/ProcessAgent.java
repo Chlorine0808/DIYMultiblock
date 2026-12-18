@@ -38,6 +38,7 @@ import chlorine.diymultiblock.api.structure.core.ConditionPolicy;
 import chlorine.diymultiblock.api.structure.core.IStructureEntry;
 import chlorine.diymultiblock.api.text.LangText;
 import chlorine.diymultiblock.common.tile.MachineConditionGate;
+import chlorine.diymultiblock.util.Logger;
 
 public class ProcessAgent extends AbstractRecipeProcess {
 
@@ -820,6 +821,11 @@ public class ProcessAgent extends AbstractRecipeProcess {
                     .getRecipeByRegistryName(currentRecipeName);
             }
             if (this.currentRecipe == null) {
+                ChunkCoordinates at = context == null ? null : context.getControllerPos();
+                Logger.warn(
+                    "Dropping the saved run of the machine at {}: its recipe '{}' no longer exists",
+                    at == null ? "unknown position" : at.posX + "," + at.posY + "," + at.posZ,
+                    currentRecipeName);
                 this.running = false;
                 this.waitingForOutput = false;
                 this.currentRecipeName = null;
