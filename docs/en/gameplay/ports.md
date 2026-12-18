@@ -50,6 +50,10 @@ A multi port holds multiple independent tanks inside a single block (one substan
 - **Insertion and recipes**: Incoming fluid or gas tops up tanks that already hold the same substance first, then uses an empty tank. One substance may span multiple tanks. Recipe inputs draw from every tank holding that substance; a gas input without a `gas` name consumes from the first non-empty tank.
 - **Selecting an output tank**: Click a tank in an output port's GUI to select which tank fills containers; the selected tank gets a gold border. If no tank is selected or the selected tank is empty, the port uses the first non-empty tank. Mekanism tubes also extract from the selected tank. A fluid pipe that pulls by amount only extracts from the selected tank, and one that asks for a specific fluid extracts from that fluid's tank.
 
+### Crafting
+
+Multi ports are crafted shapelessly from single ports of the same tier. The smallest tank count in `multiPortTankCounts` takes that many single ports; each larger one takes the port of the next smaller count plus a single port for each extra tank (with the defaults, a 4-tank port is a 2-tank port and 2 single ports). A step that would need more than 9 ingredients has no recipe.
+
 ---
 
 ## 3. Configuration
