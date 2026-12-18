@@ -139,6 +139,12 @@ public class CountBlocksFunctionExpression implements IExpression {
 
     @Override
     public String toString() {
-        return "count_blocks(" + arguments.get(0) + ")";
+        StringBuilder text = new StringBuilder("count_blocks(");
+        for (int i = 0; i < arguments.size(); i++) {
+            if (i > 0) text.append(", ");
+            text.append(arguments.get(i));
+        }
+        return text.append(')')
+            .toString();
     }
 }
