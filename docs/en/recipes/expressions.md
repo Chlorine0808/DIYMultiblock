@@ -115,7 +115,7 @@ Comparison expressions (such as `day > 100`) evaluate to `1` (true) or `0` (fals
 
 ### Associativity of Power and Power Tower
 
-`^` (`**`) and `^^` are **right-associative**, with higher precedence than `*` and `/`, and lower precedence than unary minus:
+`^` (`**`) and `^^` are **right-associative**, with higher precedence than `*`, `/`, and unary minus:
 
 | Expression | Parsed As | Value |
 | :--- | :--- | :--- |

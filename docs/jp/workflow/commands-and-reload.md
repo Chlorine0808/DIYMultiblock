@@ -18,7 +18,7 @@
 | `/dmb nbt hand` | 全員（レベル 0） | `/dmb hand` と同じ内容を表示します |
 | `/dmb nbt hand save` | OP（レベル 2） | 手に持っているアイテムの NBT をファイルへ保存します |
 | `/dmb nbt look` | OP（レベル 2） | 視線先（5 ブロック以内）のブロックの ID・メタ値・座標・タイルエンティティ NBT を表示します |
-| `/dmb scan save` | OP（レベル 2） | 環境スキャナーの直前の測定結果を `config/diymultiblock/scans/` へ保存します |
+| `/dmb scan save` | OP（レベル 2） | スキャナーの直前の測定結果を `config/diymultiblock/scans/` へ保存します |
 | `/dmb recipe ...` | OP（レベル 2） | 組み上がった機械のポートからレシピ下書きを作成・編集・保存します（[レシピのキャプチャ](./recipe-capture.md)） |
 | `/dmb dump` | OP（レベル 2） | レジストリ情報と Mob ドロップ情報を `dump/` へ書き出します（[レジストリの書き出し](./registry-dump.md)） |
 | `/dmb dump icons` | OP（レベル 2・クライアント必須） | アイテム・液体・ガス・アスペクト・ポーション効果のアイコンアトラスを `dump/` へ書き出します |
