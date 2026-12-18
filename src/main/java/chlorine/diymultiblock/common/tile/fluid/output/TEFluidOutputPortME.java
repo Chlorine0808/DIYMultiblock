@@ -246,6 +246,16 @@ public class TEFluidOutputPortME extends AbstractFluidPortTE implements IGridPro
             return false;
         }
 
+        transferToMe();
+
+        return false;
+    }
+
+    void transferToMe() {
+        // While the network is down the tank stays full, so the machine waits as on a plain output port
+        // instead of piling the fluid into a cache with no limit.
+        if (!isActive()) return;
+
         // Move fluids from tank to cache
         moveToCache();
 
@@ -253,8 +263,6 @@ public class TEFluidOutputPortME extends AbstractFluidPortTE implements IGridPro
         if (cachedFluidAmount > 0) {
             flushCachedStack();
         }
-
-        return false;
     }
 
     /** WAILA reads the link state from the server, where the grid is. */

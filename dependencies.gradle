@@ -85,6 +85,8 @@ dependencies {
     testImplementation(rfg.deobf("com.github.Thorfusion:Mekanism-Community-Edition:9.10.46:DEV"))
     // Botania: the mana input and mana port tests read its tile entities.
     testRuntimeOnly("com.github.GTNewHorizons:Botania:1.13.25-GTNH:dev") { transitive = false }
+    // AE2: the ME output port test subclasses the port to stand in for the grid.
+    testImplementation("com.github.GTNewHorizons:Applied-Energistics-2-Unofficial:rv3-beta-981-GTNH:dev") { transitive = false }
 
     // Versions kept in sync with OmoshiroiKamo's dependencies.gradle.
     testImplementation 'org.junit.jupiter:junit-jupiter-api:5.10.2'

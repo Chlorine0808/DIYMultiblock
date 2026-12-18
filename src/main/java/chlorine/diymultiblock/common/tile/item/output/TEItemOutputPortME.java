@@ -57,9 +57,8 @@ public class TEItemOutputPortME extends TEItemOutputPort implements IGridProxyab
 
     private AENetworkProxy gridProxy;
     private BaseActionSource requestSource;
-    private final IItemList<IAEItemStack> itemCache = AEApi.instance()
-        .storage()
-        .createItemList();
+    /** Made on first use, so the port can be built where AE2 is not started (the unit tests). */
+    private IItemList<IAEItemStack> itemCache;
 
     private boolean proxyReady = false;
 
@@ -153,7 +152,7 @@ public class TEItemOutputPortME extends TEItemOutputPort implements IGridProxyab
                 IAEItemStack aeStack = AEApi.instance()
                     .storage()
                     .createItemStack(stack.copy());
-                itemCache.add(aeStack);
+                itemCache().add(aeStack);
                 cachedItemCount += stack.stackSize;
                 setInventorySlotContents(i, null);
             }
@@ -164,10 +163,19 @@ public class TEItemOutputPortME extends TEItemOutputPort implements IGridProxyab
         return cachedItemCount;
     }
 
+    private IItemList<IAEItemStack> itemCache() {
+        if (itemCache == null) {
+            itemCache = AEApi.instance()
+                .storage()
+                .createItemList();
+        }
+        return itemCache;
+    }
+
     // ========== ME Network Transfer ==========
 
     protected void flushCachedStack() {
-        if (!isActive() || itemCache.isEmpty()) {
+        if (!isActive() || itemCache().isEmpty()) {
             return;
         }
 
@@ -176,7 +184,7 @@ public class TEItemOutputPortME extends TEItemOutputPort implements IGridProxyab
             IMEMonitor<IAEItemStack> storage = proxy.getStorage()
                 .getItemInventory();
 
-            for (IAEItemStack s : itemCache) {
+            for (IAEItemStack s : itemCache()) {
                 if (s.getStackSize() == 0) continue;
 
                 long before = s.getStackSize();
@@ -231,6 +239,16 @@ public class TEItemOutputPortME extends TEItemOutputPort implements IGridProxyab
             return false;
         }
 
+        transferToMe();
+
+        return false;
+    }
+
+    void transferToMe() {
+        // While the network is down the slots stay full, so the machine waits as on a plain output port
+        // instead of piling the items into a cache with no limit.
+        if (!isActive()) return;
+
         // Move items from physical slots to cache
         moveToCache();
 
@@ -238,8 +256,6 @@ public class TEItemOutputPortME extends TEItemOutputPort implements IGridProxyab
         if (cachedItemCount > 0) {
             flushCachedStack();
         }
-
-        return false;
     }
 
     /** WAILA reads the link state from the server, where the grid is. */
@@ -262,7 +278,7 @@ public class TEItemOutputPortME extends TEItemOutputPort implements IGridProxyab
         // Only save cached items that have content
         if (cachedItemCount > 0) {
             NBTTagList items = new NBTTagList();
-            for (IAEItemStack s : itemCache) {
+            for (IAEItemStack s : itemCache()) {
                 if (s.getStackSize() == 0) continue;
                 NBTTagCompound tag = new NBTTagCompound();
                 s.getItemStack()
@@ -284,7 +300,7 @@ public class TEItemOutputPortME extends TEItemOutputPort implements IGridProxyab
         super.readCommon(root);
 
         // Load cached items
-        itemCache.resetStatus();
+        itemCache().resetStatus();
         if (root.hasKey("cachedItems")) {
             NBTTagList items = root.getTagList("cachedItems", 10);
             for (int i = 0; i < items.tagCount(); i++) {
@@ -293,7 +309,7 @@ public class TEItemOutputPortME extends TEItemOutputPort implements IGridProxyab
                 if (stack != null) {
                     IAEItemStack aeStack = AEItemStack.create(stack);
                     aeStack.setStackSize(tag.getLong("count"));
-                    itemCache.add(aeStack);
+                    itemCache().add(aeStack);
                 }
             }
         }
@@ -301,7 +317,7 @@ public class TEItemOutputPortME extends TEItemOutputPort implements IGridProxyab
         // resetStatus() zeroes the old entries but keeps them, so the sum is of the loaded ones only.
         // Without this the count stays 0, nothing flushes or saves, and the next flush goes negative.
         cachedItemCount = 0;
-        for (IAEItemStack s : itemCache) {
+        for (IAEItemStack s : itemCache()) {
             cachedItemCount += s.getStackSize();
         }
 
@@ -346,7 +362,7 @@ public class TEItemOutputPortME extends TEItemOutputPort implements IGridProxyab
         flushCachedStack();
         if (worldObj == null || worldObj.isRemote) return;
 
-        for (IAEItemStack aeStack : itemCache) {
+        for (IAEItemStack aeStack : itemCache()) {
             if (aeStack == null || aeStack.getStackSize() <= 0) continue;
 
             ItemStack stack = aeStack.getItemStack();
@@ -362,7 +378,7 @@ public class TEItemOutputPortME extends TEItemOutputPort implements IGridProxyab
         }
 
         // Empty on the way out, or the tile NBT taken next still holds what was just dropped.
-        itemCache.resetStatus();
+        itemCache().resetStatus();
         cachedItemCount = 0;
     }
 
