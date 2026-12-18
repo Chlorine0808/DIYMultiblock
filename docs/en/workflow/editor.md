@@ -14,7 +14,7 @@
 ### Automatic Sync with the Game
 
 - **Editor → Game**: After you save a file, the game detects the change and reloads automatically (enabled by default; see [Commands, Auto-Reload, and Config Management](./commands-and-reload.md#2-automatic-reload)). If auto-reload is off, run `/dmb reload` in game.
-- **Game → Editor**: Whenever the browser window regains focus, the editor rechecks the open folder. Files created, updated, or deleted by the game (such as via `/dmb recipe save` or scans) appear immediately unless you are currently editing them in the editor.
+- **Game → Editor**: The editor rechecks the open folder every 2 seconds while it is shown, and when the browser window regains focus. Files created, updated, or deleted by the game (such as via `/dmb recipe save` or scans) appear immediately unless you are currently editing them in the editor.
 - **Conflict protection**: If a file changed on disk after you opened it and also has unsaved edits in the editor, the editor skips auto-reloading it, shows the file name, and blocks saving. Discard your edits in the editor or reload the folder before redoing the change.
 
 ---
@@ -74,7 +74,7 @@ To avoid colliding with the bundled examples, duplication renames the structure 
   - Right-drag / middle-drag / `Shift+left-drag`: Pan
   - Mouse wheel: Zoom toward the cursor
   - `Ctrl+wheel`: Cut away one layer at a time to inspect the interior along the direction picked with "Top", "Side", or "Front" above the 3D view. Layers are cut from the side nearest the camera, so orbiting to the opposite side swaps which end is cut (when seen from below, "Top" hides the bottom layers first). All layers except the cut layer are drawn darker, and changing the direction resets the hidden layer count to 0.
-  - Double-click: Reset rotation, zoom, pan, and layer slicing (the cut direction returns to "Top")
+  - Double-click the background (where there is no block): Reset rotation, zoom, pan, and layer slicing (the cut direction returns to "Top")
 - **Remembered views**: By default, opening another structure resets the view. With "Remember the 3D view of each structure" enabled in the settings, the browser saves the view (rotation, zoom, pan, and cut) per structure name, restoring it when you return to that structure or reopen the editor. Renaming a structure carries the saved view over to the new name.
 - **Direct 3D painting**: Click a block in the 3D view to paint it with the active brush symbol and select its layer.
 
@@ -181,7 +181,7 @@ On every launch, the game writes its registries to `config/diymultiblock/dump/` 
 
 - Autocomplete suggestions in input and output fields.
 - A preview of registered items beside Ore Dictionary fields.
-- Warnings on IDs not found in the registry. If the dump is more than 3 days old, the top bar displays its timestamp.
+- Warnings on IDs not found in the registry. The top bar displays when the dump was generated, and turns into a warning once it is more than 3 days old.
 - Searching all categories by ID or display name in the right-hand "Items" tab. Drag entries into fields or the palette, or click to insert into the last selected ID field.
 - In one-item-per-line fields (such as candidates, tiers, or weights), clicking inserts a new line after the cursor.
 - Clicking a biome or dimension copies its name/ID.
@@ -240,4 +240,4 @@ Click the `⌨` button or press `?` to open the shortcut list.
 | `F2` | Focus and select the name field of the selected structure, structure IO, or recipe (outside text fields) |
 | `Alt+↑` / `Alt+↓` | Move to the layer above or below |
 | `Alt+←` / `Alt+→`, mouse back/forward | Navigate to the previously or next opened structure, structure IO, or recipe (without leaving the page) |
-| `1–9` | Select a mapping symbol from the palette (left to right, outside text fields) |
+| `1–9` | Select a palette symbol, left to right, counting `Q`, air, and any (outside text fields) |
