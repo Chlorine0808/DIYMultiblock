@@ -260,6 +260,57 @@ public class StructureAgent {
 
     // ========== Structure Validation ==========
 
+    /**
+     * Whether every chunk the formed structure stands in is loaded, judged without loading any. The cells of
+     * the last check are exact; with none (a world just loaded) or with side structures, the square around the
+     * controller that the structure sizes could reach stands in for them.
+     */
+    StructureLoadState.State loadState() {
+        World world = controller.getWorldObj();
+        IStructureEntry entry = getCustomProperties();
+        boolean guess = structureBlockPositions.isEmpty() || (entry != null && entry.getTierStructures() != null
+            && !entry.getTierStructures()
+                .isEmpty());
+        return StructureLoadState.of(
+            structureBlockPositions,
+            guess,
+            controller.xCoord,
+            controller.zCoord,
+            guess ? reachOf(entry) : 0,
+            (cx, cz) -> world.blockExists((cx << 4) + 8, 64, (cz << 4) + 8));
+    }
+
+    /** A generous reach: the sum of the sizes of the structure and its side structures, and their offsets. */
+    private static int reachOf(IStructureEntry entry) {
+        if (entry == null) return 32;
+        int reach = sizeOf(entry);
+        if (entry.getTierStructures() != null) {
+            for (TierStructureRef ref : entry.getTierStructures()) {
+                IStructureEntry sub = StructureManager.getInstance()
+                    .getStructureEntry(ref.getStructureName());
+                if (sub != null) reach += sizeOf(sub);
+                for (TierStructureRef.OffsetPair pair : ref.getOffsetPairs()) {
+                    for (int v : pair.target) reach += Math.abs(v);
+                }
+            }
+        }
+        return Math.min(reach, 96);
+    }
+
+    private static int sizeOf(IStructureEntry entry) {
+        int rows = 0, width = 0;
+        List<chlorine.diymultiblock.api.structure.core.IStructureLayer> layers = entry.getLayers();
+        if (layers == null) return 16;
+        for (chlorine.diymultiblock.api.structure.core.IStructureLayer layer : layers) {
+            rows = Math.max(
+                rows,
+                layer.getRows()
+                    .size());
+            for (String row : layer.getRows()) width = Math.max(width, row.length());
+        }
+        return layers.size() + rows + width;
+    }
+
     public boolean structureCheck(String piece, int ox, int oy, int oz) {
         lastValidationError = null;
 

@@ -85,6 +85,11 @@ public class TEMachineController extends AbstractTE implements IWailaNBTProvider
     @NBTPersist
     protected boolean isFormed = false;
     private transient boolean lastIsFormed = false;
+    /** The last check was put off because a chunk of the structure is not loaded. */
+    private transient boolean structureHeld = false;
+    private transient int unsureHolds = 0;
+    /** Holds on a guess, in 5-tick steps, before checking anyway; a guess must not freeze a machine for good. */
+    private static final int MAX_UNSURE_HOLDS = 40;
 
     // ========== Blueprint Inventory ==========
     public static final int BLUEPRINT_SLOT = 0;
@@ -560,10 +565,16 @@ public class TEMachineController extends AbstractTE implements IWailaNBTProvider
         }
 
         if (shouldDoWorkThisTick(5) || !isFormed) {
-            // See StructureOffsets for why the tier cannot index this table directly.
-            int[] offset = StructureOffsets.forTier(getOffSet(), getTier());
-            structureCheck(getStructurePieceName(), offset[0], offset[1], offset[2]);
+            structureHeld = isFormed && holdForUnloadedChunks();
+            if (!structureHeld) {
+                // See StructureOffsets for why the tier cannot index this table directly.
+                int[] offset = StructureOffsets.forTier(getOffSet(), getTier());
+                structureCheck(getStructurePieceName(), offset[0], offset[1], offset[2]);
+            }
         }
+        // A part of the structure is in an unloaded chunk: the check would unform the machine and clear its
+        // variables, so keep the last state and let nothing run until the chunk is back.
+        if (structureHeld && isFormed) return;
 
         // Before the pause and the machine conditions: a condition such as var('heat') < 100 must
         // keep cooling while it holds the machine stopped, or it never lets go.
@@ -1081,6 +1092,18 @@ public class TEMachineController extends AbstractTE implements IWailaNBTProvider
     @Override
     public boolean processTasks(boolean redstoneChecksPassed) {
         return false;
+    }
+
+    private boolean holdForUnloadedChunks() {
+        switch (structureAgent.loadState()) {
+            case UNLOADED:
+                return true;
+            case MAYBE_UNLOADED:
+                return ++unsureHolds <= MAX_UNSURE_HOLDS;
+            default:
+                unsureHolds = 0;
+                return false;
+        }
     }
 
     public boolean isFormed() {
