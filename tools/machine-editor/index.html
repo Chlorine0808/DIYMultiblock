@@ -3775,7 +3775,7 @@
           h('label', null, t('fillSymbol')), textField(sh, 'symbol', { w: 40 }),
           h('label', null, t('offset')), h('input', {
             value: (sh.offset || []).join(' '), style: 'width:100px', placeholder: '0 0 0',
-            oninput: e => { const v = (e.target.value.match(/-?d+/g) || []).map(Number); if (v.length === 3) sh.offset = v; else delete sh.offset; changed(); }
+            oninput: e => { const v = (e.target.value.match(/-?\d+/g) || []).map(Number); if (v.length === 3) sh.offset = v; else delete sh.offset; changed(); }
           }))));
       } else {
         if (!p.layers) p.layers = [];

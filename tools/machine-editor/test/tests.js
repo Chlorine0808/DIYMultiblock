@@ -1620,3 +1620,12 @@ test('shape: copy and double take what was just painted, also where a layer is a
   shapeButton('copyLayer').click(); eq(S.layerClip[0], 'GSS', 'copied');
   shapeButton('dup').click(); eq(shapeRows().slice(0, 2), ['GSS/SQS/SSS', 'GSS/SQS/SSS'], 'doubled');
 });
+// ---- docs audit 2026-12-17 DA4: the sphere's offset box read /-?d+/ and dropped every number
+test('shape: a sphere keeps the centre offset typed into its box', () => {
+  const f = S.files.find(x => x.kind === 'pattern'); S.sel = { fi: S.files.indexOf(f), i: 0 };
+  const p = curObj(); delete p.layers; p.shape = { type: 'sphere', radius: 4, symbol: 'S' }; renderAll();
+  const box = () => $('#editor input[placeholder="0 0 0"]');
+  box().value = '1 -2 3'; box().dispatchEvent(new Event('input'));
+  eq(curObj().shape.offset, [1, -2, 3], 'stored');
+  renderAll(); eq(box().value, '1 -2 3', 'shown again');
+});
