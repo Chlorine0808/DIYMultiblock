@@ -265,6 +265,15 @@ public class TEFluidOutputPortME extends AbstractFluidPortTE implements IGridPro
         }
     }
 
+    /** On being mined: hand what the network takes to it, and empty the tank and cache of the rest. */
+    public void discardContents() {
+        if (worldObj == null || worldObj.isRemote) return;
+        transferToMe();
+        tank.setFluid(null);
+        fluidCache.resetStatus();
+        cachedFluidAmount = 0;
+    }
+
     /** WAILA reads the link state from the server, where the grid is. */
     @Override
     public void getData(NBTTagCompound tag) {

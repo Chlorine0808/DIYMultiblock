@@ -65,12 +65,11 @@ public class BlockFluidOutputPortME extends AbstractPortBlock<TEFluidOutputPortM
     }
 
     @Override
-    public void breakBlock(World world, int x, int y, int z, Block block, int meta) {
-        TileEntity tileEntity = world.getTileEntity(x, y, z);
-        if (tileEntity instanceof TEFluidOutputPortME me) {
-            me.flushCachedStack();
+    protected void beforeTileDestroyed(World world, int x, int y, int z, TileEntity tile) {
+        // Whatever the network cannot take is lost: a port that kept its fluid would be a free tank.
+        if (tile instanceof TEFluidOutputPortME me) {
+            me.discardContents();
         }
-        super.breakBlock(world, x, y, z, block, meta);
     }
 
     @Override
