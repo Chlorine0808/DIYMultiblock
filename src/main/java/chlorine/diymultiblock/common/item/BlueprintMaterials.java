@@ -62,17 +62,4 @@ public final class BlueprintMaterials {
         Item item = PlacingItem.of(resolved.block);
         return item == null ? null : new ItemStack(item, 1, resolved.anyMeta ? 0 : resolved.meta);
     }
-
-    /** "Stone Bricks x12, Glass x4". */
-    public static String describe(Map<String, Integer> counts) {
-        StringBuilder sb = new StringBuilder();
-        counts.forEach((id, n) -> {
-            if (sb.length() > 0) sb.append(", ");
-            ItemStack shown = display(id);
-            sb.append(shown != null ? shown.getDisplayName() : id)
-                .append(" x")
-                .append(n);
-        });
-        return sb.toString();
-    }
 }

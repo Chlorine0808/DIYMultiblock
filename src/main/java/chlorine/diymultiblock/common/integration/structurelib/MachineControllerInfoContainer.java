@@ -7,7 +7,11 @@ import java.util.Map;
 import java.util.NoSuchElementException;
 import java.util.function.IntSupplier;
 
+import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
+import net.minecraft.util.ChatComponentTranslation;
+import net.minecraft.util.EnumChatFormatting;
+import net.minecraft.util.IChatComponent;
 
 import com.gtnewhorizon.structurelib.alignment.constructable.IMultiblockInfoContainer;
 import com.gtnewhorizon.structurelib.alignment.constructable.ISurvivalConstructable;
@@ -20,7 +24,9 @@ import chlorine.diymultiblock.api.structure.core.IStructureEntry;
 import chlorine.diymultiblock.common.item.ItemMachineBlueprint;
 import chlorine.diymultiblock.common.tile.TEMachineController;
 import chlorine.diymultiblock.structure.BuildSettings;
+import chlorine.diymultiblock.structure.ClickChat;
 import chlorine.diymultiblock.structure.CustomStructureRegistry;
+import chlorine.diymultiblock.structure.OpenCells;
 import chlorine.diymultiblock.structure.StructureManager;
 import chlorine.diymultiblock.structure.StructurePreviewPlan;
 import chlorine.diymultiblock.structure.SurvivalPhases;
@@ -94,53 +100,79 @@ public class MachineControllerInfoContainer implements IMultiblockInfoContainer<
         }
 
         Plan plan = plan(triggerStack, structureName, ctx);
-        int machine;
-        try {
-            machine = SurvivalPhases.run(
-                elementBudget,
-                budget -> def.survivalBuild(
-                    ctx,
-                    triggerStack,
-                    plan.piece,
-                    ctx.getWorldObj(),
-                    ctx.getExtendedFacing(),
-                    ctx.xCoord,
-                    ctx.yCoord,
-                    ctx.zCoord,
-                    plan.offset[0],
-                    plan.offset[1],
-                    plan.offset[2],
-                    budget,
-                    env,
-                    false));
-        } catch (NoSuchElementException e) {
-            notifyStructureNotFound(ctx, plan.piece);
-            return 0;
-        }
-        List<IntSupplier> sides = new ArrayList<>();
-        for (StructurePreviewPlan.Placement side : plan.sides) {
-            IStructureDefinition<IMachineController> sideDef = CustomStructureRegistry.getDefinition(side.structure);
-            if (sideDef == null) continue;
-            sides.add(
-                () -> SurvivalPhases.run(
-                    elementBudget,
-                    budget -> sideDef.survivalBuild(
-                        ctx,
-                        triggerStack,
-                        side.piece,
-                        ctx.getWorldObj(),
-                        ctx.getExtendedFacing(),
-                        ctx.xCoord,
-                        ctx.yCoord,
-                        ctx.zCoord,
-                        side.baseOffset[0],
-                        side.baseOffset[1],
-                        side.baseOffset[2],
-                        budget,
-                        env,
-                        false)));
-        }
-        return SurvivalSteps.combine(machine, sides);
+        return ClickChat.during(() -> {
+            int machine;
+            try {
+                machine = SurvivalPhases
+                    .run(elementBudget, budget -> build(def, plan.piece, plan.offset, budget, triggerStack, env, ctx));
+            } catch (NoSuchElementException e) {
+                notifyStructureNotFound(ctx, plan.piece);
+                return 0;
+            }
+            List<IntSupplier> sides = new ArrayList<>();
+            for (StructurePreviewPlan.Placement side : plan.sides) {
+                IStructureDefinition<IMachineController> sideDef = CustomStructureRegistry
+                    .getDefinition(side.structure);
+                if (sideDef == null) continue;
+                sides.add(
+                    () -> SurvivalPhases.run(
+                        elementBudget,
+                        budget -> build(sideDef, side.piece, side.baseOffset, budget, triggerStack, env, ctx)));
+            }
+            int result = SurvivalSteps.combine(machine, sides);
+            if (result != -1) tellShortfall(def, plan, triggerStack, env, ctx);
+            return result;
+        });
+    }
+
+    private static int build(IStructureDefinition<IMachineController> def, String piece, int[] offset, int budget,
+        ItemStack trigger, ISurvivalBuildEnvironment env, TEMachineController ctx) {
+        return def.survivalBuild(
+            ctx,
+            trigger,
+            piece,
+            ctx.getWorldObj(),
+            ctx.getExtendedFacing(),
+            ctx.xCoord,
+            ctx.yCoord,
+            ctx.zCoord,
+            offset[0],
+            offset[1],
+            offset[2],
+            budget,
+            env,
+            false);
+    }
+
+    /**
+     * Names, once per click, what the cells still open need beyond what the builder carries (SH2). Blocks already
+     * standing are not counted again, and a complete machine says nothing.
+     */
+    private static void tellShortfall(IStructureDefinition<IMachineController> def, Plan plan, ItemStack trigger,
+        ISurvivalBuildEnvironment env, TEMachineController ctx) {
+        EntityPlayer actor = env.getActor();
+        if (actor == null) return;
+        List<List<ItemStack>> open = OpenCells.during(() -> {
+            build(def, plan.piece, plan.offset, Integer.MAX_VALUE, trigger, env, ctx);
+            for (StructurePreviewPlan.Placement side : plan.sides) {
+                IStructureDefinition<IMachineController> sideDef = CustomStructureRegistry
+                    .getDefinition(side.structure);
+                if (sideDef != null) build(sideDef, side.piece, side.baseOffset, Integer.MAX_VALUE, trigger, env, ctx);
+            }
+        });
+        Map<ItemStack, Integer> missing = OpenCells.shortfall(open, env.getSource());
+        if (missing.isEmpty()) return;
+        StringBuilder names = new StringBuilder();
+        missing.forEach((stack, n) -> {
+            if (names.length() > 0) names.append(", ");
+            names.append(stack.getDisplayName())
+                .append(" x")
+                .append(n);
+        });
+        IChatComponent line = new ChatComponentTranslation("message.machine_blueprint.missing", names.toString());
+        line.getChatStyle()
+            .setColor(EnumChatFormatting.YELLOW);
+        actor.addChatComponentMessage(line);
     }
 
     /**

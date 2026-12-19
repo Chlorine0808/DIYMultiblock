@@ -24,6 +24,8 @@ A multiblock machine runs once you build its structure around a Machine Controll
 
 If the structure contains water or lava, the automatic build uses filled buckets and gives the empty ones back.
 
+When you lack blocks, the build names in chat only what the unbuilt part still needs beyond what you carry. Once the machine is complete, it names nothing.
+
 ### Configuration Screen (Tiers, Layer Counts, and Side Structures)
 
 Right-click in the air with a Blueprint to open the screen for choosing the build configuration.

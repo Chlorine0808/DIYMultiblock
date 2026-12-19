@@ -10,9 +10,12 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Consumer;
 
 import net.minecraft.block.Block;
 import net.minecraft.item.ItemStack;
+import net.minecraft.util.ChatComponentTranslation;
+import net.minecraft.util.IChatComponent;
 import net.minecraft.world.World;
 
 import com.gtnewhorizon.structurelib.structure.AutoPlaceEnvironment;
@@ -176,6 +179,15 @@ public class CustomStructureRegistry {
         return fromJson != null ? fromJson : fallback;
     }
 
+    /**
+     * StructureLib's "Missing block" line, said per cell. It names every candidate a cell lacked, even when a later
+     * one was placed, so a click reports the open cells once through the blueprint's own list instead.
+     */
+    private static boolean perCell(IChatComponent message) {
+        return message instanceof ChatComponentTranslation translation
+            && "structurelib.autoplace.missing_block".equals(translation.getKey());
+    }
+
     private static IStructureElement<IMachineController> wrapTracking(char symbol,
         IStructureElement<IMachineController> element) {
         return new IStructureElementChain<IMachineController>() {
@@ -204,6 +216,33 @@ public class CustomStructureRegistry {
             public BlocksToPlace getBlocksToPlace(IMachineController t, World world, int x, int y, int z,
                 ItemStack trigger, AutoPlaceEnvironment env) {
                 return element.getBlocksToPlace(t, world, x, y, z, trigger, env);
+            }
+
+            /**
+             * One fallback, so the chain's own loop adds nothing; this is where a click's chat is filtered and where
+             * a counting walk learns the open cells (SH2).
+             */
+            @Override
+            public PlaceResult survivalPlaceBlock(IMachineController t, World world, int x, int y, int z,
+                ItemStack trigger, AutoPlaceEnvironment env) {
+                if (OpenCells.counting()) {
+                    if (!element.check(t, world, x, y, z)) {
+                        OpenCells.add(element.getBlocksToPlace(t, world, x, y, z, trigger, env));
+                    }
+                    return PlaceResult.REJECT_CONTINUE;
+                }
+                Consumer<IChatComponent> chatter = env.getChatter();
+                if (chatter == null) return element.survivalPlaceBlock(t, world, x, y, z, trigger, env);
+                return element.survivalPlaceBlock(
+                    t,
+                    world,
+                    x,
+                    y,
+                    z,
+                    trigger,
+                    env.withChatter(
+                        ClickChat
+                            .filter(chatter, IChatComponent::getUnformattedText, CustomStructureRegistry::perCell)));
             }
 
             @Override
