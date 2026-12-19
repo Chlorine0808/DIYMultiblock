@@ -18,6 +18,7 @@ import chlorine.diymultiblock.api.modular.PortColor;
 import chlorine.diymultiblock.api.recipe.core.IModularRecipe;
 import chlorine.diymultiblock.api.recipe.core.ModularRecipe;
 import chlorine.diymultiblock.api.recipe.error.ErrorReason;
+import chlorine.diymultiblock.api.recipe.io.EnergyInput;
 import chlorine.diymultiblock.api.text.LangText;
 import chlorine.diymultiblock.common.recipe.ProcessAgent;
 import chlorine.diymultiblock.common.tile.ProcessErrorState;
@@ -65,6 +66,16 @@ public class RecipeRunnerTest {
             .recipeGroup("test")
             .name("test")
             .duration(1)
+            .build();
+    }
+
+    private static ModularRecipe energyOnlyRecipe() {
+        return ModularRecipe.builder()
+            .registryName("energy")
+            .recipeGroup("test")
+            .name("energy")
+            .duration(1)
+            .addInput(new EnergyInput(16, true))
             .build();
     }
 
@@ -209,6 +220,26 @@ public class RecipeRunnerTest {
         runner.process();
 
         assertEquals(ErrorReason.NO_INPUT, errors.getReason());
+    }
+
+    @Test
+    @DisplayName("足りないのがエネルギーだけで開始できなければ NO_ENERGY で、入力不足とは言わない")
+    public void test電力だけ足りず開始できない() {
+        finder.answer = energyOnlyRecipe();
+
+        runner.process();
+
+        assertEquals(ErrorReason.NO_ENERGY, errors.getReason());
+    }
+
+    @Test
+    @DisplayName("何も合わず、足りないのがエネルギーだけのレシピがあれば NO_ENERGY")
+    public void test電力だけ足りず合わない() {
+        finder.recipes = Collections.singletonList(energyOnlyRecipe());
+
+        runner.process();
+
+        assertEquals(ErrorReason.NO_ENERGY, errors.getReason());
     }
 
     @Test
@@ -451,6 +482,7 @@ public class RecipeRunnerTest {
     private static final class FakeFinder implements RecipeRunner.RecipeFinder {
 
         IModularRecipe answer;
+        List<IModularRecipe> recipes = Collections.emptyList();
         int calls;
 
         @Override
@@ -463,6 +495,11 @@ public class RecipeRunnerTest {
         @Override
         public int getRecipeVersion() {
             return 0;
+        }
+
+        @Override
+        public List<IModularRecipe> getRecipes(String[] groups) {
+            return recipes;
         }
     }
 

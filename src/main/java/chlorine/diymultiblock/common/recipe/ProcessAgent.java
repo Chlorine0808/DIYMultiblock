@@ -22,6 +22,7 @@ import chlorine.diymultiblock.api.recipe.core.IModularRecipe;
 import chlorine.diymultiblock.api.recipe.core.ITieredMachine;
 import chlorine.diymultiblock.api.recipe.core.MachinePerformance;
 import chlorine.diymultiblock.api.recipe.core.RecipeTickResult;
+import chlorine.diymultiblock.api.recipe.error.ErrorReason;
 import chlorine.diymultiblock.api.recipe.expression.VariableActions;
 import chlorine.diymultiblock.api.recipe.expression.VariableAssignment;
 import chlorine.diymultiblock.api.recipe.io.BlockInput;
@@ -501,6 +502,17 @@ public class ProcessAgent extends AbstractRecipeProcess {
         if (running || waitingForOutput) return TickResult.CONTINUE; // Not idle
 
         return TickResult.IDLE;
+    }
+
+    /**
+     * Why {@link #startRecipe} turned this recipe down, when energy or mana is all it lacked
+     * at the smallest batch the machine runs; null otherwise.
+     */
+    public ErrorReason diagnoseStartShortfall(IModularRecipe recipe, List<IModularPort> inputPorts,
+        ConditionContext context) {
+        int batchMin = 1;
+        if (this.context instanceof ITieredMachine tiered) batchMin = Math.max(1, tiered.getBatchMin());
+        return ResourceShortfall.of(recipe, inputPorts, batchMin, context);
     }
 
     @Override

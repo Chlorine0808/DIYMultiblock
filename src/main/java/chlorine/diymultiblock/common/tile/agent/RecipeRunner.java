@@ -15,6 +15,7 @@ import chlorine.diymultiblock.api.text.LangText;
 import chlorine.diymultiblock.common.recipe.ColoredRecipeSearch;
 import chlorine.diymultiblock.common.recipe.ProcessAgent;
 import chlorine.diymultiblock.common.recipe.RecipeLoader;
+import chlorine.diymultiblock.common.recipe.ResourceShortfall;
 import chlorine.diymultiblock.common.tile.ProcessErrorState;
 
 /**
@@ -64,6 +65,9 @@ public class RecipeRunner {
 
         int getRecipeVersion();
 
+        /** Every recipe of these groups, for telling why none of them matched. */
+        List<IModularRecipe> getRecipes(String[] groups);
+
         RecipeFinder LOADER = new RecipeFinder() {
 
             @Override
@@ -77,6 +81,12 @@ public class RecipeRunner {
             public int getRecipeVersion() {
                 return RecipeLoader.getInstance()
                     .getRecipeVersion();
+            }
+
+            @Override
+            public List<IModularRecipe> getRecipes(String[] groups) {
+                return RecipeLoader.getInstance()
+                    .getRecipes(groups);
             }
         };
     }
@@ -267,7 +277,11 @@ public class RecipeRunner {
                 // Not a missing input. Saying so would send the player to the wrong hatch.
                 errors.set(ErrorReason.CONDITION_NOT_MET, processAgent.getConditionFailure());
             } else {
-                errors.set(ErrorReason.NO_INPUT);
+                // The search counts energy and mana as inputs, so a machine without power
+                // landed here too and sent the player to a full input hatch.
+                ErrorReason shortfall = processAgent
+                    .diagnoseStartShortfall(selection.getRecipe(), selection.getInputs(), context);
+                errors.set(shortfall != null ? shortfall : ErrorReason.NO_INPUT);
             }
             return false;
         }
@@ -289,11 +303,27 @@ public class RecipeRunner {
 
         errors.set(ErrorReason.NO_MATCHING_RECIPE);
 
-        // Check if it's actually NO_INPUT
-        if (processAgent.diagnoseIdle(host.getContextualInputPorts()) == ProcessAgent.TickResult.NO_INPUT) {
+        // Energy and mana take part in the match, so an unpowered machine also ends up here.
+        ErrorReason shortfall = shortOnlyOfEnergyOrMana(groupNames, searchContext);
+        if (shortfall != null) {
+            errors.set(shortfall);
+        } else if (processAgent.diagnoseIdle(host.getContextualInputPorts()) == ProcessAgent.TickResult.NO_INPUT) {
             errors.set(ErrorReason.INPUT_MISSING);
         }
         return false;
+    }
+
+    /**
+     * What the first recipe lacking only energy or mana lacks, among those whose conditions
+     * hold; null when there is none. Searches the whole port list, as {@code diagnoseIdle} does.
+     */
+    private ErrorReason shortOnlyOfEnergyOrMana(String[] groupNames, ConditionContext context) {
+        List<IModularPort> inputs = host.getContextualInputPorts();
+        for (IModularRecipe recipe : finder.getRecipes(groupNames)) {
+            ErrorReason shortfall = ResourceShortfall.of(recipe, inputs, 1, context);
+            if (shortfall != null && recipe.canStart(context)) return shortfall;
+        }
+        return null;
     }
 
     /**
