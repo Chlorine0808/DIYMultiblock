@@ -14,6 +14,7 @@ import chlorine.diymultiblock.api.structure.core.IStructureLayer;
 import chlorine.diymultiblock.api.structure.core.LayerGroup;
 import chlorine.diymultiblock.api.structure.core.LayerRepeat;
 import chlorine.diymultiblock.api.structure.core.StructureSymbols;
+import chlorine.diymultiblock.util.LangHelpers;
 
 /**
  * Expands the repeating parts of a structure: a layer with {@code repeat} or a set of layers
@@ -185,7 +186,7 @@ public final class StructureSlices {
     public static String describe(List<? extends IStructureLayer> layers) {
         List<Slice> slices = slices(layers);
         if (slices.isEmpty()) return null;
-        StringBuilder sb = new StringBuilder("Repeats: ");
+        StringBuilder sb = new StringBuilder();
         for (int i = 0; i < slices.size(); i++) {
             Slice s = slices.get(i);
             if (i > 0) sb.append(", ");
@@ -195,7 +196,7 @@ public final class StructureSlices {
                 .append('-')
                 .append(s.repeat.getMax());
         }
-        return sb.toString();
+        return LangHelpers.localizeOr("diymultiblock.structure.preview.repeats", "Repeats: %s", sb);
     }
 
     /**

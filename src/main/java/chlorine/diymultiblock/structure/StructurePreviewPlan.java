@@ -14,6 +14,7 @@ import chlorine.diymultiblock.api.structure.core.StructureSymbols;
 import chlorine.diymultiblock.api.structure.core.TierStructureRef;
 import chlorine.diymultiblock.api.structure.core.TierStructureRef.OffsetPair;
 import chlorine.diymultiblock.api.structure.core.TieredBlockMapping;
+import chlorine.diymultiblock.util.LangHelpers;
 
 /**
  * What the NEI structure page offers and builds: one slider (StructureLib channel) per repeat
@@ -163,25 +164,39 @@ public final class StructurePreviewPlan {
                 .size();
             if (ref.isCountMode()) {
                 out.add(
-                    "Tier: " + ref.getComponentName()
-                        + " +1 per "
-                        + ref.getStructureName()
-                        + " standing, up to "
-                        + spots
-                        + " spots");
+                    LangHelpers.localizeOr(
+                        "diymultiblock.structure.preview.tier_per_side",
+                        "Tier: %1$s +1 per %2$s standing, up to %3$s spots",
+                        ref.getComponentName(),
+                        ref.getStructureName(),
+                        spots));
             } else {
                 out.add(
-                    "Tier: " + ref.getComponentName()
-                        + " "
-                        + ref.getTier()
-                        + " if "
-                        + ref.getStructureName()
-                        + " stands at 1 of "
-                        + spots
-                        + " spots");
+                    LangHelpers.localizeOr(
+                        "diymultiblock.structure.preview.tier_if_side",
+                        "Tier: %1$s %2$s if %3$s stands at 1 of %4$s spots",
+                        ref.getComponentName(),
+                        ref.getTier(),
+                        ref.getStructureName(),
+                        spots));
             }
         }
         return out;
+    }
+
+    /**
+     * What StructureLib prints when the hologram is shown, and NEI's structure page: the structure's name, then its
+     * {@link #lines}.
+     */
+    public static String[] description(String structure) {
+        IStructureEntry entry = StructureManager.getInstance()
+            .getCustomStructure(structure);
+        String shown = entry != null && entry.getDisplayName() != null
+            && !entry.getDisplayName()
+                .isEmpty() ? entry.getDisplayName() : structure;
+        return withLines(
+            new String[] { LangHelpers.localizeOr("tooltip.machine_blueprint.structure", "Structure: %s", shown) },
+            structure);
     }
 
     /** {@code lines} plus the {@link #lines} of the loaded structure. */

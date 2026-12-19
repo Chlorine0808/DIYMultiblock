@@ -283,7 +283,7 @@ public class MachineControllerInfoContainer implements IMultiblockInfoContainer<
         }
 
         if (structureName != null && !structureName.isEmpty()) {
-            return StructurePreviewPlan.withLines(new String[] { "Structure: " + structureName }, structureName);
+            return StructurePreviewPlan.description(structureName);
         }
         // StructureLib loops over the lines, so null would crash the projector.
         return new String[0];

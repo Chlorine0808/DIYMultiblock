@@ -23,6 +23,14 @@ tooltip.machine_blueprint.tiers=Tier: %s
 tooltip.machine_blueprint.repeat=%s ×%s 段
 tooltip.machine_blueprint.side=副構造 %s: %s
 message.machine_blueprint.missing=不足している材料: %s
+diymultiblock.structure.preview.repeats=繰り返し: %s
+diymultiblock.structure.preview.tier_per_side=Tier: %2$s が 1 つ立つごとに %1$s +1（最大 %3$s 箇所）
+diymultiblock.structure.preview.tier_if_side=Tier: %3$s が %4$s 箇所のどれかに立つと %1$s が %2$s
+# StructureLib ships no Japanese; these are its survival build lines.
+structurelib.autoplace.built_stat=%s 個のブロックを設置しました
+structurelib.autoplace.complete=§aマルチブロックが完成しました！
+structurelib.autoplace.missing_block=§c足りないブロック: %s
+structurelib.autoplace.error.not_enabled=§cこのマルチブロックはサバイバルでの自動建造に対応していません
 gui.diymultiblock.blueprint.tier=Tier: %s
 gui.diymultiblock.blueprint.repeat=段数: %s
 gui.diymultiblock.blueprint.side=副構造: %s

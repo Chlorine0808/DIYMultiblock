@@ -75,7 +75,7 @@ public class CustomStructureConstructable implements ISurvivalConstructable {
     @Override
     @SideOnly(Side.CLIENT)
     public String[] getStructureDescription(ItemStack stackSize) {
-        return StructurePreviewPlan.withLines(new String[] { "Structure: " + structureName }, structureName);
+        return StructurePreviewPlan.description(structureName);
     }
 
     @Override
