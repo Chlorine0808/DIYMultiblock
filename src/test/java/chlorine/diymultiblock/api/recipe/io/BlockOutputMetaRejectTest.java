@@ -16,7 +16,8 @@ import chlorine.diymultiblock.api.recipe.decorator.RandomBlockOutputDecorator;
 /**
  * A block output's meta must be a number. "modid:name:*" used to load and then threw a NumberFormatException
  * from the tick that finished the recipe, and the saved "output pending" state made every restart throw again.
- * The wildcard only means something for replace, BlockInput and StructureOutput.
+ * The wildcard only means something for replace, BlockInput and StructureOutput. A negative meta means nothing
+ * either, and is refused with it.
  */
 class BlockOutputMetaRejectTest {
 
@@ -47,8 +48,21 @@ class BlockOutputMetaRejectTest {
     }
 
     @Test
+    void aNegativeMetaIsRefused() {
+        IllegalArgumentException e = assertThrows(
+            IllegalArgumentException.class,
+            () -> BlockOutput.fromJson(json(output("minecraft:wool:-1"))));
+
+        assertTrue(
+            e.getMessage()
+                .contains("minecraft:wool:-1"),
+            e.getMessage());
+    }
+
+    @Test
     void numericAndMissingMetaStillLoad() {
         assertDoesNotThrow(() -> BlockOutput.fromJson(json(output("minecraft:wool:5"))));
+        assertDoesNotThrow(() -> BlockOutput.fromJson(json(output("minecraft:wool:0"))));
         assertDoesNotThrow(() -> BlockOutput.fromJson(json(output("minecraft:wool"))));
     }
 

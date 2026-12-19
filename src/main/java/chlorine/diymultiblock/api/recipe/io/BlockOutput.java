@@ -570,18 +570,20 @@ public class BlockOutput extends AbstractRecipeOutput implements IModularRecipeO
     /**
      * Placing parses the meta as a number when the recipe finishes, so a wildcard ("modid:name:*") has to be
      * refused here instead. The wildcard is only meaningful for replace, BlockInput and StructureOutput.
+     * A negative meta names no block either.
      */
     private static void requireNumericMeta(String block) {
         if (block == null) return;
         String[] parts = block.split(":");
         if (parts.length < 3) return;
         try {
-            Integer.parseInt(parts[2]);
+            if (Integer.parseInt(parts[2]) >= 0) return;
         } catch (NumberFormatException e) {
-            throw new IllegalArgumentException(
-                "A block output's \"block\" needs a number for the meta, but got \"" + block
-                    + "\". A wildcard such as \"*\" only works in \"replace\", block inputs and structure outputs.");
+            // Not a number: refused below.
         }
+        throw new IllegalArgumentException(
+            "A block output's \"block\" needs a number of 0 or more for the meta, but got \"" + block
+                + "\". A wildcard such as \"*\" only works in \"replace\", block inputs and structure outputs.");
     }
 
     /**

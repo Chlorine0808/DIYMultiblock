@@ -305,7 +305,7 @@ On inputs, an item is accepted only when every operation holds; on outputs, edit
 
 Write block IDs as `modid:name`, `modid:name:meta`, or `modid:name:*` (`minecraft:` cannot be left out).
 
-On outputs the `block` meta must be a number: `modid:name:*` is a load error (the recipe is skipped and the reason goes to errors.txt). The wildcard works only in `replace` and in inputs.
+On outputs the `block` meta must be a number of 0 or more: `modid:name:*` or a negative number is a load error (the recipe is skipped and the reason goes to errors.txt). The wildcard works only in `replace` and in inputs.
 
 | # | Case | Section | Example Keys | Behavior |
 | :--- | :--- | :--- | :--- | :--- |
