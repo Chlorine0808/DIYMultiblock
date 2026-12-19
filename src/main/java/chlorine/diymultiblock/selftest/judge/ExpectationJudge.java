@@ -4,6 +4,7 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.regex.Pattern;
@@ -46,7 +47,11 @@ public final class ExpectationJudge {
                 "conditionWire",
                 "fileContains",
                 "logContains",
-                "chatContains")));
+                "chatContains",
+                "carriedCount",
+                "builderChat",
+                "builderChatDistinct",
+                "errorReason")));
 
     /** A cluster this much denser in same-block neighbours than chance counts as clustered. */
     private static final double CLUSTER_MARGIN = 0.15;
@@ -139,6 +144,20 @@ public final class ExpectationJudge {
                 return logContains(e, o);
             case "chatContains":
                 return chatContains(e, o);
+            case "carriedCount":
+                return count(e, "carried", o.carriedItems);
+            case "builderChat":
+                return builderChat(e, o);
+            case "builderChatDistinct":
+                return builderChatDistinct(e, o);
+            case "errorReason": {
+                String want = str(a, "value");
+                return new CheckResult(
+                    e.kind,
+                    want.equals(o.errorReason),
+                    "status " + want,
+                    o.errorReason == null ? "no machine" : o.errorReason);
+            }
             default:
                 throw new IllegalArgumentException("unknown kind " + e.kind);
         }
@@ -512,5 +531,51 @@ public final class ExpectationJudge {
             found,
             "a chat line " + (byPattern ? "matching" : "containing") + " \"" + text + "\"",
             found ? "found" : "none of " + o.chatLines.size() + " lines");
+    }
+
+    /**
+     * A line some click of the survival build said to its builder: {@code text} is plain, {@code pattern} a regular
+     * expression; {@code value} false asks that no click said it.
+     */
+    private static CheckResult builderChat(Expectation e, Observation o) {
+        boolean byPattern = e.args.has("pattern");
+        String text = byPattern ? str(e.args, "pattern") : str(e.args, "text");
+        boolean want = !e.args.has("value") || bool(e.args, "value");
+        Pattern pattern = byPattern ? Pattern.compile(text) : null;
+        String hit = null;
+        int lines = 0;
+        for (List<String> click : o.builderChat) {
+            for (String l : click) {
+                lines++;
+                if (hit == null && (byPattern ? pattern.matcher(l)
+                    .find() : l.contains(text))) hit = l;
+            }
+        }
+        String what = (byPattern ? "matching" : "containing") + " \"" + text + "\"";
+        return new CheckResult(
+            e.kind,
+            (hit != null) == want,
+            (want ? "a builder chat line " : "no builder chat line ") + what,
+            hit != null ? "\"" + hit + "\"" : "none of " + lines + " lines in " + o.builderChat.size() + " clicks");
+    }
+
+    /** No click of the survival build said the same line twice. */
+    private static CheckResult builderChatDistinct(Expectation e, Observation o) {
+        String expected = "each line once per click";
+        if (o.builderChat.isEmpty()) return new CheckResult(e.kind, false, expected, "no survival build");
+        for (int i = 0; i < o.builderChat.size(); i++) {
+            List<String> click = o.builderChat.get(i);
+            for (String l : new LinkedHashSet<>(click)) {
+                int n = Collections.frequency(click, l);
+                if (n > 1) {
+                    return new CheckResult(
+                        e.kind,
+                        false,
+                        expected,
+                        "click " + (i + 1) + " said \"" + l + "\" " + n + " times");
+                }
+            }
+        }
+        return new CheckResult(e.kind, true, expected, o.builderChat.size() + " clicks, no repeats");
     }
 }

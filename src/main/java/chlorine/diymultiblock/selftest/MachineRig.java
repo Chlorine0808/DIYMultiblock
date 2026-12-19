@@ -6,14 +6,11 @@ import java.util.List;
 import java.util.Map;
 
 import net.minecraft.block.Block;
-import net.minecraft.entity.player.EntityPlayerMP;
-import net.minecraft.inventory.InventoryBasic;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldServer;
-import net.minecraftforge.common.util.FakePlayerFactory;
 import net.minecraftforge.common.util.ForgeDirection;
 import net.minecraftforge.fluids.FluidRegistry;
 import net.minecraftforge.fluids.FluidStack;
@@ -61,11 +58,14 @@ final class MachineRig {
     LangText lastConditionFailure;
     /** Port positions seen while formed, so ports can still be read after a recipe breaks the structure. */
     private final Map<String, List<int[]>> portCells = new HashMap<>();
+    /** The player of a survival build, holding what it did not place; null for a machine placed outright. */
+    final BuilderPlayer builder;
 
-    private MachineRig(TestSites.Site site, MachineSpec spec, TEMachineController controller) {
+    private MachineRig(TestSites.Site site, MachineSpec spec, TEMachineController controller, BuilderPlayer builder) {
         this.site = site;
         this.spec = spec;
         this.controller = controller;
+        this.builder = builder;
     }
 
     static MachineRig build(TestSites.Site site, MachineSpec spec) {
@@ -84,6 +84,7 @@ final class MachineRig {
             .setStackInSlot(TEMachineController.BLUEPRINT_SLOT, blueprint);
         ItemStack trigger = blueprint.copy();
         chooseTierEverywhere(trigger, entry, spec.blueprintCount);
+        BuilderPlayer builder = null;
         if (spec.survival) {
             if (spec.standingTier > 0) {
                 ItemStack earlier = blueprint.copy();
@@ -92,7 +93,7 @@ final class MachineRig {
             }
             chooseRepeats(trigger, entry, spec.slices);
             placeCells(site, spec, entry, facing, spec.standing);
-            survivalBuild(site, te, trigger, facing, spec);
+            builder = survivalBuild(site, te, trigger, facing, spec);
         } else if (spec.slices.length > 0) {
             buildSlices(te, trigger, spec);
         } else {
@@ -103,7 +104,7 @@ final class MachineRig {
         placeCells(site, spec, entry, facing, spec.cells);
         te.getStructureAgent()
             .forceStructureCheck();
-        MachineRig rig = new MachineRig(site, spec, te);
+        MachineRig rig = new MachineRig(site, spec, te, builder);
         rig.rememberPorts();
         return rig;
     }
@@ -169,8 +170,11 @@ final class MachineRig {
         }
     }
 
-    /** Builds as a survival player does: a fake player places blocks taken from a bag of the carried items. */
-    private static void survivalBuild(TestSites.Site site, TEMachineController te, ItemStack trigger,
+    /**
+     * Builds as a survival player does: a fake player places blocks taken from the carried items in its inventory, one
+     * click per round.
+     */
+    private static BuilderPlayer survivalBuild(TestSites.Site site, TEMachineController te, ItemStack trigger,
         ExtendedFacing facing, MachineSpec spec) {
         List<InputSpec> carry = spec.carry;
         List<ItemStack> stacks = new ArrayList<>();
@@ -182,14 +186,28 @@ final class MachineRig {
                 stacks.add(s);
             }
         }
-        InventoryBasic bag = new InventoryBasic("selftest carry", false, Math.max(1, stacks.size()));
-        for (int i = 0; i < stacks.size(); i++) bag.setInventorySlotContents(i, stacks.get(i));
-        EntityPlayerMP actor = FakePlayerFactory.getMinecraft((WorldServer) site.world);
-        ISurvivalBuildEnvironment env = ISurvivalBuildEnvironment.create(IItemSource.fromInventory(bag), actor);
+        BuilderPlayer actor = new BuilderPlayer((WorldServer) site.world);
+        if (stacks.size() > actor.inventory.mainInventory.length) {
+            throw new IllegalStateException(stacks.size() + " carried stacks do not fit a player's inventory");
+        }
+        for (int i = 0; i < stacks.size(); i++) actor.inventory.mainInventory[i] = stacks.get(i);
+        ISurvivalBuildEnvironment env = ISurvivalBuildEnvironment.create(IItemSource.fromPlayer(actor), actor);
         MachineControllerInfoContainer info = new MachineControllerInfoContainer();
         for (int round = 0; round < spec.survivalRounds; round++) {
+            actor.nextClick();
             if (info.survivalConstruct(trigger, spec.survivalBudget, env, te, facing) <= 0) break;
         }
+        return actor;
+    }
+
+    /** What the survival builder holds, by item id; empty for a machine placed outright. */
+    Map<String, Integer> carried() {
+        Map<String, Integer> out = new HashMap<>();
+        if (builder == null) return out;
+        for (ItemStack s : builder.inventory.mainInventory) {
+            if (s != null && s.stackSize > 0) out.merge(idOf(s), s.stackSize, Integer::sum);
+        }
+        return out;
     }
 
     private void rememberPorts() {

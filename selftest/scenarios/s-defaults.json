@@ -246,6 +246,29 @@
     ]
   },
   {
+    "id": "s-defaults-dye-mixer-no-energy",
+    "section": "defaults",
+    "title": "The Dye Mixer with its dye and water but no energy says it lacks energy, not input",
+    "source": "run/ingame_check_release.html SH4 (2026-12-16); commits 8b39a54b, 1d94e824 (ResourceShortfall)",
+    "machine": {
+      "structure": "DyeMixer",
+      "cells": {
+        "C*": "diymultiblock:casing_plain:0",
+        "E*": "diymultiblock:energy_input:2"
+      }
+    },
+    "inputs": [
+      { "item": "minecraft:dye:1", "amount": 2 },
+      { "fluid": "water", "amount": 400 }
+    ],
+    "ticks": 60,
+    "expect": [
+      { "kind": "formed", "value": true },
+      { "kind": "recipeStarted", "value": false },
+      { "kind": "errorReason", "value": "no_energy" }
+    ]
+  },
+  {
     "id": "s-defaults-blueprint-maker",
     "section": "defaults",
     "title": "The shipped Blueprint Maker writes the Assembler into a blueprint, without energy, and keeps the marker",
@@ -391,7 +414,17 @@
     },
     "expect": [
       { "kind": "formed", "value": true },
-      { "kind": "blockCount", "snapshot": "shape", "block": "minecraft:cauldron", "min": 3, "max": 3 }
+      { "kind": "blockCount", "snapshot": "shape", "block": "minecraft:cauldron", "min": 3, "max": 3 },
+      { "kind": "carriedCount", "item": "minecraft:brick_block", "min": 40, "max": 40 },
+      { "kind": "carriedCount", "item": "minecraft:glass", "min": 0, "max": 0 },
+      { "kind": "carriedCount", "item": "minecraft:cauldron", "min": 0, "max": 0 },
+      { "kind": "carriedCount", "item": "diymultiblock:casing_plain", "min": 4, "max": 4 },
+      { "kind": "carriedCount", "item": "diymultiblock:item_input", "min": 0, "max": 0 },
+      { "kind": "carriedCount", "item": "diymultiblock:item_output", "min": 0, "max": 0 },
+      { "kind": "carriedCount", "item": "diymultiblock:fluid_input", "min": 0, "max": 0 },
+      { "kind": "carriedCount", "item": "diymultiblock:energy_input", "min": 0, "max": 0 },
+      { "kind": "builderChatDistinct" },
+      { "kind": "builderChat", "text": "Missing", "value": false }
     ]
   },
   {
@@ -426,7 +459,51 @@
     "expect": [
       { "kind": "formed", "value": true },
       { "kind": "blockCount", "snapshot": "shape", "block": "minecraft:water", "min": 6, "max": 6 },
-      { "kind": "blockCount", "snapshot": "shape", "block": "minecraft:flowing_water", "min": 0, "max": 0 }
+      { "kind": "blockCount", "snapshot": "shape", "block": "minecraft:flowing_water", "min": 0, "max": 0 },
+      { "kind": "carriedCount", "item": "minecraft:water_bucket", "min": 0, "max": 0 },
+      { "kind": "carriedCount", "item": "minecraft:bucket", "min": 6, "max": 6 },
+      { "kind": "carriedCount", "item": "minecraft:glass", "min": 16, "max": 16 },
+      { "kind": "carriedCount", "item": "minecraft:stained_glass:14", "min": 0, "max": 0 },
+      { "kind": "carriedCount", "item": "minecraft:stained_glass:4", "min": 0, "max": 0 },
+      { "kind": "carriedCount", "item": "minecraft:stained_glass:11", "min": 0, "max": 0 },
+      { "kind": "carriedCount", "item": "diymultiblock:casing_plain", "min": 28, "max": 28 },
+      { "kind": "carriedCount", "item": "diymultiblock:item_input", "min": 0, "max": 0 },
+      { "kind": "carriedCount", "item": "diymultiblock:fluid_input", "min": 0, "max": 0 },
+      { "kind": "carriedCount", "item": "diymultiblock:fluid_output", "min": 0, "max": 0 },
+      { "kind": "carriedCount", "item": "diymultiblock:energy_input", "min": 0, "max": 0 },
+      { "kind": "builderChatDistinct" },
+      { "kind": "builderChat", "text": "Missing", "value": false }
+    ]
+  },
+  {
+    "id": "s-defaults-survival-dye-mixer-short",
+    "section": "defaults",
+    "title": "A survival build of the Dye Mixer one glass short names only that glass, once per click, and takes nothing it cannot place",
+    "source": "run/ingame_check_release.html SH2 (2026-12-20): the blueprint listed what the whole machine needs, even blocks already standing, and StructureLib repeated Missing block lines",
+    "machine": {
+      "structure": "DyeMixer",
+      "survival": {
+        "carry": [
+          { "item": "minecraft:water_bucket", "amount": 6 },
+          { "item": "minecraft:glass", "amount": 15 },
+          { "item": "minecraft:stained_glass:14", "amount": 2 },
+          { "item": "minecraft:stained_glass:4", "amount": 2 },
+          { "item": "minecraft:stained_glass:11", "amount": 2 },
+          { "item": "diymultiblock:casing_plain:0", "amount": 64 },
+          { "item": "diymultiblock:item_input:0", "amount": 1 },
+          { "item": "diymultiblock:fluid_input:0", "amount": 1 },
+          { "item": "diymultiblock:fluid_output:0", "amount": 1 },
+          { "item": "diymultiblock:energy_input:0", "amount": 1 }
+        ]
+      }
+    },
+    "ticks": 5,
+    "expect": [
+      { "kind": "formed", "value": false },
+      { "kind": "carriedCount", "item": "minecraft:glass", "min": 0, "max": 0 },
+      { "kind": "builderChat", "pattern": "Missing materials: Glass x1$" },
+      { "kind": "builderChat", "text": "Missing block", "value": false },
+      { "kind": "builderChatDistinct" }
     ]
   }
 ]

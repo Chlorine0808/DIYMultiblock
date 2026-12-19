@@ -87,7 +87,11 @@ class ExpectationJudgeTest {
                     "conditionWire",
                     "fileContains",
                     "logContains",
-                    "chatContains")),
+                    "chatContains",
+                    "carriedCount",
+                    "builderChat",
+                    "builderChatDistinct",
+                    "errorReason")),
             ExpectationJudge.KINDS);
     }
 
@@ -511,5 +515,54 @@ class ExpectationJudgeTest {
         CheckResult missing = judge("{\"kind\":\"validationError\"}", obs());
         assertFalse(missing.passed);
         assertTrue(missing.actual.startsWith("judge error"), missing.actual);
+    }
+
+    // SH2: a survival build must take exactly what it placed from the builder and give the buckets back.
+    @Test
+    void carriedCountReadsWhatTheBuilderHoldsAfterTheBuild() {
+        Observation o = obs();
+        o.carriedItems.put("minecraft:bucket", 6);
+        assertTrue(judge("{\"kind\":\"carriedCount\",\"item\":\"minecraft:bucket\",\"min\":6,\"max\":6}", o).passed);
+        CheckResult none = judge("{\"kind\":\"carriedCount\",\"item\":\"minecraft:glass\",\"min\":1,\"max\":1}", o);
+        assertFalse(none.passed);
+        assertEquals("0", none.actual);
+    }
+
+    @Test
+    void builderChatLooksAtEveryClick() {
+        Observation o = obs();
+        o.builderChat.add(Arrays.asList("Missing materials: Glass x1"));
+        o.builderChat.add(Arrays.asList());
+        assertTrue(judge("{\"kind\":\"builderChat\",\"text\":\"Missing materials\"}", o).passed);
+        assertFalse(judge("{\"kind\":\"builderChat\",\"text\":\"Missing materials\",\"value\":false}", o).passed);
+        assertTrue(judge("{\"kind\":\"builderChat\",\"pattern\":\"Glass x[0-9]\"}", o).passed);
+        assertTrue(judge("{\"kind\":\"builderChat\",\"text\":\"Missing block\",\"value\":false}", o).passed);
+    }
+
+    @Test
+    void builderChatDistinctFailsOnALineSaidTwiceInOneClick() {
+        Observation o = obs();
+        o.builderChat.add(Arrays.asList("a", "b"));
+        o.builderChat.add(Arrays.asList("a"));
+        assertTrue(judge("{\"kind\":\"builderChatDistinct\"}", o).passed);
+        o.builderChat.add(Arrays.asList("c", "c"));
+        CheckResult twice = judge("{\"kind\":\"builderChatDistinct\"}", o);
+        assertFalse(twice.passed);
+        assertEquals("click 3 said \"c\" 2 times", twice.actual);
+    }
+
+    @Test
+    void builderChatDistinctNeedsABuild() {
+        assertFalse(judge("{\"kind\":\"builderChatDistinct\"}", obs()).passed);
+    }
+
+    @Test
+    void errorReasonComparesTheStatusId() {
+        Observation o = obs();
+        o.errorReason = "no_energy";
+        assertTrue(judge("{\"kind\":\"errorReason\",\"value\":\"no_energy\"}", o).passed);
+        CheckResult other = judge("{\"kind\":\"errorReason\",\"value\":\"input_missing\"}", o);
+        assertFalse(other.passed);
+        assertEquals("no_energy", other.actual);
     }
 }
