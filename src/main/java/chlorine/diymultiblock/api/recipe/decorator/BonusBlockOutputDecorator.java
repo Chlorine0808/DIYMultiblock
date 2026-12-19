@@ -100,6 +100,10 @@ public class BonusBlockOutputDecorator extends RecipeDecorator {
      */
     public static IModularRecipe fromJson(IModularRecipe recipe, JsonObject json) {
         IExpression chance = ExpressionsParser.parse(json.get("chance"));
+        if (chance == null) {
+            throw new IllegalArgumentException(
+                "bonus_block_output needs a \"chance\" (a number or an expression), but it is missing or null.");
+        }
 
         List<BlockOutput> outputs = new ArrayList<>();
         JsonArray outputsArray = json.getAsJsonArray("outputs");

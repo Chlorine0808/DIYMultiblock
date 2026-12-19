@@ -9,6 +9,7 @@ import org.junit.jupiter.api.Test;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 
+import chlorine.diymultiblock.api.recipe.decorator.BonusBlockOutputDecorator;
 import chlorine.diymultiblock.api.recipe.decorator.PerPositionProbabilityDecorator;
 import chlorine.diymultiblock.api.recipe.decorator.RandomBlockOutputDecorator;
 
@@ -49,6 +50,26 @@ class OutputLoadRejectTest {
                 null,
                 json(
                     "{ \"chance\": null, \"symbol\": \"L\", \"output\": { \"symbol\": \"L\", \"block\": \"minecraft:stone\" } }")));
+    }
+
+    @Test
+    void bonusBlockOutputNeedsChance() {
+        assertRefused(
+            "chance",
+            () -> BonusBlockOutputDecorator.fromJson(
+                null,
+                json(
+                    "{ \"outputs\": [ { \"type\": \"block\", \"symbol\": \"L\", \"block\": \"minecraft:stone\" } ] }")));
+    }
+
+    @Test
+    void bonusBlockOutputRefusesNullChance() {
+        assertRefused(
+            "chance",
+            () -> BonusBlockOutputDecorator.fromJson(
+                null,
+                json(
+                    "{ \"chance\": null, \"outputs\": [ { \"type\": \"block\", \"symbol\": \"L\", \"block\": \"minecraft:stone\" } ] }")));
     }
 
     @Test
