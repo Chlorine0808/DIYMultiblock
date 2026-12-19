@@ -327,7 +327,7 @@ fluid_f_out("lava")   item_f_in("minecraft:coal")
 
 | `type` | 必須キー | 意味 |
 |---|---|---|
-| `constant` | `value`（数値） | 定数 |
+| `constant` | `value`（数値） | 定数。有限の数に限り、`NaN`・`Infinity` や double に収まらない数（`1e400` など）は読み込みエラー |
 | `string_literal` | `value`（文字列） | 文字列（関数引数用） |
 | `machine_property` | `property` | 機械プロパティ 1 つ（`tier` / `energy` など） |
 | `world_property` | `property` | ワールドプロパティ 1 つ（`tick` / `moon_phase` など） |

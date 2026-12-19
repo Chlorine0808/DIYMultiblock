@@ -466,7 +466,11 @@ public class ExpressionParser {
                 nextChar();
                 return new NbtLiteralExpression(NBTTypeInference.parseValue(withSuffix), withSuffix);
             }
-            return new ConstantExpression(Double.parseDouble(literal));
+            double value = Double.parseDouble(literal);
+            if (!Double.isFinite(value)) {
+                throw error("A number has to be finite, but the " + literal.length() + "-digit number is too large");
+            }
+            return new ConstantExpression(value);
         } else if ((ch >= 'a' && ch <= 'z') || (ch >= 'A' && ch <= 'Z')) { // variables, functions, or NBT paths
             // Parse first segment
             List<String> pathSegments = new ArrayList<>();

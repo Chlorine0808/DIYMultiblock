@@ -22,6 +22,20 @@ public class ConstantExpression implements IExpression {
         this.value = value;
     }
 
+    /**
+     * A constant read from a recipe. NaN and the infinities are refused: they have no digits, so a running
+     * recipe could save them but not parse them back.
+     *
+     * @param source what the value was read from, for the message
+     */
+    public static ConstantExpression finite(double value, Object source) {
+        if (!Double.isFinite(value)) {
+            throw new IllegalArgumentException(
+                "A number in a recipe has to be finite, but " + source + " reads as " + value + ".");
+        }
+        return new ConstantExpression(value);
+    }
+
     @Override
     public EvaluationValue evaluate(ConditionContext context) {
         return new EvaluationValue(value);
@@ -37,7 +51,7 @@ public class ConstantExpression implements IExpression {
      * parser reads no exponent: 0.0005 has to stay 0.0005, not 5.0E-4.
      * <p>
      * NaN and the infinities have no digits and are written as Java names them, which does not
-     * parse back.
+     * parse back; {@link #finite} keeps them out of recipes.
      */
     @Override
     public String toString() {
@@ -48,8 +62,9 @@ public class ConstantExpression implements IExpression {
     }
 
     public static IExpression fromJson(JsonObject json) {
-        return new ConstantExpression(
+        return finite(
             json.get("value")
-                .getAsDouble());
+                .getAsDouble(),
+            json);
     }
 }

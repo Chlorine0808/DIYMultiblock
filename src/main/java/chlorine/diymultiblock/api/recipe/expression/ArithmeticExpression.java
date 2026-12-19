@@ -66,7 +66,9 @@ public class ArithmeticExpression implements IExpression {
         if (expr == null || factor == 1) return expr;
 
         if (expr instanceof ConstantExpression) {
-            return new ConstantExpression(expr.evaluateDouble(null) * factor);
+            // Saturate: an infinite constant could be saved but not parsed back.
+            double product = expr.evaluateDouble(null) * factor;
+            return new ConstantExpression(Math.max(-Double.MAX_VALUE, Math.min(Double.MAX_VALUE, product)));
         }
         return new ArithmeticExpression(expr, new ConstantExpression(factor), "*");
     }

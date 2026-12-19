@@ -33,7 +33,7 @@ public class ExpressionsParser {
         if (element.isJsonPrimitive()) {
             if (element.getAsJsonPrimitive()
                 .isNumber()) {
-                return new ConstantExpression(element.getAsDouble());
+                return ConstantExpression.finite(element.getAsDouble(), element);
             } else if (element.getAsJsonPrimitive()
                 .isString()) {
                     return ExpressionParser.parseExpression(element.getAsString());

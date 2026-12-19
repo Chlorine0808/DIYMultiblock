@@ -327,7 +327,7 @@ Expressions can also be written as JSON objects. String form is recommended for 
 
 | `type` | Required Keys | Meaning |
 |---|---|---|
-| `constant` | `value` (number) | Constant number |
+| `constant` | `value` (number) | Constant number. It must be finite: `NaN`, `Infinity` and numbers too large for a double (such as `1e400`) are load errors |
 | `string_literal` | `value` (string) | String literal (for function arguments) |
 | `machine_property` | `property` | Single machine property (`tier`, `energy`, etc.) |
 | `world_property` | `property` | Single world property (`tick`, `moon_phase`, etc.) |
