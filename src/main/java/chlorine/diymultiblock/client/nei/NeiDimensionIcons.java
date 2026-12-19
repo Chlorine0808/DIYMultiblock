@@ -84,6 +84,11 @@ public final class NeiDimensionIcons {
         return name(dimension, null);
     }
 
+    /** The file's own name for a dimension, else null. */
+    public String fileName(int dimension) {
+        return names.get(dimension);
+    }
+
     /** The file's name, else {@code fallback}'s (Forge's name for the dimension), else "Dim N". */
     public String name(int dimension, IntFunction<String> fallback) {
         String name = names.get(dimension);

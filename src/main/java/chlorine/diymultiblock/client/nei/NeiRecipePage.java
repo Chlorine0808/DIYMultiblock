@@ -16,7 +16,6 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.StatCollector;
-import net.minecraftforge.common.DimensionManager;
 import net.minecraftforge.fluids.FluidStack;
 
 import org.lwjgl.opengl.GL11;
@@ -579,7 +578,7 @@ public final class NeiRecipePage {
         if (condition instanceof DimensionCondition dimension) {
             List<Integer> ids = dimension.getAllowedDimensions();
             List<String> names = new ArrayList<>();
-            for (int id : ids) names.add(dimensions.name(id, NeiRecipePage::forgeDimensionName));
+            for (int id : ids) names.add(DimensionCondition.nameOf(id));
             String icon = ids.isEmpty() ? null : dimensions.icon(ids.get(0));
             ItemStack stack = NeiIcons.stack(icon);
             Line line = new Line(
@@ -599,17 +598,6 @@ public final class NeiRecipePage {
             line.tooltip.add(grey(met ? "diymultiblock.nei.condition_met" : "diymultiblock.nei.condition_unmet", tier));
         }
         return line;
-    }
-
-    /** Forge's own name for a dimension this client has registered, else null. */
-    private static String forgeDimensionName(int id) {
-        try {
-            if (!DimensionManager.isDimensionRegistered(id)) return null;
-            return DimensionManager.createProviderFor(id)
-                .getDimensionName();
-        } catch (RuntimeException e) {
-            return null;
-        }
     }
 
     private static String conditionIcon(ICondition condition) {
@@ -882,7 +870,12 @@ public final class NeiRecipePage {
     private static NeiDimensionIcons dimensions;
 
     private static NeiDimensionIcons dimensionIcons() {
-        if (dimensions == null) dimensions = NeiDimensionIcons.load(MachineryModule.getConfigDir());
+        if (dimensions == null) {
+            NeiDimensionIcons loaded = NeiDimensionIcons.load(MachineryModule.getConfigDir());
+            // Names from NEIdimensions.json also reach a dimension nested in "or" or "not"
+            DimensionCondition.setNamer(loaded::fileName);
+            dimensions = loaded;
+        }
         return dimensions;
     }
 
