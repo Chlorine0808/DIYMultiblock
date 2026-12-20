@@ -478,6 +478,7 @@
   {
     "id": "s-defaults-survival-dye-mixer-short",
     "section": "defaults",
+    "singleplayerOnly": true,
     "title": "A survival build of the Dye Mixer one glass short names only that glass, once per click, and takes nothing it cannot place",
     "source": "run/ingame_check_release.html SH2 (2026-12-20): the blueprint listed what the whole machine needs, even blocks already standing, and StructureLib repeated Missing block lines",
     "machine": {

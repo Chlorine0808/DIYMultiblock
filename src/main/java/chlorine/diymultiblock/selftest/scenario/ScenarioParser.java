@@ -123,6 +123,7 @@ public final class ScenarioParser {
                 intOr(o, "y", 64),
                 bool(o, "visual"),
                 bool(o, "exclusive"),
+                bool(o, "singleplayerOnly"),
                 machine,
                 inputs,
                 steps,

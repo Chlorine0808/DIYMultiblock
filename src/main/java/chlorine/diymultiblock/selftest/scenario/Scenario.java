@@ -15,6 +15,8 @@ public final class Scenario {
     public final int y;
     public final boolean visual;
     public final boolean exclusive;
+    /** Left out of a multiplayer run: see SelfTest#forMultiplayer. */
+    public final boolean singleplayerOnly;
     /** Nullable. */
     public final MachineSpec machine;
     public final List<InputSpec> inputs;
@@ -33,6 +35,30 @@ public final class Scenario {
         boolean exclusive, MachineSpec machine, List<InputSpec> inputs, List<Step> steps, int ticks,
         Map<String, Region> snapshots, Map<String, Integer> snapshotTicks, List<Expectation> expectations,
         String parseError) {
+        this(
+            id,
+            section,
+            title,
+            source,
+            dimension,
+            y,
+            visual,
+            exclusive,
+            false,
+            machine,
+            inputs,
+            steps,
+            ticks,
+            snapshots,
+            snapshotTicks,
+            expectations,
+            parseError);
+    }
+
+    public Scenario(String id, String section, String title, String source, int dimension, int y, boolean visual,
+        boolean exclusive, boolean singleplayerOnly, MachineSpec machine, List<InputSpec> inputs, List<Step> steps,
+        int ticks, Map<String, Region> snapshots, Map<String, Integer> snapshotTicks, List<Expectation> expectations,
+        String parseError) {
         this.id = id;
         this.section = section;
         this.title = title;
@@ -41,6 +67,7 @@ public final class Scenario {
         this.y = y;
         this.visual = visual;
         this.exclusive = exclusive;
+        this.singleplayerOnly = singleplayerOnly;
         this.machine = machine;
         this.inputs = inputs;
         this.steps = steps;

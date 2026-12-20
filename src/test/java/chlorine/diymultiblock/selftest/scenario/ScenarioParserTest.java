@@ -44,6 +44,14 @@ class ScenarioParserTest {
     }
 
     @Test
+    @DisplayName("singleplayerOnly is read, and off unless set")
+    void readsSingleplayerOnly() {
+        List<Scenario> all = parse("[" + scen("a", "") + "," + scen("b", ",\"singleplayerOnly\":true") + "]");
+        assertFalse(all.get(0).singleplayerOnly);
+        assertTrue(all.get(1).singleplayerOnly);
+    }
+
+    @Test
     void stepsAreSortedByTick() {
         String steps = ",\"steps\":[{\"at\":30,\"action\":\"weather\"},{\"at\":0,\"action\":\"fill\"},"
             + "{\"at\":10,\"action\":\"biome\",\"x\":1}]";

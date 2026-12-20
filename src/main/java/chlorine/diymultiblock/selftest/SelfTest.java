@@ -60,6 +60,7 @@ public final class SelfTest {
                 loadScenarios(System.getProperty("diymultiblock.selftest.scenarios"), notes),
                 System.getProperty("diymultiblock.selftest.only"),
                 notes);
+            scenarios = forMultiplayer(scenarios, MultiplayerStage.requested(), notes);
             addSectionNotes(scenarios, notes);
             Annotations annotations = loadAnnotations(System.getProperty("diymultiblock.selftest.annotations"), notes);
             ForgeChunkManager.setForcedChunkLoadingCallback(DIYMultiblock.instance, new ReleaseTickets());
@@ -139,6 +140,24 @@ public final class SelfTest {
             }
             if (keep) out.add(s);
         }
+        return out;
+    }
+
+    /**
+     * On a multiplayer run, leaves out the scenarios marked singleplayerOnly and notes them. A survival build that
+     * runs short sends StructureLib's error particle to its fake builder, which has no connection; the send throws in
+     * FML's channel, and FML then drops the real client.
+     */
+    static List<Scenario> forMultiplayer(List<Scenario> all, boolean multiplayer, List<String> notes) {
+        if (!multiplayer) return all;
+        List<Scenario> out = new ArrayList<>();
+        List<String> left = new ArrayList<>();
+        for (Scenario s : all) {
+            if (s.singleplayerOnly) left.add(s.id);
+            else out.add(s);
+        }
+        if (!left.isEmpty())
+            notes.add("multiplayer run leaves out the singleplayerOnly scenarios: " + String.join(", ", left));
         return out;
     }
 
