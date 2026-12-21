@@ -4,6 +4,7 @@ import net.minecraft.util.ChunkCoordinates;
 
 import chlorine.diymultiblock.api.enums.EnumIO;
 import chlorine.diymultiblock.api.modular.IPortType;
+import chlorine.diymultiblock.api.modular.port.IEssentiaPort;
 import chlorine.diymultiblock.common.tile.TEMachineController;
 import thaumcraft.api.aspects.Aspect;
 import thaumcraft.api.aspects.AspectList;
@@ -16,8 +17,16 @@ import thaumcraft.api.aspects.IAspectContainer;
  * Design Pattern: Adapter Pattern
  * - Implements IAspectContainer by delegating all calls to the target TileEntity
  * - Uses AbstractExternalProxy for common proxy functionality
+ * <p>
+ * The target is read as a Thaumcraft jar: one aspect at a time, 64 of it. A jar answers containerContains with 0 and
+ * doesContainerAccept with true whatever it holds, so both are answered from getAspects instead.
  */
-public class ExternalEssentiaProxy extends AbstractExternalProxy implements IAspectContainer {
+public class ExternalEssentiaProxy extends AbstractExternalProxy implements IAspectContainer, IEssentiaPort {
+
+    /** What a Thaumcraft jar holds. */
+    static final int JAR_CAPACITY = 64;
+
+    private static final String VOID_JAR = "thaumcraft.common.tiles.TileJarFillableVoid";
 
     public ExternalEssentiaProxy(TEMachineController controller, ChunkCoordinates targetPosition, EnumIO ioMode) {
         super(controller, targetPosition, ioMode);
@@ -42,12 +51,22 @@ public class ExternalEssentiaProxy extends AbstractExternalProxy implements IAsp
 
     @Override
     public boolean doesContainerAccept(Aspect tag) {
-        return delegate(IAspectContainer.class, c -> c.doesContainerAccept(tag), false);
+        return delegate(IAspectContainer.class, c -> c.doesContainerAccept(tag) && !holdsOtherThan(c, tag), false);
+    }
+
+    private static boolean holdsOtherThan(IAspectContainer container, Aspect tag) {
+        AspectList held = container.getAspects();
+        if (held == null) return false;
+        for (Aspect aspect : held.getAspects()) {
+            if (aspect != null && aspect != tag && held.getAmount(aspect) > 0) return true;
+        }
+        return false;
     }
 
     @Override
     public int addToContainer(Aspect tag, int amount) {
-        return delegate(IAspectContainer.class, c -> c.addToContainer(tag, amount), 0);
+        // Nothing reached is nothing taken; answering 0 said all of it was.
+        return delegate(IAspectContainer.class, c -> c.addToContainer(tag, amount), amount);
     }
 
     @Override
@@ -72,6 +91,19 @@ public class ExternalEssentiaProxy extends AbstractExternalProxy implements IAsp
 
     @Override
     public int containerContains(Aspect tag) {
-        return delegate(IAspectContainer.class, c -> c.containerContains(tag), 0);
+        return delegate(IAspectContainer.class, c -> {
+            AspectList held = c.getAspects();
+            return Math.max(c.containerContains(tag), held == null ? 0 : held.getAmount(tag));
+        }, 0);
+    }
+
+    /** A void jar takes any amount of its own aspect and throws the overflow away. */
+    @Override
+    public int getMaxCapacityPerAspect() {
+        for (Class<?> type = getTargetTileEntity() == null ? null : getTargetTileEntity().getClass(); type != null;
+            type = type.getSuperclass()) {
+            if (VOID_JAR.equals(type.getName())) return Integer.MAX_VALUE;
+        }
+        return JAR_CAPACITY;
     }
 }
