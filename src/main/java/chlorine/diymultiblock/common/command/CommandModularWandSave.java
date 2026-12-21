@@ -96,13 +96,17 @@ public class CommandModularWandSave extends ModCommand {
                 .getStructuresDir());
 
         if (!result.success) {
-            printErrorToChat(sender, LangHelpers.localize("command.diymultiblock.scan_failed", result.message));
+            printErrorToChat(
+                sender,
+                LangHelpers.localize(
+                    "command.diymultiblock.scan_failed",
+                    LangHelpers.localize(result.messageKey, result.messageArgs)));
             return Command.SINGLE_SUCCESS;
         }
 
         sender.addChatMessage(
             new ChatComponentText(
-                EnumChatFormatting.GREEN + LangHelpers.localize("command.diymultiblock.scan_success", result.message)));
+                EnumChatFormatting.GREEN + LangHelpers.localize(result.messageKey, result.messageArgs)));
         sender.addChatMessage(
             new ChatComponentText(
                 EnumChatFormatting.GRAY + LangHelpers.localize("command.diymultiblock.scan_file", name)));

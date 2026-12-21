@@ -353,7 +353,9 @@ command.diymultiblock.wand_player_only=This command must be run by a player.
 command.diymultiblock.wand_no_pending=No pending scan. Select an area with the structure wand first.
 command.diymultiblock.wand_different_dimension=The selected area is in another dimension.
 command.diymultiblock.wand_scanning=Scanning %s blocks...
-command.diymultiblock.scan_success=%s
+command.diymultiblock.scan_saved_file=Saved to %s
+command.diymultiblock.scan_saved_file_overflow=Saved to %s (WARNING: %d blocks used direct IDs)
+command.diymultiblock.scan_write_failed=could not write the file; see the server log
 command.diymultiblock.scan_file=Saved as: %s
 command.diymultiblock.scan_failed=Scan failed: %s
 

@@ -31,6 +31,11 @@ import chlorine.diymultiblock.util.Logger;
  */
 public class StructureScanner {
 
+    /** Lang keys for the outcome; the command localizes them with {@link ScanResult#messageArgs}. */
+    public static final String KEY_SAVED = "command.diymultiblock.scan_saved_file";
+    public static final String KEY_SAVED_WITH_OVERFLOW = "command.diymultiblock.scan_saved_file_overflow";
+    public static final String KEY_WRITE_FAILED = "command.diymultiblock.scan_write_failed";
+
     // Characters used for symbols, assigned in order
     // Excludes reserved symbols: Q (Controller), _ (mandatory air)
     // Space is output for air blocks
@@ -159,16 +164,15 @@ public class StructureScanner {
             gson.toJson(array, writer);
             Logger.info("Scanned structure saved to: " + outputFile.getName());
 
-            String message = "Saved to " + outputFile.getName();
             if (overflowCount > 0) {
-                message += " (WARNING: " + overflowCount + " blocks used direct IDs)";
                 Logger.warn("Structure scan: " + overflowCount + " blocks exceeded symbol limit and used direct IDs");
+                return new ScanResult(true, KEY_SAVED_WITH_OVERFLOW, outputFile, outputFile.getName(), overflowCount);
             }
-            return new ScanResult(true, message, outputFile);
+            return new ScanResult(true, KEY_SAVED, outputFile, outputFile.getName());
         } catch (IOException e) {
             Logger.error("Failed to save scanned structure", e);
             // The I/O message can hold the server's absolute path; it stays in the log above.
-            return new ScanResult(false, "could not write the file; see the server log", null);
+            return new ScanResult(false, KEY_WRITE_FAILED, null);
         }
     }
 
@@ -212,12 +216,14 @@ public class StructureScanner {
     public static class ScanResult {
 
         public final boolean success;
-        public final String message;
+        public final String messageKey;
+        public final Object[] messageArgs;
         public final File outputFile;
 
-        public ScanResult(boolean success, String message, File outputFile) {
+        public ScanResult(boolean success, String messageKey, File outputFile, Object... messageArgs) {
             this.success = success;
-            this.message = message;
+            this.messageKey = messageKey;
+            this.messageArgs = messageArgs;
             this.outputFile = outputFile;
         }
     }

@@ -356,7 +356,9 @@ command.diymultiblock.wand_player_only=このコマンドはプレイヤーの�
 command.diymultiblock.wand_no_pending=スキャン待ちの選択範囲がありません。先にストラクチャーワンドで範囲を選択してください。
 command.diymultiblock.wand_different_dimension=選択範囲が別のディメンションにあります。
 command.diymultiblock.wand_scanning=%s ブロックをスキャンしています...
-command.diymultiblock.scan_success=%s
+command.diymultiblock.scan_saved_file=%s に保存しました。
+command.diymultiblock.scan_saved_file_overflow=%s に保存しました（警告: %d ブロックが直接の ID になりました）。
+command.diymultiblock.scan_write_failed=ファイルを書き込めませんでした。サーバーのログを確認してください．
 command.diymultiblock.scan_file=保存しました: %s
 command.diymultiblock.scan_failed=スキャンに失敗しました: %s
 
