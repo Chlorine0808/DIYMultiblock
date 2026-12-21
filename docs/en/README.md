@@ -1,7 +1,5 @@
 # DIY Multiblock! Documentation
 
-> The Japanese version is the source of truth. This English version is a translation.
-
 DIY Multiblock! is a Minecraft 1.7.10 mod that lets you freely define the shapes, recipes, and behavior of multiblock machines with JSON files and a dedicated editor.
 
 Use this page as an entry point to the documentation for your task.
