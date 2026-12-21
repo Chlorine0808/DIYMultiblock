@@ -758,6 +758,17 @@ test('block nbt: an input offers ignore, none, has, not has and conditions only'
   eq(bnChoices(), ['', 'none', 'has', 'nothas', 'expr']);
   eq($('#editor .blocknbt select').value, '', 'chosen');
 });
+// replaceChildren(null) writes the word "null", which showed as "nullnull" beside the NBT choice (BN1, BN6-2).
+test('nbt field: no "null" text beside the choice, for a block and an item input in every mode', () => {
+  for (const io of [{ symbol: 'C', block: 'minecraft:chest' }, { item: 'minecraft:book', amount: 1 }]) {
+    bnOpen(io, 'in');
+    const field = () => $('#editor .blocknbt') || $('#editor .itemnbt');
+    for (const v of ['', 'none', '', 'expr']) {
+      const s = field().querySelector('select'); s.value = v; s.dispatchEvent(new Event('change'));
+      ok(!/null/.test(field().textContent), `mode "${v}" of ${Object.keys(io)[0]}: ${field().textContent}`);
+    }
+  }
+});
 test('block nbt: has and not has write the key as a line, and switching keeps it', () => {
   const f = bnOpen({ symbol: 'C', block: 'minecraft:chest' }, 'in');
   bnPick('has'); bnKey('Items');

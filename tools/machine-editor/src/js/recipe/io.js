@@ -315,11 +315,12 @@ function fillNbtField(field, o, dir, onStructural, refill) {
   const choices = item ? [opt('', t('nbtIgnore')), opt('exact', t('nbtExact')), opt('none', t('nbtNone')), opt('expr', t('nbtByLines'))]
     : dir === 'out' ? [opt('', t('nbtNoWrite')), opt('write', t('nbtWrite'))]
     : [opt('', t('nbtIgnore')), opt('none', t('nbtNone')), opt('has', t('nbtHas')), opt('nothas', t('nbtHasNot')), ...(key ? [] : [opt('expr', t('nbtByLines'))]), ...(mode === 'exact' ? [opt('exact', t('nbtBlockExact'))] : [])];
-  field.replaceChildren(h('span', null, 'NBT'),
+  // A null argument to replaceChildren would print as "null", so the absent parts are filtered out.
+  field.replaceChildren(...[h('span', null, 'NBT'),
     h('select', { onchange: e => { setNbtMode(o, e.target.value); onStructural(); } }, choices),
     key ? h('input', { class: 'nbtkey', style: 'width:110px', value: key.key, placeholder: 'energy', 'aria-label': t('nbtKeyLabel'), title: t('nbtKeyLabel'),
       oninput: e => { setHasLine(o, (hasLine(o) || key).not, e.target.value); changed(); refill(); } }) : null,
-    mode ? h('button', { class: 'mini del', title: t('nbtClear'), onclick: () => { clearNbt(o); onStructural(); } }, '×') : null);
+    mode ? h('button', { class: 'mini del', title: t('nbtClear'), onclick: () => { clearNbt(o); onStructural(); } }, '×') : null].filter(Boolean));
 }
 
 function ioCard(o, list, j, dir, group, onStructural) {
