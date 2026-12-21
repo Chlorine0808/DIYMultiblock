@@ -1,5 +1,6 @@
 package chlorine.diymultiblock.common.tile.proxy;
 
+import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.ChunkCoordinates;
 
 import chlorine.diymultiblock.api.enums.EnumIO;
@@ -100,9 +101,11 @@ public class ExternalEssentiaProxy extends AbstractExternalProxy implements IAsp
     /** A void jar takes any amount of its own aspect and throws the overflow away. */
     @Override
     public int getMaxCapacityPerAspect() {
-        for (Class<?> type = getTargetTileEntity() == null ? null : getTargetTileEntity().getClass(); type != null;
-            type = type.getSuperclass()) {
+        TileEntity target = getTargetTileEntity();
+        Class<?> type = target == null ? null : target.getClass();
+        while (type != null) {
             if (VOID_JAR.equals(type.getName())) return Integer.MAX_VALUE;
+            type = type.getSuperclass();
         }
         return JAR_CAPACITY;
     }
