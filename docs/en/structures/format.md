@@ -407,6 +407,92 @@ For example, if `coolant_tower` is defined top-to-bottom as `G`, `C`, `B` (1 blo
 - Entries with fewer than 3 coordinates are skipped without error.
 - If `anchor` is not a single character (such as the old `[0, 1, 0]` format), loading fails and the structure is not registered. If `anchor` names a symbol absent from the side structure, it is recorded in the error list and that spot never forms.
 
+### Worked Examples of Counting `offsets`
+
+A spot counts, from controller `Q`, how many blocks to the right, up, and back you move while facing the controller. The side structure's anchor cell lands on that spot. In the two examples below the side structure is a one-block pillar `B` without `Q`, so the anchor cell is `B` itself. The main structure occupies one block around `Q` on every side, so a value of 3 leaves a one-block gap next to it.
+
+**L shape**: one pillar 3 blocks right and one 3 blocks back. The figure is a top view with the front at the bottom; the column headings are distances to the right.
+
+```text
+Right -1  0  1  2  3
+    .  B  .  .  .   back 3  ← [0, 0, 3]
+    .  .  .  .  .   back 2
+    C  C  C  .  .   back 1
+    C  Q  C  .  B   back 0  ← [3, 0, 0]
+    C  C  C  .  .   back -1
+```
+
+```json
+[
+  {
+    "name": "l_shaped_demo",
+    "mappings": { "C": "minecraft:iron_block" },
+    "layers": [
+      { "rows": ["CCC", "CQC", "CCC"] }
+    ],
+    "tierStructures": [
+      {
+        "name": "l_shaped_pillar",
+        "component": "booster",
+        "mode": "count",
+        "offsets": [
+          [3, 0, 0],
+          [0, 0, 3]
+        ]
+      }
+    ]
+  },
+  {
+    "name": "l_shaped_pillar",
+    "mappings": { "B": "minecraft:gold_block" },
+    "layers": [
+      { "rows": ["B"] }
+    ]
+  }
+]
+```
+
+Because `mode` is `"count"`, `component_tier('booster')` is 2 when both spots have a pillar and 1 when only one does.
+
+**Left-right pair**: pillars 3 blocks to the left and right of `Q`. Right is positive and left is negative, so flipping the sign of the first value of the right spot gives the left spot (the machine editor's "+ spot" button adds the flipped spot the same way).
+
+```text
+Right -3  -2  -1   0   1   2   3
+    B   .   C   Q   C   .   B   back 0
+```
+
+```json
+[
+  {
+    "name": "twin_demo",
+    "mappings": { "C": "minecraft:iron_block" },
+    "layers": [
+      { "rows": ["CCC", "CQC", "CCC"] }
+    ],
+    "tierStructures": [
+      {
+        "name": "twin_pillar",
+        "component": "booster",
+        "mode": "count",
+        "offsets": [
+          [3, 0, 0],
+          [-3, 0, 0]
+        ]
+      }
+    ]
+  },
+  {
+    "name": "twin_pillar",
+    "mappings": { "B": "minecraft:gold_block" },
+    "layers": [
+      { "rows": ["B"] }
+    ]
+  }
+]
+```
+
+In both examples, turning the machine turns the whole picture around `Q`.
+
 ### In-Game Display
 
 - **WAILA**: Formed machines display each component's tier (for example, `Tiers: booster 2, casing 3`).

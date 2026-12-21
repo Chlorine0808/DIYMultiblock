@@ -408,6 +408,92 @@ GUI に表示される条件文はクライアントの言語設定で翻訳さ�
 - 座標要素が 3 つ未満の項目はエラーにならずスキップされます。
 - `anchor` が記号 1 文字でない場合（旧記法の `[0, 1, 0]` など）は読み込みエラーとなり、その構造は読み込まれません。副構造に存在しない記号を指定した場合はエラー一覧に記録され、その配置位置は成立しません。
 
+### `offsets` の数え方の例
+
+配置位置は、コントローラー `Q` から正面を向いて右へ何マス、上へ何マス、奥へ何マス進んだ先かを数えます。進んだ先に副構造の基準マスが重なります。次の 2 例の副構造は `Q` のない 1 マスの柱 `B` なので、基準マスは `B` そのものです。本体は `Q` の前後左右 1 マスまでを占めるため、3 を指定すると本体との間に 1 マス空きます。
+
+**L 字に置く**　右 3 マスと奥 3 マスに柱を 1 本ずつ置く例です。図は上から見た配置で、下が正面側、列の見出しは右への距離です。
+
+```text
+右 -1  0  1  2  3
+    .  B  .  .  .   奥 3  ← [0, 0, 3]
+    .  .  .  .  .   奥 2
+    C  C  C  .  .   奥 1
+    C  Q  C  .  B   奥 0  ← [3, 0, 0]
+    C  C  C  .  .   奥 -1
+```
+
+```json
+[
+  {
+    "name": "l_shaped_demo",
+    "mappings": { "C": "minecraft:iron_block" },
+    "layers": [
+      { "rows": ["CCC", "CQC", "CCC"] }
+    ],
+    "tierStructures": [
+      {
+        "name": "l_shaped_pillar",
+        "component": "booster",
+        "mode": "count",
+        "offsets": [
+          [3, 0, 0],
+          [0, 0, 3]
+        ]
+      }
+    ]
+  },
+  {
+    "name": "l_shaped_pillar",
+    "mappings": { "B": "minecraft:gold_block" },
+    "layers": [
+      { "rows": ["B"] }
+    ]
+  }
+]
+```
+
+`mode` が `"count"` なので、2 か所の両方に柱が立てば `component_tier('booster')` は 2、片方だけなら 1 です。
+
+**左右の対に置く**　`Q` の左右 3 マスに柱を置く例です。右を正、左を負で数えるので、右の位置の 1 つ目の値の符号を反転すると左の位置になります（機械エディターの「+ 配置位置」も同じ反転で追加します）。
+
+```text
+右 -3  -2  -1   0   1   2   3
+    B   .   C   Q   C   .   B   奥 0
+```
+
+```json
+[
+  {
+    "name": "twin_demo",
+    "mappings": { "C": "minecraft:iron_block" },
+    "layers": [
+      { "rows": ["CCC", "CQC", "CCC"] }
+    ],
+    "tierStructures": [
+      {
+        "name": "twin_pillar",
+        "component": "booster",
+        "mode": "count",
+        "offsets": [
+          [3, 0, 0],
+          [-3, 0, 0]
+        ]
+      }
+    ]
+  },
+  {
+    "name": "twin_pillar",
+    "mappings": { "B": "minecraft:gold_block" },
+    "layers": [
+      { "rows": ["B"] }
+    ]
+  }
+]
+```
+
+どちらの例でも、機械の向きを変えると図全体が `Q` を中心に回ります。
+
 ### ゲーム内での表示
 
 - **WAILA**: 形成した機械に部品ごとの Tier が表示されます（例: `Tier: booster 2, casing 3`）。
