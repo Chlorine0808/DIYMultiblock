@@ -3,7 +3,7 @@ const LEAF = ['expression', 'weather', 'dimension', 'biome', 'block'];
 const BIOME_KEYS = ['biome', 'biomes', 'tag', 'tags', 'minTemp', 'maxTemp', 'minHumid', 'maxHumid'];
 function condKind(c) {
   if (c && typeof c === 'object' && !Array.isArray(c)) {
-    const ks = Object.keys(c);
+    const ks = Object.keys(c).filter(k => k !== 'description');
     if (ks.length && ks.some(k => BIOME_KEYS.includes(k)) && ks.every(k => BIOME_KEYS.includes(k) || (k === 'type' && c.type === 'biome'))) return 'biome';
     if (ks.length === 1 && [...LEAF, ...LOGIC].includes(ks[0])) return ks[0];
   }
@@ -20,7 +20,9 @@ function condRow(c, set, remove) {
     onchange: e => {
       const k = e.target.value;
       const inner = LOGIC.includes(kind) ? [].concat(c[kind]) : [c];
-      set(k === 'raw' ? { and: [c] } : k === 'not' ? { not: inner[0] || { expression: '' } } : LOGIC.includes(k) ? { [k]: inner } : { [k]: k === 'dimension' ? 0 : k === 'weather' ? 'rain' : '' });
+      const made = k === 'raw' ? { and: [c] } : k === 'not' ? { not: inner[0] || { expression: '' } } : LOGIC.includes(k) ? { [k]: inner } : { [k]: k === 'dimension' ? 0 : k === 'weather' ? 'rain' : '' };
+      if (k !== 'raw' && c.description !== undefined) made.description = c.description;
+      set(made);
       changed({ editor: true });
     }
   }, condKindOptions().map(([v, l]) => h('option', { value: v, selected: v === kind }, l))));
@@ -40,6 +42,7 @@ function condRow(c, set, remove) {
     if (!Array.isArray(c[kind])) c[kind] = [].concat(c[kind] ?? []);
     row.append(h('div', { class: 'cgroup' }, condList(c[kind]), h('button', { class: 'mini', onclick: () => { c[kind].push({ expression: '' }); changed({ editor: true }); } }, t('addSubCond'))));
   } else row.append(h('div', { style: 'width:100%' }, rawJsonField(() => c, set, 3)));
+  if (kind !== 'raw') row.append(h('span', { class: 'f' }, h('span', null, t('cDesc')), textField(c, 'description', { w: 200, ph: t('cDescPh') })));
   if (remove) row.append(h('div', { class: 'tail' }, h('button', { class: 'mini del', onclick: () => { remove(); changed({ editor: true }); } }, '×')));
   return row;
 }

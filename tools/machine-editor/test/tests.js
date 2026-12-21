@@ -1629,3 +1629,34 @@ test('shape: a sphere keeps the centre offset typed into its box', () => {
   eq(curObj().shape.offset, [1, -2, 3], 'stored');
   renderAll(); eq(box().value, '1 -2 3', 'shown again');
 });
+// ---- L9: a condition can carry a description (docs/jp/recipes/conditions.md, "カスタム表示文")
+test('description: a condition with one still reads as its own kind', () => {
+  eq(condKind({ weather: 'rain', description: 'Needs rain' }), 'weather');
+  eq(condKind({ not: { weather: 'rain' }, description: 'No rain' }), 'not');
+  eq(condKind({ or: [{ expression: 'a' }], description: 'x' }), 'or');
+  eq(condKind({ biome: 'Plains', description: 'x' }), 'biome');
+  eq(condKind({ description: 'x' }), 'raw');
+});
+test('description: the box on a condition row writes and clears the key', () => {
+  const f = S.files.find(x => x.kind === 'recipe'); const c = { weather: 'rain' };
+  const row = condRow(c, () => { }, null);
+  const box = row.querySelector('input[data-key="description"]');
+  ok(box, 'a description box');
+  box.value = '@mypack.cond.rain'; box.dispatchEvent(new Event('input'));
+  eq(c, { weather: 'rain', description: '@mypack.cond.rain' }, 'written');
+  box.value = ''; box.dispatchEvent(new Event('input'));
+  eq(c, { weather: 'rain' }, 'cleared');
+});
+test('description: a raw condition gets no box (its JSON already holds the key)', () => {
+  ok(!condRow({ foo: 1 }, () => { }, null).querySelector('input[data-key="description"]'), 'no box');
+});
+test('description: changing the kind keeps the description', () => {
+  const c = { weather: 'rain', description: 'Needs rain' }; let out;
+  const row = condRow(c, v => { out = v; }, null);
+  const sel = row.querySelector('select'); sel.value = 'dimension'; sel.dispatchEvent(new Event('change'));
+  eq(out.description, 'Needs rain', 'kept'); eq(condKind(out), 'dimension', 'new kind');
+});
+test('description: the recipe preview shows it in place of the generated text, and @@ shows one @', () => {
+  eq(condText({ weather: 'rain', description: 'Needs rain on the roof' }), 'Needs rain on the roof');
+  eq(condText({ weather: 'rain', description: '@@home' }), '@home');
+});

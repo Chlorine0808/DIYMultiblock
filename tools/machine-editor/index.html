@@ -2072,6 +2072,7 @@
       conds: ['条件', 'Conditions'], condsHint: ['すべて満たすと稼働（「どれか」「でない」は入れ子で指定）', 'Runs when all pass. Nest "any" and "not" for other logic'],
       cExpr: ['式', 'Expression'], cWeather: ['天候', 'Weather'], cDim: ['ディメンション', 'Dimension'], cBiome: ['バイオーム', 'Biome'], cBlock: ['ブロック', 'Block'],
       rain: ['雨', 'rain'], thunder: ['雷雨', 'thunder'], clear: ['晴天', 'clear'], dimHint: ['0 = オーバーワールド、-1 = ネザー、1 = エンド', '0 = Overworld, -1 = Nether, 1 = End'],
+      cDesc: ['表示文', 'Description'], cDescPh: ['空なら自動の文．@キー = lang．先頭の @ は @@', 'empty = generated text. @key = lang; start with @@ for a literal @'],
       placedAt: ['機械の設置座標', 'at the machine\'s position'], addCond: ['+ 条件', '+ Condition'], whenBroken: ['条件未達時', 'When it fails'], pauseDefault: ['pause（既定）', 'pause (default)'],
       decorators: ['デコレーター', 'Decorators'], decoHint: ['確率・追加出力・抽選', 'chance, bonus, draws'],
       dChance: ['成功率', 'Success chance'], dBonus: ['追加出力', 'Bonus'], dWeighted: ['重み付き抽選', 'Weighted draw'], dRaw: ['その他（JSON）', 'Other (JSON)'],
@@ -4553,7 +4554,7 @@
     const BIOME_KEYS = ['biome', 'biomes', 'tag', 'tags', 'minTemp', 'maxTemp', 'minHumid', 'maxHumid'];
     function condKind(c) {
       if (c && typeof c === 'object' && !Array.isArray(c)) {
-        const ks = Object.keys(c);
+        const ks = Object.keys(c).filter(k => k !== 'description');
         if (ks.length && ks.some(k => BIOME_KEYS.includes(k)) && ks.every(k => BIOME_KEYS.includes(k) || (k === 'type' && c.type === 'biome'))) return 'biome';
         if (ks.length === 1 && [...LEAF, ...LOGIC].includes(ks[0])) return ks[0];
       }
@@ -4570,7 +4571,9 @@
         onchange: e => {
           const k = e.target.value;
           const inner = LOGIC.includes(kind) ? [].concat(c[kind]) : [c];
-          set(k === 'raw' ? { and: [c] } : k === 'not' ? { not: inner[0] || { expression: '' } } : LOGIC.includes(k) ? { [k]: inner } : { [k]: k === 'dimension' ? 0 : k === 'weather' ? 'rain' : '' });
+          const made = k === 'raw' ? { and: [c] } : k === 'not' ? { not: inner[0] || { expression: '' } } : LOGIC.includes(k) ? { [k]: inner } : { [k]: k === 'dimension' ? 0 : k === 'weather' ? 'rain' : '' };
+          if (k !== 'raw' && c.description !== undefined) made.description = c.description;
+          set(made);
           changed({ editor: true });
         }
       }, condKindOptions().map(([v, l]) => h('option', { value: v, selected: v === kind }, l))));
@@ -4590,6 +4593,7 @@
         if (!Array.isArray(c[kind])) c[kind] = [].concat(c[kind] ?? []);
         row.append(h('div', { class: 'cgroup' }, condList(c[kind]), h('button', { class: 'mini', onclick: () => { c[kind].push({ expression: '' }); changed({ editor: true }); } }, t('addSubCond'))));
       } else row.append(h('div', { style: 'width:100%' }, rawJsonField(() => c, set, 3)));
+      if (kind !== 'raw') row.append(h('span', { class: 'f' }, h('span', null, t('cDesc')), textField(c, 'description', { w: 200, ph: t('cDescPh') })));
       if (remove) row.append(h('div', { class: 'tail' }, h('button', { class: 'mini del', onclick: () => { remove(); changed({ editor: true }); } }, '×')));
       return row;
     }
@@ -4712,6 +4716,8 @@
     }
     function condText(c) {
       const k = condKind(c);
+      // A custom description replaces the generated text; @key (a lang key) stays as typed, @@ is one literal @.
+      if (k !== 'raw' && typeof c.description === 'string' && c.description) return c.description.startsWith('@@') ? c.description.slice(1) : c.description;
       if (k === 'expression') return exprCondText(c.expression);
       if (k === 'weather') return 'weather ' + c.weather;
       if (k === 'dimension') return 'dimension ' + c.dimension;

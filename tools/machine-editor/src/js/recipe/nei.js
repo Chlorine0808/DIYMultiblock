@@ -45,6 +45,8 @@ function exprCondText(expr) {
 }
 function condText(c) {
   const k = condKind(c);
+  // A custom description replaces the generated text; @key (a lang key) stays as typed, @@ is one literal @.
+  if (k !== 'raw' && typeof c.description === 'string' && c.description) return c.description.startsWith('@@') ? c.description.slice(1) : c.description;
   if (k === 'expression') return exprCondText(c.expression);
   if (k === 'weather') return 'weather ' + c.weather;
   if (k === 'dimension') return 'dimension ' + c.dimension;
