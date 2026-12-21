@@ -13,6 +13,9 @@ A Minecraft 1.7.10 multiblock mod where you define every machine yourself.
 - **Capture recipes**: Place ingredients and outputs in a machine's ports and run a command to generate a recipe draft automatically.
 - **NEI support**: With BlockRenderer6343 installed, NEI also displays machine shapes in 3D.
 - **Edit with a GUI**: Ships with a dedicated browser-based editor.
+- **Color-code ports**: Paint ports with the port painter so one machine can run several independent supply lines.
+- **Start in survival**: Craft a Blueprint Maker blueprint, build the machine, and make your first power with the Generator.
+- **Play on servers**: The server checks each client's config at login, so NEI and previews match the server.
 
 ### Example machines
 
@@ -81,6 +84,9 @@ Report bugs on the [issue tracker](https://github.com/Chlorine0808/DIYMultiblock
 - **レシピをキャプチャする**: 機械のポートに材料と成果物を入れてコマンドを実行するだけで、レシピの下書きを自動生成できる。
 - **NEI 対応**: BlockRenderer6343 を導入すると、機械の形状も 3D で表示される。
 - **GUI で編集する**: ブラウザ上で動作する専用エディターを同梱。
+- **ポートを色分けする**: 塗装具でポートを塗り分けると、1 台の機械に独立した供給系統を複数持たせられる。
+- **サバイバルで始める**: Blueprint Maker の設計図をクラフトして機械を建て、Generator で最初の電力を作れる。
+- **サーバーで遊ぶ**: ログイン時にサーバーがクライアントの設定を照合するため、NEI やプレビューがサーバーと食い違わない。
 
 ### サンプルの機械
 
