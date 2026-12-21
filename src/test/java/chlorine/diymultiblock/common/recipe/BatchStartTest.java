@@ -2,6 +2,7 @@ package chlorine.diymultiblock.common.recipe;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTimeoutPreemptively;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -22,6 +23,7 @@ import chlorine.diymultiblock.api.modular.IPortType;
 import chlorine.diymultiblock.api.recipe.core.ModularRecipe;
 import chlorine.diymultiblock.api.recipe.expression.ConstantExpression;
 import chlorine.diymultiblock.api.recipe.io.ItemInput;
+import chlorine.diymultiblock.api.recipe.io.ItemOutput;
 import chlorine.diymultiblock.api.structure.core.IStructureEntry;
 import chlorine.diymultiblock.api.structure.core.StructureEntryBuilder;
 import chlorine.diymultiblock.testsupport.TunableMachine;
@@ -33,9 +35,10 @@ import chlorine.diymultiblock.testsupport.TunableMachine;
 class BatchStartTest {
 
     private static final Item A = new Item();
+    private static final Item B = new Item();
     private static final List<IModularPort> NONE = Collections.emptyList();
 
-    private static final class ItemPort extends InventoryBasic implements IModularPort {
+    private static class ItemPort extends InventoryBasic implements IModularPort {
 
         ItemPort(ItemStack... stacks) {
             super("port", false, stacks.length);
@@ -59,6 +62,18 @@ class BatchStartTest {
 
         @Override
         public void setTier(int tier) {}
+    }
+
+    private static final class OutputPort extends ItemPort {
+
+        OutputPort(int slots) {
+            super(new ItemStack[slots]);
+        }
+
+        @Override
+        public Direction getPortDirection() {
+            return IPortType.Direction.OUTPUT;
+        }
     }
 
     private static ModularRecipe oneA() {
@@ -87,6 +102,37 @@ class BatchStartTest {
             assertEquals(1, startedBatch(1));
             assertEquals(37, startedBatch(37));
         });
+    }
+
+    /**
+     * TC5 reported one cobblestone a run under a batchMax of two billion. With an output port in the way the whole
+     * batch is still drawn at the start and paid out at the end.
+     */
+    @Test
+    void aBatchDrawsEveryInputAndPaysOutEveryOutput() {
+        TunableMachine machine = new TunableMachine();
+        machine.maxBatch = 2_000_000_000;
+        ProcessAgent agent = new ProcessAgent(machine);
+        ItemPort input = new ItemPort(new ItemStack(A, 3));
+        OutputPort output = new OutputPort(2);
+        List<IModularPort> inputs = Collections.singletonList(input);
+        List<IModularPort> outputs = Collections.singletonList(output);
+        ModularRecipe recipe = ModularRecipe.builder()
+            .registryName("batch")
+            .recipeGroup("test")
+            .name("batch")
+            .duration(1)
+            .addInput(new ItemInput(A, 1))
+            .addOutput(new ItemOutput(B, 1))
+            .build();
+
+        assertTrue(agent.startRecipe(recipe, inputs, outputs, machine.context()));
+        assertEquals(3, agent.getBatchSize());
+        assertNull(input.getStackInSlot(0), "all three drawn at the start");
+
+        agent.tick(inputs, outputs, machine.context());
+        assertTrue(agent.tryOutput(outputs, machine.context()));
+        assertEquals(3, output.getStackInSlot(0).stackSize);
     }
 
     @Test
