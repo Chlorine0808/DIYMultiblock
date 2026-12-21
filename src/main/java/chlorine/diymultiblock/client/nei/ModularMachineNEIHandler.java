@@ -1,5 +1,6 @@
 package chlorine.diymultiblock.client.nei;
 
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
@@ -91,10 +92,10 @@ public class ModularMachineNEIHandler extends MultiblockHandler {
     private static void registerSliders(CustomStructureConstructable constructable, IStructureEntry entry) {
         ConstructableData data = new ConstructableData();
         int blockTiers = StructurePreviewPlan.maxBlockTier(entry);
-        if (blockTiers > 1) data.setMaxTier(blockTiers, "");
+        if (blockTiers > 1) data.setMaxTier(blockTiers, Collections.emptySet());
         for (Map.Entry<String, Integer> channel : StructurePreviewPlan.channels(entry)
             .entrySet()) {
-            data.setMaxTier(channel.getValue(), channel.getKey());
+            data.setMaxTier(channel.getValue(), Collections.singleton(channel.getKey()));
         }
         if (!data.hasData()) return;
         Object2ObjectMap<IConstructable, ConstructableData> map = new Object2ObjectOpenHashMap<>();
