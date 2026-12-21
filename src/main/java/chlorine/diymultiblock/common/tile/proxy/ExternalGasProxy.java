@@ -10,6 +10,8 @@ import chlorine.diymultiblock.core.gas.GasTankInfo;
 import chlorine.diymultiblock.core.gas.IGasHandler;
 import mekanism.api.gas.Gas;
 import mekanism.api.gas.GasStack;
+import mekanism.api.gas.GasTank;
+import mekanism.api.gas.IGasTankInfoProvider;
 import mekanism.api.gas.ITubeConnection;
 
 /**
@@ -50,7 +52,26 @@ public class ExternalGasProxy extends AbstractExternalProxy implements IGasHandl
         if (handler == null) return null;
 
         ForgeDirection targetSide = (from == ForgeDirection.UNKNOWN) ? findDrawSide(handler, null) : from;
-        return handler.drawGas(targetSide, amount, doDraw);
+        GasStack drawn = handler.drawGas(targetSide, amount, doDraw);
+        if (drawn != null && drawn.amount > 0) return drawn;
+        return drawFromOnlyTank(handler, amount, doDraw);
+    }
+
+    /**
+     * Mekanism's gas tank draws nothing through drawGas: it only pushes gas out of its ejecting sides. It does say
+     * canDrawGas and hands out its one GasTank in getTankInfo, so that tank is drawn from directly.
+     */
+    private GasStack drawFromOnlyTank(mekanism.api.gas.IGasHandler handler, int amount, boolean doDraw) {
+        if (!(handler instanceof IGasTankInfoProvider provider)) return null;
+        mekanism.api.gas.GasTankInfo[] tanks = provider.getTankInfo();
+        if (tanks == null || tanks.length != 1 || !(tanks[0] instanceof GasTank tank)) return null;
+        GasStack stored = tank.getGas();
+        if (stored == null || stored.getGas() == null) return null;
+        if (findDrawSide(handler, stored.getGas()) == ForgeDirection.UNKNOWN) return null;
+
+        GasStack drawn = tank.draw(amount, doDraw);
+        if (doDraw && drawn != null && targetTileEntity != null) targetTileEntity.markDirty();
+        return drawn;
     }
 
     @Override
