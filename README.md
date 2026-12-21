@@ -22,7 +22,7 @@ Most machines run on RF. The examples include a coal-burning Generator, so you c
 ### Integrations
 
 - Waila
-- BlockRenderer6343
+- BlockRenderer6343 (1.4.25 or later)
 - Thaumcraft
 - AE2
 - Thaumic Energistics
@@ -38,10 +38,10 @@ More to come!
 
 | Mod | Tested version | Where to get it |
 |---|---|---|
-| GTNHLib | 0.11.41 | [CurseForge](https://www.curseforge.com/minecraft/mc-mods/gtnhlib) / [Modrinth](https://modrinth.com/mod/gtnhlib) |
-| StructureLib | 1.4.39 | [GitHub Releases](https://github.com/GTNewHorizons/StructureLib/releases) |
-| ModularUI2 | 2.3.79-1.7.10 | [CurseForge](https://www.curseforge.com/minecraft/mc-mods/modularui) / [Modrinth](https://modrinth.com/mod/modularui) — pick a file ending in `-1.7.10` |
-| NotEnoughItems (GTNH) | 2.8.102-GTNH | [GitHub Releases](https://github.com/GTNewHorizons/NotEnoughItems/releases) — the GTNH fork, not the original NEI (also requires CodeChickenCore 1.4.12 or later) |
+| GTNHLib | 0.11.60 | [CurseForge](https://www.curseforge.com/minecraft/mc-mods/gtnhlib) / [Modrinth](https://modrinth.com/mod/gtnhlib) |
+| StructureLib | 1.4.47 | [GitHub Releases](https://github.com/GTNewHorizons/StructureLib/releases) |
+| ModularUI2 | 2.3.99-1.7.10 | [CurseForge](https://www.curseforge.com/minecraft/mc-mods/modularui) / [Modrinth](https://modrinth.com/mod/modularui) — pick a file ending in `-1.7.10` |
+| NotEnoughItems (GTNH) | 2.8.178-GTNH | [GitHub Releases](https://github.com/GTNewHorizons/NotEnoughItems/releases) — the GTNH fork, not the original NEI (also requires CodeChickenCore 1.4.24 or later) |
 | UniMixins | — | [GitHub Releases](https://github.com/LegacyModdingMC/UniMixins/releases) — required by GTNHLib and ModularUI2 |
 
 ## Moving from OmoshiroiKamo's machinery
@@ -90,7 +90,7 @@ Report bugs on the [issue tracker](https://github.com/Chlorine0808/DIYMultiblock
 ### 連携 Mod
 
 - Waila
-- BlockRenderer6343
+- BlockRenderer6343（1.4.25 以上）
 - Thaumcraft
 - AE2
 - Thaumic Energistics
@@ -106,10 +106,10 @@ Report bugs on the [issue tracker](https://github.com/Chlorine0808/DIYMultiblock
 
 | Mod | 動作確認済みバージョン | 入手先 |
 |---|---|---|
-| GTNHLib | 0.11.41 | [CurseForge](https://www.curseforge.com/minecraft/mc-mods/gtnhlib) / [Modrinth](https://modrinth.com/mod/gtnhlib) |
-| StructureLib | 1.4.39 | [GitHub Releases](https://github.com/GTNewHorizons/StructureLib/releases) |
-| ModularUI2 | 2.3.79-1.7.10 | [CurseForge](https://www.curseforge.com/minecraft/mc-mods/modularui) / [Modrinth](https://modrinth.com/mod/modularui)（ファイル名が `-1.7.10` で終わるものを選択） |
-| NotEnoughItems (GTNH) | 2.8.102-GTNH | [GitHub Releases](https://github.com/GTNewHorizons/NotEnoughItems/releases)（本家 NEI ではなく GTNH 版。CodeChickenCore 1.4.12 以上も必要） |
+| GTNHLib | 0.11.60 | [CurseForge](https://www.curseforge.com/minecraft/mc-mods/gtnhlib) / [Modrinth](https://modrinth.com/mod/gtnhlib) |
+| StructureLib | 1.4.47 | [GitHub Releases](https://github.com/GTNewHorizons/StructureLib/releases) |
+| ModularUI2 | 2.3.99-1.7.10 | [CurseForge](https://www.curseforge.com/minecraft/mc-mods/modularui) / [Modrinth](https://modrinth.com/mod/modularui)（ファイル名が `-1.7.10` で終わるものを選択） |
+| NotEnoughItems (GTNH) | 2.8.178-GTNH | [GitHub Releases](https://github.com/GTNewHorizons/NotEnoughItems/releases)（本家 NEI ではなく GTNH 版。CodeChickenCore 1.4.24 以上も必要） |
 | UniMixins | — | [GitHub Releases](https://github.com/LegacyModdingMC/UniMixins/releases)（GTNHLib と ModularUI2 の前提） |
 
 ## OmoshiroiKamo の machinery からの移行
