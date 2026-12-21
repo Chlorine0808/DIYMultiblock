@@ -248,7 +248,7 @@ const MSG = {
   cNand: ['すべてではない（nand）', 'not all (nand)'], cNor: ['どれでもない（nor）', 'none (nor)'], addSubCond: ['+ 内部条件', '+ Inner condition'],
   nbtListPath: ['リスト', 'List'], nbtListOps: ['操作（1 行に 1 要素、key=値 をカンマ区切りで記述）', 'Operations (one element per line, key=value separated by commas)'],
   nbtListHint: ['値の記法: ">=5" 等は条件、"+1" は加算、0 は削除、その他は代入', 'Values: ">=5" and the like are conditions, "+1" adds, 0 deletes, anything else sets'],
-  addNbtList: ['+ nbtList', '+ nbtList'], kPotions: ['ポーション効果', 'potion effects'],
+  exFold: ['例', 'Examples'], addNbtList: ['+ nbtList', '+ nbtList'], kPotions: ['ポーション効果', 'potion effects'],
   nbtDragHint: ['行の追加方法: 右側「アイテム」のエンチャント・ポーション効果をドラッグするか、この欄を選択してクリック', 'Adding a line: drag an enchantment or potion effect here from the Items panel, or select this field and click one'],
   nbtAssignEx: ['例（クリックで追加）:', 'Examples (click to add):'],
   tierStructs: ['副構造による Tier 強化', 'Tier boost from side structures'], tierStructsHint: ['tierStructures: 周囲に副構造を建造すると部品の Tier や個数が上昇する', 'tierStructures: building a side structure nearby raises a component\'s tier or count'],

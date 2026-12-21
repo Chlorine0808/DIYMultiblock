@@ -921,6 +921,32 @@ test('nbt minus: += , zero, negative and nested keys', () => {
   eq(minus(MN("nbt('uses') -= var('n')")), 1, 'expression value');
   eq(minus(MN("nbt('uses') -= var('n')", "nbt('uses') >= var('n')")), 0, 'expression bound');
 });
+// BN5: the warning is also under its row, the NBT parts sit in one frame, and the examples start folded.
+test('row problems: the warning shows under its own row and its button works from there', () => {
+  const f = bnOpen(MN("nbt('a') >= 1", "nbt('energy') -= 1000"), 'in'); renderProblems();
+  const row = $('#editor .ioc .ioprob'); ok(row, 'under the row');
+  ok(row.textContent.includes(t('pNbtMinus', 'energy', '1000')), 'text');
+  ok($('#probs').textContent.includes(t('pNbtMinus', 'energy', '1000')), 'the list at the top stays');
+  row.querySelector('button').click();
+  eq(bnIo(f, 'in').nbt, ["nbt('a') >= 1", "nbt('energy') >= 1000", "nbt('energy') -= 1000"], 'added above');
+  ok(!$('#editor .ioprob'), 'gone');
+});
+test('row problems: only the row with the problem gets one, and a redraw does not double it', () => {
+  addFile('recipes/bn.json', { group: 'PressurizedCrusher', recipes: [{ registryName: 'bn', duration: 20,
+    inputs: [{ item: 'minecraft:book', amount: 1 }, { item: '', amount: 1 }], outputs: [{ item: 'minecraft:book', amount: 1 }] }] });
+  sel('recipes/bn.json'); renderProblems(); renderProblems();
+  const cards = [...document.querySelectorAll('#editor .ioc')];
+  eq(cards.map(c => c.querySelectorAll('.ioprob').length), [0, 1, 0]);
+});
+test('nbt frame and examples: the NBT parts are in one frame and the examples start folded', () => {
+  bnOpen({ symbol: 'C', nbt: ["nbt('a') >= 1"] }, 'in');
+  const box = $('#editor .ioc .nbtbox'); ok(box, 'frame');
+  ok(box.querySelector('.blocknbt') && box.querySelector('.nbtlines') && box.querySelector('.addnbtlist'), 'parts inside');
+  const fold = box.querySelector('details.exfold'); ok(fold && !fold.open, 'folded');
+  fold.open = true; fold.dispatchEvent(new Event('toggle'));
+  box.querySelector('details.exfold code').dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true }));
+  ok($('#editor .ioc .nbtbox details.exfold').open, 'stays open after an example redraws the card');
+});
 test('nbt minus: a string nbt, items and outputs', () => {
   eq(minus({ symbol: 'C', nbt: "nbt('energy') -= 1000" }), 1, 'string');
   eq(minus({ item: 'minecraft:paper', nbt: ["nbt('uses') -= 1"] }), 1, 'item input');

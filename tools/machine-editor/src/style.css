@@ -1408,3 +1408,33 @@ details.sidefold>summary {
   border-color: var(--capline) !important;
   background: var(--capcard) !important;
 }
+
+.ioc .nbtbox {
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 8px;
+  align-items: center;
+  border: 1px dashed var(--line);
+  border-radius: 4px;
+  padding: 4px 6px;
+}
+
+.ioc .ioprob {
+  width: 100%;
+  font-size: 12px;
+}
+
+.ioc .ioprob.err {
+  color: var(--err);
+}
+
+.ioc .ioprob.warn {
+  color: var(--warn);
+}
+
+details.exfold>summary {
+  cursor: pointer;
+  color: var(--teal);
+  font-size: 12px;
+}

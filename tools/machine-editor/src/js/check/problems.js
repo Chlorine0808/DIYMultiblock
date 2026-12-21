@@ -6,7 +6,8 @@ function renderProblems() {
   // The game rejects an object at its first error, in English. The editor's own errors say the same in the
   // chosen language, so the game's are shown only when the editor finds none.
   let loadErrs = loadErrorsHere();
-  const add = (lv, m, node) => out.push([lv, m, node]);
+  // io is the input or output the problem is about: its warning is also shown under that row, built again by mk when it has a button.
+  const add = (lv, m, node, io, mk) => out.push([lv, m, node, io, mk]);
   if (f.kind === 'pattern') {
     if (!o.name) add('err', t('pPatNoName'));
     else if (S.files.filter(x => x.kind === 'pattern').flatMap(x => x.data).filter(x => x.name === o.name).length > 1) add('err', t('pPatDup', o.name));
@@ -77,15 +78,16 @@ function renderProblems() {
     const ios = [...(o.inputs || []).map(io => [io, 'in']), ...(o.outputs || []).map(io => [io, 'out'])];
     for (const [io, dir] of ios) {
       const ty = ioType(io);
-      if ((ty === 'symbol' || ty === 'structure') && io.symbol != null && !syms.includes(io.symbol)) add('err', t('pSymMissing', io.symbol));
-      if (['item', 'ore', 'fluid', 'gas'].includes(ty) && !io[ty]) add('err', t('pEmptyIo', tx(IO_LABEL[ty])));
-      if (ty === 'item' && dir === 'in' && itemNbtAcceptsPlain(io)) add('warn', t('pNbtNoMatch'));
+      if ((ty === 'symbol' || ty === 'structure') && io.symbol != null && !syms.includes(io.symbol)) add('err', t('pSymMissing', io.symbol), null, io);
+      if (['item', 'ore', 'fluid', 'gas'].includes(ty) && !io[ty]) add('err', t('pEmptyIo', tx(IO_LABEL[ty])), null, io);
+      if (ty === 'item' && dir === 'in' && itemNbtAcceptsPlain(io)) add('warn', t('pNbtNoMatch'), null, io);
       if (ty === 'symbol' || ty === 'item') for (const p of minusProblems(io, dir)) {
         const line = minusFloorLine(p);
-        add('warn', null, [p.low != null ? t('pNbtMinusLow', p.key, p.v, p.low) : t('pNbtMinus', p.key, p.v), ' ',
-          h('button', { class: 'mini', onclick: () => { addMinusFloor(io, p); changed({ editor: true }); } }, '+ ' + line)]);
+        const mk = () => [p.low != null ? t('pNbtMinusLow', p.key, p.v, p.low) : t('pNbtMinus', p.key, p.v), ' ',
+          h('button', { class: 'mini', onclick: () => { addMinusFloor(io, p); changed({ editor: true }); } }, '+ ' + line)];
+        add('warn', null, mk(), io, mk);
       }
-      if (ty === 'symbol' && !isNbtObject(io) && nbtLines(io).some(line => (HAS_LINE.exec(line) || [])[3] === '')) add('err', t('pNbtNoKey'));
+      if (ty === 'symbol' && !isNbtObject(io) && nbtLines(io).some(line => (HAS_LINE.exec(line) || [])[3] === '')) add('err', t('pNbtNoKey'), null, io);
     }
     if (o.registryName) {
       const dup = S.files.filter(x => x.kind === 'recipe').flatMap(x => x.data.recipes).filter(x => x.registryName === o.registryName);
@@ -100,6 +102,18 @@ function renderProblems() {
   if (!out.some(([lv]) => lv === 'err')) {
     out.unshift(...loadErrs.map(e => ['err', (e.key ? e.key + ': ' : '') + e.message, loadErrNode(e.key ? e.key + ':' : '', e.message)]));
   }
+  showRowProblems(out);
   const seen = new Set();
   ul.replaceChildren(...(out.length ? out.filter(([, m, node]) => { const k = m ?? node.map(x => x.textContent ?? x).join(''); return !seen.has(k) && seen.add(k); }).map(([lv, m, node]) => h('li', { class: lv }, node || m)) : [h('li', { class: 'info' }, t('pNone'))]));
+}
+
+// The warnings about one input or output, again right under its row (the list at the top stays). The cards are not redrawn
+// when only a value changes, so the old ones are taken off first.
+function showRowProblems(out) {
+  document.querySelectorAll('#editor .ioprob').forEach(e => e.remove());
+  const cards = [...document.querySelectorAll('#editor .ioc')];
+  for (const [lv, m, node, io, mk] of out) {
+    const card = io && cards.find(c => c._io === io);
+    if (card) card.append(h('div', { class: 'ioprob ' + lv }, mk ? mk() : node || m));
+  }
 }
