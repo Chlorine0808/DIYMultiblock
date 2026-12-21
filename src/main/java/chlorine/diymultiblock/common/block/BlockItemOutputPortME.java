@@ -20,6 +20,7 @@ import chlorine.diymultiblock.RegistryNames;
 import chlorine.diymultiblock.client.util.IconRegistry;
 import chlorine.diymultiblock.common.item.AbstractPortItemBlock;
 import chlorine.diymultiblock.common.tile.item.output.TEItemOutputPortME;
+import chlorine.diymultiblock.integration.waila.MeSlotLines;
 import chlorine.diymultiblock.integration.waila.MeStatusLine;
 import mcp.mobius.waila.api.IWailaConfigHandler;
 import mcp.mobius.waila.api.IWailaDataAccessor;
@@ -92,6 +93,7 @@ public class BlockItemOutputPortME extends AbstractPortBlock<TEItemOutputPortME>
             NBTTagCompound server = accessor.getNBTData();
             String color = MeStatusLine.online(server) ? "§a" : "§c";
             tooltip.add(color + StatCollector.translateToLocal(MeStatusLine.langKey(server)));
+            tooltip.addAll(MeSlotLines.lines(server));
         }
     }
 

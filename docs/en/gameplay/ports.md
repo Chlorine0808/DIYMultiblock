@@ -31,6 +31,7 @@ On the left side of every fluid and gas port GUI, two container slots sit vertic
 - **Fluid ports**: Buckets and other Forge-registered fluid containers, plus cells and tanks implementing `IFluidContainerItem`.
 - **Gas ports**: Fluid Canisters, Mekanism gas tanks, and other `IGasItem` containers.
 - **ME Fluid Output Port**: Has no container slots; fluids output directly to the ME network. While the ME network is down (no power, cable pulled) the fluid stays in the tank, and once the tank is full the machine waits. Mining the port loses whatever fluid the network could not take.
+- **ME Item Output Port**: A right-click opens the same GUI as the item output port, where you can see and take what is in its slots. While the ME network is down the items stay in the slots, and once they are full the machine waits. WAILA shows the ME link state and the slot contents (the first 8 entries).
 - **Legacy compatibility**: Gas ports saved before Container Output existed move their stored item into Container Input.
 
 ---

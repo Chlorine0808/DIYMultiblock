@@ -2,13 +2,11 @@ package chlorine.diymultiblock.common.tile.item.output;
 
 import java.util.EnumSet;
 
-import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.init.Blocks;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.nbt.NBTTagList;
 import net.minecraft.util.IIcon;
-import net.minecraft.world.World;
 import net.minecraftforge.common.util.ForgeDirection;
 
 import appeng.api.AEApi;
@@ -33,6 +31,7 @@ import chlorine.diymultiblock.api.enums.EnumIO;
 import chlorine.diymultiblock.client.util.IconRegistry;
 import chlorine.diymultiblock.common.block.AbstractPortBlock;
 import chlorine.diymultiblock.integration.waila.IWailaNBTProvider;
+import chlorine.diymultiblock.integration.waila.MeSlotLines;
 import chlorine.diymultiblock.integration.waila.MeStatusLine;
 import chlorine.diymultiblock.util.InventoryHelpers;
 import chlorine.diymultiblock.util.LangHelpers;
@@ -258,10 +257,13 @@ public class TEItemOutputPortME extends TEItemOutputPort implements IGridProxyab
         }
     }
 
-    /** WAILA reads the link state from the server, where the grid is. */
+    /**
+     * WAILA reads the link state and the slots from the server: the grid is there, and the client slots are not synced.
+     */
     @Override
     public void getData(NBTTagCompound tag) {
         MeStatusLine.write(tag, isActive(), isPowered());
+        MeSlotLines.write(tag, this);
     }
 
     @Override
@@ -348,13 +350,6 @@ public class TEItemOutputPortME extends TEItemOutputPort implements IGridProxyab
         if (gridProxy != null) {
             gridProxy.onChunkUnload();
         }
-    }
-
-    // super to enable openGui
-    @Override
-    public boolean onBlockActivated(World world, EntityPlayer player, ForgeDirection side, float hitX, float hitY,
-        float hitZ) {
-        return false;
     }
 
     // dropStack when break
