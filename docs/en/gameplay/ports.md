@@ -23,7 +23,7 @@ On the left side of every fluid and gas port GUI, two container slots sit vertic
 
 - **All-or-nothing transfer**: A container transfers its entire contents or nothing. An input port waits until its tank has room for the whole container, and an output port waits until its tank holds enough to fill one container.
 - **One-way handling**: Input ports only empty containers, and output ports only fill them. Placing a full container in an output port's Container Input slot, or an empty container in an input port's Container Input slot, leaves it untouched.
-- **Direct clicks in the GUI**: Clicking a tank directly with a container on your cursor follows the same rules on both single and multi ports, transferring as much as fits.
+- **Direct clicks in the GUI**: Clicking a tank with a container on your cursor moves the whole contents of one container. A full container is emptied into the tank and an empty one is filled from the tank. Left and right clicks behave the same, on single and multi ports and on input and output ports alike. Nothing moves when the tank has no room for a whole container, or holds less fluid than one container takes (1,000 mB for a bucket). A held stack is handled one container per click, and the result goes to your inventory.
 - **Waiting for output space**: Processing pauses if Container Output is full or holds a different item.
 
 ### Supported Containers

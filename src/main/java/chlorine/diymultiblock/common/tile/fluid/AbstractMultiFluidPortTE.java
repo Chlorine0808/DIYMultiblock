@@ -20,13 +20,13 @@ import com.cleanroommc.modularui.screen.UISettings;
 import com.cleanroommc.modularui.value.sync.EnumSyncValue;
 import com.cleanroommc.modularui.value.sync.IntSyncValue;
 import com.cleanroommc.modularui.value.sync.PanelSyncManager;
-import com.cleanroommc.modularui.value.sync.SyncHandlers;
 
 import chlorine.diymultiblock.api.enums.RedstoneMode;
 import chlorine.diymultiblock.client.gui.widget.RedstoneModeWidget;
 import chlorine.diymultiblock.client.gui.widget.TileWidget;
 import chlorine.diymultiblock.client.util.IconRegistry;
 import chlorine.diymultiblock.common.block.AbstractPortBlock;
+import chlorine.diymultiblock.common.tile.container.ContainerClickFluidSlot;
 import chlorine.diymultiblock.common.tile.container.ContainerSlotWidgets;
 import chlorine.diymultiblock.common.tile.container.FluidContainers;
 import chlorine.diymultiblock.common.tile.container.MultiTanks;
@@ -322,7 +322,7 @@ public abstract class AbstractMultiFluidPortTE extends AbstractFluidPortTE {
             selected = new IntSyncValue(this::getSelectedTank, this::setSelectedTank);
             syncManager.syncValue("selectedTank", selected);
         }
-        TankGrid.addFluidTanks(panel, tanks.size(), i -> SyncHandlers.fluidSlot(tanks.get(i)), selected);
+        TankGrid.addFluidTanks(panel, tanks.size(), i -> new ContainerClickFluidSlot(tanks.get(i)), selected);
         return panel;
     }
 }

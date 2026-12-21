@@ -21,7 +21,6 @@ import com.cleanroommc.modularui.screen.ModularScreen;
 import com.cleanroommc.modularui.screen.UISettings;
 import com.cleanroommc.modularui.value.sync.EnumSyncValue;
 import com.cleanroommc.modularui.value.sync.PanelSyncManager;
-import com.cleanroommc.modularui.value.sync.SyncHandlers;
 import com.cleanroommc.modularui.widgets.slot.FluidSlot;
 
 import chlorine.diymultiblock.Reference;
@@ -33,6 +32,7 @@ import chlorine.diymultiblock.api.recipe.visitor.IRecipeVisitor;
 import chlorine.diymultiblock.client.gui.handler.ItemStackHandlerBase;
 import chlorine.diymultiblock.client.gui.widget.RedstoneModeWidget;
 import chlorine.diymultiblock.client.gui.widget.TileWidget;
+import chlorine.diymultiblock.common.tile.container.ContainerClickFluidSlot;
 import chlorine.diymultiblock.common.tile.container.ContainerSlotWidgets;
 import chlorine.diymultiblock.common.tile.container.ContainerSlots;
 import chlorine.diymultiblock.common.tile.container.FluidContainers;
@@ -310,7 +310,7 @@ public abstract class AbstractFluidPortTE extends AbstractTE
         panel.child(
             new FluidSlot().alignX(0.5f)
                 .topRel(0.15f)
-                .syncHandler(SyncHandlers.fluidSlot(this.tank)));
+                .syncHandler(new ContainerClickFluidSlot(this.tank)));
 
         if (usesContainerSlots()) {
             ContainerSlotWidgets.add(panel, syncManager, containerItems, FluidContainers::isContainer);
