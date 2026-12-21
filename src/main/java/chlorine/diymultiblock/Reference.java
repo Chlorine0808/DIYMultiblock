@@ -14,7 +14,9 @@ public class Reference {
         + "after:thaumicenergistics;"
         + "after:Botania;"
         + "required-after:NotEnoughItems@[2.8.178-GTNH,);"
-        + "after:Waila;";
+        + "after:Waila;"
+        // 1.4.25 changed ConstructableData.setMaxTier, which the NEI shape page calls.
+        + "after:blockrenderer6343@[1.4.25,);";
 
     public static final String PROXY_COMMON = Tags.MOD_GROUP + ".MachineryCommon";
     public static final String PROXY_CLIENT = Tags.MOD_GROUP + ".MachineryClient";
