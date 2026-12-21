@@ -157,7 +157,7 @@ function setHasLine(o, not, key) {
 // What the game does with the card as written. Any line or list makes it match by them, whatever nbtMatch says.
 function blockNbtMode(o, dir) {
   if (dir === 'out') return o.nbt != null || o.nbtList != null ? 'write' : '';
-  const has = hasLine(o); if (has) return has.not ? 'nothas' : 'has';
+  const has = hasLine(o); if (has && !o._nbtAsLines) return has.not ? 'nothas' : 'has';
   // An empty nbt array is conditions only too, unless a written nbtMatch is what the game reads.
   if (nbtLines(o).length || o.nbtList != null || (Array.isArray(o.nbt) && !o.nbtMatch)) return 'expr';
   return o.nbtMatch === 'none' || o.nbtMatch === 'exact' ? o.nbtMatch : '';
@@ -170,7 +170,13 @@ function itemNbtMode(o) {
   return mode === 'has' || mode === 'nothas' ? 'expr' : mode;
 }
 const nbtModeOf = (o, dir) => (ioType(o) === 'item' ? itemNbtMode(o) : blockNbtMode(o, dir));
-function clearNbt(o) { delete o.nbtMatch; delete o.nbt; delete o.nbtList; delete o._nbtMemo; }
+function clearNbt(o) { delete o.nbtMatch; delete o.nbt; delete o.nbtList; delete o._nbtMemo; delete o._nbtAsLines; }
+// Conditions only, chosen while a has line is there: the JSON is the same as has with more lines, so only this mark (not
+// enumerable, like the memory) keeps the card showing the choice. It is gone once the file is opened again.
+function setNbtAsLines(o, on) {
+  if (on) Object.defineProperty(o, '_nbtAsLines', { value: true, writable: true, configurable: true, enumerable: false });
+  else delete o._nbtAsLines;
+}
 // The nbt and nbtList that a switch to ignore / none took off, kept on the object (not enumerable, so it never reaches JSON)
 // until the choice comes back. History carries it in the snapshot (see fileSnap).
 function setNbtMemo(o, memo) { Object.defineProperty(o, '_nbtMemo', { value: memo, writable: true, configurable: true, enumerable: false }); }
@@ -186,6 +192,7 @@ function nbtToRemember(o) {
   return nbt == null && o.nbtList == null ? null : { nbt, nbtList: o.nbtList };
 }
 function setNbtMode(o, v) {
+  setNbtAsLines(o, v === 'expr');
   if (NBT_LINE_MODES.includes(v)) {
     delete o.nbtMatch;
     const memo = o._nbtMemo; delete o._nbtMemo;
@@ -194,6 +201,8 @@ function setNbtMode(o, v) {
     if (v === 'has' || v === 'nothas') setHasLine(o, v === 'nothas', (hasLine(o) || { key: '' }).key);
     else if (v === 'exact') o.nbtMatch = v;
     else if (o.nbt == null && o.nbtList == null) o.nbt = [];
+    // A has line without a key asks nothing once it is a plain line.
+    if (v === 'expr' && Array.isArray(o.nbt)) o.nbt = o.nbt.filter(s => (HAS_LINE.exec(s) || [])[3] !== '');
     return;
   }
   const memo = nbtToRemember(o); if (memo) setNbtMemo(o, memo);
@@ -318,11 +327,11 @@ function nbtField(o, dir, onStructural, refill) {
 }
 // Also redraws the choices when a line typed in the list changes what the card is.
 function fillNbtField(field, o, dir, onStructural, refill) {
-  const item = ioType(o) === 'item', mode = nbtModeOf(o, dir), key = item ? null : hasLine(o);
+  const item = ioType(o) === 'item', mode = nbtModeOf(o, dir), key = mode === 'has' || mode === 'nothas' ? hasLine(o) : null;
   const opt = (v, l, rare) => h('option', { value: v, selected: v === mode, hidden: rare && v !== mode }, l);
   const choices = item ? [opt('', t('nbtIgnore')), opt('exact', t('nbtExact')), opt('none', t('nbtNone')), opt('expr', t('nbtByLines'))]
     : dir === 'out' ? [opt('', t('nbtNoWrite')), opt('write', t('nbtWrite'))]
-    : [opt('', t('nbtIgnore')), opt('none', t('nbtNone')), opt('has', t('nbtHas')), opt('nothas', t('nbtHasNot')), ...(key ? [] : [opt('expr', t('nbtByLines'))]), ...(mode === 'exact' ? [opt('exact', t('nbtBlockExact'))] : [])];
+    : [opt('', t('nbtIgnore')), opt('none', t('nbtNone')), opt('has', t('nbtHas')), opt('nothas', t('nbtHasNot')), opt('expr', t('nbtByLines')), ...(mode === 'exact' ? [opt('exact', t('nbtBlockExact'))] : [])];
   // A null argument to replaceChildren would print as "null", so the absent parts are filtered out.
   field.replaceChildren(...[h('span', null, 'NBT'),
     h('select', { onchange: e => { setNbtMode(o, e.target.value); onStructural(); } }, choices),
@@ -342,6 +351,7 @@ function ioCard(o, list, j, dir, group, onStructural) {
       const amount = o.amount;
       for (const k of Object.keys(o)) delete o[k];
       delete o._nbtMemo;
+      setNbtAsLines(o, false);
       Object.assign(o, ioDefault(e.target.value, group, amount));
       onStructural();
     }

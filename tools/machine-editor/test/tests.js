@@ -840,12 +840,12 @@ test('block nbt: conditions only is offered, and an empty nbt array shows as tha
   eq(bnIo(f, 'in').nbt, [], 'picked from nothing');
   ok($('#editor .nbtlines'), 'lines box');
 });
-test('block nbt: has is not offered while a has line exists, and a string nbt counts', () => {
+test('block nbt: a has line shows as has, conditions only stays offered, and a string nbt counts', () => {
   bnOpen({ symbol: 'C', nbt: "nbt('a') >= 1" }, 'in');
   eq($('#editor .blocknbt select').value, 'expr', 'string');
   bnOpen({ symbol: 'C', nbt: "has_nbt('a')" }, 'in');
   eq($('#editor .blocknbt select').value, 'has');
-  ok(!bnChoices().includes('expr'), 'no conditions-only choice');
+  ok(bnChoices().includes('expr'), 'conditions only still offered');
   bnOpen({ symbol: 'C', nbt: [], nbtMatch: 'none' }, 'in');
   eq($('#editor .blocknbt select').value, 'none', 'none with an empty array');
 });
@@ -1031,11 +1031,28 @@ test('block nbt: editing a line moves the choice and the key box, and the line k
   i = bnLine("!has_nbt('z')");
   eq($('#editor .blocknbt select').value, 'nothas', 'to not has');
   eq($('#editor .blocknbt .nbtkey').value, 'z', 'key box');
-  ok(!bnChoices().includes('expr'), 'not listed while a has line is there');
+  ok(bnChoices().includes('expr'), 'still listed while a has line is there');
   ok(i.isConnected && document.activeElement === i, 'focus kept');
   i = bnLine("has_nbt('zz')");
   eq($('#editor .blocknbt .nbtkey').value, 'zz', 'key follows');
   eq(bnIo(f, 'in').nbt, ["has_nbt('zz')"], 'json');
+});
+// Conditions only stays on the list while a has line is there; choosing it keeps the has line as a plain condition.
+test('block nbt: conditions only can be chosen from has, and the has line stays a plain line', () => {
+  const f = bnOpen({ symbol: 'C', nbt: ["has_nbt('a')", "nbt('a') >= 5"] }, 'in');
+  ok(bnChoices().includes('expr'), 'listed while a has line is there');
+  bnPick('expr');
+  eq($('#editor .blocknbt select').value, 'expr', 'chosen');
+  ok(!$('#editor .blocknbt .nbtkey'), 'key box gone');
+  eq(bnIo(f, 'in').nbt, ["has_nbt('a')", "nbt('a') >= 5"], 'json unchanged');
+  bnLine("has_nbt('b')");
+  eq($('#editor .blocknbt select').value, 'expr', 'a typed has line does not take the choice back');
+  bnPick('nothas');
+  eq($('#editor .blocknbt select').value, 'nothas', 'has can be chosen again');
+  eq(bnIo(f, 'in').nbt, ["!has_nbt('b')", "nbt('a') >= 5"], 'the first has line becomes the key again');
+  const g = bnOpen({ symbol: 'C' }, 'in');
+  bnPick('has'); bnPick('expr');
+  eq(bnIo(g, 'in').nbt, [], 'a has line without a key is dropped');
 });
 test('block nbt: a has key that was never typed is not remembered', () => {
   const f = bnOpen({ symbol: 'C' }, 'in');
