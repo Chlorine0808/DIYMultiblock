@@ -35,7 +35,7 @@
  */
 dependencies {
     // The floors in Reference.DEPENDENCIES must match these versions (DependencyFloorTest).
-    // StructureLib is kept in sync with the parent mod.
+    // These are the versions GTNH 2.9.3 ships together.
     implementation("com.github.GTNewHorizons:GTNHLib:0.11.60:dev") {
         // ModularUI2 2.3.99 asks for 0.12.12; GTNH 2.9.3 ships 0.11.60.
         version { strictly "0.11.60" }
