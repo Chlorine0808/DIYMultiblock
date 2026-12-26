@@ -9,19 +9,27 @@ function condKind(c) {
   }
   return 'raw';
 }
+// Conditions shown as JSON because the author picked it; the data itself is not changed by that.
+const RAW_CONDS = new WeakSet();
 function condKindOptions() {
   return [['expression', t('cExpr')], ['weather', t('cWeather')], ['dimension', t('cDim')], ['biome', t('cBiome')], ['block', t('cBlock')],
   ['and', t('cAnd')], ['or', t('cOr')], ['not', t('cNot')], ['xor', t('cXor')], ['nand', t('cNand')], ['nor', t('cNor')], ['raw', 'JSON']];
 }
 // One condition row; logic kinds hold a nested list (not holds one condition, written as an object).
 function condRow(c, set, remove) {
-  const kind = condKind(c);
+  const own = condKind(c);
+  const kind = RAW_CONDS.has(c) ? 'raw' : own;
   const row = h('div', { class: 'ioc' }, h('select', {
     onchange: e => {
       const k = e.target.value;
-      const inner = LOGIC.includes(kind) ? [].concat(c[kind]) : [c];
-      const made = k === 'raw' ? { and: [c] } : k === 'not' ? { not: inner[0] || { expression: '' } } : LOGIC.includes(k) ? { [k]: inner } : { [k]: k === 'dimension' ? 0 : k === 'weather' ? 'rain' : '' };
-      if (k !== 'raw' && c.description !== undefined) made.description = c.description;
+      if (k === 'raw' || k === own) {
+        if (k === 'raw') RAW_CONDS.add(c); else RAW_CONDS.delete(c);
+        changed({ editor: true });
+        return;
+      }
+      const inner = LOGIC.includes(own) ? [].concat(c[own]) : [c];
+      const made = k === 'not' ? { not: inner[0] || { expression: '' } } : LOGIC.includes(k) ? { [k]: inner } : { [k]: k === 'dimension' ? 0 : k === 'weather' ? 'rain' : '' };
+      if (c.description !== undefined) made.description = c.description;
       set(made);
       changed({ editor: true });
     }
@@ -41,7 +49,7 @@ function condRow(c, set, remove) {
   else if (LOGIC.includes(kind)) {
     if (!Array.isArray(c[kind])) c[kind] = [].concat(c[kind] ?? []);
     row.append(h('div', { class: 'cgroup' }, condList(c[kind]), h('button', { class: 'mini', onclick: () => { c[kind].push({ expression: '' }); changed({ editor: true }); } }, t('addSubCond'))));
-  } else row.append(h('div', { style: 'width:100%' }, rawJsonField(() => c, set, 3)));
+  } else row.append(h('div', { style: 'width:100%' }, rawJsonField(() => c, v => { if (v && typeof v === 'object') RAW_CONDS.add(v); set(v); }, 3)));
   if (kind !== 'raw') row.append(h('span', { class: 'f' }, h('span', null, t('cDesc')), textField(c, 'description', { w: 200, ph: t('cDescPh') })));
   if (remove) row.append(h('div', { class: 'tail' }, h('button', { class: 'mini del', onclick: () => { remove(); changed({ editor: true }); } }, '×')));
   return row;

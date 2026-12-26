@@ -1714,3 +1714,13 @@ test('description: the recipe preview shows it in place of the generated text, a
   eq(condText({ weather: 'rain', description: 'Needs rain on the roof' }), 'Needs rain on the roof');
   eq(condText({ weather: 'rain', description: '@@home' }), '@home');
 });
+// Picking JSON wrapped the condition in { and: [...] } each time, so the nesting grew (LD1, 2026-12-26).
+test('conditions: picking JSON shows the condition as it is, and leaving JSON keeps it', () => {
+  const c = { weather: 'rain', description: 'Needs rain' }; let cur = c;
+  const pick = v => { const s = condRow(cur, x => { cur = x; }, null).querySelector('select'); s.value = v; s.dispatchEvent(new Event('change')); };
+  const shown = () => condRow(cur, () => { }, null).querySelector('select').value;
+  pick('raw'); eq(cur, c, 'unchanged'); eq(shown(), 'raw', 'shown as JSON');
+  pick('raw'); eq(cur, c, 'still unchanged');
+  pick('weather'); eq(cur, c, 'back to its own kind'); eq(shown(), 'weather');
+  pick('raw'); pick('or'); eq(cur, { or: [c], description: 'Needs rain' }, 'JSON to or'); eq(shown(), 'or');
+});
