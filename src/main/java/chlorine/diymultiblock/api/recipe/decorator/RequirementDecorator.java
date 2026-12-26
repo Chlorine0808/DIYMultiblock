@@ -97,11 +97,11 @@ public class RequirementDecorator extends RecipeDecorator {
      * start refused it, and a plain recipe behind it never ran.
      */
     @Override
-    public boolean matchesInput(List<IModularPort> inputPorts) {
-        if (!internal.matchesInput(inputPorts)) return false;
+    public boolean matchesInput(List<IModularPort> inputPorts, ConditionContext context) {
+        if (!internal.matchesInput(inputPorts, context)) return false;
         for (IRecipeInput requirement : requirements) {
             if (requirement instanceof IModularRecipeInput modular
-                && !modular.process(portsOfType(inputPorts, modular.getPortType()), true)) {
+                && !modular.process(portsOfType(inputPorts, modular.getPortType()), true, context)) {
                 return false;
             }
         }

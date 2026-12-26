@@ -83,7 +83,15 @@ public interface IModularRecipe extends IRecipe {
         return Collections.emptyList();
     }
 
-    boolean matchesInput(List<IModularPort> inputPorts);
+    /**
+     * Whether every input is there. Without the context an amount written as an expression reads
+     * as 0, so the machine's search has to hand its own over.
+     */
+    boolean matchesInput(List<IModularPort> inputPorts, ConditionContext context);
+
+    default boolean matchesInput(List<IModularPort> inputPorts) {
+        return matchesInput(inputPorts, null);
+    }
 
     boolean canOutput(List<IModularPort> outputPorts);
 

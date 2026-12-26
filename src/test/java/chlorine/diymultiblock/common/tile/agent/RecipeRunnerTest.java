@@ -486,7 +486,7 @@ public class RecipeRunnerTest {
         int calls;
 
         @Override
-        public IModularRecipe findMatch(String[] groups, List<IModularPort> inputs,
+        public IModularRecipe findMatch(String[] groups, List<IModularPort> inputs, ConditionContext context,
             Predicate<IModularRecipe> canStart) {
             calls++;
             return answer;

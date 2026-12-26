@@ -132,23 +132,24 @@ public class ModularRecipe implements IModularRecipe {
      * types were written into that lie and none of them ran. Checking is all this does now,
      * and the name says so.
      */
-    private boolean inputsAvailable(List<IModularPort> inputPorts) {
+    private boolean inputsAvailable(List<IModularPort> inputPorts, ConditionContext context) {
         List<SharedPorts.Need<IModularRecipeInput>> drawn = new ArrayList<>();
         for (IRecipeInput input : inputs) {
             if (input instanceof IModularRecipeInput modularInput) {
                 List<IModularPort> filtered = filterByType(inputPorts, modularInput.getPortType());
-                if (!modularInput.process(filtered, true)) {
+                if (!modularInput.process(filtered, true, context)) {
                     return false;
                 }
                 if (!modularInput.isPerTick()) drawn.add(new SharedPorts.Need<>(modularInput, 1));
             }
         }
-        return SharedPorts.planInputs(inputPorts, drawn, null)
+        return SharedPorts.planInputs(inputPorts, drawn, context)
             .getMissing() == null;
     }
 
-    public boolean matchesInput(List<IModularPort> inputPorts) {
-        if (!inputsAvailable(inputPorts)) {
+    @Override
+    public boolean matchesInput(List<IModularPort> inputPorts, ConditionContext context) {
+        if (!inputsAvailable(inputPorts, context)) {
             return false;
         }
 

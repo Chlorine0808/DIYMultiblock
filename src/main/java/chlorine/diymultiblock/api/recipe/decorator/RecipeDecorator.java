@@ -203,8 +203,8 @@ public abstract class RecipeDecorator implements IModularRecipe {
     }
 
     @Override
-    public boolean matchesInput(List<IModularPort> inputPorts) {
-        return internal.matchesInput(inputPorts);
+    public boolean matchesInput(List<IModularPort> inputPorts, ConditionContext context) {
+        return internal.matchesInput(inputPorts, context);
     }
 
     @Override

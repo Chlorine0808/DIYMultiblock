@@ -61,7 +61,8 @@ public class RecipeRunner {
     /** Where recipes are looked up. */
     public interface RecipeFinder {
 
-        IModularRecipe findMatch(String[] groups, List<IModularPort> inputs, Predicate<IModularRecipe> canStart);
+        IModularRecipe findMatch(String[] groups, List<IModularPort> inputs, ConditionContext context,
+            Predicate<IModularRecipe> canStart);
 
         int getRecipeVersion();
 
@@ -71,10 +72,10 @@ public class RecipeRunner {
         RecipeFinder LOADER = new RecipeFinder() {
 
             @Override
-            public IModularRecipe findMatch(String[] groups, List<IModularPort> inputs,
+            public IModularRecipe findMatch(String[] groups, List<IModularPort> inputs, ConditionContext context,
                 Predicate<IModularRecipe> canStart) {
                 return RecipeLoader.getInstance()
-                    .findMatch(groups, inputs, canStart);
+                    .findMatch(groups, inputs, context, canStart);
             }
 
             @Override
@@ -203,6 +204,7 @@ public class RecipeRunner {
                     host.getRecipeGroups()
                         .toArray(new String[0]),
                     host.getContextualInputPorts(),
+                    lookAheadContext,
                     r -> r.canStart(lookAheadContext));
                 cachedRecipeVersion = finder.getRecipeVersion();
             }
@@ -260,10 +262,11 @@ public class RecipeRunner {
         ColoredRecipeSearch.Selection selection = ColoredRecipeSearch.search(
             PortColorGrouping.group(host.getContextualInputPorts(), host.getContextualOutputPorts()),
             inputs -> {
-                if (lookAhead != null && lookAhead.matchesInput(inputs) && lookAhead.canStart(searchContext)) {
+                if (lookAhead != null && lookAhead.matchesInput(inputs, searchContext)
+                    && lookAhead.canStart(searchContext)) {
                     return lookAhead;
                 }
-                return finder.findMatch(groupNames, inputs, r -> r.canStart(searchContext));
+                return finder.findMatch(groupNames, inputs, searchContext, r -> r.canStart(searchContext));
             });
 
         if (selection.isRunnable()) {

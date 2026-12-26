@@ -10,6 +10,7 @@ import java.util.function.Predicate;
 
 import com.google.gson.JsonObject;
 
+import chlorine.diymultiblock.api.condition.ConditionContext;
 import chlorine.diymultiblock.api.modular.IModularPort;
 import chlorine.diymultiblock.api.recipe.core.IModularRecipe;
 import chlorine.diymultiblock.api.recipe.parser.JsonKeyRenames;
@@ -131,11 +132,11 @@ public class RecipeLoader {
      * input match refuses, the first of them comes back anyway, so the machine can report the
      * condition that failed rather than a missing input.
      */
-    public IModularRecipe findMatch(String[] groups, List<IModularPort> inputPorts,
+    public IModularRecipe findMatch(String[] groups, List<IModularPort> inputPorts, ConditionContext context,
         Predicate<IModularRecipe> canStart) {
         IModularRecipe firstRefused = null;
         for (IModularRecipe recipe : getRecipes(groups)) {
-            if (!recipe.matchesInput(inputPorts)) continue;
+            if (!recipe.matchesInput(inputPorts, context)) continue;
             if (canStart.test(recipe)) return recipe;
             if (firstRefused == null) firstRefused = recipe;
         }
