@@ -461,6 +461,7 @@ gui.port_type.NONE=なし
 
 # --- GUI / NEI text ---
 chat.diymultiblock.port_io_fixed=このポートの IO モードは構造により固定されており、変更できません。
+chat.diymultiblock.port_not_formed=機械が形成されていないため、外部ポートを設定できません。コントローラーの GUI で構造を確認してください。
 recipe.tooltip=レシピ
 gui.io.none=なし
 gui.io.input=入力

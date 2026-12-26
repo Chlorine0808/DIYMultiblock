@@ -458,6 +458,7 @@ gui.port_type.NONE=None
 
 # --- GUI / NEI text ---
 chat.diymultiblock.port_io_fixed=This port's IO mode is fixed by the structure and cannot be changed.
+chat.diymultiblock.port_not_formed=The machine is not formed, so its external ports cannot be set. Check the structure in the controller GUI.
 recipe.tooltip=Recipe
 gui.io.none=None
 gui.io.input=Input

@@ -222,6 +222,8 @@ public class TEMachineController extends AbstractTE implements IWailaNBTProvider
         }
 
         if (!isValid) {
+            // The cells are only known while the machine is formed; silence looked like a broken wrench
+            if (!isFormed) player.addChatMessage(new ChatComponentTranslation("chat.diymultiblock.port_not_formed"));
             return false;
         }
 
