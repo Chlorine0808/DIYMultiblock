@@ -33,13 +33,8 @@ public class StructureScanner {
 
     /** Lang keys for the outcome; the command localizes them with {@link ScanResult#messageArgs}. */
     public static final String KEY_SAVED = "command.diymultiblock.scan_saved_file";
-    public static final String KEY_SAVED_WITH_OVERFLOW = "command.diymultiblock.scan_saved_file_overflow";
+    public static final String KEY_TOO_MANY_KINDS = "command.diymultiblock.scan_too_many_kinds";
     public static final String KEY_WRITE_FAILED = "command.diymultiblock.scan_write_failed";
-
-    // Characters used for symbols, assigned in order
-    // Excludes reserved symbols: Q (Controller), _ (mandatory air)
-    // Space is output for air blocks
-    private static final String SYMBOLS = "ABCDEFGHIJKLMNOPRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
 
     /**
      * Scan the specified region and save it as a JSON file.
@@ -65,13 +60,10 @@ public class StructureScanner {
         int maxZ = Math.max(z1, z2);
 
         // Block -> symbol mapping
-        Map<String, Character> blockToSymbol = new LinkedHashMap<>();
+        ScanSymbols symbols = new ScanSymbols();
         Map<Character, String> symbolToBlock = new LinkedHashMap<>();
-        int symbolIndex = 0;
 
         List<List<String>> layers = new ArrayList<>();
-
-        int overflowCount = 0;
 
         // Scan from top to bottom to match the existing JSON format
         for (int y = maxY; y >= minY; y--) {
@@ -104,40 +96,10 @@ public class StructureScanner {
                     // Build the block ID
                     String blockId = getBlockId(block, meta);
 
-                    // Assign a symbol
-                    Character symbol = blockToSymbol.get(blockId);
-                    if (symbol == null) {
-                        // Skip 'Q' which is reserved
-                        char assigned = SYMBOLS.charAt(symbolIndex);
-                        if (assigned == 'Q') {
-                            symbolIndex++;
-                            if (symbolIndex >= SYMBOLS.length()) {
-                                // Symbol overflow
-                                row.append("{")
-                                    .append(blockId)
-                                    .append("}");
-                                overflowCount++;
-                                continue;
-                            }
-                            assigned = SYMBOLS.charAt(symbolIndex);
-                        }
-
-                        if (symbolIndex < SYMBOLS.length()) {
-                            // Symbol can be assigned
-                            symbol = SYMBOLS.charAt(symbolIndex++);
-                            blockToSymbol.put(blockId, symbol);
-                            symbolToBlock.put(symbol, blockId);
-                            row.append(symbol);
-                        } else {
-                            // Symbol overflow: embed the block ID in braces
-                            row.append("{")
-                                .append(blockId)
-                                .append("}");
-                            overflowCount++;
-                        }
-                    } else {
-                        row.append(symbol);
-                    }
+                    Character symbol = symbols.of(blockId);
+                    if (symbol == null) return new ScanResult(false, KEY_TOO_MANY_KINDS, null);
+                    symbolToBlock.put(symbol, blockId);
+                    row.append(symbol);
                 }
 
                 rows.add(row.toString());
@@ -164,10 +126,6 @@ public class StructureScanner {
             gson.toJson(array, writer);
             Logger.info("Scanned structure saved to: " + outputFile.getName());
 
-            if (overflowCount > 0) {
-                Logger.warn("Structure scan: " + overflowCount + " blocks exceeded symbol limit and used direct IDs");
-                return new ScanResult(true, KEY_SAVED_WITH_OVERFLOW, outputFile, outputFile.getName(), overflowCount);
-            }
             return new ScanResult(true, KEY_SAVED, outputFile, outputFile.getName());
         } catch (IOException e) {
             Logger.error("Failed to save scanned structure", e);

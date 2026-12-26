@@ -16,7 +16,7 @@ import org.junit.jupiter.api.Test;
  */
 class ScanResultLangTest {
 
-    private static final String[] KEYS = { StructureScanner.KEY_SAVED, StructureScanner.KEY_SAVED_WITH_OVERFLOW,
+    private static final String[] KEYS = { StructureScanner.KEY_SAVED, StructureScanner.KEY_TOO_MANY_KINDS,
         StructureScanner.KEY_WRITE_FAILED };
 
     @Test
