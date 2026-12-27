@@ -8,7 +8,7 @@ import com.cleanroommc.modularui.value.sync.PanelSyncManager;
 
 import chlorine.diymultiblock.core.fluid.SmartTank;
 
-/** A tank slot whose cursor clicks move one whole container, by the same rules as the container slots. */
+/** A tank slot whose cursor clicks move the contents of one container, by the rules of {@link TankClick}. */
 public final class ContainerClickFluidSlot extends FluidSlotSyncHandler {
 
     private final SmartTank tank;

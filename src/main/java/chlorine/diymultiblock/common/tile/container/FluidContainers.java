@@ -70,6 +70,31 @@ public final class FluidContainers {
         return take(source, wanted, doTransfer) ? new ContainerSlots.Moved(filled) : null;
     }
 
+    /** Like {@link #emptyInto}, but an item that can hold any amount pours in what fits. */
+    public static ContainerSlots.Moved pourInto(ItemStack one, Sink sink) {
+        if (one == null || !(one.getItem() instanceof IFluidContainerItem item)) return emptyInto(one, sink, true);
+        ItemStack container = one.copy();
+        FluidStack held = item.getFluid(container);
+        if (held == null || held.amount <= 0) return null;
+        int fits = sink.fill(held, false);
+        if (fits <= 0) return null;
+        FluidStack drained = item.drain(container, fits, true);
+        if (drained == null || drained.amount <= 0 || drained.amount > fits) return null;
+        sink.fill(drained, true);
+        return new ContainerSlots.Moved(container);
+    }
+
+    /** Like {@link #fillFrom}, but an item that can hold any amount takes what is there. */
+    public static ContainerSlots.Moved scoopFrom(ItemStack one, Source source) {
+        if (one == null || !(one.getItem() instanceof IFluidContainerItem item)) return fillFrom(one, source, true);
+        FluidStack available = source.peek();
+        if (available == null || available.amount <= 0) return null;
+        ItemStack container = one.copy();
+        int filled = item.fill(container, available.copy(), true);
+        if (filled <= 0) return null;
+        return take(source, new FluidStack(available, filled), true) ? new ContainerSlots.Moved(container) : null;
+    }
+
     private static boolean take(Source source, FluidStack wanted, boolean doTransfer) {
         FluidStack drained = source.drain(wanted, false);
         if (drained == null || drained.amount < wanted.amount) return false;

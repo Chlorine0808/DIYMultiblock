@@ -5,7 +5,10 @@ import net.minecraftforge.fluids.FluidStack;
 
 import chlorine.diymultiblock.core.fluid.SmartTank;
 
-/** A container held on the cursor and clicked on a tank: one container moves whole in either direction, or none. */
+/**
+ * A container held on the cursor and clicked on a tank. A bucket moves whole or not at all; an item that can hold any
+ * amount, such as a canister, moves as much as it can.
+ */
 public final class TankClick {
 
     private TankClick() {}
@@ -25,8 +28,8 @@ public final class TankClick {
         if (held == null) return null;
         ItemStack one = held.copy();
         one.stackSize = 1;
-        ContainerSlots.Moved moved = FluidContainers.emptyInto(one.copy(), tank::fill, true);
-        if (moved == null) moved = FluidContainers.fillFrom(one.copy(), new TankSource(tank), true);
+        ContainerSlots.Moved moved = FluidContainers.pourInto(one, tank::fill);
+        if (moved == null) moved = FluidContainers.scoopFrom(one, new TankSource(tank));
         return moved == null ? null : new Result(moved.product);
     }
 

@@ -36,6 +36,7 @@ import chlorine.diymultiblock.common.tile.container.ContainerClickFluidSlot;
 import chlorine.diymultiblock.common.tile.container.ContainerSlotWidgets;
 import chlorine.diymultiblock.common.tile.container.ContainerSlots;
 import chlorine.diymultiblock.common.tile.container.FluidContainers;
+import chlorine.diymultiblock.common.tile.container.TankClick;
 import chlorine.diymultiblock.core.fluid.SmartTank;
 import chlorine.diymultiblock.core.persist.nbt.NBTPersist;
 import chlorine.diymultiblock.core.tileentity.AbstractTE;
@@ -194,6 +195,11 @@ public abstract class AbstractFluidPortTE extends AbstractTE
     }
 
     /** Where an input port's containers empty to. */
+    /** One container clicked on the tank of the GUI; null when nothing moved. */
+    public TankClick.Result clickTank(ItemStack held) {
+        return TankClick.apply(held, tank);
+    }
+
     protected FluidContainers.Sink containerSink() {
         return this::internalFill;
     }

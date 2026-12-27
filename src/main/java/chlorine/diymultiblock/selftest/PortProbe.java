@@ -17,6 +17,8 @@ import com.google.gson.JsonObject;
 
 import chlorine.diymultiblock.api.modular.IPortType;
 import chlorine.diymultiblock.common.tile.container.ContainerSlots;
+import chlorine.diymultiblock.common.tile.container.TankClick;
+import chlorine.diymultiblock.common.tile.fluid.AbstractFluidPortTE;
 import chlorine.diymultiblock.common.tile.fluid.AbstractMultiFluidPortTE;
 import chlorine.diymultiblock.common.tile.gas.AbstractMultiGasPortTE;
 import chlorine.diymultiblock.core.gas.GasTankInfo;
@@ -44,6 +46,24 @@ final class PortProbe {
     static void putContainer(MachineRig rig, JsonObject a) {
         IInventory port = port(rig, a);
         fillTanks(port, a);
+        port.setInventorySlotContents(ContainerSlots.IN, container(a));
+    }
+
+    /**
+     * Clicks a single fluid port's tank with one container, given as for {@link #putContainer}, and leaves what the
+     * click made of it in the out slot. A click that moves nothing leaves the slot empty.
+     */
+    static void clickTank(MachineRig rig, JsonObject a) {
+        IInventory port = port(rig, a);
+        fillTanks(port, a);
+        if (!(port instanceof AbstractFluidPortTE fluids) || port instanceof AbstractMultiFluidPortTE) {
+            throw new IllegalStateException(port + " is not a single fluid port");
+        }
+        TankClick.Result result = fluids.clickTank(container(a));
+        port.setInventorySlotContents(ContainerSlots.OUT, result == null ? null : result.product);
+    }
+
+    private static ItemStack container(JsonObject a) {
         ItemStack stack = MachineRig.stack(
             a.get("item")
                 .getAsString(),
@@ -71,7 +91,7 @@ final class PortProbe {
         }
         stack.stackSize = a.has("count") ? a.get("count")
             .getAsInt() : 1;
-        port.setInventorySlotContents(ContainerSlots.IN, stack);
+        return stack;
     }
 
     /** Picks the multi output port's source tank, {@code tank}, as a click in its GUI does. */

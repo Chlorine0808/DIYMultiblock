@@ -34,6 +34,7 @@ public final class Step {
             "command",
             "paint",
             "putContainer",
+            "clickTank",
             "recordPort",
             "selectTank",
             "openSide",

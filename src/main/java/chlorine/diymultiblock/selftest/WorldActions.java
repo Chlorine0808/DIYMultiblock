@@ -123,6 +123,9 @@ final class WorldActions {
             case "putContainer":
                 PortProbe.putContainer(machine(rig, step), a);
                 break;
+            case "clickTank":
+                PortProbe.clickTank(machine(rig, step), a);
+                break;
             case "selectTank":
                 PortProbe.selectTank(machine(rig, step), a);
                 break;
