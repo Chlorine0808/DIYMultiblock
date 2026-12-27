@@ -30,6 +30,12 @@ public class RecipeRunner {
     /** The longest an idle machine waits between searches, in ticks. */
     public static final int MAX_IDLE_INTERVAL = 20;
 
+    /**
+     * Ticks without progress before a running machine looks stopped. Power that only trickles in stops the recipe
+     * for a few ticks at a time, and the front must not flicker with it.
+     */
+    public static final int STALLED_LOOK_DELAY = 20;
+
     /** What the runner needs from the machine it drives. */
     public interface Host {
 
@@ -103,8 +109,9 @@ public class RecipeRunner {
     private int cachedRecipeVersion = -1;
     // Whether this run has looked ahead. A miss is not retried: completion searches anyway.
     private boolean lookedAhead = false;
-    // Previous working state, for the render update
-    private boolean wasWorking = false;
+    // Whether the front shows the machine as working, and the ticks since it last made progress
+    private boolean working = false;
+    private int stalledTicks = 0;
     // Idle backoff: ticks between searches, doubling while nothing starts, and ticks left
     private int idleInterval = 1;
     private int idleWait = 0;
@@ -165,6 +172,7 @@ public class RecipeRunner {
                 // Output succeeded, try to start next recipe immediately
                 startNextRecipe();
             }
+            showProgress(processAgent.isRunning());
             return;
         }
 
@@ -217,6 +225,8 @@ public class RecipeRunner {
                     startNextRecipe();
                 }
             }
+            showProgress(
+                result == ProcessAgent.TickResult.CONTINUE || result == ProcessAgent.TickResult.READY_OUTPUT);
             return;
         }
 
@@ -234,12 +244,30 @@ public class RecipeRunner {
             }
         }
 
-        // Update render if working state changed
-        boolean currentlyWorking = processAgent.isRunning();
-        if (currentlyWorking != wasWorking) {
-            wasWorking = currentlyWorking;
-            host.onWorkingChanged();
+        stalledTicks = 0;
+        setWorking(processAgent.isRunning());
+    }
+
+    /** Whether the front should show the machine as working: a recipe is in progress and not stuck. */
+    public boolean isWorking() {
+        return working;
+    }
+
+    private void showProgress(boolean progressed) {
+        // Between two recipes nothing runs; the idle path decides on the next tick.
+        if (!processAgent.isRunning() && !processAgent.isWaitingForOutput()) return;
+        if (progressed) {
+            stalledTicks = 0;
+            setWorking(true);
+        } else if (working && ++stalledTicks >= STALLED_LOOK_DELAY) {
+            setWorking(false);
         }
+    }
+
+    private void setWorking(boolean now) {
+        if (now == working) return;
+        working = now;
+        host.onWorkingChanged();
     }
 
     /** @return whether a recipe started */

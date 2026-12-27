@@ -417,6 +417,8 @@ public class TEMachineController extends AbstractTE implements IWailaNBTProvider
 
     // Last process error reason for GUI display
     private final ProcessErrorState processError = new ProcessErrorState();
+    /** Client side: whether the front shows the working texture. */
+    private boolean looksWorking = false;
     private final RecipeRunner recipeRunner = new RecipeRunner(
         new RunnerHost(),
         processAgent,
@@ -831,6 +833,10 @@ public class TEMachineController extends AbstractTE implements IWailaNBTProvider
         NBTTagCompound agentNbt = new NBTTagCompound();
         processAgent.writeToNBT(agentNbt);
         nbt.setTag("processAgent", agentNbt);
+        // For the client's texture. The runner is not asked while the machine is unformed, so its answer can be old.
+        nbt.setBoolean(
+            "looksWorking",
+            recipeRunner.isWorking() && (processAgent.isRunning() || processAgent.isWaitingForOutput()));
         // Save ExtendedFacing
         nbt.setByte("extendedFacing", (byte) extendedFacing.ordinal());
         // Save External Port Configs. Without this the wrench appears to work and
@@ -882,6 +888,8 @@ public class TEMachineController extends AbstractTE implements IWailaNBTProvider
         if (nbt.hasKey("processAgent")) {
             processAgent.readFromNBT(nbt.getCompoundTag("processAgent"));
         }
+        boolean lookedWorking = looksWorking;
+        looksWorking = nbt.getBoolean("looksWorking");
         // Load ExtendedFacing
         ExtendedFacing previousFacing = this.extendedFacing;
         if (nbt.hasKey("extendedFacing")) {
@@ -897,7 +905,8 @@ public class TEMachineController extends AbstractTE implements IWailaNBTProvider
         // Last, because updateStructureFromBlueprint above may un-form the machine, which clears them.
         variables.readFromNBT(nbt);
 
-        if (worldObj != null && worldObj.isRemote && !Objects.equals(previousFacing, extendedFacing)) {
+        if (worldObj != null && worldObj.isRemote
+            && (!Objects.equals(previousFacing, extendedFacing) || lookedWorking != looksWorking)) {
             worldObj.markBlockRangeForRenderUpdate(xCoord, yCoord, zCoord, xCoord, yCoord, zCoord);
         }
     }
@@ -1225,8 +1234,7 @@ public class TEMachineController extends AbstractTE implements IWailaNBTProvider
             if (block instanceof BlockMachineController) {
                 BlockMachineController controllerBlock = (BlockMachineController) block;
                 // Change overlay based on working state
-                boolean isWorking = processAgent != null && processAgent.isRunning();
-                return isWorking ? controllerBlock.getOverlayIconActive() : controllerBlock.getOverlayIcon();
+                return looksWorking ? controllerBlock.getOverlayIconActive() : controllerBlock.getOverlayIcon();
             }
         }
         return null; // Base pass handled by ISBRH using standard block render

@@ -1,6 +1,7 @@
 package chlorine.diymultiblock.common.tile.agent;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.ArrayList;
@@ -341,6 +342,56 @@ public class RecipeRunnerTest {
         finder.answer = null;
 
         assertEquals(Collections.singletonList(0), idleSearchTicks(1), "開始できた直後なのに、前の長い間隔を待っている");
+    }
+
+    // ========== The look of the front ==========
+
+    private void ticks(int count) {
+        for (int i = 0; i < count; i++) runner.process();
+    }
+
+    @Test
+    @DisplayName("実行中にエネルギーが切れたままなら、少し待ってから停止の見た目にする")
+    public void test電力切れが続くと停止の見た目() {
+        agent.running = true;
+        runner.process();
+        assertTrue(runner.isWorking());
+
+        agent.tickResult = ProcessAgent.TickResult.NO_ENERGY;
+        ticks(RecipeRunner.STALLED_LOOK_DELAY - 1);
+        assertTrue(runner.isWorking(), "切れてすぐ見た目が変わっている");
+        runner.process();
+        assertFalse(runner.isWorking());
+
+        agent.tickResult = ProcessAgent.TickResult.CONTINUE;
+        runner.process();
+        assertTrue(runner.isWorking(), "進み出したのに停止の見た目のまま");
+        assertEquals(3, host.workingChanges);
+    }
+
+    @Test
+    @DisplayName("エネルギーが途切れ途切れに届く間は、見た目を切り替えない")
+    public void test途切れ途切れの電力でちらつかない() {
+        agent.running = true;
+        for (int i = 0; i < 100; i++) {
+            agent.tickResult = i % 10 == 0 ? ProcessAgent.TickResult.CONTINUE : ProcessAgent.TickResult.NO_ENERGY;
+            runner.process();
+        }
+
+        assertEquals(1, host.workingChanges);
+    }
+
+    @Test
+    @DisplayName("出力待ちが続いても停止の見た目にする")
+    public void test出力待ちが続くと停止の見た目() {
+        agent.running = true;
+        runner.process();
+        agent.running = false;
+        agent.waiting = true;
+
+        ticks(RecipeRunner.STALLED_LOOK_DELAY);
+
+        assertFalse(runner.isWorking());
     }
 
     // ========== Fakes ==========
