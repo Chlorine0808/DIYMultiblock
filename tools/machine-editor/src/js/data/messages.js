@@ -226,6 +226,7 @@ const MSG = {
   symColorTip: ['クリックで表示色を変更（この構造のみ・ブラウザ保存で JSON には書き込まれない）。右クリックで初期色に戻す', 'Click to pick a display color (this structure only; stored in the browser, not in JSON). Right-click to reset'],
   pSideStructure: ['tierStructures から参照される副構造（Q とレシピは不要）', 'A side structure named in tierStructures (needs no Q and no recipes)'],
   pSideRepeat: ['層 {0} に繰り返しがありますが、この構造は副構造（tierStructures）のため段数は変動せず、常に最小の {1} 段で判定されます', 'Layer {0} repeats, but this structure is a side structure (tierStructures), so it never grows: it is always matched at the fewest, {1} times'],
+  nbtClearShort: ['NBT 指定を消す', 'Clear NBT'], nbtListDel: ['このリストを消す', 'Delete list'], nbtListDelTip: ['この nbtList だけを消す（ほかの NBT 指定は残る）', 'Delete this nbtList only (the other NBT settings stay)'], delLine: ['この行だけを消す', 'Delete this line only'],
   nbtClear: ['NBT 指定をすべてクリア（行は残る）', 'Clear every NBT setting (the row stays)'], delIo: ['この入出力行を削除', 'Delete this input or output'],
   global: ['全体チェック（{0} 件）', 'Checks across all files ({0})'], globalNone: ['全体チェック: 問題なし', 'Checks across all files: no problems'],
   gUnknownItem: ['{0}: ID {1} はレジストリに未登録です', '{0}: ID {1} is not in the registry'], gUnknownFluid: ['{0}: 液体 {1} はレジストリに未登録です', '{0}: fluid {1} is not in the registry'],

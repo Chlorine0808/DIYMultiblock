@@ -1420,6 +1420,36 @@ details.sidefold>summary {
   padding: 4px 6px;
 }
 
+.ioc .nbtbox>.f {
+  width: 100%;
+}
+
+.ioc .nbtbox .nbtclear,
+.ioc .nbtlist>.row>.del {
+  margin-left: auto;
+}
+
+.ioc .nbtbox .nbtlist {
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 4px 6px;
+}
+
+.ioc .nbtlines .row {
+  width: fit-content;
+  max-width: 100%;
+  gap: 0;
+  margin: 3px 0;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+}
+
+.ioc .nbtlines .row>.del {
+  border: 0;
+  background: none;
+}
+
 .ioc .ioprob {
   width: 100%;
   font-size: 12px;

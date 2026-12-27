@@ -48,7 +48,7 @@ function exprListField(o, k, mode, ph, ctx = mode === 'action' ? 'action' : unde
       const holder = { v: arr[j] };
       const f = exprField(holder, 'v', { mode, raw: true, ph, w: 330, ctx });
       f.querySelector('input').addEventListener('input', () => { arr[j] = holder.v ?? ''; sync(); });
-      return h('div', { class: 'row' }, f, h('button', { class: 'mini del', onclick: () => { arr.splice(j, 1); sync(); draw(); } }, '×'));
+      return h('div', { class: 'row' }, f, h('button', { class: 'mini del', title: t('delLine'), onclick: () => { arr.splice(j, 1); sync(); draw(); } }, '×'));
     }), h('button', { class: 'mini', onclick: () => { arr.push(''); draw(); } }, t('add')));
   };
   draw();

@@ -947,6 +947,19 @@ test('nbt frame and examples: the NBT parts are in one frame and the examples st
   box.querySelector('details.exfold code').dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true }));
   ok($('#editor .ioc .nbtbox details.exfold').open, 'stays open after an example redraws the card');
 });
+test('nbt frame: every delete button says what it deletes, and only that goes', () => {
+  const f = bnOpen({ symbol: 'C', nbt: ["nbt('a') >= 1", "nbt('b') >= 1"], nbtList: { path: 'Items', ops: [] } }, 'in');
+  const dels = [...document.querySelectorAll('#editor .ioc .nbtbox .del')];
+  eq(dels.map(b => b.title).filter(x => !x).length, 0, 'titles');
+  eq($('#editor .nbtclear').textContent, t('nbtClearShort'), 'clear is in words');
+  eq($('#editor .nbtlist .del').textContent, t('nbtListDel'), 'list is in words');
+  $('#editor .nbtlines .row button.del').click();
+  eq(bnIo(f, 'in').nbt, ["nbt('b') >= 1"], 'one line');
+  $('#editor .nbtlist .del').click();
+  eq(bnIo(f, 'in'), { symbol: 'C', nbt: ["nbt('b') >= 1"] }, 'the list');
+  $('#editor .nbtclear').click();
+  eq(bnIo(f, 'in'), { symbol: 'C' }, 'everything');
+});
 test('nbt minus: a string nbt, items and outputs', () => {
   eq(minus({ symbol: 'C', nbt: "nbt('energy') -= 1000" }), 1, 'string');
   eq(minus({ item: 'minecraft:paper', nbt: ["nbt('uses') -= 1"] }), 1, 'item input');

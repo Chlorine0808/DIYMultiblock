@@ -129,13 +129,13 @@ function nbtListField(o, nl, onStructural, examples = NBT_PATH_EXAMPLES) {
   });
   if (S.lastNbt && S.lastNbt.nl === nl) S.lastNbt.ta = ta;
   const names = h('div', { class: 'small nbtnames' }, nbtOpNames(nl).join('　'));
-  return h('div', { class: 'nbtlist', style: 'width:100%' }, h('div', { class: 'row' }, h('span', { class: 'mute small' }, 'nbtList · ' + t('nbtListPath')),
+  return h('div', { class: 'nbtlist' }, h('div', { class: 'row' }, h('span', { class: 'mute small' }, 'nbtList · ' + t('nbtListPath')),
     textField(nl, 'path', { w: 120, ph: 'Items' }),
     exampleFold(nl, 'path', h('span', { class: 'nbtex ctxbox exs', style: 'padding:0 4px;margin:0;border:0;background:none' }, examples.map(([p, l]) => h('code', {
       title: tx(l),
       onmousedown: e => { e.preventDefault(); nl.path = p; onStructural(); }
     }, p)))),
-    h('button', { class: 'mini del', onclick: () => { setNbtLists(o, nbtLists(o).filter(x => x !== nl)); onStructural(); } }, '×')),
+    h('button', { class: 'mini del', title: t('nbtListDelTip'), onclick: () => { setNbtLists(o, nbtLists(o).filter(x => x !== nl)); onStructural(); } }, t('nbtListDel'))),
     ta, names,
     exampleFold(nl, 'ops', h('div', { class: 'nbtasgex ctxbox exs', style: 'padding:0;margin:0;border:0;background:none' }, h('span', { class: 'mute small' }, t('nbtAssignEx')),
       nbtOpExamples(nl.path).map(([x, l]) => h('code', { title: tx(l), onmousedown: e => { e.preventDefault(); (nl.ops = nl.ops || []).push(...textToOps(x)); onStructural(); } }, x)))));
@@ -318,6 +318,10 @@ function itemNbtAcceptsPlain(io) {
 // Adds nbt('K') >= V just above the -= line; an amount that is an expression goes in parentheses.
 function minusFloorLine(p) { const simple = /^[\w.]+$|^\w+\([^()]*\)$/.test(p.v) || stripParens(p.v) !== p.v; return `nbt(${p.q}${p.key}${p.q}) >= ${simple ? p.v : `(${p.v})`}`; }
 function addMinusFloor(o, p) { const lines = nbtLines(o); lines.splice(p.at, 0, minusFloorLine(p)); o.nbt = lines; }
+// Words instead of a cross: the crosses in the frame below it each delete one line or one list.
+function nbtClearButton(o, onStructural) {
+  return h('button', { class: 'mini del nbtclear', title: t('nbtClear'), onclick: () => { clearNbt(o); onStructural(); } }, t('nbtClearShort'));
+}
 // The choice, and for has / not has its key. refill redraws the line list, which shows the same line.
 function nbtField(o, dir, onStructural, refill) {
   const item = ioType(o) === 'item';
@@ -337,7 +341,7 @@ function fillNbtField(field, o, dir, onStructural, refill) {
     h('select', { onchange: e => { setNbtMode(o, e.target.value); onStructural(); } }, choices),
     key ? h('input', { class: 'nbtkey', style: 'width:110px', value: key.key, placeholder: 'energy', 'aria-label': t('nbtKeyLabel'), title: t('nbtKeyLabel'),
       oninput: e => { setHasLine(o, (hasLine(o) || key).not, e.target.value); changed(); refill(); } }) : null,
-    mode ? h('button', { class: 'mini del', title: t('nbtClear'), onclick: () => { clearNbt(o); onStructural(); } }, '×') : null].filter(Boolean));
+    mode ? nbtClearButton(o, onStructural) : null].filter(Boolean));
 }
 
 function ioCard(o, list, j, dir, group, onStructural) {
@@ -391,7 +395,7 @@ function ioCard(o, list, j, dir, group, onStructural) {
     selectField(o, 'pick', [['', t('pickFirst')], ['random', t('pickRandom')]])));
   if (ty === 'item' && dir === 'out') nbtBox.append(h('span', { class: 'f' }, h('span', null, 'NBT'), selectField(o, 'nbtMatch',
     [['', t('nbtIgnore')], ['exact', t('nbtExact')]], { editor: true }),
-    o.nbtMatch || o.nbt || o.nbtList ? h('button', { class: 'mini del', title: t('nbtClear'), onclick: () => { clearNbt(o); onStructural(); } }, '×') : null));
+    o.nbtMatch || o.nbt || o.nbtList ? nbtClearButton(o, onStructural) : null));
   const lineBox = h('div'), isBlock = ty === 'symbol', itemIn = ty === 'item' && dir === 'in', byMode = isBlock || itemIn, mode = byMode ? nbtModeOf(o, dir) : '';
   const nbtExamples = isBlock ? BLOCK_NBT_EXAMPLES[dir] : itemIn && mode === 'expr' ? ITEM_NBT_IN_EXAMPLES : NBT_ASSIGN_EXAMPLES;
   let field = null;

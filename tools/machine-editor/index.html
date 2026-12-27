@@ -1428,6 +1428,36 @@
       padding: 4px 6px;
     }
 
+    .ioc .nbtbox>.f {
+      width: 100%;
+    }
+
+    .ioc .nbtbox .nbtclear,
+    .ioc .nbtlist>.row>.del {
+      margin-left: auto;
+    }
+
+    .ioc .nbtbox .nbtlist {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      padding: 4px 6px;
+    }
+
+    .ioc .nbtlines .row {
+      width: fit-content;
+      max-width: 100%;
+      gap: 0;
+      margin: 3px 0;
+      border: 1px solid var(--line);
+      border-radius: 4px;
+    }
+
+    .ioc .nbtlines .row>.del {
+      border: 0;
+      background: none;
+    }
+
     .ioc .ioprob {
       width: 100%;
       font-size: 12px;
@@ -2192,6 +2222,7 @@
       symColorTip: ['クリックで表示色を変更（この構造のみ・ブラウザ保存で JSON には書き込まれない）。右クリックで初期色に戻す', 'Click to pick a display color (this structure only; stored in the browser, not in JSON). Right-click to reset'],
       pSideStructure: ['tierStructures から参照される副構造（Q とレシピは不要）', 'A side structure named in tierStructures (needs no Q and no recipes)'],
       pSideRepeat: ['層 {0} に繰り返しがありますが、この構造は副構造（tierStructures）のため段数は変動せず、常に最小の {1} 段で判定されます', 'Layer {0} repeats, but this structure is a side structure (tierStructures), so it never grows: it is always matched at the fewest, {1} times'],
+      nbtClearShort: ['NBT 指定を消す', 'Clear NBT'], nbtListDel: ['このリストを消す', 'Delete list'], nbtListDelTip: ['この nbtList だけを消す（ほかの NBT 指定は残る）', 'Delete this nbtList only (the other NBT settings stay)'], delLine: ['この行だけを消す', 'Delete this line only'],
       nbtClear: ['NBT 指定をすべてクリア（行は残る）', 'Clear every NBT setting (the row stays)'], delIo: ['この入出力行を削除', 'Delete this input or output'],
       global: ['全体チェック（{0} 件）', 'Checks across all files ({0})'], globalNone: ['全体チェック: 問題なし', 'Checks across all files: no problems'],
       gUnknownItem: ['{0}: ID {1} はレジストリに未登録です', '{0}: ID {1} is not in the registry'], gUnknownFluid: ['{0}: 液体 {1} はレジストリに未登録です', '{0}: fluid {1} is not in the registry'],
@@ -2702,7 +2733,7 @@
           const holder = { v: arr[j] };
           const f = exprField(holder, 'v', { mode, raw: true, ph, w: 330, ctx });
           f.querySelector('input').addEventListener('input', () => { arr[j] = holder.v ?? ''; sync(); });
-          return h('div', { class: 'row' }, f, h('button', { class: 'mini del', onclick: () => { arr.splice(j, 1); sync(); draw(); } }, '×'));
+          return h('div', { class: 'row' }, f, h('button', { class: 'mini del', title: t('delLine'), onclick: () => { arr.splice(j, 1); sync(); draw(); } }, '×'));
         }), h('button', { class: 'mini', onclick: () => { arr.push(''); draw(); } }, t('add')));
       };
       draw();
@@ -4283,13 +4314,13 @@
       });
       if (S.lastNbt && S.lastNbt.nl === nl) S.lastNbt.ta = ta;
       const names = h('div', { class: 'small nbtnames' }, nbtOpNames(nl).join('　'));
-      return h('div', { class: 'nbtlist', style: 'width:100%' }, h('div', { class: 'row' }, h('span', { class: 'mute small' }, 'nbtList · ' + t('nbtListPath')),
+      return h('div', { class: 'nbtlist' }, h('div', { class: 'row' }, h('span', { class: 'mute small' }, 'nbtList · ' + t('nbtListPath')),
         textField(nl, 'path', { w: 120, ph: 'Items' }),
         exampleFold(nl, 'path', h('span', { class: 'nbtex ctxbox exs', style: 'padding:0 4px;margin:0;border:0;background:none' }, examples.map(([p, l]) => h('code', {
           title: tx(l),
           onmousedown: e => { e.preventDefault(); nl.path = p; onStructural(); }
         }, p)))),
-        h('button', { class: 'mini del', onclick: () => { setNbtLists(o, nbtLists(o).filter(x => x !== nl)); onStructural(); } }, '×')),
+        h('button', { class: 'mini del', title: t('nbtListDelTip'), onclick: () => { setNbtLists(o, nbtLists(o).filter(x => x !== nl)); onStructural(); } }, t('nbtListDel'))),
         ta, names,
         exampleFold(nl, 'ops', h('div', { class: 'nbtasgex ctxbox exs', style: 'padding:0;margin:0;border:0;background:none' }, h('span', { class: 'mute small' }, t('nbtAssignEx')),
           nbtOpExamples(nl.path).map(([x, l]) => h('code', { title: tx(l), onmousedown: e => { e.preventDefault(); (nl.ops = nl.ops || []).push(...textToOps(x)); onStructural(); } }, x)))));
@@ -4472,6 +4503,10 @@
     // Adds nbt('K') >= V just above the -= line; an amount that is an expression goes in parentheses.
     function minusFloorLine(p) { const simple = /^[\w.]+$|^\w+\([^()]*\)$/.test(p.v) || stripParens(p.v) !== p.v; return `nbt(${p.q}${p.key}${p.q}) >= ${simple ? p.v : `(${p.v})`}`; }
     function addMinusFloor(o, p) { const lines = nbtLines(o); lines.splice(p.at, 0, minusFloorLine(p)); o.nbt = lines; }
+    // Words instead of a cross: the crosses in the frame below it each delete one line or one list.
+    function nbtClearButton(o, onStructural) {
+      return h('button', { class: 'mini del nbtclear', title: t('nbtClear'), onclick: () => { clearNbt(o); onStructural(); } }, t('nbtClearShort'));
+    }
     // The choice, and for has / not has its key. refill redraws the line list, which shows the same line.
     function nbtField(o, dir, onStructural, refill) {
       const item = ioType(o) === 'item';
@@ -4491,7 +4526,7 @@
         h('select', { onchange: e => { setNbtMode(o, e.target.value); onStructural(); } }, choices),
         key ? h('input', { class: 'nbtkey', style: 'width:110px', value: key.key, placeholder: 'energy', 'aria-label': t('nbtKeyLabel'), title: t('nbtKeyLabel'),
           oninput: e => { setHasLine(o, (hasLine(o) || key).not, e.target.value); changed(); refill(); } }) : null,
-        mode ? h('button', { class: 'mini del', title: t('nbtClear'), onclick: () => { clearNbt(o); onStructural(); } }, '×') : null].filter(Boolean));
+        mode ? nbtClearButton(o, onStructural) : null].filter(Boolean));
     }
 
     function ioCard(o, list, j, dir, group, onStructural) {
@@ -4545,7 +4580,7 @@
         selectField(o, 'pick', [['', t('pickFirst')], ['random', t('pickRandom')]])));
       if (ty === 'item' && dir === 'out') nbtBox.append(h('span', { class: 'f' }, h('span', null, 'NBT'), selectField(o, 'nbtMatch',
         [['', t('nbtIgnore')], ['exact', t('nbtExact')]], { editor: true }),
-        o.nbtMatch || o.nbt || o.nbtList ? h('button', { class: 'mini del', title: t('nbtClear'), onclick: () => { clearNbt(o); onStructural(); } }, '×') : null));
+        o.nbtMatch || o.nbt || o.nbtList ? nbtClearButton(o, onStructural) : null));
       const lineBox = h('div'), isBlock = ty === 'symbol', itemIn = ty === 'item' && dir === 'in', byMode = isBlock || itemIn, mode = byMode ? nbtModeOf(o, dir) : '';
       const nbtExamples = isBlock ? BLOCK_NBT_EXAMPLES[dir] : itemIn && mode === 'expr' ? ITEM_NBT_IN_EXAMPLES : NBT_ASSIGN_EXAMPLES;
       let field = null;
