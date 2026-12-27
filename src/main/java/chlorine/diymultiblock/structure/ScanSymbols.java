@@ -7,9 +7,12 @@ import java.util.Map;
 final class ScanSymbols {
 
     private static final String FIRST = "ABCDEFGHIJKLMNOPRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
-    /** First and last character of the letters used after those: accented Latin, then CJK, then Hangul. */
+    /**
+     * First and last character of the letters used after those: accented Latin, then CJK. StructureLib keeps
+     * everything from U+A000 up for its own marks in a shape, so nothing there may be a symbol.
+     */
     private static final char[][] MORE = { { 0x00C0, 0x00D6 }, { 0x00D8, 0x00F6 }, { 0x00F8, 0x024F },
-        { 0x4E00, 0x9FA5 }, { 0xAC00, 0xD7A3 } };
+        { 0x4E00, 0x9FA5 } };
 
     private final Map<String, Character> byBlock = new LinkedHashMap<>();
 

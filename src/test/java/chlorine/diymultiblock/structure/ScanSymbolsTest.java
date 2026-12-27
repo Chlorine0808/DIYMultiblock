@@ -37,6 +37,19 @@ class ScanSymbolsTest {
         assertEquals(3000, seen.size());
     }
 
+    // StructureLib marks skips and line ends in a shape with characters from U+A000 up.
+    @Test
+    void symbolsRunOutBeforeStructureLibsOwnCharacters() {
+        ScanSymbols symbols = new ScanSymbols();
+        int kinds = 0;
+        Character symbol;
+        while ((symbol = symbols.of("mod:block:" + kinds)) != null) {
+            assertTrue(symbol < 0xA000, "reserved by StructureLib at " + kinds);
+            kinds++;
+        }
+        assertTrue(kinds > 20000, "only " + kinds);
+    }
+
     @Test
     void aSymbolPastTheAsciiOnesReadsBackAndValidates() throws Exception {
         ScanSymbols symbols = new ScanSymbols();
