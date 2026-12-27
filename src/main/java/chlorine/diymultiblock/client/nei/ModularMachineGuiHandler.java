@@ -8,7 +8,6 @@ import java.util.Map;
 import net.minecraft.block.Block;
 import net.minecraft.item.ItemStack;
 import net.minecraft.tileentity.TileEntity;
-import net.minecraft.util.ChatComponentText;
 
 import org.jetbrains.annotations.NotNull;
 
@@ -24,11 +23,11 @@ import blockrenderer6343.client.utils.ConstructableData;
 import blockrenderer6343.integration.nei.GuiMultiblockHandler;
 import chlorine.diymultiblock.api.modular.IMachineController;
 import chlorine.diymultiblock.api.structure.core.IStructureEntry;
-import chlorine.diymultiblock.api.structure.visitor.StructureValidationVisitor;
 import chlorine.diymultiblock.common.init.MachineryBlocks;
 import chlorine.diymultiblock.common.tile.StructureTintCache;
 import chlorine.diymultiblock.common.tile.TEMachineController;
 import chlorine.diymultiblock.structure.CustomStructureRegistry;
+import chlorine.diymultiblock.structure.PreviewFill;
 import chlorine.diymultiblock.structure.StructureManager;
 import chlorine.diymultiblock.structure.StructurePreviewPlan;
 import chlorine.diymultiblock.util.Logger;
@@ -162,60 +161,48 @@ public class ModularMachineGuiHandler extends GuiMultiblockHandler {
         FAKE_PLAYER.setWorld(renderer.world);
 
         int result, iterations = 0;
-        do {
-            result = def.survivalBuild(
-                controller,
-                getBuildTriggerStack(),
-                piece,
-                renderer.world,
-                facing,
-                MB_PLACE_POS.x,
-                MB_PLACE_POS.y,
-                MB_PLACE_POS.z,
-                offset[0],
-                offset[1],
-                offset[2],
-                Integer.MAX_VALUE,
-                ISurvivalBuildEnvironment.create(CreativeItemSource.instance, FAKE_PLAYER),
-                false);
-            iterations++;
-        } while (renderer.world.hasChanged() && iterations < MAX_PLACE_ROUNDS && result != -2);
+        try {
+            do {
+                result = def.survivalBuild(
+                    controller,
+                    getBuildTriggerStack(),
+                    piece,
+                    renderer.world,
+                    facing,
+                    MB_PLACE_POS.x,
+                    MB_PLACE_POS.y,
+                    MB_PLACE_POS.z,
+                    offset[0],
+                    offset[1],
+                    offset[2],
+                    Integer.MAX_VALUE,
+                    ISurvivalBuildEnvironment.create(CreativeItemSource.instance, FAKE_PLAYER),
+                    false);
+                iterations++;
+            } while (renderer.world.hasChanged() && iterations < MAX_PLACE_ROUNDS);
+        } catch (RuntimeException | LinkageError e) {
+            // Some blocks of other mods cannot be placed in the preview's fake world.
+            Logger.error("The preview of " + structureName + " could not place a block: " + e);
+            result = 0;
+        }
 
-        // If survivalBuild didn't work or stopped with -2, it means it's incomplete
-        if (result == -2 || iterations >= MAX_PLACE_ROUNDS) {
-            // Detailed scan for feedback
-            StructureValidationVisitor diagnostic = new StructureValidationVisitor();
-            if (entry != null) {
-                diagnostic
-                    .validateInWorld(renderer.world, MB_PLACE_POS.x, MB_PLACE_POS.y, MB_PLACE_POS.z, facing, entry);
-
-                if (diagnostic.hasErrors()) {
-                    for (String error : diagnostic.getErrors()) {
-                        FAKE_PLAYER.addChatMessage(new ChatComponentText("§c" + error));
-                    }
-                } else {
-                    FAKE_PLAYER
-                        .addChatMessage(new ChatComponentText("§c[Structure] Construction failed. Unknown reason."));
-                }
-
-                // Log for debug
-                Logger.error("Survival build failed for structure: " + structureName);
+        // The last round finds nothing to do and returns -1, unless a block it cannot place ended it early.
+        // The second pass sets what needs a block below it, since the walk goes from the top layer down.
+        if (result != -1) {
+            PreviewFill<IMachineController> fill = new PreviewFill<>(controller, getBuildTriggerStack());
+            for (int pass = 0; pass < 2; pass++) {
+                def.iterate(
+                    piece,
+                    renderer.world,
+                    facing,
+                    MB_PLACE_POS.x,
+                    MB_PLACE_POS.y,
+                    MB_PLACE_POS.z,
+                    offset[0],
+                    offset[1],
+                    offset[2],
+                    fill);
             }
-
-            // Fallback to regular construct to show "hints" (shadow blocks)
-            def.buildOrHints(
-                controller,
-                getBuildTriggerStack(),
-                piece,
-                renderer.world,
-                facing,
-                MB_PLACE_POS.x,
-                MB_PLACE_POS.y,
-                MB_PLACE_POS.z,
-                offset[0],
-                offset[1],
-                offset[2],
-                false);
         }
 
         if (entry != null) buildSideStructures(controller, entry, sliders, facing);
@@ -234,7 +221,7 @@ public class ModularMachineGuiHandler extends GuiMultiblockHandler {
         }
 
         // Update entities for proper rendering
-        renderer.world.updateEntitiesForNEI();
+        PreviewFill.updateTiles(renderer.world.tileMap.values());
     }
 
     /** The slider values for the page's StructurePreviewPlan channels; unset ones are left out. */
