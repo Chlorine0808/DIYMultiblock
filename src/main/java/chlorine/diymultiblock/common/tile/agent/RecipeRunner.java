@@ -225,8 +225,7 @@ public class RecipeRunner {
                     startNextRecipe();
                 }
             }
-            showProgress(
-                result == ProcessAgent.TickResult.CONTINUE || result == ProcessAgent.TickResult.READY_OUTPUT);
+            showProgress(result == ProcessAgent.TickResult.CONTINUE || result == ProcessAgent.TickResult.READY_OUTPUT);
             return;
         }
 
