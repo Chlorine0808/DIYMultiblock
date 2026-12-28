@@ -1,5 +1,7 @@
 # DIY Multiblock!
 
+![DIY Multiblock!](https://raw.githubusercontent.com/Chlorine0808/DIYMultiblock/main/docs/images/banner.png)
+
 **Build your own multiblock machines — custom shapes, recipes, and behavior!**
 
 A Minecraft 1.7.10 multiblock mod where you define every machine yourself.
@@ -14,7 +16,11 @@ A Minecraft 1.7.10 multiblock mod where you define every machine yourself.
 - **NEI support**: With BlockRenderer6343 installed, NEI also displays machine shapes in 3D.
 - **Edit with a GUI**: Ships with a dedicated browser-based editor.
 
+![The machine editor, showing the layers and 3D view of the Dye Mixer](https://raw.githubusercontent.com/Chlorine0808/DIYMultiblock/main/docs/images/editor_structure.png)
+
 ### Example machines
+
+![The Dye Mixer, one of the example machines](https://raw.githubusercontent.com/Chlorine0808/DIYMultiblock/main/docs/images/dye_mixer.png)
 
 On first launch, DIY Multiblock! generates example machines in `config/diymultiblock/`.
 Most machines run on RF. The examples include a coal-burning Generator, so you can start without another power mod.
@@ -68,6 +74,8 @@ Report bugs on the [issue tracker](https://github.com/Chlorine0808/DIYMultiblock
 
 # DIY Multiblock!
 
+![DIY Multiblock!](https://raw.githubusercontent.com/Chlorine0808/DIYMultiblock/main/docs/images/banner.png)
+
 **形もレシピも挙動も思いのまま。自分だけのマルチブロック機械を作ろう！**
 
 あらゆる機械を自分で定義できる Minecraft 1.7.10 用のマルチブロック Mod
@@ -82,7 +90,11 @@ Report bugs on the [issue tracker](https://github.com/Chlorine0808/DIYMultiblock
 - **NEI 対応**: BlockRenderer6343 を導入すると、機械の形状も 3D で表示される。
 - **GUI で編集する**: ブラウザ上で動作する専用エディターを同梱。
 
+![機械エディターで Dye Mixer の層と 3D 表示を開いた画面](https://raw.githubusercontent.com/Chlorine0808/DIYMultiblock/main/docs/images/editor_structure.png)
+
 ### サンプルの機械
+
+![サンプルの機械の 1 つ、Dye Mixer](https://raw.githubusercontent.com/Chlorine0808/DIYMultiblock/main/docs/images/dye_mixer.png)
 
 初回起動時に `config/diymultiblock/` へサンプルの機械が生成される。
 多くの機械は RF で動作する。サンプルに石炭を燃やす発電機（Generator）があるため、他の発電 Mod がなくても始められる。
