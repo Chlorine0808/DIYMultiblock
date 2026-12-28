@@ -15,7 +15,7 @@ jobs:
     if: |
       github.event_name == 'workflow_dispatch' ||
       (github.event_name == 'pull_request' && github.event.pull_request.merged == true)
-    uses: Shigure-Ruiseki/OK-Actions-Workflows/.github/workflows/auto-tag.yml@master
+    uses: Shigure-Ruiseki/OK-Actions-Workflows/.github/workflows/auto-tag.yml@4bae95583d6de877b0ef0e393dff3dd94ab154a3 # master, 2026-12-28
     with:
       branch: ${{ github.event.pull_request.base.ref || github.ref_name }}
     secrets:

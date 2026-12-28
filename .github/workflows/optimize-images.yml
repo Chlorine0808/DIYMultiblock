@@ -17,5 +17,4 @@ jobs:
     permissions:
       contents: write
       pull-requests: write
-    uses: GTNewHorizons/GTNH-Actions-Workflows/.github/workflows/optimize-images.yml@master
-    secrets: inherit
+    uses: GTNewHorizons/GTNH-Actions-Workflows/.github/workflows/optimize-images.yml@e6c8aba835c506d70947c5f5c6919b1d719db8c6 # master, 2026-12-28
