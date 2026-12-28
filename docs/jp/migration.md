@@ -1,4 +1,4 @@
-# OK Modular / OmoshiroiKamo からの移行
+# OmoshiroiKamo からの移行
 
 この Mod は以前 **OmoshiroiKamo**の machinery モジュールでした。
 

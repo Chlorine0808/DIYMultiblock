@@ -1,4 +1,4 @@
-# Migrating from OK Modular / OmoshiroiKamo
+# Migrating from OmoshiroiKamo
 
 This mod was previously the machinery module of **OmoshiroiKamo**.
 

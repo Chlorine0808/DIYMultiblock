@@ -3,7 +3,7 @@
 	"modList": [{
 		"modid": "${modId}",
 		"name": "${modName}",
-		"description": "Build your own multiblock machines: define the structure, recipes, and behavior in JSON. Split out of Omoshiroi Kamo.",
+		"description": "Build your own multiblock machines: define the structure, recipes, and behavior.",
 		"version": "${modVersion}",
 		"mcversion": "${minecraftVersion}",
 		"url": "https://github.com/Chlorine0808/DIYMultiblock",

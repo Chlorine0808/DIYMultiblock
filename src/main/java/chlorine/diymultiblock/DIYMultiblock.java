@@ -41,7 +41,7 @@ import cpw.mods.fml.common.event.FMLServerStartingEvent;
 import cpw.mods.fml.common.event.FMLServerStoppedEvent;
 
 /**
- * DIY Multiblock!: modular multiblock machinery, split out of Omoshiroi Kamo.
+ * DIY Multiblock!
  * <p>
  * Each phase runs the machinery module first and the proxy after it, the order
  * OKCore's ModBase used when this class extended it.
