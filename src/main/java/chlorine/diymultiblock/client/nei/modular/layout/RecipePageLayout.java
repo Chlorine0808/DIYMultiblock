@@ -24,6 +24,8 @@ public final class RecipePageLayout {
     public static final int ARROW_HEIGHT = 15;
     public static final int WORK_HEIGHT = 18;
     public static final int LINE_HEIGHT = 10;
+    /** NEI puts its two 12 px buttons at the bottom right: 6 px off the bottom and up to 2 px apart. */
+    public static final int NEI_BUTTONS_HEIGHT = 32;
 
     private static final int GAP = 2;
     /** Extra room above the mana bar: Botania's bar and its amount reached up over the slots (NR-14). */
@@ -83,6 +85,8 @@ public final class RecipePageLayout {
         /** The wider of the two work lines ("Work 200", "10 s"); zero for none. */
         public int workTextWidth;
         public List<Integer> infoLines = Collections.emptyList();
+        /** Whether NEI adds its favourite and overlay buttons; it does for a recipe with an item output. */
+        public boolean neiButtons;
     }
 
     public static final class Result {
@@ -146,6 +150,10 @@ public final class RecipePageLayout {
             y += lineHeight;
         }
         r.height = y + PADDING;
+        if (spec.neiButtons) {
+            int outputsBottom = spec.outputs.bounds.y + spec.outputs.bounds.height;
+            r.height = Math.max(r.height, outputsBottom + NEI_BUTTONS_HEIGHT);
+        }
         return r;
     }
 

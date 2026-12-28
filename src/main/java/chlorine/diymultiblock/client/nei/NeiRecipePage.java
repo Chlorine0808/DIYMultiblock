@@ -326,6 +326,9 @@ public final class NeiRecipePage {
         spec.outputs = new RecipePageLayout.Side(outCells);
         spec.outputs.energyBar = !energyOut.isEmpty();
         spec.outputs.manaBar = manaOutWanted;
+        for (Slot slot : slots) {
+            if (slot.output && slot.part instanceof LayoutPartItem) spec.neiButtons = true;
+        }
         spec.nameWidth = NeiIcons.width(name);
         spec.tierControlsWidth = tierShown ? tierControlsWidth() : 0;
         spec.machineIcons = machines.size();

@@ -174,4 +174,28 @@ class RecipePageLayoutTest {
         assertEquals(a.arrow.y + 8, b.arrow.y);
         assertEquals(b.arrow.y - 8, b.timeline.y);
     }
+
+    @Test
+    void neiButtonsStayBelowTheOutputs() {
+        for (int outputs : new int[] { 1, 4, 7 }) {
+            Spec spec = spec(1, outputs);
+            spec.outputs.manaBar = true;
+            spec.neiButtons = true;
+            Result r = RecipePageLayout.layout(spec);
+            Rectangle side = r.outputs.bounds;
+            assertTrue(
+                side.y + side.height <= r.height - RecipePageLayout.NEI_BUTTONS_HEIGHT,
+                outputs + " outputs reach into the buttons");
+        }
+    }
+
+    @Test
+    void aRecipeWithRoomForTheButtonsStaysAsTall() {
+        Spec without = spec(3, 1);
+        Spec with = spec(3, 1);
+        without.workTextWidth = with.workTextWidth = 40;
+        without.infoLines = with.infoLines = Arrays.asList(10);
+        with.neiButtons = true;
+        assertEquals(RecipePageLayout.layout(without).height, RecipePageLayout.layout(with).height);
+    }
 }
