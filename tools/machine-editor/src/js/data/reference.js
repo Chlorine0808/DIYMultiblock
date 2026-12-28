@@ -434,6 +434,6 @@ const BUILTIN_ITEMS = ['minecraft:cobblestone', 'minecraft:stone', 'minecraft:gr
   'minecraft:gold_ore', 'minecraft:coal', 'minecraft:iron_ingot', 'minecraft:gold_ingot', 'minecraft:diamond', 'minecraft:redstone',
   'minecraft:flint', 'minecraft:furnace', 'minecraft:obsidian', 'minecraft:netherrack', 'minecraft:paper', 'minecraft:lava', 'minecraft:water',
   ...[0, 1, 2, 3, 4, 5].map(m => 'diymultiblock:casing_plain:' + m), 'diymultiblock:casing_plain:*', 'diymultiblock:casing_reinforced:0', 'diymultiblock:casing_vented:0',
-  'diymultiblock:casing_circuitry:0', 'diymultiblock:item_input:*', 'diymultiblock:item_output:*', 'diymultiblock:energy_input:*',
+  'diymultiblock:casing_circuitry:0', 'diymultiblock:casing_heatproof:0', 'diymultiblock:casing_rune:0', 'diymultiblock:item_input:*', 'diymultiblock:item_output:*', 'diymultiblock:energy_input:*',
   'diymultiblock:fluid_input:*', 'diymultiblock:fluid_output:*', ...[1, 2, 4, 6, 8, 16].flatMap(n => ['fluid', 'gas'].flatMap(k => [`diymultiblock:${k}_input_x${n}:*`, `diymultiblock:${k}_output_x${n}:*`])),
   'diymultiblock:redstone_output:*', 'diymultiblock:dust:26', 'diymultiblock:plate', 'diymultiblock:gear', 'diymultiblock:ingot'];

@@ -703,7 +703,7 @@ class BundledDefaultsTest {
     void diymultiblockIdsExist() {
         Set<String> blocks = new HashSet<>();
         for (RegistryNames object : RegistryNames.values()) blocks.add(object.name);
-        for (String design : new String[] { "plain", "reinforced", "vented", "circuitry" }) {
+        for (String design : new String[] { "plain", "reinforced", "vented", "circuitry", "heatproof", "rune" }) {
             blocks.add("casing_" + design);
         }
         Set<String> items = new HashSet<>(
