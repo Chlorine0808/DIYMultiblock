@@ -76,6 +76,8 @@ dependencies {
     testImplementation(rfg.deobf("com.github.Thorfusion:Mekanism-Community-Edition:9.10.46:DEV"))
     testImplementation('thaumcraft:Thaumcraft:1.7.10-4.2.3.5:dev')
     testRuntimeOnly("com.github.GTNewHorizons:Botania:1.13.25-GTNH:dev") { transitive = false }
+    // IC2: the energy sink test stands in for its machines.
+    testImplementation('net.industrial-craft:industrialcraft-2:2.2.828-experimental:dev')
     testImplementation("com.github.GTNewHorizons:Applied-Energistics-2-Unofficial:rv3-beta-981-GTNH:dev") { transitive = false }
 
     testImplementation 'org.junit.jupiter:junit-jupiter-api:5.10.2'
