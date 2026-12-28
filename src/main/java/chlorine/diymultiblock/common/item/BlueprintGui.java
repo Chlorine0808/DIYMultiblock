@@ -4,14 +4,17 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.function.BiConsumer;
+import java.util.function.Supplier;
 import java.util.function.ToIntFunction;
 
+import net.minecraft.inventory.IInventory;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.EnumChatFormatting;
 
 import com.cleanroommc.modularui.api.drawable.IKey;
 import com.cleanroommc.modularui.factory.PlayerInventoryGuiData;
 import com.cleanroommc.modularui.screen.ModularPanel;
+import com.cleanroommc.modularui.screen.UISettings;
 import com.cleanroommc.modularui.value.DoubleValue;
 import com.cleanroommc.modularui.value.sync.IntSyncValue;
 import com.cleanroommc.modularui.value.sync.PanelSyncManager;
@@ -40,10 +43,15 @@ final class BlueprintGui {
 
     private BlueprintGui() {}
 
-    static ModularPanel build(PlayerInventoryGuiData data, PanelSyncManager sync) {
+    static ModularPanel build(PlayerInventoryGuiData data, PanelSyncManager sync, UISettings settings) {
         ItemStack opened = data.getUsedItemStack();
+        String name = ItemMachineBlueprint.getStructureName(opened);
         IStructureEntry entry = StructureManager.getInstance()
-            .getCustomStructure(ItemMachineBlueprint.getStructureName(opened));
+            .getCustomStructure(name);
+        // Null once the blueprint left its slot. The container syncs its values once more before the check below
+        // closes it, so the values read through this too.
+        Supplier<ItemStack> held = () -> ItemMachineBlueprint.ifBlueprintOf(data.getUsedItemStack(), name);
+        settings.canInteractWith(player -> player == data.getPlayer() && held.get() != null);
         BuildSettings.Ranges ranges = BuildSettings.ranges(entry);
 
         int rows = ranges.tiers.size() + ranges.repeats.size() + ranges.sides.size();
@@ -58,13 +66,13 @@ final class BlueprintGui {
         int y = 18;
         for (Map.Entry<String, Integer> e : ranges.tiers.entrySet()) {
             String c = e.getKey();
-            IntSyncValue value = value(sync, data, entry, "tier_" + c, s -> s.tier(c), (s, v) -> s.setTier(c, v));
+            IntSyncValue value = value(sync, held, entry, "tier_" + c, s -> s.tier(c), (s, v) -> s.setTier(c, v));
             sliderRow(panel, value, IKey.lang("gui.diymultiblock.blueprint.tier", c), y, 1, e.getValue());
             y += ROW;
         }
         for (Map.Entry<String, int[]> e : ranges.repeats.entrySet()) {
             String l = e.getKey();
-            IntSyncValue value = value(sync, data, entry, "repeat_" + l, s -> s.repeat(l), (s, v) -> s.setRepeat(l, v));
+            IntSyncValue value = value(sync, held, entry, "repeat_" + l, s -> s.repeat(l), (s, v) -> s.setRepeat(l, v));
             buttonRow(
                 panel,
                 value,
@@ -76,7 +84,7 @@ final class BlueprintGui {
         }
         for (Map.Entry<String, Integer> e : ranges.sides.entrySet()) {
             String c = e.getKey();
-            IntSyncValue value = value(sync, data, entry, "side_" + c, s -> s.side(c), (s, v) -> s.setSide(c, v));
+            IntSyncValue value = value(sync, held, entry, "side_" + c, s -> s.side(c), (s, v) -> s.setSide(c, v));
             buttonRow(panel, value, IKey.lang("gui.diymultiblock.blueprint.side", c), y, 0, e.getValue());
             y += ROW;
         }
@@ -85,7 +93,7 @@ final class BlueprintGui {
             IKey.lang("gui.diymultiblock.blueprint.materials")
                 .asWidget()
                 .pos(RIGHT, listTop));
-        MaterialLines lines = new MaterialLines(data);
+        MaterialLines lines = new MaterialLines(held, data.getPlayer().inventory);
         for (int i = 0; i < MATERIAL_LINES; i++) {
             int index = i;
             panel.child(
@@ -97,19 +105,19 @@ final class BlueprintGui {
 
         if (data.isClient()) {
             panel.child(
-                BlueprintPreview.create(data::getUsedItemStack, PREVIEW, PREVIEW)
+                BlueprintPreview.create(held, PREVIEW, PREVIEW)
                     .pos(7, 18));
         }
         return panel;
     }
 
     /** One choice synced both ways; the setter clamps, so a stale client value cannot leave the range. */
-    private static IntSyncValue value(PanelSyncManager sync, PlayerInventoryGuiData data, IStructureEntry entry,
+    private static IntSyncValue value(PanelSyncManager sync, Supplier<ItemStack> held, IStructureEntry entry,
         String key, ToIntFunction<BuildSettings> get, BiConsumer<BuildSettings, Integer> set) {
-        IntSyncValue value = new IntSyncValue(() -> get.applyAsInt(settings(data, entry)), v -> {
-            BuildSettings s = settings(data, entry);
+        IntSyncValue value = new IntSyncValue(() -> get.applyAsInt(settings(held, entry)), v -> {
+            BuildSettings s = settings(held, entry);
             set.accept(s, v);
-            ItemMachineBlueprint.setBuildSettings(data.getUsedItemStack(), s.clampTo(entry));
+            ItemMachineBlueprint.setBuildSettings(held.get(), s.clampTo(entry));
         });
         value.allowC2S();
         sync.syncValue(key, value);
@@ -173,8 +181,8 @@ final class BlueprintGui {
         return Math.max(min, Math.min(max, (int) Math.round(position)));
     }
 
-    private static BuildSettings settings(PlayerInventoryGuiData data, IStructureEntry entry) {
-        return ItemMachineBlueprint.getBuildSettings(data.getUsedItemStack())
+    private static BuildSettings settings(Supplier<ItemStack> held, IStructureEntry entry) {
+        return ItemMachineBlueprint.getBuildSettings(held.get())
             .clampTo(entry);
     }
 
@@ -206,18 +214,21 @@ final class BlueprintGui {
     /** The material list, worked out again only when the blueprint or the inventory changes. */
     private static final class MaterialLines {
 
-        private final PlayerInventoryGuiData data;
+        private final Supplier<ItemStack> held;
+        private final IInventory inventory;
         private String shownFor;
         private List<String> lines = new ArrayList<>();
 
-        MaterialLines(PlayerInventoryGuiData data) {
-            this.data = data;
+        MaterialLines(Supplier<ItemStack> held, IInventory inventory) {
+            this.held = held;
+            this.inventory = inventory;
         }
 
         String line(int i) {
-            ItemStack stack = data.getUsedItemStack();
+            ItemStack stack = held.get();
+            if (stack == null) return "";
             Map<String, Integer> required = BlueprintMaterials.required(stack);
-            Map<String, Integer> carried = BlueprintMaterials.carried(required, data.getPlayer().inventory);
+            Map<String, Integer> carried = BlueprintMaterials.carried(required, inventory);
             String key = String.valueOf(stack.getTagCompound()) + carried;
             if (!key.equals(shownFor)) {
                 shownFor = key;

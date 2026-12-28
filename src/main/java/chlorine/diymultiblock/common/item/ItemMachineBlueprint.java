@@ -1,6 +1,7 @@
 package chlorine.diymultiblock.common.item;
 
 import java.util.List;
+import java.util.Objects;
 
 import net.minecraft.creativetab.CreativeTabs;
 import net.minecraft.entity.player.EntityPlayer;
@@ -60,6 +61,13 @@ public class ItemMachineBlueprint extends ItemDMB implements IGuiHolder<PlayerIn
         String name = stack.getTagCompound()
             .getString(STRUCTURE_NBT_KEY);
         return name.isEmpty() ? null : name;
+    }
+
+    /** The stack if it is still a blueprint of this structure, otherwise null. */
+    @Nullable
+    static ItemStack ifBlueprintOf(ItemStack stack, String structureName) {
+        return stack != null && stack.getItem() instanceof ItemMachineBlueprint
+            && Objects.equals(structureName, getStructureName(stack)) ? stack : null;
     }
 
     /**
@@ -220,7 +228,7 @@ public class ItemMachineBlueprint extends ItemDMB implements IGuiHolder<PlayerIn
 
     @Override
     public ModularPanel buildUI(PlayerInventoryGuiData data, PanelSyncManager syncManager, UISettings settings) {
-        return BlueprintGui.build(data, syncManager);
+        return BlueprintGui.build(data, syncManager, settings);
     }
 
 }

@@ -1,5 +1,6 @@
 package chlorine.diymultiblock.common.item;
 
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import net.minecraft.item.ItemStack;
@@ -59,5 +60,12 @@ class ItemPortPainterTest {
         ItemPortPainter.select(stack, PortColor.RED);
 
         assertEquals(PortColor.RED.toColorIndex(), ItemPortPainter.paintIndex(stack, false, "IC2:blockCable"));
+    }
+
+    /** The server reads the open grid's colour every tick, also on the tick the painter leaves its slot. */
+    @Test
+    void anEmptySlotReadsAsWhiteAndTakesNoColour() {
+        assertEquals(PortColor.WHITE, ItemPortPainter.colorOf(null));
+        assertDoesNotThrow(() -> ItemPortPainter.select(null, PortColor.RED));
     }
 }

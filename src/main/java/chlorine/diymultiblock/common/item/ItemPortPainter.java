@@ -58,13 +58,15 @@ public class ItemPortPainter extends ItemDMB implements IGuiHolder<PlayerInvento
         setHasSubtypes(false);
     }
 
-    /** The held colour; {@link PortColor#NONE} means the painter washes. A new painter holds white. */
+    /** The held colour; {@link PortColor#NONE} means the painter washes. A new painter, or none, holds white. */
     static PortColor colorOf(ItemStack stack) {
-        if (stack.stackTagCompound == null || !stack.stackTagCompound.hasKey(COLOR)) return PortColor.WHITE;
+        if (stack == null || stack.stackTagCompound == null || !stack.stackTagCompound.hasKey(COLOR))
+            return PortColor.WHITE;
         return PortColor.fromName(stack.stackTagCompound.getString(COLOR));
     }
 
     static void select(ItemStack stack, PortColor color) {
+        if (stack == null) return;
         if (stack.stackTagCompound == null) stack.setTagCompound(new NBTTagCompound());
         stack.stackTagCompound.setString(COLOR, color.name());
     }
@@ -202,13 +204,23 @@ public class ItemPortPainter extends ItemDMB implements IGuiHolder<PlayerInvento
         return new ModularScreen(Reference.MOD_ID, mainPanel);
     }
 
+    /**
+     * The painter in the slot the grid was opened from, or null once it is gone or another item took its place. The
+     * container syncs its values once more before {@link UISettings#canInteractWith} closes it, so every use checks.
+     */
+    private static ItemStack held(PlayerInventoryGuiData data) {
+        ItemStack stack = data.getUsedItemStack();
+        return stack != null && stack.getItem() instanceof ItemPortPainter ? stack : null;
+    }
+
     /** Sixteen dyes in a 4 x 4 grid and washing below; a click picks and closes. */
     @Override
     public ModularPanel buildUI(PlayerInventoryGuiData data, PanelSyncManager syncManager, UISettings settings) {
-        IntSyncValue picked = new IntSyncValue(() -> colorOf(data.getUsedItemStack()).ordinal(), index -> {
+        settings.canInteractWith(player -> player == data.getPlayer() && held(data) != null);
+        IntSyncValue picked = new IntSyncValue(() -> colorOf(held(data)).ordinal(), index -> {
             // C2S value: a forged client can send any int.
             if (index >= 0 && index < PortColor.values().length) {
-                select(data.getUsedItemStack(), PortColor.values()[index]);
+                select(held(data), PortColor.values()[index]);
             }
         });
         picked.allowC2S();
@@ -232,11 +244,12 @@ public class ItemPortPainter extends ItemDMB implements IGuiHolder<PlayerInvento
                         : IKey.lang("gui.diymultiblock.port_painter_wash"))
                 .tooltipDynamic(t -> {
                     t.addLine(IKey.lang(color.getUnlocalizedName()));
-                    if (color.isColored()) {
+                    ItemStack painter = held(data);
+                    if (color.isColored() && painter != null) {
                         t.addLine(
                             IKey.lang(
                                 "tooltip.diymultiblock.port_painter_dye",
-                                PainterDye.amount(data.getUsedItemStack(), color),
+                                PainterDye.amount(painter, color),
                                 PainterDye.capacity()));
                     }
                 })
