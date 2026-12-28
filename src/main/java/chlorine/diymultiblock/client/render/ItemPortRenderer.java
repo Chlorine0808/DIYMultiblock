@@ -206,20 +206,16 @@ public class ItemPortRenderer implements IItemRenderer {
         }
         tess.draw();
 
-        // Layer 2: Overlay (if design is not plain)
-        String designName = casing.getDesignName();
-        if (designName != null && !designName.isEmpty() && !designName.equals("plain")) {
-            // TODO: Implement overlay rendering when overlay textures are available
-            // IIcon overlayIcon = casing.getOverlayIcon(designName);
-            // if (overlayIcon != null) {
-            // tess.startDrawingQuads();
-            // tess.setColorOpaque_F(1.0f, 1.0f, 1.0f); // No tint on overlay
-            // for (ForgeDirection dir : ForgeDirection.VALID_DIRECTIONS) {
-            // tess.setNormal(dir.offsetX, dir.offsetY, dir.offsetZ);
-            // RenderHelpers.renderFaceCorrected(tess, dir, 0, 0, 0, overlayIcon, 0.001f, Rotation.NORMAL, Flip.NONE);
-            // }
-            // tess.draw();
-            // }
+        // Layer 2: The design's overlay, without tint
+        IIcon overlayIcon = casing.getOverlayIcon();
+        if (overlayIcon != null) {
+            tess.startDrawingQuads();
+            tess.setColorOpaque_F(1.0f, 1.0f, 1.0f);
+            for (ForgeDirection dir : ForgeDirection.VALID_DIRECTIONS) {
+                tess.setNormal(dir.offsetX, dir.offsetY, dir.offsetZ);
+                RenderHelpers.renderFaceCorrected(tess, dir, 0, 0, 0, overlayIcon, 0.001f, Rotation.NORMAL, Flip.NONE);
+            }
+            tess.draw();
         }
 
         // Restore OpenGL state

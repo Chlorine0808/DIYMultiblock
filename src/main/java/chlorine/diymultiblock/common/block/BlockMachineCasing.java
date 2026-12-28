@@ -38,9 +38,11 @@ import cpw.mods.fml.relauncher.SideOnly;
 public class BlockMachineCasing extends BlockDMB implements IModularBlockTint, IBlockColor {
 
     private static final int TIERS = 16;
+    private static final String PLAIN = "plain";
 
     private String designName = "";
     private final IIcon[] tierIcons = new IIcon[TIERS];
+    private IIcon overlayIcon;
 
     protected BlockMachineCasing(String designName) {
         super("casing_" + designName);
@@ -52,10 +54,6 @@ public class BlockMachineCasing extends BlockDMB implements IModularBlockTint, I
 
     public static BlockMachineCasing create(String designName) {
         return new BlockMachineCasing(designName);
-    }
-
-    public String getDesignName() {
-        return designName;
     }
 
     @Override
@@ -111,6 +109,16 @@ public class BlockMachineCasing extends BlockDMB implements IModularBlockTint, I
         for (int i = 0; i < TIERS; i++) {
             tierIcons[i] = reg.registerIcon(Reference.PREFIX_MOD + "modular/tier_" + i + "_base");
         }
+        if (!PLAIN.equals(designName)) {
+            overlayIcon = reg
+                .registerIcon(Reference.PREFIX_MOD + "modularmachineryOverlay/overlay_casing_" + designName);
+        }
+    }
+
+    /** The design's untinted layer drawn over the tier base, or null for the plain casing. */
+    @SideOnly(Side.CLIENT)
+    public IIcon getOverlayIcon() {
+        return overlayIcon;
     }
 
     @Override
