@@ -8,14 +8,14 @@ import static java.nio.file.StandardWatchEventKinds.OVERFLOW;
 import java.io.Closeable;
 import java.io.IOException;
 import java.nio.file.ClosedWatchServiceException;
-import java.nio.file.FileVisitResult;
+import java.nio.file.DirectoryIteratorException;
+import java.nio.file.DirectoryStream;
 import java.nio.file.Files;
+import java.nio.file.LinkOption;
 import java.nio.file.Path;
-import java.nio.file.SimpleFileVisitor;
 import java.nio.file.WatchEvent;
 import java.nio.file.WatchKey;
 import java.nio.file.WatchService;
-import java.nio.file.attribute.BasicFileAttributes;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Consumer;
@@ -58,25 +58,25 @@ public final class ConfigWatcher implements Closeable {
             .replace(java.io.File.separatorChar, '/');
     }
 
-    /** Registers {@code start} and every folder below it, skipping dump/; optionally reports the JSON found. */
-    private void registerTree(Path start, boolean reportFiles) throws IOException {
-        Files.walkFileTree(start, new SimpleFileVisitor<Path>() {
-
-            @Override
-            public FileVisitResult preVisitDirectory(Path dir, BasicFileAttributes attrs) throws IOException {
-                if (!dir.equals(root) && ConfigChangeFilter.isIgnoredFolder(relative(dir))) {
-                    return FileVisitResult.SKIP_SUBTREE;
+    /**
+     * Registers {@code folder} and every folder below it, skipping dump/; optionally reports the JSON found. Each
+     * folder is registered before it is listed, so an entry made in between is reported by one or the other;
+     * Files.walkFileTree opens the listing first and would lose it.
+     */
+    private void registerTree(Path folder, boolean reportFiles) throws IOException {
+        if (!folder.equals(root) && ConfigChangeFilter.isIgnoredFolder(relative(folder))) return;
+        folders.put(folder.register(service, ENTRY_CREATE, ENTRY_MODIFY, ENTRY_DELETE), folder);
+        try (DirectoryStream<Path> entries = Files.newDirectoryStream(folder)) {
+            for (Path entry : entries) {
+                if (Files.isDirectory(entry, LinkOption.NOFOLLOW_LINKS)) {
+                    registerTree(entry, reportFiles);
+                } else if (reportFiles && ConfigChangeFilter.isReloadable(relative(entry))) {
+                    onChange.accept(relative(entry));
                 }
-                folders.put(dir.register(service, ENTRY_CREATE, ENTRY_MODIFY, ENTRY_DELETE), dir);
-                return FileVisitResult.CONTINUE;
             }
-
-            @Override
-            public FileVisitResult visitFile(Path file, BasicFileAttributes attrs) {
-                if (reportFiles && ConfigChangeFilter.isReloadable(relative(file))) onChange.accept(relative(file));
-                return FileVisitResult.CONTINUE;
-            }
-        });
+        } catch (DirectoryIteratorException e) {
+            throw e.getCause();
+        }
     }
 
     private void run() {
