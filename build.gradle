@@ -28,6 +28,8 @@ tasks.named('jar', Jar) {
     from({ configurations.bundledRfApi.collect { zipTree(it) } }) {
         include 'cofh/api/energy/**'
     }
+    // The licences of the adapted code ask for their notices in every copy.
+    from('LICENSE', 'NOTICE')
 }
 
 test {
