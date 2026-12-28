@@ -307,9 +307,6 @@ public class ModularMachineNEIHandler extends MultiblockHandler {
         super.drawBackground(recipe);
     }
 
-    /** Room for the title between NEI's page arrows. */
-    private static final int TITLE_WIDTH = 130;
-
     /** Width the lines wrap at, clear of the candidate slots on the right. */
     private static final int LINE_WIDTH = 145;
 
@@ -344,7 +341,7 @@ public class ModularMachineNEIHandler extends MultiblockHandler {
     /** The display name, cut to fit between the page arrows, so the page says which machine it shows (MR1). */
     @Override
     public String getRecipeName() {
-        return NeiIcons.fit(getRecipeTabName(), TITLE_WIDTH);
+        return NeiIcons.fit(getRecipeTabName(), NeiGroupTitle.WIDTH);
     }
 
     @Override

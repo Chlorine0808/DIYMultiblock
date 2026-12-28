@@ -36,7 +36,7 @@ A recipe file can be an object with `group` and `recipes`, a plain array of reci
 
 | Key | Type | Meaning |
 |---|---|---|
-| `group` | String | Target recipe group (links to a machine's `recipeGroup`). Overrides the file's `group` for this recipe |
+| `group` | String | Target recipe group (links to a machine's `recipeGroup`). Overrides the file's `group` for this recipe. NEI's heading shows the display name of the machine that runs the group, or the group's own name when several machines share it and none is named like it |
 | `duration` | Number / Expression | Amount of work — **not time** (divided by the machine's speed multiplier) |
 | `inputs` | Array | List of inputs ([§3](#3-inputs-and-outputs)) |
 | `outputs` | Array | List of outputs ([§3](#3-inputs-and-outputs)) |
