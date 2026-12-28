@@ -10,7 +10,7 @@
 		"updateUrl": "",
 		"authorList": ["Chlorine0808", "Shigure Ruiseki"],
 		"credits": "Based on the machinery module of Omoshiroi Kamo by Shigure Ruiseki.",
-		"logoFile": "",
+		"logoFile": "assets/diymultiblock/textures/logo.png",
 		"screenshots": [],
 		"parent": "",
 		"requiredMods": [],
