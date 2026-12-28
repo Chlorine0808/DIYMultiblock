@@ -14,7 +14,7 @@ A Minecraft 1.7.10 multiblock mod where you define every machine yourself.
 - **Scan structures**: Scan a structure built in the world and fine-tune it into a machine shape.
 - **Capture recipes**: Place ingredients and outputs in a machine's ports and run a command to generate a recipe draft automatically.
 - **NEI support**: With BlockRenderer6343 installed, NEI also displays machine shapes in 3D.
-- **Edit with a GUI**: Ships with a dedicated browser-based editor.
+- **Edit with a GUI**: Use the [Machine Editor](https://chlorine0808.github.io/DIYMultiblock/tools/machine-editor/index.html) right in your browser ([how to use it](https://github.com/Chlorine0808/DIYMultiblock/blob/main/docs/en/workflow/editor.md)).
 
 ![The machine editor, showing the layers and 3D view of the Dye Mixer](https://raw.githubusercontent.com/Chlorine0808/DIYMultiblock/main/docs/images/editor_structure.png)
 
@@ -88,7 +88,7 @@ Report bugs on the [issue tracker](https://github.com/Chlorine0808/DIYMultiblock
 - **構造をスキャンする**: ワールド上で実際に組み上げた構造をスキャンし、微調整するだけで機械の形状として定義できます。
 - **レシピをキャプチャする**: 機械のポートに材料と成果物を入れてコマンドを実行するだけで、レシピの下書きを自動生成できます。
 - **NEI 対応**: BlockRenderer6343 を導入すると、機械の形状も 3D で表示されます。
-- **GUI で編集する**: ブラウザ上で動作する専用エディターを同梱しています。
+- **GUI で編集する**: 専用の[機械エディター](https://chlorine0808.github.io/DIYMultiblock/tools/machine-editor/index.html)をブラウザで開いて使えます（[使い方](https://github.com/Chlorine0808/DIYMultiblock/blob/main/docs/jp/workflow/editor.md)）。
 
 ![機械エディターで Dye Mixer の層と 3D 表示を開いた画面](https://raw.githubusercontent.com/Chlorine0808/DIYMultiblock/main/docs/images/editor_structure.png)
 

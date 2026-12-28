@@ -16,7 +16,7 @@ Use this page as an entry point to the documentation for your task.
 
 ### For Modpack Authors
 
-When creating your first machines and recipes, start with the included browser-based **Machine Editor** or in-game commands.
+When creating your first machines and recipes, start with the browser-based **Machine Editor** or in-game commands.
 
 - **[Machine Editor](./workflow/editor.md)** — Using the standalone HTML editor to edit structures, recipes, and structure IO with forms and a 3D view
 - **[Commands, Auto-Reload, and Config Management](./workflow/commands-and-reload.md)** — `/dmb` command reference, auto-reload, checking load errors, default examples, and pack-specific lang files

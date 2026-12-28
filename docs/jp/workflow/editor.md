@@ -1,6 +1,10 @@
 # 機械エディター
 
-`tools/machine-editor/index.html` は、構造・レシピ・構造 IO の JSON をフォームと 3D プレビューで編集できる単一の HTML ファイルです。サーバーの起動は不要で、ブラウザで開くだけで動作します。
+**[機械エディターを開く](https://chlorine0808.github.io/DIYMultiblock/tools/machine-editor/index.html)**
+
+構造・レシピ・構造 IO の JSON を、フォームと 3D プレビューで編集できます。ブラウザだけで動作し、インストールは不要です。Mod の jar には入っていません。
+
+オフラインで使う場合は、[GitHub の index.html](https://github.com/Chlorine0808/DIYMultiblock/blob/main/tools/machine-editor/index.html) を開き、ファイル右上の「Download raw file」でダウンロードして、そのファイルをブラウザで開いてください。エディターはこの 1 ファイル（リポジトリの `tools/machine-editor/index.html`）だけで動作します。
 
 ---
 

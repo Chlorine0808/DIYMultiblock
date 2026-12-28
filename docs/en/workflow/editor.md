@@ -1,6 +1,10 @@
 # Machine Editor
 
-`tools/machine-editor/index.html` is a standalone HTML file for editing structure, recipe, and structure IO JSON files with forms and a 3D preview. It runs directly in your browser without a server.
+**[Open the Machine Editor](https://chlorine0808.github.io/DIYMultiblock/tools/machine-editor/index.html)**
+
+The Machine Editor edits structure, recipe, and structure IO JSON files with forms and a 3D preview. It runs entirely in your browser, with nothing to install. The mod's jar does not contain it.
+
+To use it offline, open [index.html on GitHub](https://github.com/Chlorine0808/DIYMultiblock/blob/main/tools/machine-editor/index.html), click "Download raw file" at the top right of the file, and open the downloaded file in your browser. The editor is this single file (`tools/machine-editor/index.html` in the repository).
 
 ---
 
