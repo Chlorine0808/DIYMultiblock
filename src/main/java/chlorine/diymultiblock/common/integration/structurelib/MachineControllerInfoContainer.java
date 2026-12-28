@@ -9,10 +9,12 @@ import java.util.function.IntSupplier;
 
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
+import net.minecraft.util.ChatComponentText;
 import net.minecraft.util.ChatComponentTranslation;
 import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.util.IChatComponent;
 
+import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentItemName;
 import com.gtnewhorizon.structurelib.alignment.constructable.IMultiblockInfoContainer;
 import com.gtnewhorizon.structurelib.alignment.constructable.ISurvivalConstructable;
 import com.gtnewhorizon.structurelib.alignment.enumerable.ExtendedFacing;
@@ -162,17 +164,22 @@ public class MachineControllerInfoContainer implements IMultiblockInfoContainer<
         });
         Map<ItemStack, Integer> missing = OpenCells.shortfall(open, env.getSource());
         if (missing.isEmpty()) return;
-        StringBuilder names = new StringBuilder();
+        actor.addChatComponentMessage(shortfallLine(missing));
+    }
+
+    /** Sends each item as a stack, so the client names it in its own language. */
+    static IChatComponent shortfallLine(Map<ItemStack, Integer> missing) {
+        IChatComponent names = new ChatComponentText("");
         missing.forEach((stack, n) -> {
-            if (names.length() > 0) names.append(", ");
-            names.append(stack.getDisplayName())
-                .append(" x")
-                .append(n);
+            if (!names.getSiblings()
+                .isEmpty()) names.appendText(", ");
+            names.appendSibling(new ChatComponentItemName(stack))
+                .appendText(" x" + n);
         });
-        IChatComponent line = new ChatComponentTranslation("message.machine_blueprint.missing", names.toString());
+        IChatComponent line = new ChatComponentTranslation("message.machine_blueprint.missing", names);
         line.getChatStyle()
             .setColor(EnumChatFormatting.YELLOW);
-        actor.addChatComponentMessage(line);
+        return line;
     }
 
     /**
