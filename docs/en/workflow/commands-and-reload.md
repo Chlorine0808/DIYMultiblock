@@ -27,7 +27,7 @@ Every command works with either `/diymultiblock` or the short form `/dmb`.
 
 ## 2. Automatic Reload
 
-While a world or server is running, the game watches all folders under `config/diymultiblock/`. Whenever a `.json` file changes (whether edited manually or saved from the Machine Editor), the mod automatically runs the same reload as `/dmb reload` after 0.5 seconds of quiet.
+While a world or server is running, the game watches all folders under `config/diymultiblock/`. Whenever a `.json` file changes (whether edited manually or saved from the Machine Editor), the mod automatically runs the same reload as `/dmb reload` after 0.5 seconds of inactivity.
 
 - Saving multiple files at once triggers a single combined reload.
 - Changes under `dump/` and non-`.json` files are ignored.

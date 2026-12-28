@@ -24,7 +24,7 @@ A multiblock machine runs once you build its structure around a Machine Controll
 
 If the structure contains water or lava, the automatic build uses filled buckets and gives the empty ones back.
 
-When you lack blocks, the build names in chat only what the unbuilt part still needs beyond what you carry. Once the machine is complete, it names nothing.
+If you are missing blocks, automatic building lists in chat only the blocks still needed for the unbuilt parts beyond what you are carrying. Once the machine is complete, no message is shown.
 
 ### Configuration Screen (Tiers, Layer Counts, and Side Structures)
 
@@ -33,9 +33,9 @@ The selected configuration is saved on the Blueprint and displayed in its toolti
 
 ### Getting Blueprints (Example Machines)
 
-A machine runs only with its Blueprint in the slot of the controller's GUI. In survival, make Blueprints with the Blueprint Maker, one of the example machines.
+A machine runs only with its Blueprint in the slot of the controller's GUI. In Survival mode, craft Blueprints using the Blueprint Maker, one of the example machines.
 
-1. In a crafting table, place a feather, blue dye (such as lapis lazuli), and paper in the middle column, from top to bottom. This makes the Blueprint of the Blueprint Maker.
+1. In a crafting table, place a feather, blue dye (such as lapis lazuli), and paper in the middle column, from top to bottom. This crafts a Blueprint Maker Blueprint.
 2. Build the Blueprint Maker, then insert one each of paper, blue dye, a feather, and a marker item. The marker decides which Blueprint you get. No power is needed, and the marker is not used up.
 
 | Blueprint | Marker |
@@ -62,7 +62,7 @@ The Generator burns coal, charcoal, or blocks of coal. The material of its walls
 | Nether Brick | 160 RF/t |
 
 - Place an Energy Output Port next to another machine's Energy Input Port to send power without cables.
-- A port opens only the side that faced you when you placed it. If the touching sides are not both open, open them with the Wrench.
+- A port opens only on the side facing you when placed. If the touching sides are not both open, open them with the Wrench.
 - Burning pauses while the output ports are full, so no fuel is wasted.
 
 ---
@@ -72,10 +72,10 @@ The Generator burns coal, charcoal, or blocks of coal. The material of its walls
 ### Using the Wrench
 
 1. `Shift + Right-click` a controller to link the Wrench.
-2. Right-click in the air to choose a port type (item, fluid, energy, and so on). `Shift + Right-click` in the air steps back. The Wrench's name shows the chosen type.
+2. Right-click in the air to choose a port type (item, fluid, energy, and so on). `Shift + Right-click` in the air cycles backward. The Wrench's name shows the chosen type.
 3. `Shift + Right-click` a position that allows external connections (`externalPorts`) to cycle that type's IO mode (Input / Output / Both / None). The setting is per type at that position, not per side.
    - Ports pinned by the structure with `inputOnly`, `outputOnly`, or `bothOnly` cannot be changed.
-4. A normal right-click cycles the clicked side of this mod's own ports (left-click cycles backward). Clicking the middle of a face cycles that side, near an edge the side beyond that edge, and near a corner the opposite side.
+4. A normal right-click cycles the clicked side of this mod's own ports (left-click cycles backward). Clicking the center of a face targets that side, clicking near an edge targets the adjacent side, and clicking near a corner targets the opposite side.
 
 ### Using the Structure Wand
 

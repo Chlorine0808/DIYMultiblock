@@ -14,7 +14,7 @@
 | `structures/*.json` | ファイル内容（ローダーと同様、フォルダ直下のみ） |
 | `recipes/**/*.json` | ファイル内容（`recipes/captured/` を含む全サブフォルダ） |
 | `structure_io/*.json`（または `structureIoDirectory` で指定したフォルダ） | ファイル内容（フォルダ直下のみ） |
-| `general.cfg` | ファイル本文ではなく、両側で使用する以下の値のみ：<br>`itemPortSlots`、`*PortCapacity` 系、`*PortTransfer` 系、`multiPortTankCounts`、`enabledTierCount`、`structureIoDirectory`、`painterDyeCapacity`、`painterDyePerPaint`、`painterDyePerDyeItem` |
+| `general.cfg` | ファイル本文ではなく、両側で使用する以下の値のみ:<br>`itemPortSlots`、`*PortCapacity` 系、`*PortTransfer` 系、`multiPortTankCounts`、`enabledTierCount`、`structureIoDirectory`、`painterDyeCapacity`、`painterDyePerPaint`、`painterDyePerDyeItem` |
 
 ### 比較対象外
 
@@ -24,7 +24,7 @@
 - バックアップファイル（`*.bak`、`*.pre-rename`）
 - 片側のみで使用する `general.cfg` キー（サーバー専用: `autoReload*`、`ic2*`、`rftToEU`、`checkClientConfig` / クライアント専用: `defaultTintColor`、`showAllCanisters`）
 
-ファイル内容はバイト単位で比較されますが、先頭の UTF-8 BOM と改行コード（CRLF）の差は無視されるため、Windows と Linux 間でパックをコピーしても一致します。UTF-8 以外の文字コードで保存されたファイルは不一致になります。
+ファイル内容はバイト単位で比較されますが、先頭の UTF-8 BOM と改行コードの差は無視されます。UTF-8 以外の文字コードで保存されたファイルは不一致になります。
 
 ---
 

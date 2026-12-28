@@ -219,7 +219,7 @@ fluid_f_out("lava")   item_f_in("minecraft:coal")
 - `batch` / `batch_size` / `current_batch`: Current batch size (applied to amounts automatically; do not multiply by it)
 - `speed_multi` / `speed_multiplier` / `multiplier_speed`: Speed multiplier
 - `energy_multi` / `energy_multiplier` / `multiplier_energy`: Energy multiplier
-- `slice_count` / `slice_count('name')`: Formed count of repeating layers (total or by name; `0` if undefined or no repeats). A name that no structure running the group has still reads `0`, and a warning is logged to `errors.txt` (the recipe still registers)
+- `slice_count` / `slice_count('name')`: Formed count of repeating layers (total or by name; `0` if undefined or no repeats). If no structure running the group defines that name, it still evaluates to `0` and logs a warning to `errors.txt` (the recipe still registers)
 
 ---
 
@@ -269,11 +269,11 @@ Out-of-domain inputs (negative `sqrt`, `|x| > 1` for `asin`/`acos`, `x <= 0` or 
 
 - `nbt('key')` / `nbt('symbol', 'key')`: Reads NBT from the machine itself (or the TileEntity at a structure symbol). Use dots for nested paths (for example, `nbt('S', 'a.b.c')`). Inside the `nbt` lines of an item input, however, `nbt('key')` and `has_nbt('key')` without a symbol read the NBT of the item in the slot ([Checking Item NBT](./format.md#checking-item-nbt)). Inside the `nbt` lines of a block input, they read the NBT of the target block ([Checking Block NBT](./format.md#checking-block-nbt)). With a symbol, they read the structure position in both.
 - `has_nbt('key')` / `has_nbt('symbol', 'key')`: Checks whether the key exists.
-- **Writing (assignment)**: Write on the left side, such as `nbt('customData.level') = 7` or `nbt('display.Name') = 'Excalibur'` (`=`, `+=`, `-=`, `*=`, `/=`; intermediate compounds are created automatically). A right side that is only `nbt(...)`, such as `nbt('a') -= nbt('b')`, is calculated as a number. If its value is a string or a compound, operators other than `=` write nothing. Writing through a symbol (`nbt('S', 'x') = 1`) is not allowed; writes target only the input or output carrying the expression.
+- **Writing (assignment)**: Write on the left side, such as `nbt('customData.level') = 7` or `nbt('display.Name') = 'Excalibur'` (`=`, `+=`, `-=`, `*=`, `/=`; intermediate compounds are created automatically). A right side that is only `nbt(...)`, such as `nbt('a') -= nbt('b')`, is evaluated as a number. If its value is a string or a compound, operators other than `=` write nothing. Writing through a symbol (`nbt('S', 'x') = 1`) is not allowed; writes target only the input or output carrying the expression.
 
 #### Type Suffixes
 
-Add a suffix to numeric literals to specify the NBT tag type (defaults to `double`). Use uppercase `L` for `long` to avoid confusion with the digit `1`. A suffix applies only to `=`: `+=`, `-=`, `*=`, and `/=` always write a `double`, whatever the stored value or the right side's type:
+Add a suffix to numeric literals to specify the NBT tag type (defaults to `double`). Use uppercase `L` for `long` to avoid confusion with the digit `1`. A suffix applies only to `=`: `+=`, `-=`, `*=`, and `/=` always write a `double`, regardless of the existing value's type or the right-hand side's type:
 
 | Suffix | Type | Example |
 |---|---|---|
@@ -327,7 +327,7 @@ Expressions can also be written as JSON objects. String form is recommended for 
 
 | `type` | Required Keys | Meaning |
 |---|---|---|
-| `constant` | `value` (number) | Constant number. It must be finite: `NaN`, `Infinity` and numbers too large for a double (such as `1e400`) are load errors |
+| `constant` | `value` (number) | Constant number. Must be finite: `NaN`, `Infinity`, and numbers too large for a `double` (such as `1e400`) cause a load error |
 | `string_literal` | `value` (string) | String literal (for function arguments) |
 | `machine_property` | `property` | Single machine property (`tier`, `energy`, etc.) |
 | `world_property` | `property` | Single world property (`tick`, `moon_phase`, etc.) |
@@ -357,7 +357,7 @@ Expressions can also be written as JSON objects. String form is recommended for 
 
 - **Quoting expressions**: In JSON, write expressions as strings, such as `"amount": "tier * 2"`.
 - **Case and characters**: All variable names are lowercase (`tier`, not `Tier`), and operators and names must use standard ASCII characters.
-- **Division by zero**: `/` and `%` with a right side of 0 give 0 rather than an error. When dividing by a fill ratio or stored amount, guard against zero: `energy_p > 0 ? floor(1000 / energy_p) : 0`.
+- **Division by zero**: Dividing or taking a remainder by `0` (`/` or `%`) returns `0` rather than throwing an error. When dividing by a fill ratio or stored amount, guard against zero: `energy_p > 0 ? floor(1000 / energy_p) : 0`.
 - **Writing `speed_multi` in `duration`**: Because the engine applies the speed multiplier every tick, **writing it in `duration` applies it twice**. (Energy works the opposite way: writing `energy_multi` in `energy` is intentional.)
 
 Expression parse errors are logged in `logs/latest.log`.

@@ -4,7 +4,7 @@
 const ADV_OPEN = JSON.parse(localStorage.getItem('dmb-editor-adv') || '{}');
 function advGroup(key, title, setNames, ...children) {
   const d = h('details', { class: 'adv', 'data-adv': key, open: !!ADV_OPEN[key] },
-    h('summary', null, title, setNames.length ? h('span', { class: 'mute' }, ' ' + t('advSet', setNames.join('・'))) : null), ...children);
+    h('summary', null, title, setNames.length ? h('span', { class: 'mute' }, ' ' + t('advSet', setNames.join(LANG === 'ja' ? '・' : ', '))) : null), ...children);
   d.addEventListener('toggle', () => { ADV_OPEN[key] = d.open; localStorage.setItem('dmb-editor-adv', JSON.stringify(ADV_OPEN)); });
   return d;
 }
@@ -73,7 +73,7 @@ function groupSelect(f, r, whole) {
       changed({ editor: true });
     }
   }, [...names].sort((a, b) => a[0].localeCompare(b[0])).map(([g, m]) => h('option', { value: g, selected: g === cur, title: m.join(', ') },
-    (g || t('noGroup')) + (m.length ? `（${m.slice(0, 2).join(', ')}${m.length > 2 ? ' ' + t('andMore', m.length - 2) : ''}）` : ''))),
+    (g || t('noGroup')) + (m.length ? (LANG === 'ja' ? `（${m.slice(0, 2).join(', ')}${m.length > 2 ? ' ' + t('andMore', m.length - 2) : ''}）` : ` (${m.slice(0, 2).join(', ')}${m.length > 2 ? ' ' + t('andMore', m.length - 2) : ''})`) : ''))),
     h('option', { value: '\u0000new' }, t('newGroupOpt')));
 }
 // Says whether the group comes from the file's header (the default) or from the recipe itself.
@@ -95,5 +95,5 @@ function recipeLinks(st) {
   return [h('label', null, t('recipesOfMachine')), h('span', { class: 'row' }, [...byFile].map(([f, rs]) => h('button', {
     class: 'mini gorecipe', title: t('goRecipeTip', f.path),
     onclick: () => openObject(rs[0])
-  }, `→ ${recipeGroupOf(f, rs[0])}${f.captured ? ' (capture)' : ''}　${t('nRecipes', rs.length)}`)))];
+  }, `→ ${recipeGroupOf(f, rs[0])}${f.captured ? ' (capture)' : ''}${LANG === 'ja' ? '　' : ' '}${t('nRecipes', rs.length)}`)))];
 }

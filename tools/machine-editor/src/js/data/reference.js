@@ -5,7 +5,7 @@ const PORT_TYPES = ['itemInput', 'itemOutput', 'fluidInput', 'fluidOutput', 'ene
 const IO_TYPES = ['item', 'ore', 'fluid', 'gas', 'energy', 'mana', 'essentia', 'vis', 'redstone', 'symbol', 'structure'];
 const IO_LABEL = {
   item: ['アイテム', 'Item'], ore: ['鉱石辞書', 'Ore dict'], fluid: ['液体', 'Fluid'], gas: ['ガス', 'Gas'], energy: ['エネルギー（RF）', 'Energy (RF)'],
-  mana: ['マナ', 'Mana'], essentia: ['エッセンシア', 'Essentia'], vis: ['ビス', 'Vis'], redstone: ['レッドストーン', 'Redstone'], symbol: ['ブロック（構造内）', 'Block (in the structure)'], structure: ['構造 IO', 'Structure IO']
+  mana: ['マナ', 'Mana'], essentia: ['エッセンシア', 'Essentia'], vis: ['ビス', 'Vis'], redstone: ['レッドストーン', 'Redstone'], symbol: ['ブロック（構造内）', 'Block (in structure)'], structure: ['構造 IO', 'Structure IO']
 };
 const DYE = ['white', 'orange', 'magenta', 'light_blue', 'yellow', 'lime', 'pink', 'gray', 'silver', 'cyan', 'purple', 'blue', 'brown', 'green', 'red', 'black'];
 
@@ -20,11 +20,11 @@ const VAR_DESC = {
   recipe_tick: ['レシピ開始からの tick', 'ticks since the recipe started'], progress_tick: ['進捗の生 tick', 'raw progress ticks'],
   redstone_signal: ['受信中のレッドストーン強度', 'redstone signal received'], seed: ['random_seed の別名', 'alias of random_seed'], random_seed: ['評価シード', 'evaluation seed'], world_seed: ['ワールドシード', 'world seed'],
   facing: ['向き 0-5', 'facing 0-5'], pi: ['π', 'π'], e: ['ネイピア数', "Euler's number"],
-  tier: ['機械の Tier', 'machine tier'], is_running: ['稼働中なら 1', '1 while running'], is_waiting: ['出力待ちなら 1', '1 while waiting for output room'],
+  tier: ['機械の Tier', 'machine tier'], is_running: ['稼働中なら 1', '1 while running'], is_waiting: ['出力待ちなら 1', '1 while waiting for output space'],
   redstone: ['出力中のレッドストーン最大強度', 'highest redstone signal emitted'], redstone_input: ['レッドストーン入力ポートの最大強度', 'highest signal the redstone input ports receive'], timeplaced: ['設置からの tick', 'ticks since placed'],
-  timecontinue: ['連続稼働 tick', 'ticks running without a break'], batch: ['バッチサイズ', 'batch size'], speed_multi: ['速度倍率', 'speed multiplier'],
+  timecontinue: ['連続稼働 tick', 'ticks running continuously'], batch: ['バッチサイズ', 'batch size'], speed_multi: ['速度倍率', 'speed multiplier'],
   energy_multi: ['エネルギー倍率', 'energy multiplier'], slice_count: ['繰り返しの段数（複数なら合計）', 'repeat layer count (total if multiple)'], progress: ['進行度 0-1', 'progress 0-1'], recipe_count: ['処理したレシピ数', 'recipes processed'],
-  recipe_types_count: ['処理したレシピの種類数', 'recipe types processed'], energy_per_tick: ['1 tick あたりの消費', 'consumption per tick'],
+  recipe_types_count: ['処理したレシピの種類数', 'recipe types processed'], energy_per_tick: ['1 tick あたりの消費', 'energy consumed per tick'],
   energy_p: ['エネルギー充填率', 'energy fill ratio'], fluid_p: ['液体充填率', 'fluid fill ratio'], mana_p: ['マナ充填率', 'mana fill ratio'],
   power: ['energy の別名', 'alias of energy'], power_p: ['energy_p の別名', 'alias of energy_p'],
 };
@@ -144,7 +144,7 @@ const DICT = [
     ]
   },
   {
-    cat: ['周囲の判定', 'Looking around'], note: ['結果は最大 20 tick（1 秒）キャッシュされる', 'Results are cached for up to 20 ticks (1 second)'],
+    cat: ['周囲の判定', 'Surrounding checks'], note: ['結果は最大 20 tick（1 秒）キャッシュされる', 'Results are cached for up to 20 ticks (1 second)'],
     items: [
       [['count_blocks(距離, ID…)', 'count_blocks(distance, ID…)'], ['周囲の指定ブロックを数える。距離は最大 16', 'Counts matching blocks nearby (max distance 16)'], '1 + floor(count_blocks(2, "minecraft:water") / 4)', 'count_blocks('],
       ['can_see_sky(ID…)', ['空が見えるか判定。指定した ID（ガラスなど）は透過扱い', 'Checks sky visibility. Specified IDs (such as glass) count as transparent'], 'can_see_sky("minecraft:glass")', 'can_see_sky('],
@@ -167,7 +167,7 @@ const DICT = [
     ]
   },
   {
-    cat: ['構造 IO のパターン内専用', 'Only inside a structure IO pattern'], items: [
+    cat: ['構造 IO のパターン内専用', 'Structure IO patterns only'], items: [
       ['cell_x cell_y cell_z', ['アンカーからそのセルまでのオフセット。それ以外では 0', 'Offset from the anchor to the cell (0 elsewhere)'], 'cell_y > 2', 'cell_y'],
     ]
   },
@@ -221,7 +221,7 @@ const FIELD_INFO = {
     ex: ['1', 'tier']
   },
   structOut: {
-    t: ['構造 IO 出力の生成箇所数', 'Structure IO places written'], when: ['レシピ開始時に決定し、完了時に生成（perTick なら毎 tick）', 'Decided when the recipe starts and generated on completion (every tick for perTick)'],
+    t: ['構造 IO 出力の生成箇所数', 'Structure IO placements'], when: ['レシピ開始時に決定し、完了時に生成（perTick なら毎 tick）', 'Decided when the recipe starts and generated on completion (every tick for perTick)'],
     tips: [['機械を破壊する箇所は除外される。不足する場合は開始しない', 'Spots that would break the machine are skipped. With too few spots, the recipe does not start'], ['バッチは自動で掛かる', 'Batch size is applied automatically']],
     ex: ['1', 'tier']
   },
@@ -265,17 +265,17 @@ const FIELD_INFO = {
   },
   nbtItemIn: {
     t: ['アイテムの NBT の条件と代入', 'Item NBT conditions and assignments'], when: ['条件: 開始前の照合 / 代入: 消費したあと', 'Conditions: checked before the start / assignments: after consuming'],
-    tips: [["nbt('キー') はスロットのアイテムの NBT を読む", "nbt('key') reads the item in the slot"], ['条件の行がすべて成り立つと受け付ける。NBT のないアイテムは空の NBT として調べる', 'The item is accepted when every condition line holds. An item without NBT is asked as an empty one'], ['代入の行は条件にならない。スロットに残ったアイテムへ書き込む', 'An assignment is no condition. It writes to the items left in the slot']],
+    tips: [["nbt('キー') はスロットのアイテムの NBT を読む", "nbt('key') reads the item in the slot"], ['条件の行がすべて成り立つと受け付ける。NBT のないアイテムは空の NBT として調べる', 'The item is accepted when every condition line holds. Items without NBT are treated as having empty NBT'], ['代入の行は条件にならない。スロットに残ったアイテムへ書き込む', 'Assignments are not conditions. They write to the remaining items in the slot']],
     ex: ["nbt('uses') < 3", "!has_nbt('owner')", "nbt('uses') += 1"]
   },
   nbtBlockIn: {
     t: ['ブロックの NBT の条件と代入', 'Block NBT conditions and assignments'], when: ['条件: 開始前の照合 / 代入: レシピ開始時', 'Conditions: matched before the start / assignments: when the recipe starts'],
-    tips: [["nbt('キー') は対象ブロックの NBT を読む", "nbt('key') reads the block this input looks at"], ['条件の行がすべて成り立つと一致する', 'The block matches when every condition line holds'], ['代入の行は値の大小を調べない。足りるかどうかは >= の行で調べる', 'An assignment does not check the amount. Ask whether there is enough with a >= line']],
+    tips: [["nbt('キー') は対象ブロックの NBT を読む", "nbt('key') reads the target block's NBT"], ['条件の行がすべて成り立つと一致する', 'The block matches when every condition line holds'], ['代入の行は値の大小を調べない。足りるかどうかは >= の行で調べる', 'Assignments do not check the amount. Check whether there is enough with a >= line']],
     ex: ["nbt('energy') >= 1000", "!has_nbt('owner')", "nbt('energy') -= 1000"]
   },
   nbtBlockOut: {
     t: ['設置するブロックの NBT', 'NBT of the placed block'], when: ['出力時（性能は開始時の値を使用）', 'On output (uses machine stats from the start)'],
-    tips: [['+= などは、その位置にあったブロックの値に足す。入力で消費したブロックは開始時の値を使う', '+= and the like add to the value of the block that was in the cell. A block consumed by an input counts with its value at the start'], ["nbt('記号', 'キー') で別の位置のブロックを読める", "nbt('symbol', 'key') reads a block elsewhere in the structure"]],
+    tips: [['+= などは、その位置にあったブロックの値に足す。入力で消費したブロックは開始時の値を使う', '+= and similar operators add to the value of the block that was in the cell. A block consumed by an input uses its value from when the recipe started'], ["nbt('記号', 'キー') で別の位置のブロックを読める", "nbt('symbol', 'key') reads a block elsewhere in the structure"]],
     ex: ["nbt('energy') = 1000", "nbt('energy') += 1000", "nbt('energy') = nbt('C', 'energy')"]
   },
 };
@@ -285,9 +285,9 @@ const firstOut = r => (r.outputs || []).find(o => ['item', 'fluid', 'gas', 'ore'
 const baseNum = (v, d) => (typeof v === 'number' ? v : d);
 const energyIn = r => (r.inputs || []).find(o => ioType(o) === 'energy') || ((r.inputs = r.inputs || []).push({ energy: 100, perTick: true }), r.inputs.at(-1));
 const pushTo = (o, k, v) => { if (o[k] != null && !Array.isArray(o[k])) o[k] = [o[k]]; (o[k] = o[k] || []).push(v); };
-const C_AMOUNT = ['数量の変更', 'Changing amounts'], C_TIME = ['時間とエネルギー', 'Time and energy'], C_COND = ['稼働条件', 'When it runs'],
+const C_AMOUNT = ['数量の変更', 'Changing amounts'], C_TIME = ['時間とエネルギー', 'Time and energy'], C_COND = ['稼働条件', 'Operating conditions'],
   C_CHANCE = ['確率と追加出力', 'Chance and bonuses'], C_INPUT = ['材料', 'Ingredients'], C_BLOCK = ['ブロック', 'Blocks'], C_VAR = ['機械の変数', 'Machine variables'],
-  C_SPEED = ['速度と性能', 'Speed and performance'], C_FE = ['素材ごとに展開', 'One recipe per material'], C_RS = ['レッドストーン', 'Redstone'], C_EXT = ['外部接続', 'Connecting outside'];
+  C_SPEED = ['速度と性能', 'Speed and performance'], C_FE = ['素材ごとに展開', 'One recipe per material'], C_RS = ['レッドストーン', 'Redstone'], C_EXT = ['外部接続', 'External connections'];
 const COOKBOOK = [
   {
     cat: C_AMOUNT, kind: 'recipe', t: ['Tier が高いほど出力を増やす', 'More output at higher tiers'], d: ['最初の出力数量を Tier に比例させる。', 'Makes the first output proportional to the tier.'], json: '"amount": "tier * 2"',
@@ -310,7 +310,7 @@ const COOKBOOK = [
     apply: r => { const o = firstOut(r); const n = baseNum(o.amount, 1); o.amount = `moon_phase == 0 ? ${n * 2} : ${n}`; }
   },
   {
-    cat: C_TIME, kind: 'recipe', t: ['Tier が高いほど速く終わらせる', 'Finish sooner at higher tiers'], d: ['作業量を Tier で減らし、下限を 20 にする。speed_multi は書かない。', 'Cuts the work by tier, down to 20. Do not write speed_multi.'], json: '"duration": "max(20, floor(200 / (1.0 + tier * 0.2)))"',
+    cat: C_TIME, kind: 'recipe', t: ['Tier が高いほど速く終わらせる', 'Finish sooner at higher tiers'], d: ['作業量を Tier で減らし、下限を 20 にする。speed_multi は書かない。', 'Reduces work by tier, with a minimum of 20. Do not write speed_multi.'], json: '"duration": "max(20, floor(200 / (1.0 + tier * 0.2)))"',
     apply: r => { r.duration = `max(20, floor(${baseNum(r.duration, 200)} / (1.0 + tier * 0.2)))`; }
   },
   {
@@ -332,7 +332,7 @@ const COOKBOOK = [
     apply: r => pushTo(r, 'conditions', { expression: 'can_see_sky == 1' })
   },
   {
-    cat: C_COND, kind: 'recipe', t: ['雨または雷雨で稼働させる（OR 条件）', 'Run in rain or thunder (or)'], d: ['条件を並べると「かつ」になる。「または」は or で囲む。', 'Listed conditions mean "and". Wrap them in or for "or".'], json: '{ "or": [ { "weather": "rain" }, { "weather": "thunder" } ] }',
+    cat: C_COND, kind: 'recipe', t: ['雨または雷雨で稼働させる（OR 条件）', 'Run in rain or thunderstorm (OR)'], d: ['条件を並べると「かつ」になる。「または」は or で囲む。', 'Listed conditions mean "and". Wrap them in or for "or".'], json: '{ "or": [ { "weather": "rain" }, { "weather": "thunder" } ] }',
     apply: r => pushTo(r, 'conditions', { or: [{ weather: 'rain' }, { weather: 'thunder' }] })
   },
   {
@@ -353,7 +353,7 @@ const COOKBOOK = [
     apply: r => pushTo(r, 'decorators', { bonus: { chance: '0.1 + tier * 0.05', outputs: [{ item: '', amount: 1 }] } })
   },
   {
-    cat: C_INPUT, kind: 'recipe', t: ['消費しない材料にする（触媒）', 'Keep an ingredient without consuming it (catalyst)'], d: ['最初のアイテム入力を触媒（消費しない）に設定する。', 'Marks the first item input as a catalyst (not consumed).'], json: '{ "item": "…", "consume": false }',
+    cat: C_INPUT, kind: 'recipe', t: ['消費しない材料にする（触媒）', 'Use a non-consumed ingredient (catalyst)'], d: ['最初のアイテム入力を触媒（消費しない）に設定する。', 'Marks the first item input as a catalyst (not consumed).'], json: '{ "item": "…", "consume": false }',
     apply: r => { const o = (r.inputs || []).find(x => ioType(x) === 'item'); if (!o) throw new Error(t('cookNoItemInput')); o.consume = false; }
   },
   {
@@ -374,16 +374,16 @@ const COOKBOOK = [
     apply: r => { if (mergedRecipe(r).forEach) throw new Error(t('feAlready')); r.forEach = { m: { material: 'ingot*' } }; }
   },
   {
-    cat: C_FE, kind: 'recipe', t: ['指定した素材リストで展開する', 'Expand over a list you write'], d: ['値をリストで指定する。数値も使用でき、変数を複数にすると全組み合わせを生成する。', 'Give the values as a list. Numbers work, and several variables make every combination.'],
+    cat: C_FE, kind: 'recipe', t: ['指定した素材リストで展開する', 'Expand over a custom value list'], d: ['値をリストで指定する。数値も使用でき、変数を複数にすると全組み合わせを生成する。', 'Specify values as a list. Numbers work too, and multiple variables generate every combination.'],
     json: '"forEach": { "m": ["Iron", "Gold"], "t": [1, 2] }',
     apply: r => { if (mergedRecipe(r).forEach) throw new Error(t('feAlready')); r.forEach = { m: ['Iron', 'Gold'] }; }
   },
   {
-    cat: C_FE, kind: 'recipe', t: ['一部の素材を展開から除外する', 'Leave some materials out'], d: ['except に除外する値を並べる。先に forEach の設定が必要。', 'List the values to skip in except. Needs a forEach first.'], json: '"except": ["Iron"]',
+    cat: C_FE, kind: 'recipe', t: ['一部の素材を展開から除外する', 'Exclude specific materials'], d: ['except に除外する値を並べる。先に forEach の設定が必要。', 'List the values to skip in except. Requires forEach to be set first.'], json: '"except": ["Iron"]',
     apply: r => { if (!mergedRecipe(r).forEach) throw new Error(t('feNeed')); r.except = [...(Array.isArray(r.except) ? r.except : []), 'Iron']; }
   },
   {
-    cat: C_FE, kind: 'recipe', t: ['素材ごとに作業量などを上書きする', 'Change duration and the like per material'], d: ['overrides の for に値を書き、上書きするキーを添える。複数一致時は後の要素が優先。先に forEach の設定が必要。', 'Put the values in the for of an overrides entry and add the keys to replace. The later entry wins. Needs a forEach first.'],
+    cat: C_FE, kind: 'recipe', t: ['素材ごとに作業量などを上書きする', 'Override duration or other fields per material'], d: ['overrides の for に値を書き、上書きするキーを添える。複数一致時は後の要素が優先。先に forEach の設定が必要。', 'Put the values in the for field of an overrides entry and add the keys to replace. Later entries win. Requires forEach to be set first.'],
     json: '"overrides": [ { "for": ["Gold", "Platinum"], "duration": 400 } ]',
     apply: r => { if (!mergedRecipe(r).forEach) throw new Error(t('feNeed')); pushTo(r, 'overrides', { for: ['Gold'], duration: 400 }); }
   },
@@ -420,11 +420,11 @@ const CANNOT = [
   [['完了時の Tier で出力数量を決める', 'Set amounts by the tier at completion'], ['出力数量は開始時の性能で確定する。途中で組み替えても変化しない。', 'Output amounts are fixed using machine stats at the start. Rebuilding midway changes nothing.']],
   [['duration を速度倍率で調整する', 'Adjust duration by the speed multiplier'], ['speed_multi は自動で適用される。式に書くと二重に掛かる。', 'speed_multi applies automatically. Writing it applies it twice.']],
   [['未宣言の変数へ代入する', 'Assign to an undeclared variable'], ['何も起きず、読むと 0 になる。構造の variables で宣言する。', 'Nothing happens and reading returns 0. Declare it in the structure\'s variables.']],
-  [['構造の係数が自分自身を参照する', 'A structure factor that reads itself'], ['speedMultiplier に speed_multi を書くと循環して 1.0 になる。別の係数なら参照できる。', 'Writing speed_multi in speedMultiplier loops and returns 1.0. You can reference other factors.']],
+  [['構造の係数が自分自身を参照する', 'A structure multiplier that references itself'], ['speedMultiplier に speed_multi を書くと循環して 1.0 になる。別の係数なら参照できる。', 'Writing speed_multi in speedMultiplier loops and returns 1.0. You can reference other factors.']],
   [['エンチャントを capture で取り込む', 'Capture enchantments'], ['compound のリストは代入式では書けない。nbtList で直接指定する。', 'Lists of compounds cannot be written as assignments. Specify them directly with nbtList.']],
-  [['任意（スペース）のマスをレシピで指定する', 'Point a recipe at an "any" (space) cell'], ['読み込みエラーになる。指定したいマスには記号を割り当てる。', 'Causes a load error. Assign a symbol to the cell instead.']],
+  [['任意（スペース）のマスをレシピで指定する', 'Reference an "any" (space) cell in a recipe'], ['読み込みエラーになる。指定したいマスには記号を割り当てる。', 'Causes a load error. Assign a symbol to the cell instead.']],
   [['_（空気）のマスにブロックを配置する', 'Place a block on _ (air)'], ['配置自体はできるが、次の判定で構造が崩れる。', 'It places the block, but the next structure check breaks the machine.']],
-  [['perTick の意味を機械ごとに切り替える', 'Switch what perTick means per machine'], ['切り替えスイッチはない。数量の式に speed_multi や energy_multi を書く。', 'There is no switch. Write speed_multi or energy_multi in the amount expression.']],
+  [['perTick の意味を機械ごとに切り替える', 'Change how perTick scales per machine'], ['切り替えスイッチはない。数量の式に speed_multi や energy_multi を書く。', 'There is no switch. Write speed_multi or energy_multi in the amount expression.']],
 ];
 
 const completions = () => [...[...VARS].map(w => ({ w, d: tx(VAR_DESC[w]) })), ...[...FUNCS].map(w => ({ w: w + '(', d: t('function') }))]

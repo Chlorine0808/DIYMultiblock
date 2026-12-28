@@ -49,9 +49,9 @@ const BLOCK_NBT_PATHS = [['Items', ['中のアイテム', 'items inside']]];
 const NBT_PATH_EXAMPLES = [['ench', ['エンチャント', 'enchantments']], ['StoredEnchantments', ['エンチャントの本', 'enchanted book']],
 ['CustomPotionEffects', ['ポーション効果', 'potion effects']], ['Items', ['中のアイテム', 'items inside']]];
 // nbtList operation lines, each with what it does and the list paths it fits.
-const NBT_OP_EXAMPLES = [['id=16, lvl=>=5', ['条件: ダメージ増加が 5 以上', 'condition: Sharpness 5 or more'], NBT_KIND.enchants.paths],
+const NBT_OP_EXAMPLES = [['id=16, lvl=>=5', ['条件: ダメージ増加が 5 以上', 'condition: Sharpness 5 or higher'], NBT_KIND.enchants.paths],
 ['id=34, lvl=+1', ['耐久力を 1 上げる', 'raise Unbreaking by 1'], NBT_KIND.enchants.paths], ['id=20, lvl=0', ['火属性を削除', 'remove Fire Aspect'], NBT_KIND.enchants.paths],
-['Id=1, Amplifier=0, Duration=3600', ['移動速度上昇 I を 3 分', 'Speed I for 3 minutes'], NBT_KIND.potions.paths], ['Slot=0, Count=+1', ['スロット 0 の個数を 1 増やす', 'one more in slot 0'], ['Items']]];
+['Id=1, Amplifier=0, Duration=3600', ['移動速度上昇 I を 3 分', 'Speed I for 3 minutes'], NBT_KIND.potions.paths], ['Slot=0, Count=+1', ['スロット 0 の個数を 1 増やす', 'increase count in slot 0 by 1'], ['Items']]];
 // The examples for a list path; a path none of them fits gets them all.
 function nbtOpExamples(path) {
   const fit = NBT_OP_EXAMPLES.filter(([, , paths]) => paths.includes(path));

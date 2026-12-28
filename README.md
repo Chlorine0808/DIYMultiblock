@@ -27,7 +27,7 @@ Most machines run on RF. The examples include a coal-burning Generator, so you c
 
 ### Integrations
 
-- Waila
+- WAILA
 - BlockRenderer6343 (1.4.25 or later)
 - Thaumcraft
 - AE2
@@ -82,13 +82,13 @@ Report bugs on the [issue tracker](https://github.com/Chlorine0808/DIYMultiblock
 
 ## できること
 
-- **構造を作る**: マルチブロックの形状を自由に設計できる。
-- **レシピを作る**: アイテム・液体・エネルギー・マナ・ガスなどに加え、ブロックやマルチブロック構造そのものも入出力にできる。
-- **条件や確率を決める**: 「空が見えないと停止する」「確率で追加出力を出す」「触媒を要求する」といった細かい条件を設定できる。
-- **構造をスキャンする**: ワールド上で実際に組み上げた構造をスキャンし、微調整するだけで機械の形状として定義できる。
-- **レシピをキャプチャする**: 機械のポートに材料と成果物を入れてコマンドを実行するだけで、レシピの下書きを自動生成できる。
-- **NEI 対応**: BlockRenderer6343 を導入すると、機械の形状も 3D で表示される。
-- **GUI で編集する**: ブラウザ上で動作する専用エディターを同梱。
+- **構造を作る**: マルチブロックの形状を自由に設計できます。
+- **レシピを作る**: アイテム・液体・エネルギー・マナ・ガスなどに加え、ブロックやマルチブロック構造そのものも入出力にできます。
+- **条件や確率を決める**: 「空が見えないと停止する」「確率で追加出力を出す」「触媒を要求する」といった細かい条件を設定できます。
+- **構造をスキャンする**: ワールド上で実際に組み上げた構造をスキャンし、微調整するだけで機械の形状として定義できます。
+- **レシピをキャプチャする**: 機械のポートに材料と成果物を入れてコマンドを実行するだけで、レシピの下書きを自動生成できます。
+- **NEI 対応**: BlockRenderer6343 を導入すると、機械の形状も 3D で表示されます。
+- **GUI で編集する**: ブラウザ上で動作する専用エディターを同梱しています。
 
 ![機械エディターで Dye Mixer の層と 3D 表示を開いた画面](https://raw.githubusercontent.com/Chlorine0808/DIYMultiblock/main/docs/images/editor_structure.png)
 
@@ -96,12 +96,12 @@ Report bugs on the [issue tracker](https://github.com/Chlorine0808/DIYMultiblock
 
 ![サンプルの機械の 1 つ、Dye Mixer](https://raw.githubusercontent.com/Chlorine0808/DIYMultiblock/main/docs/images/dye_mixer.png)
 
-初回起動時に `config/diymultiblock/` へサンプルの機械が生成される。
-多くの機械は RF で動作する。サンプルに石炭を燃やす発電機（Generator）があるため、他の発電 Mod がなくても始められる。
+初回起動時に `config/diymultiblock/` へサンプルの機械が生成されます。
+多くの機械は RF で動作します。サンプルに石炭を燃やす発電機（Generator）があるため、他の発電 Mod がなくても始められます。
 
 ### 連携 Mod
 
-- Waila
+- WAILA
 - BlockRenderer6343（1.4.25 以上）
 - Thaumcraft
 - AE2
@@ -112,7 +112,7 @@ Report bugs on the [issue tracker](https://github.com/Chlorine0808/DIYMultiblock
 - CoFH
 - Botania
 
-今後も追加予定！
+今後も追加予定です！
 
 ## 前提 Mod
 
@@ -136,7 +136,7 @@ Report bugs on the [issue tracker](https://github.com/Chlorine0808/DIYMultiblock
 - [構造リファレンス](https://github.com/Chlorine0808/DIYMultiblock/tree/main/docs/jp/structures)
 - [レシピ・式リファレンス](https://github.com/Chlorine0808/DIYMultiblock/tree/main/docs/jp/recipes)
 
-不具合の報告は [Issues](https://github.com/Chlorine0808/DIYMultiblock/issues) まで。
+不具合の報告は [Issues](https://github.com/Chlorine0808/DIYMultiblock/issues) までお願いします。
 
 ## クレジットとライセンス
 

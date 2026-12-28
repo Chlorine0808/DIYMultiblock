@@ -47,8 +47,8 @@ Decorators add extra behavior during or at the end of a recipe, such as success 
 
 - In `weighted_random`, omitting `rolls` defaults to `1`, and omitting `weight` defaults to `1`.
 - Total weights in one `outputs` list (`weighted_random` or `random_block_output`) are capped at `2147483647` (weights `<= 0` are excluded).
-- In `per_position_probability`, `output` needs its own `symbol`. In `bonus_block_output`, each entry in `outputs` needs both its own `symbol` and `"type": "block"`; omitting it prevents the recipe from loading.
-- In `per_position_probability` and `bonus_block_output`, `chance` is required; leaving it out or writing `null` is a load error.
+- In `per_position_probability`, `output` needs its own `symbol`. In `bonus_block_output`, each entry in `outputs` needs both its own `symbol` and `"type": "block"`; omitting `"type": "block"` prevents the recipe from loading.
+- In `per_position_probability` and `bonus_block_output`, `chance` is required; omitting it or setting it to `null` causes a load error.
 - `chance` accepts expressions as well as numbers (for example, `"chance": "0.1 + tier * 0.05"`). Machine stats such as `tier` are fixed at recipe start, so modifying the structure mid-run does not change the chance ([Expression Reference](./expressions.md#6-supported-fields-and-evaluation-timing)).
 
 ---
@@ -112,7 +112,7 @@ Picks `count` cells of a symbol and places one block on each cell by weighted dr
 - The machine picks `count` candidates and rolls independently on each cell among **only the outputs valid for that cell**, so one run can produce a mix of blocks.
 - Omitting `count` places on every candidate cell (useful for painting a whole floor by weight). If `count` exceeds candidate count, all candidates are filled.
 - Entries in `outputs` may include `symbol`, but a mismatch with the decorator's `symbol` causes a load error.
-- The legacy `selections` key still loads with a warning ([Recipe JSON Reference](./format.md)).
+- The legacy `selections` key still loads with a warning.
 
 ### Picking One Block Type per Run (Using `weighted_random` Instead)
 

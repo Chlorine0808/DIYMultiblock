@@ -58,4 +58,4 @@ config/diymultiblock/
 ```
 
 > [!IMPORTANT]
-> Save all JSON and lang files under `config/diymultiblock/` in **UTF-8**. The mod always reads and writes them as UTF-8 regardless of the OS default charset.
+> Save all JSON and lang files under `config/diymultiblock/` in **UTF-8**. The mod always reads and writes them as UTF-8 regardless of the OS default character encoding.

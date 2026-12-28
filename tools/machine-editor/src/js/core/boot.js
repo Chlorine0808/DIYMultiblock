@@ -9,7 +9,7 @@ function showSettings() {
   const m = h('div', { class: 'modal', 'data-esc': '1', onclick: e => { if (e.target === m) close(); } }, h('div', { class: 'box', style: 'width:min(460px,92vw)' },
     h('h2', null, t('settings')),
     h('div', { class: 'body' },
-      h('div', { class: 'row' }, h('label', { for: 's-lang' }, 'Language'), pick('s-lang', LANG, [['ja', '日本語'], ['en', 'English']], v => {
+      h('div', { class: 'row' }, h('label', { for: 's-lang' }, 'Language / 言語'), pick('s-lang', LANG, [['ja', '日本語'], ['en', 'English']], v => {
         LANG = v; localStorage.setItem('dmb-editor-lang', LANG); applyLang(); refreshLists(); renderAll();
         close(); showSettings(); $('#s-lang').focus();
       })),
@@ -114,7 +114,7 @@ $('#b-saveall').onclick = async () => {
     if (gone.length) files.push({ name: 'DELETE_THESE_FILES.txt', text: t('zipDeleteNote') + '\n' + gone.join('\n') + '\n' });
     download(makeZip(files), 'diymultiblock_changes.zip');
     dirty.forEach(f => (f.dirty = false)); renderTree();
-    toast(t('zipped', dirty.length) + (gone.length ? '　' + t('zipDeleteNote') + ' ' + gone.join(', ') : ''));
+    toast(t('zipped', dirty.length) + (gone.length ? (LANG === 'ja' ? '　' : ' ') + t('zipDeleteNote') + ' ' + gone.join(', ') : ''));
     return;
   }
   const changed = await changedOnDisk(dirty);
@@ -123,7 +123,7 @@ $('#b-saveall').onclick = async () => {
   try {
     for (const f of dirty) await saveFile(f);
     for (const p of gone) await removeFromDisk(p);
-    renderTree(); toast(t('savedN', dirty.length) + (gone.length ? '　' + t('deletedN', gone.length) : '')); watchLoadErrors(since);
+    renderTree(); toast(t('savedN', dirty.length) + (gone.length ? (LANG === 'ja' ? '　' : ' ') + t('deletedN', gone.length) : '')); watchLoadErrors(since);
   }
   catch (e) { toast(t('cannotSave', e.message)); }
 };

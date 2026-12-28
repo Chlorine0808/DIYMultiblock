@@ -317,7 +317,7 @@ The recipe names a structure symbol on the machine. Each block recorded for that
 ### Input and Output Behavior
 
 - **Inputs**: An anchor spot counts as a match only when every cell matches completely (partial matches do not count). Enabling `consume` removes the entire matched arrangement.
-- **Outputs**: Overwrites existing blocks on every cell, including air cells (add a `structure` input beforehand if you only want to run on a specific base).
+- **Outputs**: Overwrites existing blocks on every cell, including air cells (add a `structure` input beforehand if you only want to run over specific existing blocks).
 - **Machine protection**: Any anchor spot where even one cell overlaps a block belonging to the formed machine is excluded. If fewer than `amount` valid spots remain, the recipe does not start.
 
 ### Controlling Placement Spots (Positioning and `pick`)

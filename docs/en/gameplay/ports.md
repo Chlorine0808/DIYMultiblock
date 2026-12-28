@@ -23,20 +23,20 @@ On the left side of every fluid and gas port GUI, two container slots sit vertic
 
 - **All-or-nothing transfer**: A container transfers its entire contents or nothing. An input port waits until its tank has room for the whole container, and an output port waits until its tank holds enough to fill one container.
 - **One-way handling**: Input ports only empty containers, and output ports only fill them. Placing a full container in an output port's Container Input slot, or an empty container in an input port's Container Input slot, leaves it untouched.
-- **Direct clicks in the GUI**: Clicking a tank with a container on your cursor moves the contents of one container. A full container is emptied into the tank and an empty one is filled from the tank. Left and right clicks behave the same, on single and multi ports and on input and output ports alike. A container that cannot hold a partial amount, such as a bucket, does not move when the tank has too little room or fluid for all of it (1,000 mB for a bucket). One that can, such as a canister or a cell, moves as much as it can. A held stack is handled one container per click, and the result goes to your inventory.
+- **Direct clicks in the GUI**: Clicking a tank with a container on your cursor moves the contents of one container. A full container is emptied into the tank and an empty one is filled from the tank. Left and right clicks behave the same, on single and multi ports and on input and output ports alike. A container that cannot hold a partial amount, such as a bucket, transfers nothing if the tank lacks enough space or fluid for the full amount (1,000 mB for a bucket). One that can, such as a canister or a cell, transfers as much as possible. A held stack is handled one container per click, and the result goes to your inventory.
 - **Waiting for output space**: Processing pauses if Container Output is full or holds a different item.
 
 ### Supported Containers
 
 - **Fluid ports**: Buckets and other Forge-registered fluid containers, plus cells and tanks implementing `IFluidContainerItem`.
 - **Gas ports**: Fluid Canisters, Mekanism gas tanks, and other `IGasItem` containers.
-- **ME Fluid Output Port**: Has no container slots; fluids output directly to the ME network. While the ME network is down (no power, cable pulled) the fluid stays in the tank, and once the tank is full the machine waits. Mining the port loses whatever fluid the network could not take.
-- **ME Item Output Port**: A right-click opens the same GUI as the item output port, where you can see and take what is in its slots. While the ME network is down the items stay in the slots, and once they are full the machine waits. WAILA shows the ME link state and the slot contents (the first 8 entries).
+- **ME Fluid Output Port**: Has no container slots; fluids output directly to the ME network. While the ME network is down (no power or disconnected cable), the fluid stays in the tank, and once the tank is full, the machine waits. Breaking the port loses any fluid the network could not accept.
+- **ME Item Output Port**: A right-click opens the same GUI as the item output port, where you can see and take what is in its slots. While the ME network is down, the items stay in the slots, and once the slots are full, the machine waits. WAILA shows the ME link state and the slot contents (the first 8 entries).
 - **Legacy compatibility**: Gas ports saved before Container Output existed move their stored item into Container Input.
 
 ---
 
-## 2. Multi Fluid and Multi Gas Ports
+## 2. Multi-Fluid and Multi-Gas Ports
 
 A multi port holds multiple independent tanks inside a single block (one substance per tank).
 

@@ -14,7 +14,7 @@
 ### Automatic Sync with the Game
 
 - **Editor → Game**: After you save a file, the game detects the change and reloads automatically (enabled by default; see [Commands, Auto-Reload, and Config Management](./commands-and-reload.md#2-automatic-reload)). If auto-reload is off, run `/dmb reload` in game.
-- **Game → Editor**: The editor rechecks the open folder every 2 seconds while it is shown, and when the browser window regains focus. Files created, updated, or deleted by the game (such as via `/dmb recipe save` or scans) appear immediately unless you are currently editing them in the editor.
+- **Game → Editor**: The editor rechecks the open folder every 2 seconds while the tab is visible, and when the browser window regains focus. Files created, updated, or deleted by the game (such as via `/dmb recipe save` or scans) appear immediately unless you are currently editing them in the editor.
 - **Conflict protection**: If a file changed on disk after you opened it and also has unsaved edits in the editor, the editor skips auto-reloading it, shows the file name, and blocks saving. Discard your edits in the editor or reload the folder before redoing the change.
 
 ---
@@ -33,9 +33,9 @@
 
 Click the `⚙` button in the top-right corner to open the settings. They are saved in the browser.
 
-- **Remember the 3D view of each structure** (default: off): Saves the 3D view separately for each structure.
-- **Reverse the wheel for top / side / front cuts in the 3D view** (default: off): Reverses `Ctrl+wheel` separately for the "Top", "Side", and "Front" cuts.
-- **Reverse the wheel for top / side / front cuts while seen from below / the opposite side** (default: off): Reverses `Ctrl+wheel` only when looking from below ("Top") or from behind the starting view ("Side" and "Front"), with one setting per direction. If the standard reversal for the same direction is also enabled, the two cancel out on the opposite side.
+- **Remember 3D view per structure** (default: off): Saves the 3D view separately for each structure.
+- **Invert scroll wheel for top / side / front cuts in 3D view** (default: off): Inverts `Ctrl+wheel` separately for the "Top", "Side", and "Front" cuts.
+- **Invert scroll wheel for top / side / front cuts when viewing from below / the opposite side** (default: off): Inverts `Ctrl+wheel` only when viewing from below ("Top") or from behind the default view ("Side" and "Front"), with one setting per axis. If the regular wheel inversion for the same axis is also enabled, they cancel out on the opposite side.
 
 ### JSON Tab (Syntax Highlighting and Direct Editing)
 
@@ -68,14 +68,14 @@ To avoid colliding with the bundled examples, duplication renames the structure 
 
 - **Shape grid**: Left-click paints, `Shift+drag` fills a rectangle, and right-click picks a symbol.
 - **Layer actions**: Copy, paste, flip horizontally, and flip front-to-back.
-- **Rotation**: "↻ Turn 90°" rotates all layers 90° clockwise. Works for both structures and structure IO, updating the 3D view as well.
+- **Rotation**: "↻ Rotate 90°" rotates all layers 90° clockwise. Works for both structures and structure IO, updating the 3D view as well.
 - **3D camera controls**:
   - Left-drag: Orbit around the center of the structure
   - Right-drag / middle-drag / `Shift+left-drag`: Pan
   - Mouse wheel: Zoom toward the cursor
   - `Ctrl+wheel`: Cut away one layer at a time to inspect the interior along the direction picked with "Top", "Side", or "Front" above the 3D view. Layers are cut from the side nearest the camera, so orbiting to the opposite side swaps which end is cut (when seen from below, "Top" hides the bottom layers first). All layers except the cut layer are drawn darker, and changing the direction resets the hidden layer count to 0.
   - Double-click the background (where there is no block): Reset rotation, zoom, pan, and layer slicing (the cut direction returns to "Top")
-- **Remembered views**: By default, opening another structure resets the view. With "Remember the 3D view of each structure" enabled in the settings, the browser saves the view (rotation, zoom, pan, and cut) per structure name, restoring it when you return to that structure or reopen the editor. Renaming a structure carries the saved view over to the new name.
+- **Remembered views**: By default, opening another structure resets the view. With "Remember 3D view per structure" enabled in the settings, the browser saves the view (rotation, zoom, pan, and cut) per structure name, restoring it when you return to that structure or reopen the editor. Renaming a structure carries the saved view over to the new name.
 - **Direct 3D painting**: Click a block in the 3D view to paint it with the active brush symbol and select its layer.
 
 ### Repeating Layers (`repeat`) and Sets
@@ -126,22 +126,22 @@ A structure IO's Basics section shows jump buttons to every machine and recipe t
 ### Inputs, Outputs, Conditions, and NBT
 
 - **Inputs and outputs**: Add any supported resource type.
-  - Block and structure IO fields are labeled "Look in (symbol)" / "Needed" for inputs and "Place in (symbol)" / "Count" for outputs. Hover over any label for a tooltip.
+  - Block and structure IO fields are labeled "Target (symbol)" / "Needed" for inputs and "Place at (symbol)" / "Count" for outputs. Hover over any label for a tooltip.
   - Every type supports `perTick`. Outputs default to "once at completion" (amounts decided at start). Because the mod treats omitted `perTick` on energy as per-tick, the editor displays "every tick" when omitted and writes `"perTick": false` when you choose once.
 - **Conditions (`conditions`)**: Nest `and`, `or`, `not`, `xor`, `nand`, and `nor` groups freely.
-  - Each condition row has a "Description" box for a custom display text (`description`). Leave it empty to fall back to the generated text. A text starting with `@` is read as a lang key; start with `@@` for a literal leading `@` (format: [Conditions](../recipes/conditions.md#custom-descriptions-description)). The recipe preview shows the text as typed.
+  - Each condition row has a "Description" box for a custom display text (`description`). Leave it empty to fall back to the generated text. Text starting with `@` is read as a lang key; start with `@@` for a literal leading `@` (format: [Conditions](../recipes/conditions.md#custom-descriptions-description)). The recipe preview shows the text as typed.
   - Selecting a biome condition shows a "Pick by temperature × humidity" button. It plots biomes from the registry on a temperature (horizontal) × humidity (vertical) scatter chart; drag a box to fill in `minTemp`, `maxTemp`, `minHumid`, and `maxHumid` (in game, temperature drops with altitude, so high elevations read slightly lower than plotted).
 - **Block NBT**:
-  - An input's NBT field offers "ignore", "no NBT only", "key exists", "key does not exist", and "conditions only". "Key exists" and "key does not exist" take a key name, write a `has_nbt('key')` / `!has_nbt('key')` line, and open a list below for conditions such as `nbt('energy') >= 1000` and assignments. "Conditions only" accepts or refuses by the lines in the list below alone. Switching from "key exists" or "key does not exist" to "conditions only" removes the key box and keeps the `has_nbt` line as a plain condition. Both write the same JSON and the game behaves the same, so an input with a `has_nbt` line shows as "key exists" or "key does not exist" again when the file is opened again.
-  - Switching to "ignore" or "no NBT only" sets the written lines aside. The editor remembers them, and switching back to "key exists", "key does not exist", or "conditions only" restores them. An output's "do not write" and "write" work the same way. The remembered lines are not in the JSON, so they are gone after you save and reopen. The × button also clears the remembered lines.
-  - The NBT fields of an input or output sit in one dashed frame inside its card. A warning about an input or output shows right under its row as well as in the problem list at the top, and a button such as "add `nbt('energy') >= 1000` just above" works from either place. The NBT example buttons open when you press "Examples". "Clear NBT" removes everything in the frame, "Delete list" removes that `nbtList` only, and the × beside a condition or assignment removes that line only.
+  - An input's NBT field offers "ignore", "no NBT only", "key exists", "key does not exist", and "conditions only". "Key exists" and "key does not exist" take a key name, write a `has_nbt('key')` / `!has_nbt('key')` line, and open a list below for conditions such as `nbt('energy') >= 1000` and assignments. "Conditions only" accepts or rejects blocks based solely on the lines in the list below. Switching from "key exists" or "key does not exist" to "conditions only" removes the key box and keeps the `has_nbt` line as a plain condition. Both write the same JSON and the game behaves the same, so an input with a `has_nbt` line appears as "key exists" or "key does not exist" again when the file is reopened.
+  - Switching to "ignore" or "no NBT only" temporarily hides the entered lines. The editor remembers them, and switching back to "key exists", "key does not exist", or "conditions only" restores them. An output's "do not write" and "write" work the same way. The remembered lines are not in the JSON, so they are gone after you save and reopen. The × button also clears the remembered lines.
+  - The NBT fields of an input or output sit in one dashed frame inside its card. A warning about an input or output appears right below its row as well as in the problem list at the top, and a button such as "add `nbt('energy') >= 1000` just above" works from either place. The NBT example buttons open when you press "Examples". "Clear NBT" removes everything in the frame, "Delete list" removes that `nbtList` only, and the × beside a condition or assignment removes that line only.
   - A `-=` line such as `nbt('energy') -= 1000` on a block or item input gets a warning in the problems list when no matching lower bound (such as `nbt('energy') >= 1000`) exists. It also appears when a numeric lower bound is smaller than the amount subtracted. The warning's button inserts `nbt('energy') >= 1000` right above the `-=` line.
-  - When an item input's `nbt` has only assignments (other than an `exact` match or `nbtList`), a warning says that an item without NBT is accepted too.
+  - When an item input's `nbt` has only assignments (other than an `exact` match or `nbtList`), a warning notes that items without NBT are also accepted.
   - Choosing "write" in an output's NBT field opens the assignments written to the placed block.
   - Both can add list operations with "+ nbtList" (see [Recipe JSON Reference](../recipes/format.md#checking-block-nbt)).
 - **Item input NBT**:
-  - The NBT field offers "ignore", "exact", "no NBT only", and "conditions only". "Conditions only" accepts or refuses by the lines in the list below alone, such as `nbt('uses') < 3` and `!has_nbt('owner')` (see [Recipe JSON Reference](../recipes/format.md#checking-item-nbt)).
-  - Switching to "ignore" or "no NBT only" sets the written lines aside. As with blocks, the editor remembers them, and switching back to "conditions only" or "exact" restores them.
+  - The NBT field offers "ignore", "exact", "no NBT only", and "conditions only". "Conditions only" accepts or rejects items based solely on the lines in the list below, such as `nbt('uses') < 3` and `!has_nbt('owner')` (see [Recipe JSON Reference](../recipes/format.md#checking-item-nbt)).
+  - Switching to "ignore" or "no NBT only" temporarily hides the entered lines. As with blocks, the editor remembers them, and switching back to "conditions only" or "exact" restores them.
 - **NBT assignments and `nbtList`**:
   - Below the NBT assignment field, clickable examples insert lines for display name, repair cost, unbreakable, and leather armor color.
   - Output `nbtList` entries take a list path and one element operation per line. Click the example paths (`ench`, `StoredEnchantments`, `CustomPotionEffects`, `Items`) or operation examples to insert them.

@@ -13,7 +13,7 @@ DIY Multiblock! の式パーサー（`ExpressionParser`）で使用できる演�
 
 ## 1. 代表的な実用例
 
-まずはよく使われるパターンから式のイメージを掴めます。
+まずは、よく使われるパターンから式の書き方を紹介します。
 
 ### Tier や充填率で数量をスケールさせる
 
@@ -214,7 +214,7 @@ fluid_f_out("lava")   item_f_in("minecraft:coal")
 - `is_running`: レシピ稼働中か（1 または 0。レッドストーン信号や機械条件で停止中は 0）
 - `is_waiting`: 出力先満杯で待機中か（1 または 0）
 - `redstone`: レッドストーン出力ポートが出力している最大強度（0〜15）
-- `redstone_input`: レッドストーン入力ポートが受信している最大強度（0〜15。直前の値を返すため、ポート自身の出力式から参照しても循環しません）
+- `redstone_input`: レッドストーン入力ポートが受信している最大強度（0〜15。直前の tick の値を返すため、`redstoneOutputs` の式から参照しても循環しません）
 - `timeplaced` / `timecontinue`: 設置からの累積時間 / 連続稼働時間（tick）
 - `batch` / `batch_size` / `current_batch`: 現在のバッチサイズ（数量には自動適用されるため、式の中で掛けないでください）
 - `speed_multi` / `speed_multiplier` / `multiplier_speed`: 速度倍率
@@ -241,7 +241,7 @@ fluid_f_out("lava")   item_f_in("minecraft:coal")
 ### 乱数・ノイズ
 
 - `random()`: 0 以上 1 未満の乱数
-- `noise(scale)`: 0 以上 1 未満のノイズ場（近接座標ほど近い値。0.5 付近に偏る。詳細は [構造 IO](../structures/structure-io.md#noisescale-で塊を作る)）
+- `noise(scale)`: 0 以上 1 未満のノイズ場（近接座標ほど近い値。0.5 付近に偏ります。詳細は [構造 IO](../structures/structure-io.md#noisescale-で塊を作る)）
 - `chance(x)`: 確率 `x`（0.0〜1.0）で 1、それ以外で 0
 
 > [!IMPORTANT]
@@ -249,7 +249,7 @@ fluid_f_out("lava")   item_f_in("minecraft:coal")
 
 ### 周囲を調べる関数
 
-- `can_see_sky(filter...)` / `can_see_void(filter...)`: 透過扱いとするブロック ID を渡せます。特別なキーワード `"strict"`（指定 ID のみ透過、既定の光透過ブロックを無効化）と `"transparent"`（既定動作の明示）も使用可能。いずれもコントローラーの 1 マス上 / 1 マス下から探索します。
+- `can_see_sky(filter...)` / `can_see_void(filter...)`: 透過扱いとするブロック ID を渡せます。特別なキーワード `"strict"`（指定 ID のみ透過、既定の光透過ブロックを無効化）と `"transparent"`（既定動作の明示）も使用できます。いずれもコントローラーの 1 マス上 / 1 マス下から探索します。
 - `count_blocks(distance, filter...)`: コントローラー周囲の立方体範囲内にある指定ブロック数（コントローラー自身は除外、フィルター省略時は空気以外の全ブロック、`distance` 上限 16、未ロードチャンクは対象外）。
 
 > [!IMPORTANT]
@@ -273,7 +273,7 @@ fluid_f_out("lava")   item_f_in("minecraft:coal")
 
 #### 型サフィックス
 
-数値に型サフィックスを付けると NBT タグ型を明示できます（省略時は `double`）。`long` は数字の `1` との混同を避けるため大文字 `L` のみです。型サフィックスが効くのは `=` だけです。`+=` `-=` `*=` `/=` は、元の値や右辺の型によらず、いつも `double` で書き込みます。
+数値に型サフィックスを付けると NBT タグ型を明示できます（省略時は `double`）。`long` は数字の `1` との混同を避けるため大文字 `L` のみです。型サフィックスが効くのは `=` だけです。`+=` `-=` `*=` `/=` は、元の値や右辺の型によらず、常に `double` として書き込みます。
 
 | サフィックス | 型 | 例 |
 |---|---|---|
@@ -327,12 +327,12 @@ fluid_f_out("lava")   item_f_in("minecraft:coal")
 
 | `type` | 必須キー | 意味 |
 |---|---|---|
-| `constant` | `value`（数値） | 定数。有限の数に限り、`NaN`・`Infinity` や double に収まらない数（`1e400` など）は読み込みエラー |
+| `constant` | `value`（数値） | 定数。有限の数に限り、`NaN`・`Infinity` や `double` に収まらない数（`1e400` など）は読み込みエラー |
 | `string_literal` | `value`（文字列） | 文字列（関数引数用） |
 | `machine_property` | `property` | 機械プロパティ 1 つ（`tier` / `energy` など） |
 | `world_property` | `property` | ワールドプロパティ 1 つ（`tick` / `moon_phase` など） |
 | `component_tier` | `component` | 部品の Tier（`"glass"` など） |
-| `arithmetic` | `operation`（`+` `-` `*` `/` `%`）`left` `right` | 四則演算 |
+| `arithmetic` | `operation`（`+` `-` `*` `/` `%`）`left` `right` | 算術演算 |
 | `map_range` | `input` `minIn` `maxIn` `minOut` `maxOut`（任意で `clamp`） | 値の範囲を別範囲へ線形変換 |
 | `nbt` | `key`（任意で `default` `symbol`） | NBT の値（`default` は未取得時の既定値） |
 | `nbt_assignment` | `key` `value`（任意で `op`、既定 `"="`） | NBT への書き込み |

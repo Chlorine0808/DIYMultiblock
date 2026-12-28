@@ -45,7 +45,7 @@ A structure is registered only if it passes all of the following checks. Failed 
 | `layers` | Array | Vertical layers of the structure from top to bottom. Each entry is an array of row strings, `{ "rows": [...] }`, or a repeating set |
 | `requirements` | Array / Object | Required port counts for structure formation ([§4](#4-requirements-and-external-connections)) |
 | `tintColor` | String | Machine tint color (for example, `#FF0000`) |
-| `tier` | Integer | Currently unused. The machine's tier is the lowest of its component tiers, or 1 if it has none. |
+| `tier` | Integer | Currently unused. The machine's tier is the lowest of its component tiers, or 1 if it has none |
 | `speedMultiplier` | Float / Expression | Processing speed multiplier (default: `1.0`; [§5](#5-performance-multipliers-and-progress-display-advanced)) |
 | `energyMultiplier` | Float / Expression | Energy consumption multiplier (default: `1.0`) |
 | `batchMin` | Integer / Expression | Minimum recipe batch size (default: `1`) |
@@ -345,7 +345,7 @@ To heat up only while a recipe runs, read machine state such as `"var('heat') +=
 
 - Each Redstone Output Port (`diymultiblock:redstone_output`) uses the **first matching entry** in the list. A port matching no entry outputs `0`. An entry with neither `index` nor `color` matches every port, so place it last as a default.
 - Evaluated every 2 ticks immediately after `periodic` while the machine is formed (even when stopped).
-- Emits weak vanilla power on all 6 sides. When disconnected from the machine (broken, unloaded, or removed from the structure), the signal drops to `0` within 10 ticks.
+- Emits vanilla weak redstone power on all 6 sides. When disconnected from the machine (broken, unloaded, or removed from the structure), the signal drops to `0` within 10 ticks.
 - Read the highest emitted signal with `redstone`, and require a port with `redstoneOutput` in `requirements`.
 - Recipe `redstone` outputs can also drive the same ports; if both emit, the stronger signal wins ([Recipe JSON Reference](../recipes/format.md#redstone-io)).
 
@@ -385,9 +385,9 @@ Building side structures around the main machine can raise a component's tier or
 | `mode` | `"tier"` | `"tier"` raises the tier; `"count"` counts the placement spots that formed (1 per spot; the `tier` value is not added). Read either in expressions with `component_tier('component name')`. To scale the count, multiply in the expression, such as `component_tier('cooling') * 2` |
 | `offsets` | None | Placement spots relative to the main controller (multiple allowed) |
 
-The blocks and ports of a formed side structure count as part of the machine, and a recipe's `symbol` also reaches the side structure's cells of the same symbol. A side structure that does not form adds none of its blocks or ports, even where part of it matched.
+The blocks and ports of a formed side structure count as part of the machine, and a recipe's `symbol` also matches cells with the same symbol in the side structure. A side structure that does not form adds none of its blocks or ports, even where part of it matched.
 
-A component's tier is the lowest tier among the cells with that component name. When a side structure for the same component forms, its value replaces the component's tier. The machine's tier (`tier` in expressions) is the lowest of all component tiers, and a `mode: "count"` count also takes part in that minimum.
+A component's tier is the lowest tier among the cells with that component name. When a side structure for the same component forms, its value replaces the component's tier. The machine's tier (`tier` in expressions) is the lowest of all component tiers, and a `mode: "count"` value is also included in that minimum.
 
 ### `offsets` and Anchor Cells (`anchor`)
 
@@ -409,7 +409,7 @@ For example, if `coolant_tower` is defined top-to-bottom as `G`, `C`, `B` (1 blo
 
 ### Worked Examples of Counting `offsets`
 
-A spot counts, from controller `Q`, how many blocks to the right, up, and back you move while facing the controller. The side structure's anchor cell lands on that spot. In the two examples below the side structure is a one-block pillar `B` without `Q`, so the anchor cell is `B` itself. The main structure occupies one block around `Q` on every side, so a value of 3 leaves a one-block gap next to it.
+Each spot specifies how many blocks right, up, and back to move from controller `Q` while facing it. The side structure's anchor cell lands on that spot. In the two examples below, the side structure is a one-block pillar `B` without `Q`, so the anchor cell is `B` itself. The main structure occupies one block around `Q` on every side, so a value of 3 leaves a one-block gap next to it.
 
 **L shape**: one pillar 3 blocks right and one 3 blocks back. The figure is a top view with the front at the bottom; the column headings are distances to the right.
 
@@ -454,7 +454,7 @@ Right -1  0  1  2  3
 
 Because `mode` is `"count"`, `component_tier('booster')` is 2 when both spots have a pillar and 1 when only one does.
 
-**Left-right pair**: pillars 3 blocks to the left and right of `Q`. Right is positive and left is negative, so flipping the sign of the first value of the right spot gives the left spot (the machine editor's "+ spot" button adds the flipped spot the same way).
+**Left-right pair**: pillars 3 blocks to the left and right of `Q`. Right is positive and left is negative, so flipping the sign of the first value of the right spot gives the left spot (the Machine Editor's "+ spot" button adds the flipped spot the same way).
 
 ```text
 Right -3  -2  -1   0   1   2   3
@@ -544,7 +544,7 @@ A structure can have multiple repeating layers. To repeat several layers togethe
 
 - Repeating layers and repeating sets are both referred to as repeats and distinguished by `name`. Only layers referenced by repeats, sets, or `slice_count('...')` need a `name`.
 - Earlier repeats prefer larger counts first during matching.
-- If total combinations (the product of `max - min + 1` across repeats) exceed 1,024, even with a single repeat, a warning about a possible heavy load is logged to `errors.txt` (the structure still registers). The load continues after forming, because the machine still tries combinations from the longest every 5 ticks.
+- If total combinations (the product of `max - min + 1` across repeats) exceed 1,024, even with a single repeat, a warning about a possible heavy load is logged to `errors.txt` (the structure still registers). This overhead continues even after the structure forms, because the machine still tests combinations from largest to smallest every 5 ticks.
 - If adjacent repeats can produce identical shapes, a warning is also logged to `errors.txt` (the structure still registers; separate them with a distinct layer in between).
 - The following cause load errors:
   - A repeating layer or set contains controller `Q`

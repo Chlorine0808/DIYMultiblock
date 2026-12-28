@@ -167,7 +167,7 @@ Add `"description"` to any condition object to provide custom display text:
 - Starting with `@` treats the rest of the string as a lang key and translates it into the client's language. To start a literal string with `@`, write `@@`.
 - Lang keys do not take format arguments; write the complete sentence in your lang file.
 - String shorthand (`"tier >= 2"`) cannot carry `description`; use `{ "expression": "tier >= 2", "description": "..." }` instead.
-- String shorthand works only in the `condition` of a `requirement` decorator. It cannot be written in `conditions` (a recipe fails to load, and a structure drops just that condition).
+- String shorthand works only in the `condition` of a `requirement` decorator. It cannot be written in `conditions` (a recipe fails to load, and a structure drops only that condition).
 - For where to place pack lang files and how priority works, see [Commands, Auto-Reload, and Config Management](../workflow/commands-and-reload.md#5-pack-specific-translations-advanced).
 
 ---
@@ -176,4 +176,4 @@ Add `"description"` to any condition object to provide custom display text:
 
 - **Load errors**: A recipe with an unparseable condition fails to load and is recorded in `recipes/errors.txt` and the Machine Editor's error list. (By contrast, structure `conditions` drop only the unparseable condition and still register the structure.)
 - **World-scan caching**: Conditions are checked every tick while running, but world-scanning functions (`count_blocks`, `can_see_sky`, `can_see_void`) cache results for up to 20 ticks, so surrounding block changes can take up to 1 second to register.
-- **Idle search backoff**: While an idle machine finds no runnable recipe, it doubles its search interval from 1 tick up to 20 ticks (1 second). Changes to ports or the structure trigger an immediate recheck, though under some conditions starting after inserting items can take up to 1 second.
+- **Idle search backoff**: While an idle machine finds no runnable recipe, it doubles its search interval from 1 tick up to 20 ticks (1 second). Changes to ports or the structure trigger an immediate recheck, though in some cases starting after inserting items can take up to 1 second.

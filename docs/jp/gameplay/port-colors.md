@@ -32,7 +32,7 @@
 | AE2 の **Color Applicator で `Shift + 右クリック`** | 塗装する |
 | IC2 の **Painter で右クリック** | 塗装する |
 | **ポート塗装具で右クリック** | 選択中の色で塗装する。「色を落とす」選択時や `Shift + 右クリック` では塗装を落とす |
-| **ポート塗装具で空中を右クリック** |色の選択画面を開く |
+| **ポート塗装具で空中を右クリック** | 色の選択画面を開く |
 
 - 染料も水バケツも持たずに右クリックすれば、従来どおりポートの GUI が開きます。
 - すでに同じ色に塗装されている場合は染料を消費しません。
@@ -49,9 +49,9 @@
 - **コンフィグ設定（`config/diymultiblock/general.cfg`）**:
   - `painterDyeCapacity`: 1 色あたりの容量（既定 `25000` mB）
   - `painterDyePerPaint`: 1 回の塗装消費量（既定 `25` mB。`0` で無消費）
-  - `painterDyePerDyeItem`: 染料アイテム 1 個あたりの補充量（既定 `200` mB。）
+  - `painterDyePerDyeItem`: 染料アイテム 1 個あたりの補充量（既定 `200` mB）
 
-Dye Mixer のレシピは JSON 定義のため連動しません。揃える場合は `recipes/dye_mixer.json` を編集してください
+Dye Mixer のレシピは JSON 定義のため連動しません。揃える場合は `recipes/dye_mixer.json` を編集してください。
 
 ### ポート以外への塗装対応
 

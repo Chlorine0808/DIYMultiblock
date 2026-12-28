@@ -36,7 +36,7 @@ A recipe file can be an object with `group` and `recipes`, a plain array of reci
 
 | Key | Type | Meaning |
 |---|---|---|
-| `group` | String | Target recipe group (links to a machine's `recipeGroup`). Overrides the file's `group` for this recipe. NEI's heading shows the display name of the machine that runs the group, or the group's own name when several machines share it and none is named like it |
+| `group` | String | Target recipe group (links to a machine's `recipeGroup`). Overrides the file's `group` for this recipe. NEI's heading shows the display name of the machine that runs the group, or the group's own name when several machines share it and none has the same name as the group |
 | `duration` | Number / Expression | Amount of work — **not time** (divided by the machine's speed multiplier) |
 | `inputs` | Array | List of inputs ([§3](#3-inputs-and-outputs)) |
 | `outputs` | Array | List of outputs ([§3](#3-inputs-and-outputs)) |
@@ -95,7 +95,7 @@ Resource types are inferred automatically from the keys present (or specified ex
 ```
 
 - **Catalysts (non-consumed inputs)**: Set `"consume": false` so the input is required without being consumed. Assignments in such an input's `nbt` are not applied either, so a catalyst cannot count its uses in NBT.
-- **Inputs and outputs sharing ports**: Consumed inputs are checked together, so two inputs never count the same item (a recipe asking for one `cobblestone` by name and one by ore name needs two). When the listed order falls short, the input that accepts the fewest items is served first. Outputs are checked together too: a recipe does not start without room for all of them, and on completion it waits until all of them fit. Catalysts, and the start-time and `perTick` amounts, do not compete with each other.
+- **Inputs and outputs sharing ports**: Consumed inputs are checked together, so two inputs never count the same item (a recipe asking for one `cobblestone` by name and one by ore name needs two). If matching in listed order fails, the most restrictive input (accepting the fewest item types) is matched first. Outputs are checked together too: a recipe does not start without room for all of them, and on completion it waits until all of them fit. Catalysts, start-time inputs, and `perTick` inputs do not compete with one another.
 - **Port indexing**: Set `index` to target only ports assigned that same `index` in the structure's mappings (except vis inputs).
 - **Numeric limit**: Literal amounts and durations are capped at `2147483647` (higher literals cause a load error). For larger values, write an expression such as `"amount": "3000 * 1000000"` (inputs use `long` at runtime; fluid and similar outputs are still capped at `2147483647` per output).
 
@@ -211,12 +211,12 @@ Conditions in an input's `nbt` accept only items for which every line holds. Ins
 
 - The example above accepts paper that has no `owner` and a `uses` below 3, including fresh paper with no `uses`.
 - Compare string NBT as in `nbt('owner') == 'Steve'`.
-- Assignment lines (`=` `+=` `-=` `*=` `/=`) are not conditions. They write to the items left in the slot after consumption. The right side's `nbt('key')` also reads the item's value from before any write. When there is no line to write, the remaining items get no NBT.
+- Assignment lines (`=`, `+=`, `-=`, `*=`, `/=`) are not conditions. They write to the items left in the slot after consumption. The right side's `nbt('key')` also reads the item's value from before any write. If no assignment lines are present, the remaining items receive no NBT.
 - `nbt('C', 'key')` reads the TileEntity at structure symbol `C`. An `nbt('key')` in the same input's `amount` or `meta` expression reads the machine itself.
 
 ### Recipes That Make Blueprints
 
-A controller does not run without a Blueprint, so a machine meant for survival needs a way to get one. Writing the structure's `name` into the `customStructure` tag makes the Blueprint of that machine.
+A controller does not run without a Blueprint, so a machine meant for survival needs a way to get one. Writing the structure's `name` into the `customStructure` tag produces a Blueprint for that machine.
 
 ```json
 "outputs": [{
@@ -226,7 +226,7 @@ A controller does not run without a Blueprint, so a machine meant for survival n
 }]
 ```
 
-With `group` set to `BlueprintMaker`, the example Blueprint Maker makes it. Copy a recipe from the bundled `recipes/blueprint_maker.json`, then change its `registryName`, `name`, marker item, and structure `name`. If two recipes share a marker, one of them never runs.
+Setting `group` to `BlueprintMaker` makes it craftable in the example Blueprint Maker. Copy a recipe from the bundled `recipes/blueprint_maker.json`, then change its `registryName`, `name`, marker item, and structure `name`. If two recipes share a marker, one of them never runs.
 
 ### `nbtList` (Matching and Editing List NBT)
 
@@ -305,7 +305,7 @@ On inputs, an item is accepted only when every operation holds; on outputs, edit
 
 Write block IDs as `modid:name`, `modid:name:meta`, or `modid:name:*` (`minecraft:` cannot be left out).
 
-On outputs the `block` meta must be a number of 0 or more: `modid:name:*` or a negative number is a load error (the recipe is skipped and the reason goes to errors.txt). The wildcard works only in `replace` and in inputs.
+On outputs the `block` meta must be a number of 0 or more: `modid:name:*` or a negative number is a load error (the recipe is skipped and the reason is logged to `errors.txt`). The wildcard works only in `replace` and in inputs.
 
 | # | Case | Section | Example Keys | Behavior |
 | :--- | :--- | :--- | :--- | :--- |
@@ -337,10 +337,10 @@ Conditions in an input's `nbt` accept only blocks for which every line holds. `n
 }]
 ```
 
-- Assignment lines (`=`, `+=`, `-=`, and so on) are not conditions; they change the target block when the recipe starts. They do not check whether there is enough, so add a `>=` line as above.
+- Assignment lines (`=`, `+=`, `-=`, and so on) are not conditions; they change the target block when the recipe starts. They do not check whether the current value is sufficient, so add a `>=` condition as shown above.
 - With `nbt` or `nbtList`, a block without a TileEntity is not accepted (even with only `!has_nbt(...)`).
 - Compare string NBT as in `nbt('owner') == 'Steve'`.
-- Blocks have no exact matching as items do. `"nbtMatch": "exact"` alone works like `none`, and is ignored when `nbt` or `nbtList` is present. A TileEntity that saves anything besides its coordinates and `id` counts as having NBT.
+- Blocks do not support exact NBT matching like items do. `"nbtMatch": "exact"` alone works like `none`, and is ignored when `nbt` or `nbtList` is present. A TileEntity that saves anything besides its coordinates and `id` counts as having NBT.
 
 ### Writing Block NBT
 
@@ -368,10 +368,10 @@ Write assignment expressions in `nbt`. The left side writes to the placed block'
 }]
 ```
 
-- A block still standing on completion counts with its value at that moment; a block consumed by an input counts with its value when the recipe started. A missing key counts as 0.
+- If a block is still present on completion, its value at that moment is used; if it was consumed by an input, its value when the recipe started is used. A missing key defaults to `0`.
 - Only the keys written in the expressions carry over. Other NBT takes the placed block's defaults (or stays as it was when a block is replaced with the same block).
-- An output's `nbtList` does not take over the old block's list; it starts from an empty one.
-- Outputs of `per_position_probability` and `random_block_output` do not take over the value of a block consumed by an input.
+- An output's `nbtList` does not inherit the previous block's list; it starts from an empty list.
+- Outputs of `per_position_probability` and `random_block_output` do not inherit the values of blocks consumed by inputs.
 
 ---
 
