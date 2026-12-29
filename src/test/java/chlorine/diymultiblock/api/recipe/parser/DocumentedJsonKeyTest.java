@@ -98,7 +98,8 @@ public class DocumentedJsonKeyTest {
 
     /**
      * Keys the parser reads but docs do not mention. `modifierKey` was removed and is read only to warn;
-     * `controllerOffset` has no effect (the controller stands at `Q`). Docs must not offer either.
+     * `controllerOffset` has no effect (the controller stands at `Q`); `selections` is the old name of `outputs` in
+     * `random_block_output` and still loads with a warning. Docs must not offer any of them.
      *
      * 最後まで残っていた `recipeprocessed` / `recipeprocessedtype` は、
      * EXPRESSION_REFERENCE が別名をすべて並べるようになって docs に載った。
@@ -119,7 +120,7 @@ public class DocumentedJsonKeyTest {
      *
      * **docs に書けるかどうかは、その機能が動くかの検査になる。**
      */
-    private static final List<String> UNDOCUMENTED = Arrays.asList("modifierKey", "controllerOffset");
+    private static final List<String> UNDOCUMENTED = Arrays.asList("modifierKey", "controllerOffset", "selections");
 
     @Test
     @DisplayName("docs の JSON 例に出るキーを実装が読んでいる")
