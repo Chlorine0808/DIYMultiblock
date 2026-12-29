@@ -813,5 +813,97 @@
         "max": 0
       }
     ]
+  },
+  {
+    "id": "s3.6-last-slot",
+    "section": "3.6",
+    "title": "With one free slot, the diamond goes in and the overwritten stone drops in the world",
+    "source": "docs/jp/recipes/decorators.md §4. The room is counted for the diamond, so what harvest_block collects must not take it",
+    "machine": {
+      "structure": "selftest_harvest"
+    },
+    "ticks": 80,
+    "steps": [
+      {
+        "at": 0,
+        "action": "setBlock",
+        "pos": [
+          0,
+          2,
+          0
+        ],
+        "block": "minecraft:stone"
+      },
+      {
+        "at": 0,
+        "action": "setBlock",
+        "pos": [
+          0,
+          3,
+          0
+        ],
+        "block": "minecraft:stone"
+      },
+      {
+        "at": 0,
+        "action": "setBlock",
+        "pos": [
+          0,
+          4,
+          0
+        ],
+        "block": "minecraft:stone"
+      },
+      {
+        "at": 0,
+        "action": "fillOutputs",
+        "item": "minecraft:dirt",
+        "leave": 1
+      },
+      {
+        "at": 1,
+        "action": "insert",
+        "inputs": [
+          {
+            "item": "minecraft:clay_ball",
+            "amount": 1
+          }
+        ]
+      }
+    ],
+    "snapshots": {
+      "cells": {
+        "from": [
+          0,
+          2,
+          0
+        ],
+        "to": [
+          0,
+          4,
+          0
+        ]
+      }
+    },
+    "expect": [
+      {
+        "kind": "recipeStarted",
+        "value": true,
+        "from": 0,
+        "to": 40
+      },
+      {
+        "kind": "outputCount",
+        "item": "minecraft:diamond",
+        "min": 1,
+        "max": 1
+      },
+      {
+        "kind": "droppedCount",
+        "item": "minecraft:cobblestone",
+        "min": 1,
+        "max": 3
+      }
+    ]
   }
 ]
