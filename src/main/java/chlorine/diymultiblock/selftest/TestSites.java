@@ -9,6 +9,7 @@ import net.minecraft.world.WorldServer;
 import net.minecraft.world.chunk.Chunk;
 import net.minecraft.world.chunk.storage.ExtendedBlockStorage;
 import net.minecraft.world.gen.ChunkProviderServer;
+import net.minecraft.world.storage.ThreadedFileIOBase;
 import net.minecraftforge.common.DimensionManager;
 import net.minecraftforge.common.ForgeChunkManager;
 
@@ -66,12 +67,24 @@ final class TestSites {
         // unloadQueuedChunks handles at most 100 chunks per call and the queue may hold others.
         for (int i = 0; i < 10 && provider.chunkExists(cx, cz); i++) provider.unloadQueuedChunks();
         boolean gone = !provider.chunkExists(cx, cz);
+        awaitChunkWrites();
 
         force(site);
         TileEntity after = world.getTileEntity(site.x, site.y, site.z);
         if (after != null) obs.nbt.put("after-reload", NbtFlat.flatten(nbtOf(after)));
+        else if (before != null) SelfTest.LOG.warn("selftest: chunk {},{} came back without the controller", cx, cz);
         obs.chunkReloaded = gone && before != null && after != null && after != before;
         if (!gone) SelfTest.LOG.warn("selftest: chunk {},{} did not unload", cx, cz);
+    }
+
+    /** Chunk saves finish on the File IO thread; a load before that reads the region file's older copy. */
+    private static void awaitChunkWrites() {
+        try {
+            ThreadedFileIOBase.threadedIOInstance.waitForFinish();
+        } catch (InterruptedException e) {
+            Thread.currentThread()
+                .interrupt();
+        }
     }
 
     static NBTTagCompound nbtOf(TileEntity te) {
