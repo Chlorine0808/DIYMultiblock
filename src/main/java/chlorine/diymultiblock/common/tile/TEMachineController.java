@@ -87,6 +87,8 @@ public class TEMachineController extends AbstractTE implements IWailaNBTProvider
     private transient boolean lastIsFormed = false;
     /** The last check was put off because a chunk of the structure is not loaded. */
     private transient boolean structureHeld = false;
+    /** Ports are not saved, so until the first check after a load the port lists are empty. */
+    private transient boolean checkedSinceLoad = false;
     private transient int unsureHolds = 0;
     /** Holds on a guess, in 5-tick steps, before checking anyway; a guess must not freeze a machine for good. */
     private static final int MAX_UNSURE_HOLDS = 40;
@@ -568,7 +570,10 @@ public class TEMachineController extends AbstractTE implements IWailaNBTProvider
             return;
         }
 
-        if (shouldDoWorkThisTick(5) || !isFormed) {
+        // Checked on the first tick after a load too: a run ticked against no ports would look out of energy,
+        // and an abort recipe would be thrown away.
+        if (shouldDoWorkThisTick(5) || !isFormed || !checkedSinceLoad) {
+            checkedSinceLoad = true;
             structureHeld = isFormed && holdForUnloadedChunks();
             if (!structureHeld) {
                 // See StructureOffsets for why the tier cannot index this table directly.
@@ -641,11 +646,9 @@ public class TEMachineController extends AbstractTE implements IWailaNBTProvider
 
         setProcessError(ErrorReason.CONDITION_NOT_MET, verdict.getFailedText());
 
-        // The one place this mod aborts a recipe that may already have eaten its inputs.
         // abort() resets the process without giving anything back, and that is what the
         // policy means - the alternative, PAUSE, is the default precisely because it does
-        // not. Elsewhere abort() is only reached once it is known that nothing was consumed
-        // (see the isOnlyNonConsumingRecipe checks in RecipeRunner).
+        // not. A recipe's own ABORT is carried out by ProcessAgent#tick.
         if (entry.getConditionPolicy() == ConditionPolicy.ABORT) {
             processAgent.abort();
         }
