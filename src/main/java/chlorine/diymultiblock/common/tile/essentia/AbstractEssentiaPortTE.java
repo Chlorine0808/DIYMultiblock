@@ -216,6 +216,15 @@ public abstract class AbstractEssentiaPortTE extends AbstractTE
         return maxCapacityPerAspect;
     }
 
+    /** Room for every aspect held now, each up to its own limit; an empty port counts as one aspect. */
+    public long getCapacityOfHeldAspects() {
+        int held = 0;
+        for (Aspect aspect : aspects.getAspects()) {
+            if (aspect != null && aspects.getAmount(aspect) > 0) held++;
+        }
+        return (long) maxCapacityPerAspect * Math.max(1, held);
+    }
+
     /**
      * Overlay icon used for client-side TESR rendering.
      * Default null means no overlay.

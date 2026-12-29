@@ -180,6 +180,8 @@ Replace `K` with `item`, `fluid`, `gas`, `energy`, `mana`, `essentia`, or `vis`:
 | `K_f` / `K_free` / `K_space` | Free capacity |
 | `K_p` / `K_percent` | Fill ratio (`0.0–1.0`) |
 
+Essentia and vis ports hold each aspect up to its tier's capacity. `essentia_max` and `vis_max` are therefore the sum, over the ports, of the capacity for one aspect times the number of aspects held. An empty port counts as one aspect.
+
 Resource types with separate input and output sides (`item`, `fluid`, `gas`) also support directional forms (`energy`, `mana`, `essentia`, and `vis` share a single pool and have no directional forms):
 
 | Form | Meaning |

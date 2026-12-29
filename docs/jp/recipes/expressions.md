@@ -180,6 +180,8 @@ DIY Multiblock! の式パーサー（`ExpressionParser`）で使用できる演�
 | `K_f` / `K_free` / `K_space` | 空き容量 |
 | `K_p` / `K_percent` | 充填率（0.0〜1.0） |
 
+エッセンシアとビスのポートは、アスペクトごとに Tier の容量まで入ります。そのため `essentia_max` と `vis_max` は、ポートごとの「1 種類分の容量 × 入っているアスペクトの数」の合計です。空のポートは 1 種類として数えます。
+
 搬入側と搬出側が分かれる資源種（`item` / `fluid` / `gas`）では方向付きも使えます（`energy` / `mana` / `essentia` / `vis` は単一プールのため方向なし）。
 
 | 書き方 | 意味 |

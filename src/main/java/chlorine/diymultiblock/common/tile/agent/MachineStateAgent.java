@@ -573,7 +573,7 @@ public class MachineStateAgent implements IMachineState {
         return sumPortProperty(
             IPortType.Type.ESSENTIA,
             AbstractEssentiaPortTE.class,
-            p -> (long) p.getMaxCapacityPerAspect());
+            AbstractEssentiaPortTE::getCapacityOfHeldAspects);
     }
 
     @Override
@@ -590,7 +590,10 @@ public class MachineStateAgent implements IMachineState {
 
     @Override
     public long getVisCapacity() {
-        return sumPortProperty(IPortType.Type.VIS, AbstractVisPortTE.class, p -> (long) p.getMaxVisPerAspect());
+        return sumPortProperty(
+            IPortType.Type.VIS,
+            AbstractVisPortTE.class,
+            AbstractVisPortTE::getCapacityOfHeldAspects);
     }
 
     @Override

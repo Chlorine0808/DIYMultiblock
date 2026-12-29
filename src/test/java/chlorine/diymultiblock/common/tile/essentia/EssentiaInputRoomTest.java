@@ -1,5 +1,6 @@
 package chlorine.diymultiblock.common.tile.essentia;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -26,6 +27,20 @@ class EssentiaInputRoomTest {
         port.addToContainer(aspect, 1);
         assertFalse(port.hasRoomFor(aspect));
         assertTrue(port.hasRoomFor(Aspect.FIRE), "another aspect has its own room");
+    }
+
+    @Test
+    void theCapacityGrowsWithEachAspectHeldSoTheFillNeverPassesIt() {
+        TEEssentiaInputPort port = new TEEssentiaInputPort();
+        int cap = port.getMaxCapacityPerAspect();
+
+        assertEquals(cap, port.getCapacityOfHeldAspects(), "an empty port counts as one aspect");
+        port.addToContainer(Aspect.AIR, cap);
+        assertEquals(cap, port.getCapacityOfHeldAspects(), "one aspect reads as it always did");
+        port.addToContainer(Aspect.FIRE, cap);
+        port.addToContainer(Aspect.WATER, cap);
+        assertEquals(3L * cap, port.getCapacityOfHeldAspects());
+        assertEquals(port.getTotalEssentiaAmount(), port.getCapacityOfHeldAspects(), "full, not three times full");
     }
 
     @Test
