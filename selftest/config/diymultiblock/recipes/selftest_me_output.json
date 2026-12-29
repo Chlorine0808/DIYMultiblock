@@ -1,0 +1,29 @@
+{
+  "group": "SelftestMeOutput",
+  "recipes": [
+    {
+      "registryName": "selftest_me_both",
+      "name": "Selftest ME output: one cobblestone to more dirt, sand and water than the ports hold",
+      "duration": 5,
+      "inputs": [
+        { "item": "minecraft:cobblestone", "amount": 1 }
+      ],
+      "outputs": [
+        { "item": "minecraft:dirt", "amount": 5000 },
+        { "item": "minecraft:sand", "amount": 100 },
+        { "fluid": "water", "amount": 100000 }
+      ]
+    },
+    {
+      "registryName": "selftest_me_overfull",
+      "name": "Selftest ME output: one stick to more dirt than a 1k cell holds",
+      "duration": 5,
+      "inputs": [
+        { "item": "minecraft:stick", "amount": 1 }
+      ],
+      "outputs": [
+        { "item": "minecraft:dirt", "amount": 10000 }
+      ]
+    }
+  ]
+}

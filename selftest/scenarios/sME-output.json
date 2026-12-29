@@ -1,0 +1,60 @@
+[
+  {
+    "id": "sME-past-the-ports",
+    "section": "ME",
+    "title": "Linked ME output ports take a payout past their slots and tank, and all of it reaches the network",
+    "source": "docs/jp/gameplay/ports.md (ME 搬出口); selftest/config/diymultiblock/recipes/selftest_me_output.json selftest_me_both",
+    "machine": { "structure": "selftest_me_output" },
+    "ticks": 260,
+    "steps": [
+      { "at": 5, "action": "linkMe", "port": "item", "cells": ["appliedenergistics2:item.ItemBasicStorageCell.1k"] },
+      { "at": 5, "action": "linkMe", "port": "fluid", "cells": ["ae2fc:fluid_storage1"] },
+      { "at": 150, "action": "recordMe", "port": "item", "label": "before" },
+      { "at": 151, "action": "insert", "inputs": [ { "item": "minecraft:cobblestone", "amount": 1 } ] },
+      { "at": 250, "action": "recordMe", "port": "item", "label": "items" },
+      { "at": 250, "action": "recordMe", "port": "fluid", "label": "fluids" }
+    ],
+    "expect": [
+      { "kind": "formed", "value": true },
+      { "kind": "nbtValue", "label": "before", "key": "linked", "value": 1 },
+      { "kind": "nbtValue", "label": "items", "key": "net.minecraft:dirt", "value": 5000 },
+      { "kind": "nbtValue", "label": "items", "key": "net.minecraft:sand", "value": 100 },
+      { "kind": "nbtValue", "label": "items", "key": "waiting", "value": 0 },
+      { "kind": "nbtValue", "label": "fluids", "key": "net.water", "value": 100000 },
+      { "kind": "nbtValue", "label": "fluids", "key": "waiting", "value": 0 }
+    ]
+  },
+  {
+    "id": "sME-full-storage-stops",
+    "section": "ME",
+    "title": "What a full ME storage leaves behind waits in the port, and the machine stops after the run in progress",
+    "source": "docs/jp/gameplay/ports.md (ME 搬出口); a 1k cell holds 8128 of one item; three sticks would make 30000 dirt, the second run has eaten its stick when the first leaves 1872 behind",
+    "machine": { "structure": "selftest_me_output" },
+    "ticks": 320,
+    "steps": [
+      { "at": 5, "action": "linkMe", "port": "item", "cells": ["appliedenergistics2:item.ItemBasicStorageCell.1k"] },
+      { "at": 150, "action": "insert", "inputs": [ { "item": "minecraft:stick", "amount": 3 } ] },
+      { "at": 310, "action": "recordMe", "port": "item", "label": "full" }
+    ],
+    "expect": [
+      { "kind": "formed", "value": true },
+      { "kind": "nbtValue", "label": "full", "key": "net.minecraft:dirt", "value": 8128 },
+      { "kind": "nbtValue", "label": "full", "key": "waiting", "value": 1872 },
+      { "kind": "inputCount", "item": "minecraft:stick", "min": 1, "max": 1 }
+    ]
+  },
+  {
+    "id": "sME-no-link",
+    "section": "ME",
+    "title": "An ME item output port without a network does not start a recipe its slots cannot take",
+    "source": "docs/jp/gameplay/ports.md (ME 搬出口)",
+    "machine": { "structure": "selftest_me_output" },
+    "inputs": [ { "item": "minecraft:stick", "amount": 1 } ],
+    "ticks": 60,
+    "expect": [
+      { "kind": "formed", "value": true },
+      { "kind": "recipeStarted", "value": false },
+      { "kind": "inputCount", "item": "minecraft:stick", "min": 1, "max": 1 }
+    ]
+  }
+]
