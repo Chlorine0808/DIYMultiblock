@@ -6,6 +6,9 @@ package chlorine.diymultiblock.api.structure.core;
  * A machine's conditions - declared at the top level of a structure definition - gate the
  * machine as a whole, the way a redstone signal does. This says what that gate means for
  * work already under way. It has no bearing on a machine with no conditions.
+ * <p>
+ * A recipe has a policy of its own, for its own conditions and for a per-tick input it runs
+ * out of while running.
  */
 public enum ConditionPolicy {
 

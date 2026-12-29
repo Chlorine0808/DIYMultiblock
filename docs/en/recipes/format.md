@@ -41,7 +41,7 @@ A recipe file can be an object with `group` and `recipes`, a plain array of reci
 | `inputs` | Array | List of inputs ([§3](#3-inputs-and-outputs)) |
 | `outputs` | Array | List of outputs ([§3](#3-inputs-and-outputs)) |
 | `conditions` | Array / Object | Recipe-specific conditions ([Conditions](./conditions.md)) |
-| `conditionPolicy` | String | Behavior when this recipe's `conditions` fail mid-run (`pause` or `abort`, default: `pause`) |
+| `conditionPolicy` | String | Behavior when this recipe's `conditions` fail, or an input it consumes with `perTick` runs out, mid-run (`pause` or `abort`, default: `pause`) |
 | `onStart` | String / Array | `var()` assignments run after the recipe starts ([Expression Reference](./expressions.md#machine-variables-var)) |
 | `onComplete` | String / Array | `var()` assignments run after outputs are delivered |
 | `decorators` | Array | Extensions such as chance, bonus outputs, and block harvesting ([Decorators](./decorators.md)) |
@@ -56,7 +56,7 @@ A recipe file can be an object with `group` and `recipes`, a plain array of reci
 > [!NOTE]
 > `speedMultiplier`, `energyMultiplier`, `batchMin`, `batchMax`, and `durationPolicy` belong in **structure JSON** (they are ignored if placed in a recipe).
 >
-> Both structure JSON and recipes have `conditionPolicy`: the structure's applies to machine-wide conditions, and the recipe's applies to that recipe's own `conditions`.
+> Both structure JSON and recipes have `conditionPolicy`: the structure's applies to machine-wide conditions, and the recipe's applies to that recipe's own `conditions` and to running out of an input it consumes with `perTick`.
 
 ### Selection Priority
 
@@ -122,6 +122,22 @@ To scale total consumption with machine performance, write the amount as an expr
 | Independent of speed (default) | `"energy": 100` |
 | Follow structure's `energyMultiplier` | `"energy": "100 * energy_multi"` |
 | Scale with tier squared | `"energy": "100 * tier ^ 2"` |
+
+#### Running Out Mid-Run
+
+When an input consumed with `perTick` (energy, mana, a fluid, an item, or any other type) runs out mid-run, the recipe's `conditionPolicy` decides what happens:
+
+| Value | Behavior |
+|---|---|
+| `pause` (default) | Waits until there is enough, then resumes where it left off |
+| `abort` | Cancels the recipe. **Nothing consumed at the start or while running is refunded** |
+
+- Either way, a tick that is short of one `perTick` input consumes none of the others.
+- An `abort` recipe does not start until everything consumed at the start and on the first tick is available. A machine with a high speed multiplier needs several steps' worth for one tick.
+- Even with `abort`, the recipe waits when a `"consume": false` input or a `perTick` redstone input is not met, or when there is no output space.
+
+> [!WARNING]
+> After being canceled, an `abort` recipe starts again as soon as its inputs and resources are available. A machine whose supply cannot keep up keeps losing inputs.
 
 ### Redstone IO
 
