@@ -1,0 +1,43 @@
+{
+  "group": "SelftestShortage",
+  "recipes": [
+    {
+      "registryName": "selftest_shortage_rf_abort",
+      "name": "Selftest Shortage: 10 RF a tick, abort when it runs out",
+      "duration": 100,
+      "conditionPolicy": "abort",
+      "inputs": [
+        { "item": "minecraft:cobblestone", "amount": 1 },
+        { "energy": 10 }
+      ],
+      "outputs": [
+        { "item": "minecraft:stone", "amount": 1 }
+      ]
+    },
+    {
+      "registryName": "selftest_shortage_rf_pause",
+      "name": "Selftest Shortage: 10 RF a tick, wait when it runs out",
+      "duration": 100,
+      "inputs": [
+        { "item": "minecraft:sand", "amount": 1 },
+        { "energy": 10 }
+      ],
+      "outputs": [
+        { "item": "minecraft:glass", "amount": 1 }
+      ]
+    },
+    {
+      "registryName": "selftest_shortage_mana_abort",
+      "name": "Selftest Shortage: 10 mana a tick, abort when it runs out",
+      "duration": 100,
+      "conditionPolicy": "abort",
+      "inputs": [
+        { "item": "minecraft:gravel", "amount": 1 },
+        { "mana": 10, "perTick": true }
+      ],
+      "outputs": [
+        { "item": "minecraft:flint", "amount": 1 }
+      ]
+    }
+  ]
+}
