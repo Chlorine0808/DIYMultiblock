@@ -526,12 +526,25 @@ public class TEMachineController extends AbstractTE implements IWailaNBTProvider
     }
 
     /**
+     * Whether another controller has taken this one's place. The world ticks the tiles of an unloaded chunk once
+     * more before it drops them, so when the chunk is loaded again within that tick both would run, and this one
+     * would draw inputs from the live ports into a run nobody keeps.
+     */
+    private boolean isLeftOver() {
+        if (worldObj == null || worldObj.isRemote) return false;
+        TileEntity here = worldObj.getTileEntity(xCoord, yCoord, zCoord);
+        return here != null && here != this;
+    }
+
+    /**
      * Main update loop.
      * Blueprint is required for the controller to operate.
      * Uses StructureLib for structure validation when blueprint is set.
      */
     @Override
     public void doUpdate() {
+        if (isLeftOver()) return;
+
         // Resend tint packet on load/restore
         if (needsTintResend && worldObj != null && !worldObj.isRemote) {
             structureAgent.sendTintPacket();
