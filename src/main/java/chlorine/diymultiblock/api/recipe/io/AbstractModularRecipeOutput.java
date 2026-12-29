@@ -30,7 +30,7 @@ public abstract class AbstractModularRecipeOutput extends AbstractRecipeOutput i
             if (getIndex() != -1 && port.getAssignedIndex() != getIndex()) continue;
 
             if (isCorrectPort(port)) {
-                totalCapacity += getPortCapacity(port, context);
+                totalCapacity = Amounts.plus(totalCapacity, getPortCapacity(port, context));
             }
         }
 
@@ -99,15 +99,25 @@ public abstract class AbstractModularRecipeOutput extends AbstractRecipeOutput i
     @Override
     public void resolveAmount(ConditionContext context, int draws) {
         if (amountExpr == null) {
-            this.amount = Amounts.toInt(Amounts.times(amount, draws));
+            settleAmount(Amounts.times(amount, draws));
             return;
         }
         long total = 0;
         for (int i = 0; i < draws; i++) {
             total = Amounts.plus(total, evaluateAmount(context.forDraw(i)));
         }
+        settleAmount(total);
+    }
+
+    /** Fixes the amount, held at the end of the int range. An output that can pay out more overrides this. */
+    void settleAmount(long total) {
         this.amount = Amounts.toInt(total);
         this.amountExpr = null;
+    }
+
+    /** What carries an amount the int beside it cannot: a constant, which counts in long. Null when the int will do. */
+    static IExpression pastInt(long total) {
+        return total > Integer.MAX_VALUE ? new ConstantExpression(total) : null;
     }
 
     protected long evaluateAmount(ConditionContext context) {

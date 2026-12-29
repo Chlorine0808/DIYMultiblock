@@ -222,6 +222,7 @@ public class ItemMachineBlueprint extends ItemDMB implements IGuiHolder<PlayerIn
     }
 
     @Override
+    @SideOnly(Side.CLIENT)
     public ModularScreen createScreen(PlayerInventoryGuiData data, ModularPanel mainPanel) {
         return new ModularScreen(Reference.MOD_ID, mainPanel);
     }

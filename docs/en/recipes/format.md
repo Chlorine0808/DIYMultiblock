@@ -97,7 +97,7 @@ Resource types are inferred automatically from the keys present (or specified ex
 - **Catalysts (non-consumed inputs)**: Set `"consume": false` so the input is required without being consumed. Assignments in such an input's `nbt` are not applied either, so a catalyst cannot count its uses in NBT.
 - **Inputs and outputs sharing ports**: Consumed inputs are checked together, so two inputs never count the same item (a recipe asking for one `cobblestone` by name and one by ore name needs two). If matching in listed order fails, the most restrictive input (accepting the fewest item types) is matched first. Outputs are checked together too: a recipe does not start without room for all of them, and on completion it waits until all of them fit. Catalysts, start-time inputs, and `perTick` inputs do not compete with one another.
 - **Port indexing**: Set `index` to target only ports assigned that same `index` in the structure's mappings (except vis inputs).
-- **Numeric limit**: Literal amounts and durations are capped at `2147483647` (higher literals cause a load error). For larger values, write an expression such as `"amount": "3000 * 1000000"` (inputs use `long` at runtime; fluid and similar outputs are still capped at `2147483647` per output).
+- **Numeric limit**: Literal amounts and durations are capped at `2147483647` (higher literals cause a load error). For larger values, write an expression such as `"amount": "3000 * 1000000"` (inputs, item outputs and fluid outputs use `long` at runtime; other outputs are still capped at `2147483647` per output).
 
 ### `perTick` (Continuous Consumption and Production)
 

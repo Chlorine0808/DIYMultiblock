@@ -46,6 +46,8 @@ import chlorine.diymultiblock.core.tileentity.AbstractTE;
 import chlorine.diymultiblock.util.LangHelpers;
 import cpw.mods.fml.common.Loader;
 import cpw.mods.fml.common.Optional;
+import cpw.mods.fml.relauncher.Side;
+import cpw.mods.fml.relauncher.SideOnly;
 import ic2.api.energy.event.EnergyTileLoadEvent;
 import ic2.api.energy.event.EnergyTileUnloadEvent;
 import ic2.api.energy.tile.IEnergySink;
@@ -380,6 +382,7 @@ public abstract class AbstractEnergyIOPortTE extends AbstractTE
         new CyclicVariantButtonWidget.Variant(IKey.lang("gui.machinery.ic2_off"), IC2_OFF));
 
     @Override
+    @SideOnly(Side.CLIENT)
     public ModularScreen createScreen(PosGuiData data, ModularPanel mainPanel) {
         return new ModularScreen(Reference.MOD_ID, mainPanel);
     }

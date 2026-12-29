@@ -39,7 +39,9 @@ public final class Step {
             "selectTank",
             "openSide",
             "recordEnergy",
-            "recordOutputNbt"));
+            "recordOutputNbt",
+            "linkMe",
+            "recordMe"));
 
     public final int at;
     public final String action;

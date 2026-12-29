@@ -132,6 +132,12 @@ final class WorldActions {
             case "recordPort":
                 PortProbe.record(machine(rig, step), a, str(a, "label"), obs);
                 break;
+            case "linkMe":
+                MeProbe.link(machine(rig, step), a);
+                break;
+            case "recordMe":
+                MeProbe.record(machine(rig, step), a, str(a, "label"), obs);
+                break;
             case "openSide": {
                 // A port set without a player has every side closed; a player opens one by placing or with the wrench.
                 AbstractEnergyIOPortTE port = energyPort(site, triple(a, "pos"));
