@@ -83,7 +83,10 @@ final class WorldActions {
                 machine(rig, step).clearInputs();
                 break;
             case "fillOutputs":
-                machine(rig, step).fillOutputs(str(a, "item"));
+                machine(rig, step).fillOutputs(
+                    str(a, "item"),
+                    a.has("leave") ? a.get("leave")
+                        .getAsInt() : 0);
                 break;
             case "putOutput":
                 machine(rig, step).putOutput(

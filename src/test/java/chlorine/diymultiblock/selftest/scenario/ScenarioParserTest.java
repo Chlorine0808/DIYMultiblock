@@ -316,6 +316,15 @@ class ScenarioParserTest {
     }
 
     @Test
+    @DisplayName("fillOutputs takes a non-negative leave")
+    void fillOutputsLeaveCannotBeNegative() {
+        String good = ",\"steps\":[{\"at\":0,\"action\":\"fillOutputs\",\"item\":\"minecraft:dirt\",\"leave\":1}]";
+        assertNull(parse("[" + scen("a", good) + "]").get(0).parseError);
+        String bad = ",\"steps\":[{\"at\":0,\"action\":\"fillOutputs\",\"item\":\"minecraft:dirt\",\"leave\":-1}]";
+        assertNotNull(parse("[" + scen("a", bad) + "]").get(0).parseError);
+    }
+
+    @Test
     void unparseableFileThrows() {
         assertThrows(ScenarioParseException.class, () -> parse("{not json"));
         assertThrows(ScenarioParseException.class, () -> parse("42"));

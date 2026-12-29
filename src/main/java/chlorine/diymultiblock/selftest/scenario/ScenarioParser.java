@@ -270,6 +270,9 @@ public final class ScenarioParser {
             if (!k.equals("at") && !k.equals("action")) args.add(k, e.getValue());
         }
         // Read now so a typo fails the file check rather than the in-game run.
+        if (action.equals("fillOutputs") && intOr(args, "leave", 0) < 0) {
+            throw new ScenarioParseException("fillOutputs \"leave\" counts slots left empty and cannot be negative");
+        }
         if (action.equals("insert")) inputs(args);
         if (action.equals("redstoneMode")) redstoneMode(args);
         return new Step(intOr(s, "at", 0), action, args);

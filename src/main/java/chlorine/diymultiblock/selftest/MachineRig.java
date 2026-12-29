@@ -258,12 +258,19 @@ final class MachineRig {
         }
     }
 
-    /** Fills every slot of every item output port with full stacks of the item. */
-    void fillOutputs(String item) {
+    /**
+     * Fills the slots of the item output ports with full stacks of the item, in port order, except the last
+     * {@code leave} slots, which stay as they are.
+     */
+    void fillOutputs(String item, int leave) {
         ItemStack proto = stack(item, 1);
-        for (AbstractItemIOPortTE port : ports(false, IPortType.Type.ITEM, AbstractItemIOPortTE.class)) {
+        List<AbstractItemIOPortTE> itemPorts = ports(false, IPortType.Type.ITEM, AbstractItemIOPortTE.class);
+        int total = 0;
+        for (AbstractItemIOPortTE port : itemPorts) total += port.getSizeInventory();
+        int toFill = Math.max(0, total - leave);
+        for (AbstractItemIOPortTE port : itemPorts) {
             int limit = Math.min(proto.getMaxStackSize(), port.getInventoryStackLimit());
-            for (int slot = 0; slot < port.getSizeInventory(); slot++) {
+            for (int slot = 0; slot < port.getSizeInventory() && toFill > 0; slot++, toFill--) {
                 ItemStack s = proto.copy();
                 s.stackSize = limit;
                 port.setInventorySlotContents(slot, s);
