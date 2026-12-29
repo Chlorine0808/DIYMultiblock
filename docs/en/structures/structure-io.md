@@ -1,15 +1,15 @@
-# Structure IO Reference
+# Structure Pattern Reference
 
-Structure IO treats an entire arrangement of blocks as a single recipe input or output. Define each arrangement once as a **pattern**, then reference it by name from any number of recipes.
+Structure patterns treat an entire arrangement of blocks as a single recipe input or output. Define each arrangement once as a **pattern**, then reference it by name from any number of recipes.
 
 Place pattern files in `config/diymultiblock/structure_io/` (configurable via `structureIoDirectory` in `general.cfg`).
 
 > [!NOTE]
-> Block IO using `symbol` in recipes ([Recipe JSON Reference](../recipes/format.md#5-blocks-symbol)) deals with **counts** ("are there 3 of this block on that symbol?"). Structure IO deals with **spatial shapes** ("is this exact arrangement present in this orientation at this anchor block?").
+> Block IO using `symbol` in recipes ([Recipe JSON Reference](../recipes/format.md#5-blocks-symbol)) deals with **counts** ("are there 3 of this block on that symbol?"). Structure patterns deal with **spatial shapes** ("is this exact arrangement present in this orientation at this anchor block?").
 
 ## Related Documentation
 
-- [Structure JSON Reference](./format.md)
+- [Machine JSON Reference](./format.md)
 - [Recipe JSON Reference](../recipes/format.md)
 - [Expression Reference and Examples](../recipes/expressions.md)
 - [Decorators](../recipes/decorators.md)
@@ -51,7 +51,7 @@ Each file can contain a single pattern object, an array of patterns, or an objec
 | `displayName` | String | Name shown in NEI (optional; defaults to `name`) |
 | `layers` | Array | Shape as arrays of row strings or `{ "rows": [...] }` objects (mutually exclusive with `shape`; one is required) |
 | `shape` | Object | Generates a shape automatically instead of `layers` ([§3](#3-generating-shapes-automatically-shape)) |
-| `mappings` | Object | Maps character symbols to block IDs or cell definition objects ([§2](#2-cell-definitions-chance-weights-caps-and-noise-advanced)). Multi-candidate lists from structure JSON are not supported |
+| `mappings` | Object | Maps character symbols to block IDs or cell definition objects ([§2](#2-cell-definitions-chance-weights-caps-and-noise-advanced)). Multi-candidate lists from machine JSON are not supported |
 | `anchor` | String | Single character marking the cell placed over the block specified by the recipe (default: `Q`) |
 | `alternatives` | Object | Maps other pattern names to weights; picks one per placement spot ([below](#picking-one-of-several-patterns-alternatives)). Cannot be combined with `layers`, `shape`, `mappings`, or `anchor` |
 
@@ -79,7 +79,7 @@ To randomize the shape itself, define each candidate pattern separately and grou
 - Recipes reference the wrapper name (`meteor`).
 - A candidate is drawn independently for each placement spot (`amount: 3` draws separately for all 3 spots).
 - Weights accept numbers or expressions evaluated against the machine (such as `tier`). If the total weight is `0` at a spot, nothing is placed there.
-- Candidates may have different shapes. If the drawn candidate overlaps the machine itself at a spot, that spot is treated as unusable for that run.
+- If the drawn candidate overlaps the machine itself at a spot, that spot is treated as unusable for that run.
 - Missing candidate names or nested `alternatives` (only 1 level is allowed) cause load errors logged in `errors.txt`.
 - Cannot be used as a `structure` input.
 
@@ -110,11 +110,7 @@ A value in `mappings` can be either a block ID string or an object:
 }
 ```
 
-- `B`: Places stone in 70% of cells and leaves the rest untouched.
-- `C`: Places in every cell in an 8:2 ratio.
-- `D`: Places in 70% of cells, with placed cells in an 8:2 ratio.
-
-`chance` and `weights` are independent and can be combined. However, exactly one of `block` or `weights` is required (`chance` alone, or both `block` and `weights`, causes a load error).
+`chance` and `weights` can be combined, and exactly one of `block` or `weights` is required (`chance` alone, or both `block` and `weights`, causes a load error).
 
 > [!IMPORTANT]
 > **Cells that miss `chance` stay as their existing block rather than becoming air.** To clear blocks, include `"_"` in `weights`.
@@ -273,7 +269,7 @@ The recipe names a structure symbol on the machine. Each block recorded for that
 
 - Because the anchor can sit inside the pattern, you can center a 3×3×3 pattern on a pedestal.
 - If neither `anchor` nor `Q` is present, the pattern aligns by its corner after rotating to the machine's facing (on horizontal machines, rows are read in reverse, so this is the first cell of the last row of the first layer).
-- If `anchor` specifies a character absent from `layers`, loading fails instead of falling back to the corner.
+- If `anchor` specifies a character absent from `layers`, loading fails.
 
 ### Facing and Bounds
 
@@ -351,7 +347,7 @@ To place randomly across a wide floor, set `"pick": "random"` on the output:
 
 The machine collects all valid non-colliding spots and draws `amount` spots without replacement (if fewer than `amount` exist, the recipe does not start, matching `"first"`). Because selection uses the machine's run seed, repeated checks during one run (including `perTick` outputs) pick the same spot, and the next run picks a new one.
 
-### How Structure IO Appears in NEI
+### How Structure Patterns Appear in NEI
 
 - Looking up a block in NEI shows both `block` outputs and any `structure` output whose pattern can place that block (including `weights` candidates, excluding air; blocks without metadata match all metadata values).
-- Recipe pages show `structure` inputs and outputs as small 3D previews. Clicking one opens the pattern detail page in the "Structure IO" tab (rotating 3D view, dimensions, and block list). Cells with multiple candidates render their first candidate.
+- Recipe pages show `structure` inputs and outputs as small 3D previews. Clicking one opens the pattern detail page in the "Structure Patterns" tab (rotating 3D view, dimensions, and block list). Cells with multiple candidates render their first candidate.

@@ -29,7 +29,7 @@ function renderStructure(ed, st) {
   ed.append(materialsCard(st));
   ed.append(requirementsCard(st));
   ed.append(portsCard(st));
-  const advSet = [['tierStructures', t('tierStructs')], ['variables', tx(['変数', 'Variables'])], ['periodic', 'periodic'], ['redstoneOutputs', tx(['レッドストーン出力', 'Redstone outputs'])], ['conditions', t('machineConds')]].filter(([k]) => has(st, k)).map(([, l]) => l);
+  const advSet = [['tierStructures', t('tierStructs')], ['variables', t('advVariables')], ['periodic', 'periodic'], ['redstoneOutputs', t('advRedstoneOutputs')], ['conditions', t('machineConds')]].filter(([k]) => has(st, k)).map(([, l]) => l);
   ed.append(advGroup('stCards', t('advMachine'), advSet, tierStructuresCard(st), variablesCard(st), conditionsCard(st, t('machineConds'), t('machineCondsHint'))));
   ed.append(deleteRow('confirmDeleteStructure'));
 }

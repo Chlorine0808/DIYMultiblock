@@ -7,7 +7,7 @@ Decorators add extra behavior during or at the end of a recipe, such as success 
 - [Recipe JSON Reference](./format.md)
 - [Conditions](./conditions.md)
 - [Expression Reference and Examples](./expressions.md)
-- [Structure IO Reference](../structures/structure-io.md)
+- [Structure Pattern Reference](../structures/structure-io.md)
 
 ---
 
@@ -112,7 +112,6 @@ Picks `count` cells of a symbol and places one block on each cell by weighted dr
 - The machine picks `count` candidates and rolls independently on each cell among **only the outputs valid for that cell**, so one run can produce a mix of blocks.
 - Omitting `count` places on every candidate cell (useful for painting a whole floor by weight). If `count` exceeds candidate count, all candidates are filled.
 - Entries in `outputs` may include `symbol`, but a mismatch with the decorator's `symbol` causes a load error.
-- The legacy `selections` key still loads with a warning.
 
 ### Picking One Block Type per Run (Using `weighted_random` Instead)
 
@@ -128,7 +127,7 @@ To pick **only one block type for the entire run** rather than rolling per cell,
 }
 ```
 
-If the chosen output cannot be placed (for example, no cell matches `replace`), nothing is placed and no reroll occurs. `structure` outputs also work in `weighted_random` (to roll a different pattern per placement spot, use `alternatives` in Structure IO instead).
+If the chosen output cannot be placed (for example, no cell matches `replace`), nothing is placed and no reroll occurs. `structure` outputs also work in `weighted_random` (to roll a different pattern per placement spot, use `alternatives` in the structure pattern instead).
 
 ---
 
@@ -183,7 +182,7 @@ Specifies `condition` (an additional condition), `requirements` (catalysts), or 
 
 - Each entry in `requirements` uses input syntax and is **not consumed**. It is checked at start and every tick while running; if missing, the recipe stops.
 - You can achieve the same effect with `"inputs": [ { "item": "minecraft:redstone", "amount": 10, "consume": false } ]`. Using `requirement` lets you share catalysts on a `parent` recipe (note that if a child defines its own `decorators`, it replaces the parent's `decorators`).
-- This is unrelated to structure JSON `requirements` (which specify required port counts).
+- This is unrelated to machine JSON `requirements` (which specify required port counts).
 
 ---
 

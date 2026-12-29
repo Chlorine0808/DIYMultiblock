@@ -9,7 +9,7 @@ To generate recipes from a formed machine's ports in game, see [Recipe Capture](
 - [Conditions](./conditions.md) — Operating and stop conditions
 - [Decorators](./decorators.md) — Success chance, bonus outputs, weighted draws, block harvesting, and catalysts
 - [Expression Reference and Examples](./expressions.md) — Dynamic amounts, NBT, variables, and functions
-- [Structure IO Reference](../structures/structure-io.md) — Pattern definitions for `structure` inputs and outputs
+- [Structure Pattern Reference](../structures/structure-io.md) — Pattern definitions for `structure` inputs and outputs
 
 ---
 
@@ -27,7 +27,7 @@ A recipe file can be an object with `group` and `recipes`, a plain array of reci
 }
 ```
 
-- **Group priority**: Each recipe's own `group` → the file's top-level `group` → `"default"` (runs on structures with no `recipeGroup`). Array-only and single-recipe files have no top-level `group`, so they use each recipe's `group` → `"default"`.
+- **Group priority**: Each recipe's own `group` → the file's top-level `group` → `"default"` (runs on structures with no `recipeGroup`).
 - **Comments**: `//` and `/* */` comments are skipped on load. However, adding comments to files under `captured/` causes `/dmb recipe save` to refuse overwriting them, and the Machine Editor cannot open files with comments. To keep notes compatible with the editor, put them in a top-level `"_comment"` key (ignored on load).
 
 ---
@@ -54,9 +54,9 @@ A recipe file can be an object with `group` and `recipes`, a plain array of reci
 | `forEach` / `except` / `overrides` | Object / Array | Batch-expands recipes per material or variable ([§7](#expanding-recipes-per-material-foreach)) |
 
 > [!NOTE]
-> `speedMultiplier`, `energyMultiplier`, `batchMin`, `batchMax`, and `durationPolicy` belong in **structure JSON** (they are ignored if placed in a recipe).
+> `speedMultiplier`, `energyMultiplier`, `batchMin`, `batchMax`, and `durationPolicy` belong in **machine JSON** (they are ignored if placed in a recipe).
 >
-> Both structure JSON and recipes have `conditionPolicy`: the structure's applies to machine-wide conditions, and the recipe's applies to that recipe's own `conditions`.
+> Both machine JSON and recipes have `conditionPolicy`: the machine's applies to machine-wide conditions, and the recipe's applies to that recipe's own `conditions`.
 
 ### Selection Priority
 
@@ -84,7 +84,7 @@ Resource types are inferred automatically from the keys present (or specified ex
 | `mana` | Mana | One-time unless `perTick` is set |
 | `essentia` / `vis` | Aspect | Value is the aspect name |
 | `symbol` | Block | Checks or modifies blocks at a structure symbol ([§5](#5-blocks-symbol)) |
-| `structure` | Structure IO | Checks or places a block arrangement ([§6](#6-structure-io-structure)). Requires `"type": "structure"` (`symbol` alone is treated as a block) |
+| `structure` | Structure pattern | Checks or places a block arrangement ([§6](#6-structure-patterns-structure)). Requires `"type": "structure"` (`symbol` alone is treated as a block) |
 | `redstone` | Redstone | Signal on redstone ports ([below](#redstone-io)) |
 
 ```json
@@ -141,7 +141,6 @@ To scale total consumption with machine performance, write the amount as an expr
 
 - Use `index` to target specific port indexes, and `"strong": true` on outputs for strong power through adjacent blocks.
 - If the structure's `redstoneOutputs` also drives the same port, the stronger signal wins.
-- Recipes with redstone IO do not start on machines lacking the corresponding redstone port.
 
 ### Dynamic Amounts (Expressions)
 
@@ -188,11 +187,7 @@ Item inputs and outputs support matching NBT (inputs) and modifying NBT (both in
 - Only literal `=` assignments build the expected tag; using `+=`, variables such as `tier`, conditional expressions, or `nbtList` switches to expression-based matching.
 
 > [!WARNING]
-> **Adding `nbt` or `nbtList` enables NBT matching even without `nbtMatch`.** Whenever either is present (outside the `exact` case above), the lines are evaluated as expressions. The default `ignore` applies only when both are omitted.
->
-> - An item without NBT is checked as an empty NBT. With `!has_nbt('owner')` or `nbt('uses') < 3`, a fresh item with no NBT is accepted.
-> - An `nbt` made only of assignments (other than `exact`) has no condition, so an item without NBT is accepted too.
-> - With `nbtList`, an item that does not have the target list is not accepted.
+> **Adding `nbt` or `nbtList` enables NBT matching even without `nbtMatch`.** Whenever either is present (outside the `exact` case above), the lines are evaluated as expressions; the default `ignore` applies only when both are omitted.
 
 ### Checking Item NBT
 
@@ -209,9 +204,10 @@ Conditions in an input's `nbt` accept only items for which every line holds. Ins
 }]
 ```
 
-- The example above accepts paper that has no `owner` and a `uses` below 3, including fresh paper with no `uses`.
+- Items without NBT are evaluated as having empty NBT. The example above accepts paper with no `owner` and `uses` below 3, including fresh paper with no `uses`.
 - Compare string NBT as in `nbt('owner') == 'Steve'`.
-- Assignment lines (`=`, `+=`, `-=`, `*=`, `/=`) are not conditions. They write to the items left in the slot after consumption. The right side's `nbt('key')` also reads the item's value from before any write. If no assignment lines are present, the remaining items receive no NBT.
+- Assignment lines (`=`, `+=`, `-=`, `*=`, `/=`) are not conditions, so an `nbt` containing only assignments (outside `exact`) also accepts items without NBT. Assignments write to the items left in the slot after consumption, and `nbt('key')` on the right side reads the value from before any write.
+- With `nbtList`, items lacking the target list are not accepted.
 - `nbt('C', 'key')` reads the TileEntity at structure symbol `C`. An `nbt('key')` in the same input's `amount` or `meta` expression reads the machine itself.
 
 ### Recipes That Make Blueprints
@@ -375,7 +371,7 @@ Write assignment expressions in `nbt`. The left side writes to the placed block'
 
 ---
 
-## 6. Structure IO (`structure`)
+## 6. Structure Patterns (`structure`)
 
 Whereas `symbol` operates on block counts, `structure` treats an entire block arrangement as one unit:
 
@@ -383,16 +379,7 @@ Whereas `symbol` operates on block counts, `structure` treats an entire block ar
 { "type": "structure", "pattern": "altar_core", "symbol": "P", "consume": true }
 ```
 
-| Key | Meaning |
-|---|---|
-| `pattern` | Pattern name (defined under `config/diymultiblock/structure_io/`) |
-| `symbol` | Structure symbol used as the pattern's anchor |
-| `amount` | Number of anchor spots required to match or place (default: `1`) |
-| `pick` | Outputs only: `"first"` (default) or `"random"` among valid spots |
-| `consume` | Inputs only: removes the entire matched arrangement |
-| `optional` | Allows the recipe to start and finish without matching |
-
-For pattern syntax, anchor rules, chances, and shape generation, see [Structure IO Reference](../structures/structure-io.md).
+For all keys (`pattern`, `symbol`, `amount`, `pick`, `consume`, `optional`), pattern syntax, anchor rules, chances, and shape generation, see [Structure Pattern Reference](../structures/structure-io.md#5-referencing-from-recipes).
 
 ---
 
@@ -454,8 +441,7 @@ Each key in `forEach` is a variable name and accepts three forms:
 - `except` lists values to exclude; any combination containing a listed value is skipped.
 - `overrides` replaces keys per value. Each entry applies to recipes matching `for` (a single value or an array); if multiple entries match, the later one wins. For single-value overrides, you can also write `"overrides": { "Gold": { "duration": 400 } }`.
 - `forEach`, `except`, and `overrides` are inherited. A `forEach` on an `abstract` parent expands per child under each child's name.
-- Invalid variable names (characters other than letters, digits, and `_`), invalid value formats, or references to undefined variables `{x}` are logged to `errors.txt` and generate no recipes. (Non-variable braces such as NBT text are left untouched.)
-- When all variables are explicit lists, a `for` value that can never match is flagged in `errors.txt` as a typo (not checked when Ore Dictionary patterns are used).
+- Invalid variable names or value formats, references to undefined variables `{x}`, or unreachable `for` values (when all variables are explicit lists) are logged to `errors.txt`, and invalid definitions generate no recipes (non-variable braces such as NBT text are left untouched).
 - For a working example, see the bundled Pressurized Crusher recipe `crusher_ingot_to_dust`, which expands over every `ingot*` and crushes each ingot into the matching `dust{m}`.
 
 ---
@@ -463,5 +449,4 @@ Each key in `forEach` is a variable name and accepts three forms:
 ## 8. How Recipes Appear in NEI
 
 - **Work and time**: Displayed below the arrow on two lines, such as `Work 200` and `(10 s)` (seconds are at speed 1 and vary with machine speed).
-- **Structure IO**: Renders a small rotating 3D preview of the pattern; click it to open the detail page (requires BlockRenderer6343).
-- **Expressions and logical conditions**: Expression amounts and durations evaluate at the selected tier ([Expression Reference](./expressions.md#how-expressions-appear-in-nei)). Logical conditions display as `(A) and (B)`, `(A) or (B)`, `not (A)`, or `nand(A, B)`, and biome temperature/humidity ranges display as `temp[0.5, ]`.
+- **Logical conditions and biome ranges**: Logical conditions display as `(A) and (B)`, `(A) or (B)`, `not (A)`, or `nand(A, B)`, and biome temperature/humidity ranges display as `temp[0.5, ]` (for expressions and structure patterns in NEI, see [Expression Reference](./expressions.md#how-expressions-appear-in-nei) and [Structure Pattern Reference](../structures/structure-io.md#how-structure-patterns-appear-in-nei)).

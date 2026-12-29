@@ -5,7 +5,7 @@ const src = path.join(__dirname, 'src'), page = path.join(__dirname, 'index.html
 
 // All scripts share one scope and run in this order, so a file that uses a const while loading must come after it.
 const SCRIPTS = [
-  'core/lang', 'data/reference', 'data/messages', 'core/state', 'expr/expressions', 'core/fields',
+  'core/lang', 'messages', 'data/reference', 'core/state', 'expr/expressions', 'core/fields',
   'structure/model', 'structure/view3d', 'structure/side-structures', 'panel/tree',
   'structure/guide', 'structure/form', 'structure/shape-edits', 'structure/shape', 'structure/iso-box', 'structure/mappings', 'structure/cards',
   'recipe/io', 'recipe/conditions', 'recipe/nei', 'recipe/for-each', 'recipe/form',
@@ -17,7 +17,37 @@ const SCRIPTS = [
 const read = file => fs.readFileSync(path.join(src, file), 'utf8').replace(/\r\n/g, '\n');
 // The example machines, written to templates.json by sync_templates.js.
 const templates = () => `const TEMPLATES = ${JSON.stringify(JSON.parse(read('templates.json')))};\n`;
-const script = name => (name === 'templates' ? templates() : read(`js/${name}.js`));
+// Screen and reference texts, kept per language in src/lang/ja.json and src/lang/en.json.
+function pairLang(ja, en, at) {
+  if (typeof ja !== typeof en || Array.isArray(ja) !== Array.isArray(en)) throw new Error('Type mismatch in lang at ' + at);
+  if (typeof ja === 'string') return [ja, en];
+  if (Array.isArray(ja)) {
+    if (ja.length !== en.length) throw new Error(`Length mismatch in lang at ${at}: ja=${ja.length}, en=${en.length}`);
+    // Leaf string arrays such as worldTruths values ([yes, no]) or keyList are paired as [jaArr, enArr].
+    if (ja.length && typeof ja[0] === 'string') return [ja, en];
+    if (ja.length && Array.isArray(ja[0])) return [ja, en];
+    return ja.map((v, i) => pairLang(v, en[i], `${at}[${i}]`));
+  }
+  const jaKeys = Object.keys(ja), enKeys = Object.keys(en);
+  const missingEn = jaKeys.filter(k => !(k in en));
+  const missingJa = enKeys.filter(k => !(k in ja));
+  if (missingEn.length) throw new Error(`Missing in src/lang/en.json (${at}): ${missingEn.join(', ')}`);
+  if (missingJa.length) throw new Error(`Missing in src/lang/ja.json (${at}): ${missingJa.join(', ')}`);
+  const out = {};
+  for (const k of jaKeys) out[k] = pairLang(ja[k], en[k], at ? `${at}.${k}` : k);
+  return out;
+}
+function messages() {
+  const ja = JSON.parse(read('lang/ja.json')), en = JSON.parse(read('lang/en.json'));
+  const paired = pairLang(ja, en, '');
+  const { ui, ...rest } = paired;
+  // fieldInfo.tips needs each tip paired as [jaTip, enTip] rather than [jaArr, enArr].
+  for (const k of Object.keys(rest.fieldInfo)) {
+    rest.fieldInfo[k].tips = ja.fieldInfo[k].tips.map((v, i) => [v, en.fieldInfo[k].tips[i]]);
+  }
+  return `const MSG = ${JSON.stringify(ui)};\nconst L = ${JSON.stringify(rest)};\n`;
+}
+const script = name => (name === 'templates' ? templates() : name === 'messages' ? messages() : read(`js/${name}.js`));
 const indent = text => text.replace(/^(?=[^\n])/gm, '    ');
 
 function build() {

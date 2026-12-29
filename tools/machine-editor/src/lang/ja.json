@@ -1,0 +1,1632 @@
+{
+  "ui": {
+    "appTitle": "DIY Multiblock! 機械エディター",
+    "open": "フォルダを開く",
+    "openTip": "config/diymultiblock を選択（Chrome / Edge）",
+    "openTipRO": "config/diymultiblock を選択（このブラウザは読み取り専用、保存は zip）",
+    "reload": "再読み込み",
+    "reloadTip": "開いているフォルダを再読み込み（ゲームで capture → save した後に使用）",
+    "readJson": "JSON を読み込む",
+    "readItems": "アイテム一覧を読み込む",
+    "readItemsTip": "1 行 1 ID のテキスト、または ID 配列の JSON",
+    "saveAll": "すべて保存",
+    "saveAllZip": "変更を zip で保存",
+    "settings": "設定",
+    "setTheme": "テーマ",
+    "themeLight": "ライト",
+    "themeDark": "ダーク",
+    "setKeepView": "機械ごとに 3D 表示の視点を記憶する",
+    "setKeepViewTip": "オフの場合、別の機械を開くと視点と断面は初期状態に戻る",
+    "setFlipCutY": "3D 表示の断面（上下）のホイール操作を逆転する",
+    "setFlipCutX": "3D 表示の断面（左右）のホイール操作を逆転する",
+    "setFlipCutZ": "3D 表示の断面（前後）のホイール操作を逆転する",
+    "setFlipFarY": "下から見ているときは断面（上下）のホイール操作を逆転する",
+    "setFlipFarX": "反対側から見ているときは断面（左右）のホイール操作を逆転する",
+    "setFlipFarZ": "反対側から見ているときは断面（前後）のホイール操作を逆転する",
+    "setFlipFarTip": "同じ軸の「逆転する」もオンにすると、反対側では元の向きに戻る",
+    "tabDict": "辞典",
+    "tabDictTip": "式で使える変数・関数・演算子の一覧",
+    "tabCook": "やりたいこと",
+    "tabCookTip": "目的から書き方を探す",
+    "copy": "コピー",
+    "download": "ダウンロード",
+    "save": "保存",
+    "pvObj": "選択中のみ",
+    "pvFile": "ファイル全体",
+    "pvEdit": "編集",
+    "pvEditDone": "編集を終了",
+    "pvEditTip": "この JSON を直接編集する。有効な JSON になった時点でフォームへ反映される",
+    "pvApplied": "反映しました",
+    "goPatternTip": "このパターンを開く",
+    "patUsedBy": "使用している機械とレシピ",
+    "patUnused": "どのレシピからも使用されていません",
+    "moveRecipe": "別のファイルへ移動…",
+    "moveRecipeNew": "+ 新しいファイル…",
+    "moveRecipeTip": "このレシピを別のレシピファイルへ移動する。レシピグループは変わらない",
+    "moveRecipeAsk": "移動先のファイル（recipes/ からの相対パス）",
+    "diskReloaded": "外部で変更されたファイルを再読み込みしました: {0}",
+    "diskKept": "外部で変更されましたが、編集中のため再読み込みしませんでした: {0}",
+    "pvBadJson": "JSON 構文エラー（未反映）: {0} 行 {1} 文字目",
+    "pvBadJsonAt": "JSON 構文エラー（未反映）",
+    "pvNeedObj": "{ … } 形式のオブジェクトを記述してください（未反映）",
+    "noFolder": "フォルダ未選択",
+    "function": "関数",
+    "exUnclosed": "文字列が閉じていない",
+    "exBadChar": "使用できない文字「{0}」",
+    "exNeed": "「{0}」が必要",
+    "exEnded": "式が途中で終わっている",
+    "exNotHere": "ここに「{0}」は置けない",
+    "exLhs": "左辺は var('名前') または nbt('キー')",
+    "exAssign": "代入演算子（= += -= *= /=）が必要",
+    "exCompare": "比較は ==（= は代入）",
+    "exExtra": "余分な「{0}」",
+    "exUnknown": "⚠ 未定義の名前: {0}",
+    "exUnknownTip": "ドキュメントに記載のない名前。入力ミスでなければ無視して問題なし",
+    "exOk": "式 ✓",
+    "exAt": "✕ {0}（{1} 文字目）",
+    "add": "+ 追加",
+    "newBtn": "+ 新規",
+    "remove": "解除",
+    "del": "削除",
+    "dup": "複製",
+    "jsonOk": "JSON ✓",
+    "exprHelpTip": "この欄で使える名前と例",
+    "structures": "機械",
+    "recipes": "レシピ",
+    "noName": "（名前なし）",
+    "capturedTip": "ゲーム内の /dmb recipe save で生成されたファイル",
+    "abstractBadge": "継承元",
+    "captureHelp": "ゲームから取り込む（C）",
+    "captureStep1": "1. 機械のポートに材料と出力を入れる",
+    "captureStep2": "2. /dmb recipe capture → save を実行",
+    "captureStep3": "3. エディターで「再読み込み」→ captured/ に表示される",
+    "captureStep4": "4. 条件や式を追加する場合は「手書きファイルへ移動」",
+    "startTitle": "はじめに",
+    "start1": "左の一覧から機械またはレシピを選択してください。「フォルダを開く」で config/diymultiblock を選ぶと、そのまま読み書きできます。",
+    "start2": "Firefoxなど、フォルダを開けないブラウザでは、右側の「コピー」または「ダウンロード」で保存してください。",
+    "trySample": "サンプルで試す",
+    "checks": "チェック",
+    "basics": "基本設定",
+    "idPh": "識別子（必須・一意）",
+    "displayName": "表示名",
+    "stIcon": "アイコン",
+    "stIconTip": "NEI のタブに表示するアイテム（規定は設計図）",
+    "recipeGroup": "レシピグループ",
+    "commaSep": "カンマ区切り",
+    "colour": "色",
+    "facing": "向き",
+    "facingSide": "横（既定）",
+    "speedMul": "速度倍率",
+    "speedPh": "1.0 / 例: 1 + tier * 0.25",
+    "energyMul": "エネルギー倍率",
+    "batchMinMax": "バッチ最小・最大",
+    "durationEval": "仕事量の評価タイミング",
+    "onStartDefault": "開始時",
+    "perTickEvery": "毎 tick",
+    "machineConds": "稼働条件",
+    "machineCondsHint": "レシピに関係なく機械全体を停止する",
+    "layersTopDown": "層（上から下）",
+    "layerN": "層 {0}",
+    "top": "上",
+    "bottom": "下",
+    "addAbove": "+ 上",
+    "addAboveTip": "選択中の層の上に追加",
+    "addBelow": "+ 下",
+    "addBelowTip": "選択中の層の下に追加",
+    "layerName": "層名",
+    "size": "サイズ（幅 × 奥行）",
+    "addSymbol": "+ 記号",
+    "resetView": "視点をリセット",
+    "resetViewTip": "向き・拡大・位置・断面を初期化（背景ダブルクリックでもリセット）",
+    "cutHint": "Ctrl+ホイールで断面を表示",
+    "cutNote": "断面（{1}）: {0} 層を非表示中",
+    "cutAxes": "断面",
+    "cutAxesTip": "向きを変えると非表示の層数は 0 に戻る",
+    "cutTop": "上",
+    "cutSide": "横",
+    "cutFront": "前",
+    "sideList": "配置位置の一覧（{0}）",
+    "sideView": "モジュールを重ねて表示",
+    "sideViewTip": "モジュールを橙色の輪郭で重ねて表示する。数値はその Tier（または個数）で、NEI の構造ページと同じ指定。0 で非表示",
+    "sideCount": "増設ごとに +1",
+    "sideMissing": "（該当する名前の機械なし）",
+    "sideDir": "target は [右, 上, 奥]（コントローラー正面から見て）",
+    "sideDirTip": "その位置にモジュールの基準記号のマスを配置する。基準を指定していない場合は Q、Q もない場合は最下層・左列・手前行の角",
+    "highlightLayer": "選択中の層を強調",
+    "repeatLayer": "繰り返し",
+    "repeatSet": "セットの繰り返し",
+    "repeatTip": "この層（またはセット）を min〜max 回連続させた形状のいずれでも形成する。min を 0 にすると 0 段でも形成可能。",
+    "layerSet": "セット",
+    "layerSetTip": "同じセット名を持つ隣接層を 1 つの繰り返し単位にまとめる。繰り返し回数は最上段の欄で設定する。",
+    "repeatView": "3D 表示の段数",
+    "repeatMark": "×{0}〜{1}",
+    "shape": "形状",
+    "shapeHint": "左クリックで塗る / 右クリックでスポイト（Q は 1 個のみ）",
+    "noLayers": "層がありません。「+ 下」で追加してください",
+    "undefinedMap": "（未定義）",
+    "emptyMap": "（未入力）",
+    "tierComp": "Tier: {0}",
+    "portIndex": "ポート番号",
+    "nbtPotionHint": "効果をドロップすると Amplifier=0（I）になる。CustomPotionEffects はポーションにのみ有効",
+    "portIndexAny": "指定なし",
+    "portIndexAnyCell": "指定なし",
+    "portIndexCellTip": "対象セルがポートブロックの場合のみ有効（異なる番号のポートセルを除外する）。非ポートブロックには影響しない",
+    "portIndexTip": "index: 同種ポートに番号を割り当て、レシピ入出力で番号を指定するとそのポートのみ使用する",
+    "candN": "候補 {0} 個",
+    "mappings": "マッピング",
+    "mappingsHint": "記号 → ブロック（ID の :* はメタ値不問）",
+    "noId": "（ID なし）",
+    "onePerLine": "1 行に 1 つ",
+    "candNoId": "✕ ID のない候補は無視されます",
+    "componentName": "Tier 名",
+    "unusedInShape": "形状で未使用",
+    "mSingle": "単体",
+    "mCands": "複数候補",
+    "mTier": "Tier 設定",
+    "delSymbolTip": "記号のマッピングを削除",
+    "ports": "必要なポート",
+    "min": "最小",
+    "max": "最大",
+    "external": "外部接続",
+    "externalHint": "外部 IO ブロックの入出力固定",
+    "extPorts": "外部 IO ブロック",
+    "inOnly": "搬入固定",
+    "outOnly": "搬出固定",
+    "bothOnly": "双方向固定",
+    "pinnedNotExternal": "⚠ 固定した記号が「外部 IO ブロック」になっていません",
+    "varsAndRs": "変数とレッドストーン出力",
+    "varsHint": "var('名前') で読み書き",
+    "varsList": "変数（名前 = 初期値）",
+    "varNameRule": "英小文字・数字・_ を使用（先頭は英字）",
+    "addVar": "+ 変数",
+    "periodicHint": "一定 tick ごとの代入。停止中も実行",
+    "interval": "間隔",
+    "rsHint": "上から順に判定し、最初に一致した 1 つを適用",
+    "strength": "強度",
+    "unset": "指定なし",
+    "strong": "強い信号",
+    "addOutput": "+ 出力",
+    "fId": "ID",
+    "fAmount": "数量",
+    "fName": "名前",
+    "fAspect": "アスペクト",
+    "fSymbolIn": "対象マス（記号）",
+    "fSymbolInTip": "この記号のマスからブロックを探す",
+    "fSymbolOut": "配置マス（記号）",
+    "fSymbolOutTip": "この記号のマスにブロックを配置する",
+    "fReplaceIn": "置換前（任意）",
+    "fReplaceInTip": "指定すると、開始時にこのブロックを「ブロック」へ置き換える。空なら「ブロック」を探すだけ",
+    "fBlockIn": "ブロック",
+    "fBlockInTip": "探すブロック（「置換前」を指定した場合は置き換え後のブロック）",
+    "fReplaceOut": "置換前（任意）",
+    "fReplaceOutTip": "指定すると、このブロックのあるマスだけ置き換える。空なら空きマスに配置する",
+    "fBlockOut": "配置ブロック",
+    "fBlockOutTip": "空にするとブロックを除去する（「置換前」を指定していればそのブロックのみ除去）",
+    "fMaxCountIn": "必要数",
+    "fMaxCountInTip": "一致するマスがこの数に満たないと開始しない。「消費」オン時はこの数だけ除去する",
+    "fMaxCountOut": "配置数",
+    "fMaxCountOutTip": "この数のマスに配置する。空きが不足するときは開始しない（「任意」オン時は置ける分だけ配置）",
+    "fPick": "選ぶ順番",
+    "fPickTip": "候補が配置数より多いときの選び方",
+    "pickFirst": "先頭から",
+    "pickRandom": "ランダム",
+    "fPattern": "パターン",
+    "fPatternTip": "左一覧の「構造パターン」タブで作成した名前",
+    "fAnchor": "基準マス（記号）",
+    "fAnchorTip": "この記号のマスを基準にしてパターンを重ねる",
+    "fAnchorsIn": "必要数",
+    "fAnchorsInTip": "パターンが完全に一致する箇所がこの数だけ必要",
+    "fAnchorsOut": "生成数",
+    "fAnchorsOutTip": "パターンをこの数の箇所に生成する（機械に重なる箇所は除外）",
+    "notInStructure": "（機械に未定義）",
+    "ptOnce": "開始時に 1 回",
+    "fStrengthIn": "強度（以上）",
+    "fStrengthInTip": "レッドストーン入力ポートの最大信号がこの強度以上なら条件を満たす（0〜15）",
+    "fStrengthOut": "強度",
+    "fStrengthOutTip": "レッドストーン出力ポートから出力する強度（0〜15）。機械側のレッドストーン出力と重なる場合は強い方が優先",
+    "rsOnceIn": "開始時のみ",
+    "rsTickIn": "稼働中ずっと",
+    "rsOnceOut": "完了時にパルス",
+    "rsTickOut": "稼働中ずっと",
+    "rsTickInTip": "「開始時のみ」は開始後に信号が切れても継続する。「稼働中ずっと」は信号が切れている間待機する",
+    "rsOnceOutTip": "パルスは完了時に出力される",
+    "ptOnceOut": "完了時に 1 回",
+    "ptOnceOutTip": "数量はレシピ開始時に確定し、完了時に出力される",
+    "ptTick": "毎 tick",
+    "ptN": "n tick ごと",
+    "catalyst": "触媒（消費しない）",
+    "consume": "消費",
+    "optional": "任意",
+    "nbtIgnore": "照合しない",
+    "nbtExact": "完全一致",
+    "nbtNone": "NBT なしのみ",
+    "weight": "重み",
+    "nbtAssign": "NBT の代入",
+    "nbtLinesIn": "NBT の条件と代入",
+    "nbtHas": "キーが存在する",
+    "nbtHasNot": "キーが存在しない",
+    "nbtKeyLabel": "NBT のキー",
+    "nbtByLines": "条件の行だけ",
+    "nbtBlockExact": "完全一致（ブロックでは無効）",
+    "nbtNoWrite": "書き込まない",
+    "nbtWrite": "書き込む",
+    "nbtOldObject": "NBT（旧形式）",
+    "nbtItemInTip": "NBT の条件をつける。NBT のないアイテムは空の NBT として扱う",
+    "nbtBlockInTip": "対象ブロックの NBT に応じた判定。TileEntity のないブロックは、条件行が 1 つでもあると一致しない",
+    "pNbtMinus": "nbt('{0}') -= {1} は残量が足りるかを確認せず、負の値になりえます。下限条件を追加してください",
+    "pNbtMinusLow": "nbt('{0}') -= {1} に対し、下限の条件が {2} までしかありません",
+    "nbtBlockOutTip": "設置したブロックの TileEntity へ書き込む",
+    "extraKeys": "フォーム非対応キー（保存済み）: {0}",
+    "addOther": "+ その他",
+    "addItem": "+ アイテム",
+    "addFluid": "+ 液体",
+    "addEnergy": "+ エネルギー（RF）",
+    "conds": "条件",
+    "condsHint": "すべて満たすと稼働",
+    "cExpr": "式",
+    "cWeather": "天候",
+    "cDim": "ディメンション",
+    "cBiome": "バイオーム",
+    "cBlock": "ブロック",
+    "rain": "雨",
+    "thunder": "雷雨",
+    "clear": "晴天",
+    "dimHint": "0 = オーバーワールド、-1 = ネザー、1 = エンド",
+    "cDesc": "表示文",
+    "cDescPh": "空の場合は自動生成。@キー = lang キー",
+    "placedAt": "機械の設置座標",
+    "addCond": "+ 条件",
+    "whenBroken": "条件を満たさないとき",
+    "pauseDefault": "一時停止",
+    "abortPolicy": "中断",
+    "decorators": "デコレーター",
+    "decoHint": "確率・追加出力・抽選",
+    "dChance": "成功率",
+    "dBonus": "追加出力",
+    "dWeighted": "重み付き抽選",
+    "dRaw": "その他（JSON）",
+    "missNoOutput": "失敗時は出力なし",
+    "chance": "確率",
+    "rolls": "回数",
+    "addCand": "+ 候補",
+    "addChance": "+ 成功率",
+    "addBonus": "+ 追加出力",
+    "addWeighted": "+ 重み付き抽選",
+    "reqTier": "要求 Tier",
+    "reqTierHint": "Tier 名ごとに指定（機械ページのマッピング）",
+    "compMissing": "⚠ この Tier 名は機械に未定義です",
+    "noComponents": "この機械に Tier 分けはありません",
+    "neiCatalyst": "（触媒）",
+    "neiChance": "成功率 {0}",
+    "neiBonus": "{0} の確率で {1}",
+    "neiDraw": "抽選: {0}",
+    "neiTitle": "NEI プレビュー（概略）",
+    "neiWork": "仕事量: {0}",
+    "neiWorkExpr": "仕事量: {0}（機械に依存するため計算不能）",
+    "neiTiers": "要求 Tier:",
+    "neiCell": "マス {0}",
+    "neiConsumed": "消費する",
+    "neiKept": "消費しない",
+    "neiBecomes": "{0} に変化",
+    "neiStructIn": "マス {1} に構造パターン {0} が必要",
+    "neiStructOut": "マス {1} に構造パターン {0} を生成",
+    "neiOptional": "（任意）",
+    "neiConds": "条件:",
+    "neiExtras": "追加効果:",
+    "neiDChance": "成功率 {0}（失敗時は出力なし）",
+    "neiDBonus": "{0} の確率で追加出力:",
+    "neiDWeighted": "以下から重みに応じて {0} 個出力（重み {1}）:",
+    "neiDOther": "{0}（エディターでは文面を表示できない）",
+    "cAndJoin": " かつ ",
+    "cOrJoin": " または ",
+    "cNotPre": "否定 ",
+    "capturedTitle": "キャプチャ生成ファイル",
+    "capturedBody": "ゲーム内の /dmb recipe save はこのファイル全体を上書きします。条件や式を追加する場合は、手書きファイルへ移動してから編集してください。",
+    "moveTo": "手書きファイル {0} へ移動",
+    "anchorMark": "基準マス",
+    "anchorMarkTip": "基準マス: レシピが指定したブロックに重なるセル（未指定時は Q）",
+    "rotShape": "↻ 90° 回転",
+    "rotShapeTip": "上から見て時計回りに全層を 90° 回転",
+    "group": "グループ",
+    "newGroupOpt": "+ 新しいグループ…",
+    "newGroupAsk": "新しいグループ名",
+    "noGroup": "（グループなし）",
+    "potionDuration": "Duration {0} tick = {1} 秒",
+    "groupFromFile": "既定（{0}）",
+    "groupFromFileTip": "ファイル先頭の group。このレシピに group を設定すると個別上書きされる",
+    "groupOwn": "このレシピのみ",
+    "fileGroup": "ファイルのグループ",
+    "fileGroupNote": "このファイルの {0} 件中、個別 group 未設定のレシピすべて",
+    "fileGroupTip": "ファイル先頭の group を変更",
+    "groupOwnTip": "このレシピ個別の group。ファイル先頭の group（{0}）より優先される",
+    "andMore": "ほか {0}",
+    "runsOn": "{0} で稼働",
+    "runsOnBtn": "対象機械:",
+    "goMachineTip": "この機械を開く",
+    "recipesOfMachine": "レシピ",
+    "goRecipeTip": "{0} の最初のレシピを開く",
+    "nRecipes": "{0} 件",
+    "regNamePh": "継承で参照する名前",
+    "durationLabel": "仕事量",
+    "durationPh": "100 / 例: 200 - tier * 20",
+    "priority": "優先度",
+    "parent": "継承元",
+    "none": "なし",
+    "otherFile": "{0}（別ファイル）",
+    "abstractLabel": "継承専用",
+    "inputs": "入力",
+    "outputs": "出力",
+    "varAssign": "変数の代入",
+    "varAssignHint": "機械で宣言した変数",
+    "onStartLabel": "開始時",
+    "onCompleteLabel": "終了時",
+    "dupRecipe": "このレシピを複製",
+    "confirmDelete": "このレシピを削除しますか？",
+    "confirmDeleteStructure": "この機械を削除しますか？",
+    "confirmDeletePattern": "このパターンを削除しますか？",
+    "movedTo": "{0} へ移動しました（両方のファイルを保存してください）",
+    "pNoName": "name が空です",
+    "pDupName": "name「{0}」が重複しています",
+    "pRowLen": "層 {0} の行の長さが揃っていません",
+    "pRepeatName": "層 {0}: 繰り返し名「{1}」が重複しています",
+    "pSetNoRepeat": "層 {0}: セット {1} に繰り返しが設定されていません。先頭層の繰り返し欄で指定してください",
+    "pSetNested": "層 {0}: セット {1} の中にセットがあります（保存すると外側のセットに統合されます）",
+    "pSetInnerRepeat": "層 {0}: セット {1} 内の層は個別に繰り返せません",
+    "pSetQ": "層 {0}: セット {1} は Q を含むため繰り返せません",
+    "pRepeatMany": "繰り返し回数の組み合わせが {0} 通りあります。判定処理の負荷が高くなる可能性があります",
+    "pRepeatSame": "繰り返し回数「{0}」と「{1}」が同一の形状になるため、「{0}」が常に優先されます。間に別形状の層を 1 層挟むと区別できます",
+    "pRepeatQ": "層 {0} は Q を含むため繰り返せません",
+    "pRepeatRange": "層 {0} の repeat は 0 ≦ min ≦ max かつ 1 ≦ max にしてください",
+    "repeatBad": "min は 0 以上、max は 1 以上かつ min 以上にしてください",
+    "pNoQ": "コントローラー Q がありません",
+    "pManyQ": "Q が {0} 個あります。1 個のみにしてください",
+    "pNoMapping": "記号 {0} にマッピングがありません",
+    "pUnusedSym": "記号 {0} は形状で使用されていません",
+    "pEmptyBlock": "記号 {0} のブロックが空です",
+    "pNoComponent": "記号 {0}: Tier 設定に Tier 名が設定されていません",
+    "pNoRecipes": "グループ {0} のレシピがまだありません",
+    "pNoStructure": "グループ {0} に対応する機械がありません",
+    "pNoDuration": "仕事量が未設定です",
+    "pNoOutput": "出力がありません",
+    "pSymMissing": "記号 {0} は機械に定義されていません",
+    "pEmptyIo": "{0}の名前が空です",
+    "pNbtNoMatch": "nbt に代入のみが記述されています。条件がないため、NBT のないアイテムも対象になります",
+    "pNbtNoKey": "NBT のキーが空です",
+    "pDupReg": "registryName「{0}」が重複しています",
+    "pUndeclaredVar": "変数 {0} を宣言している機械がありません",
+    "pFieldErrors": "式または JSON のエラーが {0} 件あります",
+    "pNone": "問題なし",
+    "firstOpen": "先にフォルダを開いてください",
+    "editing": "{0}/ を編集中（{1} ファイル）",
+    "unreadable": "読み込めないファイル: {0}",
+    "readN": "{0} ファイルを読み込みました",
+    "readRO": "{0}/ を読み込みました（{1} ファイル）",
+    "folderAnon": "（フォルダ）",
+    "noField": "式が選択されていないためクリップボードにコピーしました",
+    "dictSearch": "検索（名前・意味）",
+    "thisField": "この欄: {0}",
+    "whenEval": "評価タイミング: {0}",
+    "examplesReplace": "例（クリックで適用）: ",
+    "dictIntro": "式を選択すると、その欄で記述できる内容が表示されます。下の項目をクリックすると直前に選択した欄へ挿入されます。",
+    "insertTip": "クリックで「{0}」を挿入",
+    "example": "例: {0}",
+    "cookSearch": "検索（例: 夜、確率、レッドストーン）",
+    "inRecipe": "レシピで",
+    "inStructure": "機械で",
+    "pickRecipe": "レシピを選択すると挿入できます",
+    "pickStructure": "機械を選択すると挿入できます",
+    "inserted": "挿入しました。下の欄で値を調整してください",
+    "insert": "挿入",
+    "exampleOnly": "例のみ",
+    "cannot": "仕様上できないこと（と代替手段）",
+    "feAlready": "このレシピ（または親）にはすでに forEach があります",
+    "feNeed": "先に forEach を設定してください（「高度な設定」の「素材ごとに展開」）",
+    "copyTip": "クリックで例をコピー",
+    "cookNoComponent": "この機械に Tier 設定がありません。先にマッピングを「Tier 設定」にしてください",
+    "cookNoItemInput": "アイテム入力がありません",
+    "cookNoSymbol": "機械に記号がありません",
+    "sampleNote": "サンプル（保存はコピーまたはダウンロード）",
+    "fileKind": "{0} の種類: s = 機械、r = レシピ、c = キャプチャレシピ、p = 構造パターン",
+    "idsAdded": "{0} 個の ID を補完に追加しました",
+    "copied": "コピーしました",
+    "savedOne": "{0} を保存しました。ゲーム内で /dmb reload を実行してください",
+    "cannotSave": "保存できませんでした: {0}",
+    "changedOnDisk": "{0} は読み込み後にエディター外で変更されました。上書きすると変更が失われるため、再読み込みしてからやり直してください",
+    "noChanges": "変更されたファイルはありません",
+    "zipped": "{0} ファイルを zip にまとめました。config/diymultiblock に展開して /dmb reload を実行してください",
+    "regLoaded": "レジストリ {0}",
+    "regOld": "レジストリが古いです（{0}）。ゲーム内で /dmb dump を実行してください",
+    "regNone": "レジストリなし（ゲームを 1 度起動してください）",
+    "unknownId": "⚠ レジストリに未登録",
+    "oreEntries": "{0} 件: {1}",
+    "oreEmpty": "⚠ 鉱石辞書に未登録",
+    "oreCount": "{0} 件",
+    "fxBadge": "⚠ Chrome・Edge 推奨",
+    "fxNote": "このブラウザはフォルダの記憶と直接保存に対応していません。直接保存する場合は Chrome または Edge で開いてください",
+    "discardAsk": "保存していない変更があります。再読み込みすると失われます。続けますか？",
+    "symColorTip": "クリックでエディタ上の表示色を変更",
+    "pSideStructure": "参照されるモジュール（Q とレシピは不要）",
+    "pSideRepeat": "層 {0} に繰り返しがありますが、この構造はモジュールのため段数は変動せず、常に最小の {1} 段で判定されます",
+    "nbtClearShort": "NBT をクリア",
+    "nbtListDel": "リストを削除",
+    "nbtListDelTip": "この nbtList を削除",
+    "delLine": "この行のみ削除",
+    "nbtClear": "NBT 設定をすべてクリア",
+    "delIo": "この入出力行を削除",
+    "global": "全体チェック（{0} 件）",
+    "globalNone": "全体チェック: 問題なし",
+    "gUnknownItem": "{0}: ID {1} はレジストリに未登録です",
+    "gUnknownFluid": "{0}: 液体 {1} はレジストリに未登録です",
+    "gUnknownGas": "{0}: ガス {1} はレジストリに未登録です",
+    "gUnknownAspect": "{0}: アスペクト {1} はレジストリに未登録です",
+    "gUnknownOre": "{0}: 鉱石辞書 {1} はレジストリに未登録です",
+    "gUnknownBiome": "{0}: バイオーム {1} はレジストリに未登録です",
+    "gUnknownDim": "{0}: ディメンション {1} はレジストリに未登録です",
+    "gNoController": "{0}: コントローラー Q がありません",
+    "gNoRecipes": "{0}: どのレシピグループにもレシピがありません（未使用）",
+    "gNoStructure": "{0}: グループ {1} に対応する機械がありません",
+    "gNoPort": "{0}: {1}の{2}を使用しますが、機械 {3} に該当ポートがありません",
+    "gUnusedPattern": "パターン {0} はどのレシピからも使用されていません",
+    "dirIn": "入力",
+    "dirOut": "出力",
+    "reopen": "前回のフォルダ {0} を開く",
+    "reopenTip": "ブラウザが読み書き権限の再許可を求めます",
+    "diffTitle": "保存するファイル（{0}）",
+    "diffZipTitle": "zip に含めるファイル（{0}）",
+    "diffNew": "新規",
+    "diffChanged": "変更",
+    "diffSame": "書式の整形のみ",
+    "diffNoChange": "変更なし",
+    "diffFormat": "書式も整形",
+    "diffFormatTip": "保存時に整形されます",
+    "diffMoved": "capture から移動したレシピを含む",
+    "doSave": "保存する",
+    "doZip": "zip を作成",
+    "cancel": "キャンセル",
+    "loadErr": "読み込みエラー {0}{1}: {2}",
+    "gameRead": "ゲーム読み込み結果（エラー {0} 件）",
+    "cAnd": "すべて（and）",
+    "cOr": "どれか（or）",
+    "cNot": "でない（not）",
+    "cXor": "1 つだけ（xor）",
+    "cNand": "1つでも違う（nand）",
+    "cNor": "どれでもない（nor）",
+    "addSubCond": "+ 内部条件",
+    "nbtListPath": "リスト",
+    "nbtListOps": "操作（1 行に 1 要素、key=値 をカンマ区切りで記述）",
+    "nbtListHint": "値の記法: \">=5\" 等は条件、\"+1\" は加算、0 は削除、その他は代入",
+    "exFold": "例",
+    "addNbtList": "+ NBT リスト",
+    "kPotions": "ポーション効果",
+    "nbtDragHint": "右側「アイテム」のエンチャント・ポーション効果をドラッグするか、この欄を選択してクリック",
+    "nbtAssignEx": "例（クリックで追加）:",
+    "tierStructs": "モジュール",
+    "tierStructsHint": "周囲にモジュールを増設すると、指定した Tier（tier.<名前>）の数値や個数が上昇する",
+    "tsName": "モジュール",
+    "tsComponent": "対象 Tier 名",
+    "tsMode": "計算方式",
+    "tsModeTier": "Tier を上げる",
+    "tsModeCount": "個数を数える",
+    "tsOffsets": "配置位置: 1 行につき 1 箇所（コントローラー正面基準の右・上・奥）。行にカーソルを合わせると 3D で強調される",
+    "tsAxis": [
+      "右",
+      "上",
+      "奥"
+    ],
+    "tsAxisTip": "コントローラー正面から見た向き",
+    "tsCorner": "角",
+    "tsAnchorMissing": "（モジュールに未定義）",
+    "tsAnchorOld": "anchor {0} は対応していません",
+    "tsAnchorClear": "解除",
+    "tsSpot": "配置位置 {0}",
+    "tsAddSpot": "+ 配置位置",
+    "tsAnchor": "基準記号 (anchor)",
+    "tsAnchorTip": "配置位置に重ねるモジュール側の記号",
+    "tsNoOffsets": "配置位置が未設定のため、コントローラー位置の 1 箇所として扱われます",
+    "tsOffBad": "配置位置 {0} の形式が不正です:",
+    "addTierStruct": "+ モジュール",
+    "pNoTsName": "tierStructures の {0} 番目に name を記載してください",
+    "pTsUnknown": "tierStructures の {0} は機械に定義されていません",
+    "pTsAnchorOld": "tierStructures {0} の配置位置 {1}: anchor にはモジュールの記号を 1 文字で指定してください（例: \"anchor\": \"C\"）",
+    "pTsAnchorMissing": "tierStructures {0} の配置位置 {1}: 記号 {2} が {3} に定義されていません",
+    "patterns": "構造パターン",
+    "patternIdPh": "レシピから参照する名前（必須・一意）",
+    "anchor": "基準記号",
+    "anchorHint": "レシピ側の基準マスに重なる記号（既定: Q）",
+    "byAlternatives": "他のパターンから抽選",
+    "alternatives": "抽選するパターンと重み",
+    "alternativesPh": "パターン名 = 重み（1 行に 1 つ）",
+    "pAltUnknown": "候補のパターン「{0}」が見つかりません",
+    "mapMaxTip": "1 回の配置で置く上限数",
+    "shapeHow": "形状の定義方法",
+    "byLayers": "層で定義",
+    "bySphere": "球体で生成",
+    "radius": "半径",
+    "fillSymbol": "球体の記号",
+    "offset": "中心オフセット（x y z）",
+    "cellsHint": "記号ごとの配置ブロック・確率・重みを設定",
+    "mBlockChance": "確率付きブロック",
+    "mWeights": "重み付き抽選",
+    "weightsPh": "1 行に 1 つ: ID = 重み（上限付き: ID = 重み max 上限、_ は空気）",
+    "pPatNoName": "name が空です",
+    "pPatDup": "name「{0}」が重複しています",
+    "pPatNoShape": "形状が未定義です",
+    "pPatBoth": "層と球体の両方は同時に設定できません",
+    "pBlockAndWeights": "記号 {0}: 固定ブロックと重みは同時に設定できません",
+    "pWildcardWeight": "記号 {0}: 重みのブロック ID に :* は使えません",
+    "pRowCount": "層ごとの行数が揃っていません（行位置がずれます）",
+    "pShapeSymbol": "球体の記号 {0} にブロックが割り当てられていません",
+    "pPatternRandom": "確率や重みを含むパターンは入力には使えません",
+    "undoTip": "元に戻す（Ctrl+Z）",
+    "redoTip": "やり直す（Ctrl+Y）",
+    "nothingToUndo": "元に戻す操作がありません",
+    "nothingToRedo": "やり直す操作がありません",
+    "trial": "試算",
+    "trialClose": "試算を閉じる（欄を選び直すと再表示）",
+    "trialBelow": "式の試算は選択中の式欄の直下に表示されます",
+    "trialHint": "変数の値を入れるとその場で試算（乱数は入力値で固定）",
+    "trialResult": "結果: {0}",
+    "trialUsed": "使用値: {0}",
+    "trialAssign": "{0} → {1}",
+    "tabItems": "アイテム",
+    "tabItemsTip": "レジストリから検索して欄やパレットへドラッグ",
+    "itemSearch": "検索（ID・表示名）",
+    "itemsKind": "種類",
+    "kItems": "アイテム",
+    "kBlocks": "ブロック",
+    "kFluids": "液体",
+    "kGases": "ガス",
+    "kAspects": "アスペクト（エッセンシア・ビス）",
+    "kOres": "鉱石辞書",
+    "kEntities": "エンティティ",
+    "kEnchants": "エンチャント",
+    "kAll": "すべて",
+    "kBiomes": "バイオーム",
+    "kDims": "ディメンション",
+    "climateOf": "温度 {0}・湿度 {1}",
+    "enchMax": "最大 {0}",
+    "dropsHead": "ドロップ（{0}）",
+    "dropsRare": "レアドロップ",
+    "itemsHint": "ドラッグで欄・パレットへ配置 / クリックで直前に選択した ID 欄へ入力",
+    "itemsMore": "ほか {0} 件（さらに絞り込み）",
+    "itemsNoReg": "レジストリ未読み込みのため代表的な ID のみ表示しています",
+    "paletteDrop": "ブロックをここにドラッグして記号を追加",
+    "copyLayer": "層をコピー",
+    "pasteLayer": "貼り付け",
+    "flipH": "↔ 左右反転",
+    "flipV": "↕ 前後反転",
+    "allLayers": "全層に適用",
+    "layerCopied": "層をコピーしました",
+    "shapeHint2": "左クリックで塗る / Shift+ドラッグで矩形塗り / 右クリックでスポイト",
+    "isoHint": "左ドラッグ: 回転 \n 右ドラッグ: 移動 \n ホイール: 拡大縮小 \n Ctrl+ホイール: 断面 \n クリック: 塗る \n 背景ダブルクリック: 視点リセット",
+    "dragToMove": "ドラッグで並べ替え",
+    "findFile": "ファイル名",
+    "tabFind": "全体検索",
+    "tabFindTip": "全項目を検索（Ctrl+Shift+F）",
+    "findPh": "ファイル名・ID・変数名・文字列（2 文字以上）",
+    "findExact": "完全一致",
+    "findCount": "{0} 件",
+    "findNone": "見つかりませんでした",
+    "findHint": "クリックで該当欄へ移動",
+    "biomeTag": "タグ",
+    "scatterBtn": "温度×湿度で選択",
+    "scatterClear": "範囲をクリア",
+    "scatterHint": "ドラッグで範囲を囲んで温度・湿度を設定",
+    "scatterIn": "範囲内のバイオーム {0} 個: {1}",
+    "scatterNoReg": "レジストリ未読み込みのため点は非表示です",
+    "matsRepeat": "繰り返しは「3D 表示の段数」で計算（{0}）",
+    "mats": "材料表",
+    "matsHint": "建造に必要なブロック数（Q はコントローラー、空気と「任意」は除外）",
+    "matsBlueprints": "表示 Tier",
+    "matsTierNote": "低い方から N 番目の Tier で集計",
+    "matsFirstCand": "先頭候補",
+    "matsUnknown": "（未割り当て）",
+    "matsStacks": "{0} スタック + {1}",
+    "matsTotal": "合計 {0} 個",
+    "newMenuTitle": "新しい機械",
+    "newEmpty": "空の 3×3×3",
+    "newEmptyDesc": "外枠のみの機械",
+    "newFromSample": "テンプレートから作成（レシピ付き）",
+    "newCancel": "キャンセル",
+    "tpl_pressurized_crusher": "1 入力 1 出力の基本",
+    "tpl_pressurized_crusherD": "エネルギーを消費してアイテムを粉砕する機械",
+    "tpl_phased_alloy_forge": "鉱石辞書と連携",
+    "tpl_phased_alloy_forgeD": "合金を作成する機械",
+    "tpl_assembler": "親レシピと触媒",
+    "tpl_assemblerD": "抽象レシピで共通設定を継承する",
+    "tpl_metal_former": "Tier で変わるレシピ",
+    "tpl_metal_formerD": "プレートとギアを作成する機械",
+    "tpl_ore_transformer": "構造内ブロックの変換",
+    "tpl_ore_transformerD": "構造内の鉱石を金属ブロックへ変換する機械",
+    "tpl_tall_smelter": "繰り返し構造のある機械",
+    "tpl_tall_smelterD": "繰り返し数によってレシピが変わる精錬機",
+    "tpl_spatial_shifter": "構造パターンによる建造",
+    "tpl_spatial_shifterD": "空きスペースにコアを組み上げる機械",
+    "tpl_dye_mixer": "液体染料の生成",
+    "tpl_dye_mixerD": "染料と水から 16 色の液体染料を生成する機械",
+    "tpl_blueprint_maker": "NBTの照合",
+    "tpl_blueprint_makerD": "各種アイテムから機械の設計図を作る機械",
+    "tpl_generator": "燃料で発電",
+    "tpl_generatorD": "石炭を燃やす火力発電機",
+    "saveAllTip": "すべての変更を保存（Ctrl+S）",
+    "keysTip": "キーボードショートカット（?）",
+    "keysTitle": "キーボードショートカット",
+    "keyList": [
+      [
+        "Ctrl+S",
+        "すべての変更を保存"
+      ],
+      [
+        "Ctrl+Z / Ctrl+Y",
+        "元に戻す・やり直す"
+      ],
+      [
+        "Ctrl+Shift+F",
+        "全体検索"
+      ],
+      [
+        "Delete / Backspace",
+        "選択中の機械・構造パターン・レシピを削除"
+      ],
+      [
+        "F2",
+        "選択中の項目名を変更"
+      ],
+      [
+        "Alt+↑ / Alt+↓",
+        "上の層・下の層へ移動"
+      ],
+      [
+        "Alt+← / マウスの戻る",
+        "直前に開いていた項目へ戻る"
+      ],
+      [
+        "1〜9",
+        "パレットのマッピング記号を選択"
+      ],
+      [
+        "?",
+        "この一覧を表示"
+      ]
+    ],
+    "deletedObj": "「{0}」を削除しました",
+    "delFileTip": "このファイルを削除（保存時にフォルダからも削除）",
+    "deletedFile": "{0} を削除しました。保存するとフォルダからも削除されます",
+    "discardTip": "このファイルの未保存の変更を破棄",
+    "discardNewTip": "未保存の新規ファイルを削除",
+    "discardAsk1": "{0} の未保存の変更を破棄しますか？",
+    "discardNewAsk": "未保存の新規ファイル {0} を削除しますか？",
+    "discarded": "{0} を元に戻しました",
+    "diffDeleted": "削除",
+    "deletedN": "{0} 個のファイルを削除しました",
+    "zipDeleteNote": "zip 形式ではファイルを削除できません。以下のファイルは手動で削除してください:",
+    "advanced": "高度な設定",
+    "advSet": "（設定あり: {0}）",
+    "advMachine": "高度な設定（モジュール・変数・レッドストーン・稼働条件）",
+    "advRecipe": "高度な設定（条件・確率・Tier・変数）",
+    "feTitle": "素材ごとに展開（forEach）",
+    "feHint": "文字列中の {m} が各値に置換される",
+    "feVars": "変数",
+    "feExcept": "除外",
+    "feOverrides": "個別の上書き",
+    "feExceptPh": "Iron, Gold",
+    "feInherited": "継承元 {0} の forEach で展開されます",
+    "feAbstract": "継承専用レシピのため、子ごとに子の名前で展開されます",
+    "feList": "展開されるレシピ（{0} 件）",
+    "feInGame": "{0} は鉱石辞書パターンです。レジストリを読み込むとここで展開されます",
+    "feSkipped": "鉱石辞書に {0} が存在しないため生成されません",
+    "feOver": "上書き: {0}",
+    "feNotObject": "forEach は変数オブジェクトで指定してください（例: { \"m\": \"ingot*\" }）",
+    "feBadName": "変数名は英数字と _ を使用してください（先頭に数字は不可）",
+    "feBadValue": "変数の値は鉱石辞書パターン・{ \"material\": パターン }・リストのいずれかで指定してください",
+    "feOneStar": "material パターンには * をちょうど 1 つ含めてください",
+    "feUnknownRef": "{0} は定義されていない変数です",
+    "feUnknownFor": "{0} はどの変数の値にも一致しません",
+    "guideTitle": "はじめに: 機械が稼働するまでの手順",
+    "guideRecipeTitle": "はじめに: レシピが稼働するまでの手順",
+    "guideHint": "すべての手順を満たすと非表示になります",
+    "gName": "名前を決める",
+    "gNameHow": "基本設定で入力します。レシピグループも同じ名前にすると管理しやすくなります",
+    "gQ": "形状にコントローラー Q を 1 個配置する",
+    "gQHow": "パレットで Q を選び、形状グリッドに配置します（現在 {0} 個）",
+    "gMap": "形状内の全記号にブロックを割り当てる",
+    "gMapHow": "マッピング欄で設定します。未割り当て記号: {0}",
+    "gPorts": "入出力ポートを置ける記号を作成する",
+    "gPortsHow": "マッピングを「複数候補」にして diymultiblock:item_input:* などを追加します。不足ポート: {0}",
+    "gPortsAny": "どの記号にもポートブロックが割り当てられていません",
+    "gRecipe": "この機械のレシピを作成する",
+    "gRecipeHow": "レシピは recipeGroup（{0}）で機械と紐付きます",
+    "gRecipeBtn": "レシピを作成",
+    "gMachine": "対象の機械を指定する",
+    "gMachineHow": "基本設定の「グループ」を機械の recipeGroup と一致させます",
+    "gIn": "入力を設定する",
+    "gInHow": "ID または数量が空の入力があります",
+    "gOut": "出力を設定する",
+    "gOutHow": "ID または数量が空の出力があります",
+    "gDur": "仕事量を設定する",
+    "gDurHow": "tick 単位で指定します（速度 1 で 20 tick = 1 秒）",
+    "gRPorts": "機械に入出力ポートを配置する",
+    "gRPortsHow": "機械の構造に不足しているポート: {0}",
+    "rMenuTitle": "新しいレシピ",
+    "rMenuMachine": "対象機械",
+    "rMenuNone": "（機械がまだありません）",
+    "rtEmpty": "シンプル（入力 1・出力 1）",
+    "rtEmptyD": "アイテム 1 入力・1 出力の最小構成",
+    "rtPower": "エネルギー加工",
+    "rtPowerD": "アイテム 1 個と毎 tick 32 RF でアイテム 1 個を出力",
+    "rtFluid": "液体を使用",
+    "rtFluidD": "アイテム・水 1000 mB・エネルギーでアイテム 1 個を出力",
+    "rtCatalyst": "触媒を使用",
+    "rtCatalystD": "消費しないアイテム（触媒）が入力ポートにあれば稼働する",
+    "rtBonus": "確率で追加出力",
+    "rtBonusD": "10% の確率で追加アイテムを出力",
+    "savedN": "{0} ファイルを保存しました。ゲーム内で /dmb reload を実行してください",
+    "advVariables": "変数",
+    "advRedstoneOutputs": "レッドストーン出力"
+  },
+  "reserved": {
+    "Q": "コントローラー",
+    "_": "空気",
+    " ": "任意（判定しない）"
+  },
+  "ioLabel": {
+    "item": "アイテム",
+    "ore": "鉱石辞書",
+    "fluid": "液体",
+    "gas": "ガス",
+    "energy": "エネルギー（RF）",
+    "mana": "マナ",
+    "essentia": "エッセンシア",
+    "vis": "ビス",
+    "redstone": "レッドストーン",
+    "symbol": "ブロック",
+    "structure": "構造パターン"
+  },
+  "varDesc": {
+    "day": "経過日数",
+    "time": "時刻 0-23999",
+    "tick": "ワールド総 tick",
+    "moon_phase": "月齢 0-7",
+    "x": "X 座標",
+    "y": "Y 座標",
+    "z": "Z 座標",
+    "cell_x": "パターン内のオフセット",
+    "cell_y": "パターン内のオフセット",
+    "cell_z": "パターン内のオフセット",
+    "dimension": "ディメンション ID",
+    "is_day": "昼なら 1",
+    "is_night": "夜なら 1",
+    "is_raining": "雨なら 1",
+    "is_thundering": "雷雨なら 1",
+    "temp": "バイオーム温度",
+    "humidity": "バイオーム湿度",
+    "light": "明るさ 0-15",
+    "light_block": "ブロック光",
+    "light_sky": "空の光",
+    "can_see_sky": "空が見えるか",
+    "can_see_void": "真下が奈落か",
+    "recipe_tick": "レシピ開始からの tick",
+    "progress_tick": "進捗の生 tick",
+    "redstone_signal": "受信中のレッドストーン強度",
+    "seed": "random_seed の別名",
+    "random_seed": "評価シード",
+    "world_seed": "ワールドシード",
+    "facing": "向き 0-5",
+    "pi": "π",
+    "e": "ネイピア数",
+    "tier": "機械の Tier",
+    "is_running": "稼働中なら 1",
+    "is_waiting": "出力待ちなら 1",
+    "redstone": "出力中のレッドストーン最大強度",
+    "redstone_input": "レッドストーン入力ポートの最大強度",
+    "timeplaced": "設置からの tick",
+    "timecontinue": "連続稼働 tick",
+    "batch": "バッチサイズ",
+    "speed_multi": "速度倍率",
+    "energy_multi": "エネルギー倍率",
+    "slice_count": "繰り返しの段数（複数なら合計）",
+    "progress": "進行度 0-1",
+    "recipe_count": "処理したレシピ数",
+    "recipe_types_count": "処理したレシピの種類数",
+    "energy_per_tick": "1 tick あたりの消費",
+    "energy_p": "エネルギー充填率",
+    "fluid_p": "液体充填率",
+    "mana_p": "マナ充填率",
+    "power": "energy の別名",
+    "power_p": "energy_p の別名",
+    "except": "除外する値",
+    "overrides": "個別の上書き設定"
+  },
+  "dict": [
+    {
+      "cat": "演算子",
+      "items": [
+        {
+          "desc": "四則演算と剰余"
+        },
+        {
+          "desc": "累乗（右結合）。-2 ^ 2 は -4"
+        },
+        {
+          "desc": "指数タワー。2 ^^ 5 で Infinity になる"
+        },
+        {
+          "desc": "比較。真は 1、偽は 0 として計算に使える"
+        },
+        {
+          "desc": "論理積（かつ）・論理和（または）・否定（でない）"
+        },
+        {
+          "desc": "a が真なら b、偽なら c"
+        },
+        {
+          "desc": "優先順位のグループ化（どちらも同じ意味）"
+        }
+      ]
+    },
+    {
+      "cat": "時間・暦",
+      "items": [
+        {
+          "desc": "累積の経過日数（total_days も同じ）"
+        },
+        {
+          "desc": "時刻 0〜23999（0 が朝）"
+        },
+        {
+          "desc": "ワールド総 tick。tick ごとに値を変えたい場合に式へ組み込む"
+        },
+        {
+          "desc": "月齢 0〜7（0 = 満月、4 = 新月）。moon も同じ"
+        },
+        {
+          "desc": "昼なら 1。空のないディメンションでは常に 0"
+        },
+        {
+          "desc": "夜なら 1。空のないディメンションでは常に 0"
+        }
+      ]
+    },
+    {
+      "cat": "天候・場所",
+      "items": [
+        {
+          "desc": "雨なら 1"
+        },
+        {
+          "desc": "雷雨なら 1"
+        },
+        {
+          "desc": "コントローラー位置のバイオーム温度 0.0〜2.0"
+        },
+        {
+          "desc": "バイオーム湿度 0.0〜1.0"
+        },
+        {
+          "desc": "ディメンション ID（オーバーワールド 0、ネザー -1、エンド 1）"
+        },
+        {
+          "desc": "Y 座標（x、z もある）"
+        },
+        {
+          "desc": "機械の向き（0 下、1 上、2 北、3 南、4 西、5 東）"
+        },
+        {
+          "desc": "明るさ 0〜15（light_block、light_sky もある）"
+        },
+        {
+          "desc": "空が見えるなら 1"
+        },
+        {
+          "desc": "真下が Y=0 まで空洞なら 1"
+        },
+        {
+          "desc": "コントローラーが受けているレッドストーン信号強度 0〜15"
+        }
+      ]
+    },
+    {
+      "cat": "機械の状態",
+      "items": [
+        {
+          "desc": "機械の Tier"
+        },
+        {
+          "name": "tier.<名前>",
+          "desc": "指定した Tier 名の値"
+        },
+        {
+          "desc": "稼働中なら 1"
+        },
+        {
+          "desc": "出力先が満杯で待機中なら 1"
+        },
+        {
+          "desc": "現在のレシピの進行度 0.0〜1.0（progress_percent も同じ）"
+        },
+        {
+          "desc": "現在のレシピを開始してからの tick"
+        },
+        {
+          "desc": "現在のレシピの進捗の生 tick 値"
+        },
+        {
+          "desc": "処理したレシピの累計（count_recipe、recipeprocessed も同じ）"
+        },
+        {
+          "desc": "処理したレシピの種類数（count_recipe_type、count_recipe_types、recipeprocessedtype も同じ）"
+        },
+        {
+          "desc": "設置してからの tick"
+        },
+        {
+          "desc": "連続稼働している tick"
+        },
+        {
+          "desc": "機械が出力しているレッドストーン信号の最大強度"
+        },
+        {
+          "desc": "レッドストーン入力ポートが受けている信号の最大強度 0〜15"
+        },
+        {
+          "desc": "現在のバッチサイズ。数量には自動で掛かるため掛けないこと（batch_size、current_batch も同じ）"
+        },
+        {
+          "desc": "速度倍率。仕事量に書くと二重に掛かる（speed_multiplier、multiplier_speed も同じ）"
+        },
+        {
+          "desc": "エネルギー倍率。レシピの energy に書くと適用される（energy_multiplier、multiplier_energy も同じ）"
+        },
+        {
+          "desc": "構造の繰り返し層の形成段数。複数ある場合は合計"
+        },
+        {
+          "name": "slice_count('名前')",
+          "desc": "名前で指定した繰り返し（層またはセット）の段数"
+        }
+      ]
+    },
+    {
+      "cat": "資源",
+      "note": "名前は 7 種類（item / fluid / gas / energy / mana / essentia / vis）で共通。K は種類名に読み替える",
+      "items": [
+        {
+          "desc": "現在の保有量（K_stored も同じ）"
+        },
+        {
+          "desc": "容量（K_capacity も同じ）"
+        },
+        {
+          "desc": "空き容量（K_free、K_space も同じ）"
+        },
+        {
+          "desc": "充填率 0.0〜1.0（K_percent も同じ）。energy と energy_p は power、power_p とも書ける"
+        },
+        {
+          "desc": "搬入側・搬出側の量（item / fluid / gas のみ）"
+        },
+        {
+          "name": "fluid(\"名前\")",
+          "desc": "指定した液体の量。gas、essentia、vis も同じ"
+        },
+        {
+          "desc": "指定したアイテムの個数。item_in、item_f_out なども利用可能"
+        },
+        {
+          "desc": "稼働中の perTick エネルギー入力の合計"
+        },
+        {
+          "desc": "空きスロット数（item_slot() は合計スロット数）"
+        }
+      ]
+    },
+    {
+      "cat": "数学",
+      "items": [
+        {
+          "desc": "最小値。上限。"
+        },
+        {
+          "desc": "最大値。下限。"
+        },
+        {
+          "desc": "v を lo〜hi の範囲に収める"
+        },
+        {
+          "desc": "切り捨て・切り上げ・四捨五入"
+        },
+        {
+          "desc": "絶対値・平方根・立方根・累乗"
+        },
+        {
+          "desc": "自然対数・常用対数。log(x, b) は底 b。x <= 0 なら 0"
+        },
+        {
+          "desc": "三角関数（ラジアン）。rad()、deg() で変換"
+        },
+        {
+          "desc": "円周率とネイピア数"
+        },
+        {
+          "desc": "符号（-1、0、1）・e の x 乗"
+        },
+        {
+          "desc": "階乗・組み合わせ・順列・指数タワー"
+        }
+      ]
+    },
+    {
+      "cat": "乱数",
+      "note": "random() と chance() は 1 回の実行中は同じ値を返す。tick ごとに変える場合は tick を式に混ぜる",
+      "items": [
+        {
+          "desc": "0 以上 1 未満。隣接座標とも独立"
+        },
+        {
+          "desc": "近い座標ほど近い値を返す。塊で生成したいときに使う"
+        },
+        {
+          "desc": "確率 x で 1、それ以外は 0"
+        },
+        {
+          "desc": "random() と chance() の評価シード（seed も同じ）"
+        },
+        {
+          "desc": "ワールドシード"
+        }
+      ]
+    },
+    {
+      "cat": "周囲の判定",
+      "note": "結果は最大 20 tick（1 秒）キャッシュされる",
+      "items": [
+        {
+          "name": "count_blocks(距離, ID…)",
+          "desc": "周囲の指定ブロックを数える。距離は最大 16"
+        },
+        {
+          "desc": "空が見えるか判定。指定した ID は透過扱い"
+        },
+        {
+          "desc": "真下が奈落か判定"
+        }
+      ]
+    },
+    {
+      "cat": "変数と NBT",
+      "items": [
+        {
+          "name": "var('名前')",
+          "desc": "機械の変数を読む。機械の変数で宣言した変数のみ対象"
+        },
+        {
+          "name": "var('名前') = 値",
+          "desc": "変数へ代入（+= -= *= /= も可）。onStart、onComplete、periodic のみ"
+        },
+        {
+          "name": "nbt('キー')",
+          "desc": "機械本体の NBT を読む。ドットで階層を指定"
+        },
+        {
+          "name": "nbt('記号', 'キー')",
+          "desc": "構造内の記号の位置にあるブロックの NBT"
+        },
+        {
+          "name": "has_nbt('キー')",
+          "desc": "指定キーが存在するか判定"
+        }
+      ]
+    },
+    {
+      "cat": "型サフィックス（NBT に書く数値）",
+      "items": [
+        {
+          "desc": "byte"
+        },
+        {
+          "desc": "short"
+        },
+        {
+          "desc": "int"
+        },
+        {
+          "desc": "long（大文字のみ）"
+        },
+        {
+          "desc": "float"
+        },
+        {
+          "desc": "double"
+        }
+      ]
+    },
+    {
+      "cat": "構造パターン内専用",
+      "items": [
+        {
+          "desc": "アンカーからそのセルまでのオフセット。それ以外では 0"
+        }
+      ]
+    },
+    {
+      "cat": "素材ごとに展開",
+      "note": "レシピの展開キー。高度な設定の「素材ごとに展開」に記述する",
+      "items": [
+        {
+          "desc": "変数。展開のキーが変数名となり、レシピ文字列中の {m} が値に置換される"
+        },
+        {
+          "desc": "鉱石辞書パターン。一致したすべての名前で展開する"
+        },
+        {
+          "desc": "一致した名前の * の部分を展開する"
+        },
+        {
+          "desc": "値のリスト。記述順に展開する"
+        },
+        {
+          "desc": "除外する値のリスト"
+        },
+        {
+          "desc": "個別の上書き設定"
+        },
+        {
+          "name": "名前 <registryName>_<値>",
+          "desc": "生成されるレシピ名"
+        },
+        {
+          "desc": "抽象レシピの展開ができる"
+        }
+      ]
+    }
+  ],
+  "fieldInfo": {
+    "duration": {
+      "t": "仕事量",
+      "when": "レシピ開始時に 1 回。機械の「仕事量の評価タイミング」が「毎 tick」なら毎 tick",
+      "tips": [
+        "時間ではなく仕事量。機械の速度倍率で割られる",
+        "speed_multi を書くと二重に掛かる",
+        "NEI は機械に依存する式をそのまま表示する"
+      ]
+    },
+    "amountIn": {
+      "t": "入力数量",
+      "when": "レシピ開始時",
+      "tips": [
+        "小数は切り捨て、負の値は 0"
+      ]
+    },
+    "amountOut": {
+      "t": "出力数量",
+      "when": "レシピ開始時に決定し、完了時に出力。Tier などの性能は開始時の値で固定",
+      "tips": [
+        "処理途中で Tier を上げても、出力は開始時の Tier で計算される",
+        "小数は切り捨て、負の値は 0"
+      ]
+    },
+    "blockIn": {
+      "t": "ブロック入力の必要数",
+      "when": "レシピ開始時",
+      "tips": [
+        "指定記号のマスから対象ブロックを見つけた順にこの数だけ使用する",
+        "小数は切り捨て、負の値は 0"
+      ]
+    },
+    "blockOut": {
+      "t": "ブロック出力の配置数",
+      "when": "レシピ開始時に決定し、完了時に配置",
+      "tips": [
+        "配置できるマスが足りない場合は開始しない。「任意」オン時は置ける分だけ配置する"
+      ]
+    },
+    "structIn": {
+      "t": "構造パターン入力の必要数",
+      "when": "レシピ開始時",
+      "tips": [
+        "基準マスにパターンを重ね、全セルが一致する箇所を数える"
+      ]
+    },
+    "structOut": {
+      "t": "構造パターン出力の生成数",
+      "when": "レシピ開始時に決定し、完了時に生成",
+      "tips": [
+        "機械に重なる箇所は除外される。不足する場合は開始しない"
+      ]
+    },
+    "redstoneIn": {
+      "t": "レッドストーン入力強度",
+      "when": "レシピ開始時",
+      "tips": [
+        "レッドストーン入力ポートの最大信号強度と比較する（0〜15 に収める）",
+        "ポート番号を指定すると、その番号のポートのみ参照する"
+      ]
+    },
+    "redstoneOut": {
+      "t": "レッドストーン出力強度",
+      "when": "レシピ開始時",
+      "tips": [
+        "0〜15 の範囲に収める",
+        "機械のレッドストーン出力と重なった場合は強い方が優先される"
+      ]
+    },
+    "energy": {
+      "t": "エネルギー・マナの量",
+      "when": "入出力の種別と毎 tick 設定で決まる",
+      "tips": [
+        "単位は実 tick ではなく仕事量。速い機械ほど 1 tick あたりに多く消費する",
+        "機械の energyMultiplier は、ここに energy_multi を書いた場合のみ有効"
+      ]
+    },
+    "chance": {
+      "t": "確率",
+      "when": "判定時。性能は開始時の値を使用",
+      "tips": [
+        "0〜1 の小数で指定（0.25 で 25%）"
+      ]
+    },
+    "cond": {
+      "t": "条件式",
+      "when": "レシピ開始時および稼働中の毎 tick",
+      "tips": [
+        "0 以外なら条件を満たす",
+        "比較は ==（= は代入）",
+        "count_blocks などは最大 20 tick 遅延する"
+      ]
+    },
+    "speed": {
+      "t": "速度倍率",
+      "when": "稼働中の毎 tick",
+      "tips": [
+        "speed_multi 自身は参照不可（循環して 1.0 になる）"
+      ]
+    },
+    "energyMul": {
+      "t": "エネルギー倍率",
+      "when": "レシピが energy_multi を参照したとき",
+      "tips": [
+        "レシピ側の energy に energy_multi を書かないと効果がない"
+      ]
+    },
+    "batch": {
+      "t": "バッチサイズ",
+      "when": "レシピ開始時",
+      "tips": [
+        "入出力量は自動でバッチ倍になる",
+        "自分自身は参照不可"
+      ]
+    },
+    "signal": {
+      "t": "レッドストーン信号強度",
+      "when": "2 tick ごと（停止中も評価）",
+      "tips": [
+        "切り捨てて 0〜15 の範囲に収める",
+        "redstone を参照しても循環しない"
+      ]
+    },
+    "action": {
+      "t": "変数の代入",
+      "when": "onStart: 開始後 / onComplete: 出力後 / periodic: interval ごと（停止中も実行）",
+      "tips": [
+        "左辺は var('名前')",
+        "機械の変数で宣言したもののみ有効。未宣言の変数は無視される",
+        "値は数値のみ"
+      ]
+    },
+    "nbt": {
+      "t": "NBT の代入",
+      "when": "出力時",
+      "tips": [
+        "数値には型サフィックスを付ける（3i、3s など）",
+        "照合が「完全一致」のときは、= で数値・文字列を代入する式のみでタグを生成する"
+      ]
+    },
+    "nbtItemIn": {
+      "t": "アイテムの NBT の条件と代入",
+      "when": "条件: 開始前の照合 / 代入: 消費したあと",
+      "tips": [
+        "nbt('キー') はスロットのアイテムの NBT を読む",
+        "条件行がすべて成り立つアイテムが対象になる。NBT のないアイテムは空の NBT として判定する",
+        "代入の行は条件にならない。スロットに残ったアイテムへ書き込む"
+      ]
+    },
+    "nbtBlockIn": {
+      "t": "ブロックの NBT の条件と代入",
+      "when": "条件: 開始前の照合 / 代入: レシピ開始時",
+      "tips": [
+        "nbt('キー') は対象ブロックの NBT を読む",
+        "条件行がすべて成り立つブロックが対象になる",
+        "代入の行は値の大小を調べない。足りるかどうかは >= の行で調べる"
+      ]
+    },
+    "nbtBlockOut": {
+      "t": "設置するブロックの NBT",
+      "when": "出力時",
+      "tips": [
+        "+= などは、その位置にあったブロックの値に足す。入力で消費したブロックは開始時の値を使う",
+        "nbt('記号', 'キー') で別の位置のブロックを読める"
+      ]
+    }
+  },
+  "cookbookCats": {
+    "amount": "数量の変更",
+    "time": "時間とエネルギー",
+    "cond": "稼働条件",
+    "chance": "確率と追加出力",
+    "input": "材料",
+    "block": "ブロック",
+    "var": "機械の変数",
+    "speed": "速度と性能",
+    "fe": "素材ごとに展開",
+    "rs": "レッドストーン",
+    "ext": "外部接続"
+  },
+  "cookbook": [
+    {
+      "t": "Tier が高いほど出力を増やす",
+      "d": "最初の出力数量を Tier に比例させる。"
+    },
+    {
+      "t": "使うほど出力を増やす（上限つき）",
+      "d": "初めは伸びが速く、徐々に緩やかになる。min で上限を設ける。"
+    },
+    {
+      "t": "エネルギーが満タンに近いほどボーナス",
+      "d": "充填率 0% で 1 倍、100% で 1.5 倍。"
+    },
+    {
+      "t": "周囲の水が多いほど増やす",
+      "d": "半径 2 の水を数える。"
+    },
+    {
+      "t": "満月の夜は 2 倍",
+      "d": "moon_phase は 0 が満月。"
+    },
+    {
+      "t": "Tier が高いほど速く終わらせる",
+      "d": "仕事量を Tier で減らし、下限を 20 にする。"
+    },
+    {
+      "t": "速い機械ほど消費エネルギーを増やす",
+      "d": "1 回あたりの総消費量が速度倍率に比例する。"
+    },
+    {
+      "t": "機械ごとにエネルギー倍率を変える",
+      "d": "機械の energyMultiplier を有効にするには、レシピに energy_multi を書く。"
+    },
+    {
+      "t": "夜のみ稼働させる",
+      "d": "条件は開始時と稼働中の毎 tick に判定する。満たさなくなると既定では一時停止する。"
+    },
+    {
+      "t": "雨の日のみ稼働させる",
+      "d": "rain / thunder / clear から指定する。"
+    },
+    {
+      "t": "ネザーのみで稼働させる",
+      "d": "ディメンション ID で指定する。"
+    },
+    {
+      "t": "空が見えるときのみ稼働させる",
+      "d": "ガラスを透過させる場合は can_see_sky(\"minecraft:glass\") を使う。"
+    },
+    {
+      "t": "雨または雷雨で稼働させる",
+      "d": "条件を並べると「かつ」になる。「または」は or で囲む。"
+    },
+    {
+      "t": "一定以上の Tier でのみ稼働させる",
+      "d": "Tier 名ごとの最小 Tier を要求する。Tier 名は機械のマッピングで定義する。"
+    },
+    {
+      "t": "10% の確率で追加出力する",
+      "d": "bonus ごとに 1 回抽選し、当たると outputs をすべて出す。"
+    },
+    {
+      "t": "一定確率で失敗させる",
+      "d": "失敗すると何も出力されない。"
+    },
+    {
+      "t": "候補から 1 つ抽選する",
+      "d": "設定した重みの比で抽選する。"
+    },
+    {
+      "t": "Tier が高いほど確率を上げる",
+      "d": "確率にも式を使用できる。"
+    },
+    {
+      "t": "消費しない材料（触媒）にする",
+      "d": "最初のアイテム入力を触媒に設定する。"
+    },
+    {
+      "t": "名前付きの紙のみ受け付ける",
+      "d": "NBT 照合を「完全一致」にし、タグを代入式で書く。"
+    },
+    {
+      "t": "完了時に記号の位置へブロックを配置する",
+      "d": "_（空気）に配置すると機械が崩れるため注意。"
+    },
+    {
+      "t": "稼働のたびに熱を蓄積する",
+      "d": "機械側で heat を宣言しておく（機械側の「熱を持つ機械」を参照）。"
+    },
+    {
+      "t": "素材ごとに同じ形式のレシピを展開する",
+      "d": "鉱石辞書を走査し、{m} に素材名を入れる。設定場所は「高度な設定」の「素材ごとに展開」。"
+    },
+    {
+      "t": "指定した素材リストで展開する",
+      "d": "値をリストで指定する。数値も使用でき、変数を複数にすると全組み合わせを生成する。"
+    },
+    {
+      "t": "一部の素材を展開から除外する",
+      "d": "除外する値を並べる。先に展開の設定が必要。"
+    },
+    {
+      "t": "素材ごとに仕事量などを上書きする",
+      "d": "個別に上書きするキーを添える。先に展開の設定が必要。"
+    },
+    {
+      "t": "親レシピに展開キーを書き、子ごとに展開する",
+      "d": "親に \"abstract\": true と forEach を書き、子に \"parent\" を指定する。子ごとに子の名前で展開され、抽象レシピの親自体は読み込まれない。"
+    },
+    {
+      "t": "Tier が高いほど高速にする",
+      "d": "速度倍率は稼働中の毎 tick 計算される。"
+    },
+    {
+      "t": "エネルギー残量に応じてバッチ数を増やす",
+      "d": "10,000 ごとに 1 バッチ、最大 8。"
+    },
+    {
+      "t": "ブロックごとに Tier を分ける",
+      "d": "マッピングを「Tier 設定」にし、ブロックごとの Tier を設定する。"
+    },
+    {
+      "t": "熱を持つ機械",
+      "d": "heat を宣言し、1 秒ごとに 1 下げる。加熱はレシピの onStart で行う。"
+    },
+    {
+      "t": "過熱したら停止させる",
+      "d": "機械の稼働条件はレシピに関係なく機械全体を停止させる。"
+    },
+    {
+      "t": "稼働中のみレッドストーン信号を出力する",
+      "d": "レッドストーン出力ポート（redstone_output）を機械に配置しておく。"
+    },
+    {
+      "t": "高温時のみ赤いポートから出力する",
+      "d": "上から順に評価し、最初に一致した 1 つを適用する。"
+    },
+    {
+      "t": "エネルギー残量を信号強度で出力する",
+      "d": "満タンで 15 を出力する。"
+    },
+    {
+      "t": "外部からパイプで搬入する",
+      "d": "既定ではポートは内側のみを向く。固定したい記号は両方のリストに入れる。"
+    }
+  ],
+  "cannot": [
+    {
+      "t": "機械間で変数を共有する",
+      "d": "var('net', 'x') 形式は予約済みのためエラーになる。現在は機械ごとに独立している。"
+    },
+    {
+      "t": "tick ごとに変わる乱数を使う",
+      "d": "random() と chance() は 1 回の実行中ずっと同じ値を返す。tick を式に混ぜる。"
+    },
+    {
+      "t": "完了時の Tier で出力数量を決める",
+      "d": "出力数量は開始時の性能で確定する。途中で組み替えても変化しない。"
+    },
+    {
+      "t": "仕事量を速度倍率で調整する",
+      "d": "speed_multi は自動で適用される。式に書くと二重に掛かる。"
+    },
+    {
+      "t": "未宣言の変数へ代入する",
+      "d": "何も起きず、読むと 0 になる。機械の variables で宣言する。"
+    },
+    {
+      "t": "機械の係数が自分自身を参照する",
+      "d": "speedMultiplier に speed_multi を書くと循環して 1.0 になる。別の係数なら参照できる。"
+    },
+    {
+      "t": "エンチャントを capture で取り込む",
+      "d": "compound のリストは代入式では書けない。nbtList で直接指定する。"
+    },
+    {
+      "t": "任意（スペース）のマスをレシピで指定する",
+      "d": "読み込みエラーになる。指定したいマスには記号を割り当てる。"
+    },
+    {
+      "t": "_（空気）のマスにブロックを配置する",
+      "d": "機械が壊れる。"
+    },
+    {
+      "t": "perTick の意味を機械ごとに切り替える",
+      "d": "切り替えスイッチはない。数量の式に speed_multi や energy_multi を書く。"
+    }
+  ],
+  "potions": {
+    "1": "移動速度上昇",
+    "2": "移動速度低下",
+    "3": "採掘速度上昇",
+    "4": "採掘速度低下",
+    "5": "攻撃力上昇",
+    "6": "即時回復",
+    "7": "即時ダメージ",
+    "8": "跳躍力上昇",
+    "9": "吐き気",
+    "10": "再生能力",
+    "11": "耐性",
+    "12": "火炎耐性",
+    "13": "水中呼吸",
+    "14": "透明化",
+    "15": "盲目",
+    "16": "暗視",
+    "17": "空腹",
+    "18": "弱体化",
+    "19": "毒",
+    "20": "ウィザー",
+    "21": "体力増強",
+    "22": "衝撃吸収",
+    "23": "満腹度回復"
+  },
+  "nbtPaths": {
+    "ench": "エンチャント",
+    "StoredEnchantments": "エンチャントの本",
+    "CustomPotionEffects": "ポーション効果",
+    "Items": "中のアイテム"
+  },
+  "nbtOps": {
+    "id=16, lvl=>=5": "条件: ダメージ増加が 5 以上",
+    "id=34, lvl=+1": "耐久力を 1 上げる",
+    "id=20, lvl=0": "火属性を削除",
+    "Id=1, Amplifier=0, Duration=3600": "移動速度上昇 I を 3 分",
+    "Slot=0, Count=+1": "スロット 0 の個数を 1 増やす"
+  },
+  "worldTruths": {
+    "is_day": [
+      "昼",
+      "昼でない"
+    ],
+    "is_night": [
+      "夜",
+      "夜でない"
+    ],
+    "is_raining": [
+      "雨",
+      "雨でない"
+    ],
+    "is_thundering": [
+      "雷雨",
+      "雷雨でない"
+    ],
+    "can_see_sky": [
+      "空が見える",
+      "空が見えない"
+    ],
+    "can_see_void": [
+      "真下が奈落",
+      "真下が奈落でない"
+    ]
+  },
+  "worldNumbers": {
+    "day": "経過日数",
+    "total_days": "経過日数",
+    "time": "時刻",
+    "tick": "ワールド総 tick",
+    "moon_phase": "月齢",
+    "dimension": "ディメンション ID",
+    "x": "X 座標",
+    "y": "Y 座標",
+    "z": "Z 座標",
+    "light": "明るさ",
+    "light_block": "ブロック光",
+    "light_sky": "空の光",
+    "temp": "バイオーム温度",
+    "humidity": "バイオーム湿度"
+  }
+}

@@ -65,7 +65,7 @@ function conditionsCard(r, title = t('conds'), hint = t('condsHint')) {
   card.append(h('div', { class: 'row' },
     h('button', { class: 'mini', onclick: () => { arr.push({ expression: '' }); sync(); changed({ editor: true }); } }, t('addCond')),
     h('button', { class: 'mini', onclick: () => { arr.push({ or: [{ expression: '' }, { expression: '' }] }); sync(); changed({ editor: true }); } }, '+ ' + t('cOr')),
-    h('span', { class: 'mute small' }, t('whenBroken')), selectField(r, 'conditionPolicy', [['', t('pauseDefault')], ['abort', 'abort']])));
+    h('span', { class: 'mute small' }, t('whenBroken')), selectField(r, 'conditionPolicy', [['', t('pauseDefault')], ['abort', t('abortPolicy')]])));
   return card;
 }
 

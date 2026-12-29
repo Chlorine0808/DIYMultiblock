@@ -4,7 +4,7 @@ This guide covers the basic controls for building and running multiblock machine
 
 ## Related Documentation
 
-- [Fluid and Gas Ports](./ports.md)
+- [Ports](./ports.md)
 - [Port Colors](./port-colors.md)
 - [Documentation Home](../README.md)
 
@@ -20,16 +20,9 @@ A multiblock machine runs once you build its structure around a Machine Controll
 |---|---|
 | Right-click a controller | Shows the structure hologram |
 | `Shift + Right-click` a controller | Builds the structure automatically using blocks in your inventory |
-| Right-click in the air | Opens the configuration screen (choose tiers, repeat layer counts, and side structures) |
+| Right-click in the air | Opens the configuration screen (choose tiers, repeat layer counts, and modules, saved on the Blueprint) |
 
-If the structure contains water or lava, the automatic build uses filled buckets and gives the empty ones back.
-
-If you are missing blocks, automatic building lists in chat only the blocks still needed for the unbuilt parts beyond what you are carrying. Once the machine is complete, no message is shown.
-
-### Configuration Screen (Tiers, Layer Counts, and Side Structures)
-
-Right-click in the air with a Blueprint to open the screen for choosing the build configuration.
-The selected configuration is saved on the Blueprint and displayed in its tooltip.
+If the structure contains water or lava, the automatic build uses filled buckets and gives the empty ones back. Any missing blocks are reported in chat.
 
 ### Getting Blueprints (Example Machines)
 
@@ -72,13 +65,13 @@ The Generator burns coal, charcoal, or blocks of coal. The material of its walls
 ### Using the Wrench
 
 1. `Shift + Right-click` a controller to link the Wrench.
-2. Right-click in the air to choose a port type (item, fluid, energy, and so on). `Shift + Right-click` in the air cycles backward. The Wrench's name shows the chosen type.
-3. `Shift + Right-click` a position that allows external connections (`externalPorts`) to cycle that type's IO mode (Input / Output / Both / None). The setting is per type at that position, not per side.
-   - Ports pinned by the structure with `inputOnly`, `outputOnly`, or `bothOnly` cannot be changed.
+2. Right-click in the air to choose a port type (item, fluid, energy, and so on). `Shift + Right-click` in the air cycles backward.
+3. `Shift + Right-click` a position that allows external connections to cycle that type's IO mode (Input / Output / Both / None). The setting is per type at that position, not per side.
+   - Ports whose IO direction is pinned by the structure cannot be changed.
 4. A normal right-click cycles the clicked side of this mod's own ports (left-click cycles backward). Clicking the center of a face targets that side, clicking near an edge targets the adjacent side, and clicking near a corner targets the opposite side.
 
 ### Using the Structure Wand
 
 1. Right-click the start block to set Position 1.
 2. `Shift + Right-click` the end block to set Position 2 and prepare the scan. The area can hold up to 1,000,000 blocks.
-3. Run `/dmb wand save <name>` to save the scanned area as a structure definition.
+3. Run `/dmb wand save <name>` to save the scanned area as a machine definition.

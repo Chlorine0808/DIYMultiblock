@@ -35,7 +35,7 @@ If a mismatch is detected on login, the client disconnects automatically and dis
 - The disconnect screen lists up to 5 differences categorized as "Only on the server", "Only on your client", or "Different", along with instructions to fix them. The full list is written to the client log.
 - Mismatched `general.cfg` values appear as `general.cfg#itemPortSlots` and similar.
 - To fix a mismatch, copy the server's `config/diymultiblock/` folder to the client's `config/diymultiblock/` folder and **restart the game**. Clients read these files only at startup, so copying them while the game is running does not take effect until you restart.
-- Singleplayer and LAN hosts always match because server and client read the same files. LAN guests are checked like normal multiplayer clients.
+- When a world is opened to LAN, only LAN guests are checked.
 
 ---
 

@@ -35,23 +35,23 @@ function textToOps(text) {
   });
 }
 // Vanilla potion effects of 1.7.10 (the dump has no potion list).
-const POTIONS = [[1, ['移動速度上昇', 'Speed']], [2, ['移動速度低下', 'Slowness']], [3, ['採掘速度上昇', 'Haste']], [4, ['採掘速度低下', 'Mining Fatigue']],
-[5, ['攻撃力上昇', 'Strength']], [6, ['即時回復', 'Instant Health']], [7, ['即時ダメージ', 'Instant Damage']], [8, ['跳躍力上昇', 'Jump Boost']], [9, ['吐き気', 'Nausea']],
-[10, ['再生能力', 'Regeneration']], [11, ['耐性', 'Resistance']], [12, ['火炎耐性', 'Fire Resistance']], [13, ['水中呼吸', 'Water Breathing']], [14, ['透明化', 'Invisibility']],
-[15, ['盲目', 'Blindness']], [16, ['暗視', 'Night Vision']], [17, ['空腹', 'Hunger']], [18, ['弱体化', 'Weakness']], [19, ['毒', 'Poison']], [20, ['ウィザー', 'Wither']],
-[21, ['体力増強', 'Health Boost']], [22, ['衝撃吸収', 'Absorption']], [23, ['満腹度回復', 'Saturation']]];
+const POTIONS = Object.entries(L.potions).map(([id, name]) => [Number(id), name]);
 // What an enchantment or a potion from the panel becomes in nbtList: the list it lives in and one element.
 const NBT_KIND = {
   enchants: { path: 'ench', paths: ['ench', 'StoredEnchantments'], op: id => ({ id: Number(id), lvl: 1 }) },
   potions: { path: 'CustomPotionEffects', paths: ['CustomPotionEffects'], op: id => ({ Id: Number(id), Amplifier: 0, Duration: potionTicks(Number(id)) }) },
 };
-const BLOCK_NBT_PATHS = [['Items', ['中のアイテム', 'items inside']]];
-const NBT_PATH_EXAMPLES = [['ench', ['エンチャント', 'enchantments']], ['StoredEnchantments', ['エンチャントの本', 'enchanted book']],
-['CustomPotionEffects', ['ポーション効果', 'potion effects']], ['Items', ['中のアイテム', 'items inside']]];
+const BLOCK_NBT_PATHS = [['Items', L.nbtPaths.Items]];
+const NBT_PATH_EXAMPLES = Object.entries(L.nbtPaths);
 // nbtList operation lines, each with what it does and the list paths it fits.
-const NBT_OP_EXAMPLES = [['id=16, lvl=>=5', ['条件: ダメージ増加が 5 以上', 'condition: Sharpness 5 or higher'], NBT_KIND.enchants.paths],
-['id=34, lvl=+1', ['耐久力を 1 上げる', 'raise Unbreaking by 1'], NBT_KIND.enchants.paths], ['id=20, lvl=0', ['火属性を削除', 'remove Fire Aspect'], NBT_KIND.enchants.paths],
-['Id=1, Amplifier=0, Duration=3600', ['移動速度上昇 I を 3 分', 'Speed I for 3 minutes'], NBT_KIND.potions.paths], ['Slot=0, Count=+1', ['スロット 0 の個数を 1 増やす', 'increase count in slot 0 by 1'], ['Items']]];
+const NBT_OP_PATHS = {
+  'id=16, lvl=>=5': NBT_KIND.enchants.paths,
+  'id=34, lvl=+1': NBT_KIND.enchants.paths,
+  'id=20, lvl=0': NBT_KIND.enchants.paths,
+  'Id=1, Amplifier=0, Duration=3600': NBT_KIND.potions.paths,
+  'Slot=0, Count=+1': ['Items'],
+};
+const NBT_OP_EXAMPLES = Object.entries(L.nbtOps).map(([x, label]) => [x, label, NBT_OP_PATHS[x]]);
 // The examples for a list path; a path none of them fits gets them all.
 function nbtOpExamples(path) {
   const fit = NBT_OP_EXAMPLES.filter(([, , paths]) => paths.includes(path));
@@ -446,7 +446,7 @@ function ioList(r, key, dir, group) {
     h('button', { class: 'mini', onclick: () => { list.push({ item: '', amount: 1 }); redraw(); } }, t('addItem')),
     h('button', { class: 'mini', onclick: () => { list.push({ fluid: '', amount: 1000 }); redraw(); } }, t('addFluid')),
     dir === 'in' ? h('button', { class: 'mini', onclick: () => { list.push({ energy: 100, perTick: true }); redraw(); } }, t('addEnergy')) : null,
-    h('select', { class: 'addother', title: t('addOtherTip'), onchange: e => { const nt = e.target.value; e.target.value = ''; if (nt) { list.push(ioDefault(nt, group)); redraw(); } } },
+    h('select', { class: 'addother', onchange: e => { const nt = e.target.value; e.target.value = ''; if (nt) { list.push(ioDefault(nt, group)); redraw(); } } },
       h('option', { value: '' }, t('addOther')),
       IO_TYPES.filter(k => k !== 'item' && k !== 'fluid' && !(k === 'energy' && dir === 'in')).map(k => h('option', { value: k }, tx(IO_LABEL[k]))))));
   return box;
