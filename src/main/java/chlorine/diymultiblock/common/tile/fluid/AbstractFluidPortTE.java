@@ -41,6 +41,8 @@ import chlorine.diymultiblock.core.fluid.SmartTank;
 import chlorine.diymultiblock.core.persist.nbt.NBTPersist;
 import chlorine.diymultiblock.core.tileentity.AbstractTE;
 import chlorine.diymultiblock.util.LangHelpers;
+import cpw.mods.fml.relauncher.Side;
+import cpw.mods.fml.relauncher.SideOnly;
 
 public abstract class AbstractFluidPortTE extends AbstractTE
     implements IVisitablePort, IFluidHandler, IGuiHolder<PosGuiData>, ISidedInventory {
@@ -283,6 +285,7 @@ public abstract class AbstractFluidPortTE extends AbstractTE
     }
 
     @Override
+    @SideOnly(Side.CLIENT)
     public ModularScreen createScreen(PosGuiData data, ModularPanel mainPanel) {
         return new ModularScreen(Reference.MOD_ID, mainPanel);
     }

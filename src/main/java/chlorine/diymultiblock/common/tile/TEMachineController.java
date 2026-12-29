@@ -71,6 +71,8 @@ import chlorine.diymultiblock.integration.waila.ProgressLine;
 import chlorine.diymultiblock.integration.waila.TierLine;
 import chlorine.diymultiblock.structure.StructureManager;
 import chlorine.diymultiblock.util.Logger;
+import cpw.mods.fml.relauncher.Side;
+import cpw.mods.fml.relauncher.SideOnly;
 
 /**
  * Corresponds to the 'Q' symbol in structure definitions.
@@ -709,6 +711,7 @@ public class TEMachineController extends AbstractTE implements IWailaNBTProvider
     }
 
     @Override
+    @SideOnly(Side.CLIENT)
     public ModularScreen createScreen(PosGuiData data, ModularPanel mainPanel) {
         return new ModularScreen(Reference.MOD_ID, mainPanel);
     }
