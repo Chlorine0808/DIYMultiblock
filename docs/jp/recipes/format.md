@@ -82,7 +82,7 @@
 | `gas` | ガス | `amount` は mB |
 | `energy` | エネルギー | **既定で毎 tick**（`perTick` 省略時は `true` 扱い）。1 回きりの総量にするには `"perTick": false` を明示 |
 | `mana` | マナ | `perTick` 指定がない限り 1 回のみ |
-| `essentia` / `vis` | アスペクト | 値はアスペクト名。`essentia` の入力で `amount` を省略すると 8（0 以下は読み込みエラー） |
+| `essentia` / `vis` | アスペクト | 値はアスペクト名。`essentia` の入力で `amount` を省略すると 8。`vis` の `amount` は centi-vis（100 で 1 vis）で、入力で省略すると毎 tick 10（`perTick` を書けばそちらに従う）。どちらの入力も 0 以下は読み込みエラー |
 | `symbol` | ブロック | 構造内の記号位置を操作（[§5](#5-ブロックsymbol)） |
 | `structure` | 構造 IO | ブロックの配置全体を操作（[§6](#6-構造-iostructure)）。`"type": "structure"` を明記（`symbol` のみではブロック扱い） |
 | `redstone` | レッドストーン | レッドストーンポートの信号（[下記](#レッドストーン入出力)） |

@@ -82,7 +82,7 @@ Resource types are inferred automatically from the keys present (or specified ex
 | `gas` | Gas | `amount` in mB |
 | `energy` | Energy | **Per tick by default** (`perTick` defaults to `true`). Set `"perTick": false` for a one-time total |
 | `mana` | Mana | One-time unless `perTick` is set |
-| `essentia` / `vis` | Aspect | Value is the aspect name. An `essentia` input without an `amount` takes 8 (0 or less is a load error) |
+| `essentia` / `vis` | Aspect | Value is the aspect name. An `essentia` input without an `amount` takes 8. The `amount` of `vis` is in centi-vis (100 is 1 vis), and an input without one takes 10 per tick, unless `perTick` is given. For either input, 0 or less is a load error |
 | `symbol` | Block | Checks or modifies blocks at a structure symbol ([§5](#5-blocks-symbol)) |
 | `structure` | Structure IO | Checks or places a block arrangement ([§6](#6-structure-io-structure)). Requires `"type": "structure"` (`symbol` alone is treated as a block) |
 | `redstone` | Redstone | Signal on redstone ports ([below](#redstone-io)) |
