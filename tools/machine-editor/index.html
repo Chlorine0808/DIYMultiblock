@@ -2133,7 +2133,7 @@
       cExpr: ['式', 'Expression'], cWeather: ['天候', 'Weather'], cDim: ['ディメンション', 'Dimension'], cBiome: ['バイオーム', 'Biome'], cBlock: ['ブロック', 'Block'],
       rain: ['雨', 'rain'], thunder: ['雷雨', 'thunder'], clear: ['晴天', 'clear'], dimHint: ['0 = オーバーワールド、-1 = ネザー、1 = エンド', '0 = Overworld, -1 = Nether, 1 = End'],
       cDesc: ['表示文', 'Description'], cDescPh: ['空の場合は自動生成。@キー = lang キー。先頭の @ は @@', 'Empty = auto-generated. @key = lang key; prefix with @@ for a literal @'],
-      placedAt: ['機械の設置座標', 'at the machine\'s position'], addCond: ['+ 条件', '+ Condition'], whenBroken: ['条件未達時', 'When unmet'], pauseDefault: ['pause（既定）', 'pause (default)'],
+      placedAt: ['機械の設置座標', 'at the machine\'s position'], addCond: ['+ 条件', '+ Condition'], whenBroken: ['条件未達時', 'When unmet'], whenBrokenOrShort: ['条件未達・perTick 入力の不足時', 'When unmet or out of a perTick input'], pauseDefault: ['pause（既定）', 'pause (default)'],
       decorators: ['デコレーター', 'Decorators'], decoHint: ['確率・追加出力・抽選', 'chance, bonus, draws'],
       dChance: ['成功率', 'Success chance'], dBonus: ['追加出力', 'Bonus'], dWeighted: ['重み付き抽選', 'Weighted draw'], dRaw: ['その他（JSON）', 'Other (JSON)'],
       missNoOutput: ['失敗時は出力なし', 'no output on failure'], chance: ['確率', 'Chance'], rolls: ['回数', 'Rolls'], addCand: ['+ 候補', '+ Candidate'],
@@ -3504,7 +3504,7 @@
       ed.append(requirementsCard(st));
       ed.append(portsCard(st));
       const advSet = [['tierStructures', t('tierStructs')], ['variables', tx(['変数', 'Variables'])], ['periodic', 'periodic'], ['redstoneOutputs', tx(['レッドストーン出力', 'Redstone outputs'])], ['conditions', t('machineConds')]].filter(([k]) => has(st, k)).map(([, l]) => l);
-      ed.append(advGroup('stCards', t('advMachine'), advSet, tierStructuresCard(st), variablesCard(st), conditionsCard(st, t('machineConds'), t('machineCondsHint'))));
+      ed.append(advGroup('stCards', t('advMachine'), advSet, tierStructuresCard(st), variablesCard(st), conditionsCard(st, t('machineConds'), t('machineCondsHint'), t('whenBroken'))));
       ed.append(deleteRow('confirmDeleteStructure'));
     }
 
@@ -4696,7 +4696,7 @@
     function condList(arr, after = () => { }) {
       return h('div', null, arr.map((c, j) => sortable(condRow(c, v => { arr[j] = v; after(); }, () => { arr.splice(j, 1); after(); }), arr, j, () => { after(); changed({ editor: true }); })));
     }
-    function conditionsCard(r, title = t('conds'), hint = t('condsHint')) {
+    function conditionsCard(r, title = t('conds'), hint = t('condsHint'), policyLabel = t('whenBrokenOrShort')) {
       const arr = r.conditions == null ? [] : Array.isArray(r.conditions) ? r.conditions : [r.conditions];
       const sync = () => { if (arr.length) r.conditions = arr; else delete r.conditions; };
       const card = h('section', { class: 'card', 'data-sec': 'conditions' }, h('h2', null, title, h('span', { class: 'hint' }, hint)));
@@ -4704,7 +4704,7 @@
       card.append(h('div', { class: 'row' },
         h('button', { class: 'mini', onclick: () => { arr.push({ expression: '' }); sync(); changed({ editor: true }); } }, t('addCond')),
         h('button', { class: 'mini', onclick: () => { arr.push({ or: [{ expression: '' }, { expression: '' }] }); sync(); changed({ editor: true }); } }, '+ ' + t('cOr')),
-        h('span', { class: 'mute small' }, t('whenBroken')), selectField(r, 'conditionPolicy', [['', t('pauseDefault')], ['abort', 'abort']])));
+        h('span', { class: 'mute small' }, policyLabel), selectField(r, 'conditionPolicy', [['', t('pauseDefault')], ['abort', 'abort']])));
       return card;
     }
 

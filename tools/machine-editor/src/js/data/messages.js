@@ -137,7 +137,7 @@ const MSG = {
   cExpr: ['式', 'Expression'], cWeather: ['天候', 'Weather'], cDim: ['ディメンション', 'Dimension'], cBiome: ['バイオーム', 'Biome'], cBlock: ['ブロック', 'Block'],
   rain: ['雨', 'rain'], thunder: ['雷雨', 'thunder'], clear: ['晴天', 'clear'], dimHint: ['0 = オーバーワールド、-1 = ネザー、1 = エンド', '0 = Overworld, -1 = Nether, 1 = End'],
   cDesc: ['表示文', 'Description'], cDescPh: ['空の場合は自動生成。@キー = lang キー。先頭の @ は @@', 'Empty = auto-generated. @key = lang key; prefix with @@ for a literal @'],
-  placedAt: ['機械の設置座標', 'at the machine\'s position'], addCond: ['+ 条件', '+ Condition'], whenBroken: ['条件未達時', 'When unmet'], pauseDefault: ['pause（既定）', 'pause (default)'],
+  placedAt: ['機械の設置座標', 'at the machine\'s position'], addCond: ['+ 条件', '+ Condition'], whenBroken: ['条件未達時', 'When unmet'], whenBrokenOrShort: ['条件未達・perTick 入力の不足時', 'When unmet or out of a perTick input'], pauseDefault: ['pause（既定）', 'pause (default)'],
   decorators: ['デコレーター', 'Decorators'], decoHint: ['確率・追加出力・抽選', 'chance, bonus, draws'],
   dChance: ['成功率', 'Success chance'], dBonus: ['追加出力', 'Bonus'], dWeighted: ['重み付き抽選', 'Weighted draw'], dRaw: ['その他（JSON）', 'Other (JSON)'],
   missNoOutput: ['失敗時は出力なし', 'no output on failure'], chance: ['確率', 'Chance'], rolls: ['回数', 'Rolls'], addCand: ['+ 候補', '+ Candidate'],
