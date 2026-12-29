@@ -564,6 +564,7 @@ gui.status.redstone_off=レッドストーン信号により停止中
 # --- ME ポートの状態（WAILA） ---
 waila.me.online=ME ネットワーク接続中
 waila.me.no_channel=ME チャンネル不足
+waila.me.waiting=ME へ送れず待機中: %s
 waila.diymultiblock.progress=処理中: %d%%（%s 秒）
 waila.diymultiblock.variables=変数:
 waila.diymultiblock.variables_sneak=§7Shift で変数を表示

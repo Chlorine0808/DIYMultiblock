@@ -556,6 +556,7 @@ gui.status.redstone_off=Stopped by redstone signal
 # --- ME port status (shown in WAILA) ---
 waila.me.online=ME network online
 waila.me.no_channel=No ME channel
+waila.me.waiting=Waiting to enter ME: %s
 waila.diymultiblock.progress=Processing: %d%% (%s s)
 waila.diymultiblock.variables=Variables:
 waila.diymultiblock.variables_sneak=§7Hold Shift to show variables

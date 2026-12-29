@@ -16,6 +16,8 @@ import com.google.gson.JsonObject;
 import chlorine.diymultiblock.api.condition.ConditionContext;
 import chlorine.diymultiblock.api.modular.IModularPort;
 import chlorine.diymultiblock.api.modular.IPortType;
+import chlorine.diymultiblock.api.modular.port.IBulkOutputPort;
+import chlorine.diymultiblock.api.modular.port.IBulkOutputPort.Room;
 import chlorine.diymultiblock.api.recipe.core.RecipeTickResult;
 import chlorine.diymultiblock.api.recipe.expression.ArithmeticExpression;
 import chlorine.diymultiblock.api.recipe.expression.ExpressionParser;
@@ -54,11 +56,9 @@ public class FluidOutput extends AbstractModularRecipeOutput {
 
     @Override
     public void apply(List<IModularPort> ports, int multiplier, ConditionContext context) {
-        FluidStack output = FluidRegistry
-            .getFluidStack(fluidName, Amounts.toInt(Amounts.times(getRequiredAmount(context), multiplier)));
+        long remaining = Amounts.times(getRequiredAmount(context), multiplier);
+        FluidStack output = FluidRegistry.getFluidStack(fluidName, Amounts.toInt(remaining));
         if (output == null) return;
-
-        int remaining = output.amount;
 
         for (IModularPort port : ports) {
             if (port.getPortType() != IPortType.Type.FLUID) continue;
@@ -69,9 +69,15 @@ public class FluidOutput extends AbstractModularRecipeOutput {
 
             if (!(port instanceof IFluidHandler)) continue;
 
+            if (port instanceof IBulkOutputPort.Fluids bulk && bulk.lastRoom() != Room.OWN_SPACE) {
+                if (bulk.lastRoom() == Room.NONE) continue;
+                bulk.takeFluid(output, remaining);
+                break;
+            }
+
             // The port picks its tanks: a multi port spreads one fluid over several.
             FluidStack toFill = output.copy();
-            toFill.amount = remaining;
+            toFill.amount = Amounts.toInt(remaining);
             remaining -= ((IFluidHandler) port).fill(ForgeDirection.UNKNOWN, toFill, true);
             if (remaining <= 0) break;
         }
@@ -86,6 +92,10 @@ public class FluidOutput extends AbstractModularRecipeOutput {
     long claimFrom(IModularPort port, long wanted, ConditionContext context, PortClaims claims) {
         FluidStack output = getOutput();
         if (output == null) return wanted;
+        if (port instanceof IBulkOutputPort.Fluids bulk) {
+            Room room = bulk.askRoom();
+            if (room != Room.OWN_SPACE) return room == Room.ANY ? wanted : 0;
+        }
         List<PortClaims.Tank> tanks = claims.tanks(port);
         if (tanks == null) {
             tanks = claims.setTanks(port, new ArrayList<>());
@@ -103,6 +113,10 @@ public class FluidOutput extends AbstractModularRecipeOutput {
     @Override
     protected long getPortCapacity(IModularPort port) {
         if (!(port instanceof IFluidHandler)) return 0;
+        if (port instanceof IBulkOutputPort.Fluids bulk) {
+            Room room = bulk.askRoom();
+            if (room != Room.OWN_SPACE) return room == Room.ANY ? Long.MAX_VALUE : 0;
+        }
         IFluidHandler fluidPort = (IFluidHandler) port;
         FluidTankInfo[] tankInfo = fluidPort.getTankInfo(ForgeDirection.UNKNOWN);
         FluidStack output = getOutput();
@@ -120,6 +134,12 @@ public class FluidOutput extends AbstractModularRecipeOutput {
             return totalAvailable;
         }
         return 0;
+    }
+
+    @Override
+    void settleAmount(long total) {
+        super.settleAmount(total);
+        this.amountExpr = pastInt(total);
     }
 
     @Override
@@ -188,8 +208,9 @@ public class FluidOutput extends AbstractModularRecipeOutput {
 
     @Override
     public IRecipeOutput copy(int multiplier) {
-        FluidOutput result = new FluidOutput(fluidName, Amounts.toInt((long) amount * multiplier));
-        result.amountExpr = ArithmeticExpression.scaled(this.amountExpr, multiplier);
+        long scaled = Amounts.times(amount, multiplier);
+        FluidOutput result = new FluidOutput(fluidName, Amounts.toInt(scaled));
+        result.amountExpr = amountExpr != null ? ArithmeticExpression.scaled(amountExpr, multiplier) : pastInt(scaled);
         result.interval = this.interval;
         result.index = this.index;
         return result;

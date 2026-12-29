@@ -5,6 +5,7 @@ import java.util.List;
 import net.minecraft.block.Block;
 import net.minecraft.client.renderer.texture.IIconRegister;
 import net.minecraft.creativetab.CreativeTabs;
+import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -22,6 +23,7 @@ import chlorine.diymultiblock.common.item.AbstractPortItemBlock;
 import chlorine.diymultiblock.common.tile.item.output.TEItemOutputPortME;
 import chlorine.diymultiblock.integration.waila.MeSlotLines;
 import chlorine.diymultiblock.integration.waila.MeStatusLine;
+import chlorine.diymultiblock.integration.waila.MeWaitingLines;
 import mcp.mobius.waila.api.IWailaConfigHandler;
 import mcp.mobius.waila.api.IWailaDataAccessor;
 
@@ -67,9 +69,19 @@ public class BlockItemOutputPortME extends AbstractPortBlock<TEItemOutputPortME>
 
     @Override
     protected void beforeTileDestroyed(World world, int x, int y, int z, TileEntity tile) {
-        // Drop the cache before the NBT is taken, or the item carries a second copy of it.
+        // Drop what waits before the NBT is taken, or the item carries a second copy of it.
         if (tile instanceof TEItemOutputPortME me) {
             me.dropCachedItems();
+        }
+    }
+
+    @Override
+    public void onBlockPlacedBy(World world, int x, int y, int z, EntityLivingBase player, ItemStack stack) {
+        super.onBlockPlacedBy(world, x, y, z, player, stack);
+        // What was too much to drop when the port was broken comes back with it.
+        if (!world.isRemote && stack.hasTagCompound()
+            && world.getTileEntity(x, y, z) instanceof TEItemOutputPortME me) {
+            me.readWaiting(stack.getTagCompound());
         }
     }
 
@@ -93,6 +105,7 @@ public class BlockItemOutputPortME extends AbstractPortBlock<TEItemOutputPortME>
             NBTTagCompound server = accessor.getNBTData();
             String color = MeStatusLine.online(server) ? "§a" : "§c";
             tooltip.add(color + StatCollector.translateToLocal(MeStatusLine.langKey(server)));
+            tooltip.addAll(MeWaitingLines.lines(server));
             tooltip.addAll(MeSlotLines.lines(server));
         }
     }

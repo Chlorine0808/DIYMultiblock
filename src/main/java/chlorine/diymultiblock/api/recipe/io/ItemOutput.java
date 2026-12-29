@@ -18,9 +18,12 @@ import com.google.gson.JsonObject;
 import chlorine.diymultiblock.api.condition.ConditionContext;
 import chlorine.diymultiblock.api.modular.IModularPort;
 import chlorine.diymultiblock.api.modular.IPortType;
+import chlorine.diymultiblock.api.modular.port.IBulkOutputPort;
+import chlorine.diymultiblock.api.modular.port.IBulkOutputPort.Room;
 import chlorine.diymultiblock.api.modular.port.IItemPort;
 import chlorine.diymultiblock.api.recipe.core.RecipeTickResult;
 import chlorine.diymultiblock.api.recipe.expression.ArithmeticExpression;
+import chlorine.diymultiblock.api.recipe.expression.ConstantExpression;
 import chlorine.diymultiblock.api.recipe.expression.ExpressionParser;
 import chlorine.diymultiblock.api.recipe.expression.IExpression;
 import chlorine.diymultiblock.api.recipe.expression.INBTWriteExpression;
@@ -82,7 +85,7 @@ public class ItemOutput extends AbstractModularRecipeOutput {
     @Override
     public void apply(List<IModularPort> ports, int multiplier, ConditionContext context) {
         if (output == null) return;
-        int remaining = Amounts.toInt(Amounts.times(getRequiredAmount(context), multiplier));
+        long remaining = Amounts.times(getRequiredAmount(context), multiplier);
         ItemStack made = madeStack(context);
         for (IModularPort port : ports) {
             if (port.getPortType() != IPortType.Type.ITEM) continue;
@@ -95,6 +98,12 @@ public class ItemOutput extends AbstractModularRecipeOutput {
                 throw new IllegalStateException(
                     "ITEM OUTPUT port must implement IInventory, got: " + port.getClass()
                         .getName());
+            }
+
+            if (port instanceof IBulkOutputPort.Items bulk && bulk.lastRoom() != Room.OWN_SPACE) {
+                if (bulk.lastRoom() == Room.NONE) continue;
+                bulk.takeItems(made, remaining);
+                break;
             }
 
             IInventory itemPort = (IInventory) port;
@@ -111,7 +120,7 @@ public class ItemOutput extends AbstractModularRecipeOutput {
                 if (stack != null && stacksMatch(stack, made)) {
                     int space = stack.getMaxStackSize() - stack.stackSize;
                     if (space > 0) {
-                        int insert = Math.min(remaining, space);
+                        int insert = (int) Math.min(remaining, space);
                         stack.stackSize += insert;
                         itemPort.setInventorySlotContents(i, stack); // Trigger updates
                         remaining -= insert;
@@ -120,7 +129,7 @@ public class ItemOutput extends AbstractModularRecipeOutput {
             }
             for (int i = startSlot; i <= endSlot && remaining > 0; i++) {
                 if (itemPort.getStackInSlot(i) == null) {
-                    int insert = Math.min(remaining, output.getMaxStackSize());
+                    int insert = (int) Math.min(remaining, output.getMaxStackSize());
                     ItemStack newStack = createOutputStack(insert, context);
                     itemPort.setInventorySlotContents(i, newStack);
                     remaining -= insert;
@@ -228,6 +237,10 @@ public class ItemOutput extends AbstractModularRecipeOutput {
     @Override
     protected long getPortCapacity(IModularPort port, ConditionContext context) {
         if (output == null) return 0;
+        if (port instanceof IBulkOutputPort.Items bulk) {
+            Room room = bulk.askRoom();
+            if (room != Room.OWN_SPACE) return room == Room.ANY ? Long.MAX_VALUE : 0;
+        }
         ItemStack made = madeStack(context);
         IInventory itemPort = (IInventory) port;
         int maxStackSize = output.getMaxStackSize();
@@ -256,6 +269,10 @@ public class ItemOutput extends AbstractModularRecipeOutput {
     @Override
     long claimFrom(IModularPort port, long wanted, ConditionContext context, PortClaims claims) {
         if (output == null) return wanted;
+        if (port instanceof IBulkOutputPort.Items bulk) {
+            Room room = bulk.askRoom();
+            if (room != Room.OWN_SPACE) return room == Room.ANY ? wanted : 0;
+        }
         ItemStack made = madeStack(context);
         ItemStack[] slots = claims.slots(port);
         int limit = Math.min(((IInventory) port).getInventoryStackLimit(), output.getMaxStackSize());
@@ -285,7 +302,8 @@ public class ItemOutput extends AbstractModularRecipeOutput {
 
     @Override
     public long getRequiredAmount(ConditionContext context) {
-        if (amountExpr != null && context != null) {
+        // A constant needs no machine; an amount past the int range is kept as one.
+        if (amountExpr != null && (context != null || amountExpr instanceof ConstantExpression)) {
             return (long) Math.max(0, amountExpr.evaluateDouble(context));
         }
         return output != null ? output.stackSize : count;
@@ -308,8 +326,8 @@ public class ItemOutput extends AbstractModularRecipeOutput {
             for (int i = 0; i < draws; i++) {
                 total = Amounts.plus(total, getRequiredAmount(context.forDraw(i)));
             }
-            this.amountExpr = null;
         }
+        this.amountExpr = pastInt(total);
         this.count = Amounts.toInt(total);
         if (output != null) output.stackSize = this.count;
     }
@@ -458,14 +476,15 @@ public class ItemOutput extends AbstractModularRecipeOutput {
     @Override
     public IRecipeOutput copy(int multiplier) {
         ItemOutput result;
+        long scaled = Amounts.times(output != null ? output.stackSize : count, multiplier);
         if (output == null) {
             // An unresolved item still has to carry its settings across, or a copy
             // silently loses the amount expression and the NBT work along with it.
             result = new ItemOutput((ItemStack) null);
-            result.count = this.count;
+            result.count = Amounts.toInt(scaled);
         } else {
             ItemStack copy = output.copy();
-            copy.stackSize = Amounts.toInt((long) copy.stackSize * multiplier);
+            copy.stackSize = Amounts.toInt(scaled);
             result = new ItemOutput(copy);
         }
         result.rawItemName = this.rawItemName;
@@ -476,7 +495,7 @@ public class ItemOutput extends AbstractModularRecipeOutput {
         result.nbtListOps = this.nbtListOps;
         result.nbtMatchMode = this.nbtMatchMode;
         result.index = this.index;
-        result.amountExpr = ArithmeticExpression.scaled(this.amountExpr, multiplier);
+        result.amountExpr = amountExpr != null ? ArithmeticExpression.scaled(amountExpr, multiplier) : pastInt(scaled);
 
         return result;
     }
@@ -494,6 +513,8 @@ public class ItemOutput extends AbstractModularRecipeOutput {
             output.writeToNBT(stackTag);
             nbt.setTag("output", stackTag);
         }
+        // A stack saves its size as a byte.
+        nbt.setInteger("count", output != null ? output.stackSize : count);
         nbt.setInteger("index", index);
         if (amountExpr != null) nbt.setString("amountExpr", amountExpr.toString());
 
@@ -526,6 +547,10 @@ public class ItemOutput extends AbstractModularRecipeOutput {
 
         if (nbt.hasKey("output")) {
             this.output = ItemStack.loadItemStackFromNBT(nbt.getCompoundTag("output"));
+        }
+        if (nbt.hasKey("count")) {
+            this.count = nbt.getInteger("count");
+            if (output != null) output.stackSize = count;
         }
         this.index = nbt.hasKey("index") ? nbt.getInteger("index") : -1;
 

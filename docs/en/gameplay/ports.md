@@ -32,6 +32,8 @@ On the left side of every fluid and gas port GUI, two container slots sit vertic
 - **Gas ports**: Fluid Canisters, Mekanism gas tanks, and other `IGasItem` containers.
 - **ME Fluid Output Port**: Has no container slots; fluids output directly to the ME network. While the ME network is down (no power or disconnected cable), the fluid stays in the tank, and once the tank is full, the machine waits. Breaking the port loses any fluid the network could not accept.
 - **ME Item Output Port**: A right-click opens the same GUI as the item output port, where you can see and take what is in its slots. While the ME network is down, the items stay in the slots, and once the slots are full, the machine waits. WAILA shows the ME link state and the slot contents (the first 8 entries).
+- **How much an ME output port takes at once**: While linked to an ME network, the port takes an output of any size in one go, whatever its slots or tank hold, and sends it to the network. Whatever cannot be sent because the ME storage is full or the network is short of power waits inside the port (WAILA shows it, and it is saved with the world). Until that is gone, the port takes no further output and the machine waits for output space.
+- **Breaking an ME item output port while items wait in it**: Up to 512 stacks drop on the spot, and the rest stays in the port's item. Placing that port again brings it back.
 - **Legacy compatibility**: Gas ports saved before Container Output existed move their stored item into Container Input.
 
 ---
