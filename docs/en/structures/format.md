@@ -272,7 +272,7 @@ Add `conditions` at the top level of a machine definition to stop the entire mac
 
 ### When a Condition Breaks Mid-Recipe (`conditionPolicy`)
 
-Defaults to `pause` (resumes once conditions pass again); set `abort` to cancel the recipe instead (see [Conditions](../recipes/conditions.md#1-basic-syntax-and-behavior-on-failure)). Unknown values log a warning and fall back to `pause`.
+Defaults to `pause` (resumes once conditions pass again); set `abort` to cancel the recipe instead (see [Conditions](../recipes/conditions.md#1-evaluation-timing-and-conditionpolicy)). Unknown values log a warning and fall back to `pause`.
 
 A machine's `conditionPolicy` does not apply when energy or another resource runs out mid-run. The [recipe's `conditionPolicy`](../recipes/format.md#running-out-mid-run) decides that.
 

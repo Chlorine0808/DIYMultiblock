@@ -274,7 +274,7 @@
 
 ### 稼働中に条件を満たさなくなったとき (`conditionPolicy`)
 
-既定は `pause`（条件回復後に再開）、稼働中に外れた時点でレシピを破棄する場合は `abort` を指定します（詳細は [条件 (Conditions)](../recipes/conditions.md#1-基本書式と条件未達時の挙動)）。未知の値は警告を出して `pause` 扱いになります。
+既定は `pause`（条件回復後に再開）、稼働中に外れた時点でレシピを破棄する場合は `abort` を指定します（詳細は [条件 (Conditions)](../recipes/conditions.md#1-判定タイミングと-conditionpolicy)）。未知の値は警告を出して `pause` 扱いになります。
 
 機械の `conditionPolicy` は、エネルギーなどの資源が稼働中に足りなくなったときには適用されません。そのときの挙動は[レシピの `conditionPolicy`](../recipes/format.md#稼働中に足りなくなったとき) で決まります。
 
