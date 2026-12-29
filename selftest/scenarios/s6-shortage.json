@@ -1,0 +1,89 @@
+[
+  {
+    "id": "s6-shortage-rf-abort",
+    "section": "6",
+    "title": "conditionPolicy abort drops the running recipe when its per-tick RF runs out, and the consumed input is gone",
+    "source": "docs/jp/recipes/format.md §3 稼働中に足りなくなったとき; selftest/config/diymultiblock/recipes/selftest_shortage.json. 300 RF pay for 30 ticks of 100. Of 2 cobblestone, the one consumed at the start is not refunded and the second cannot start without RF",
+    "machine": { "structure": "selftest_shortage" },
+    "inputs": [
+      { "item": "minecraft:cobblestone", "amount": 2 },
+      { "energy": 300 }
+    ],
+    "ticks": 100,
+    "steps": [
+      { "at": 80, "action": "recordNbt", "label": "after" }
+    ],
+    "expect": [
+      { "kind": "formed", "value": true },
+      { "kind": "recipeStarted", "value": true, "from": 0, "to": 20 },
+      { "kind": "recipeStarted", "value": false, "from": 65, "to": 100 },
+      { "kind": "nbtValue", "label": "after", "key": "processAgent.running", "text": "false" },
+      { "kind": "errorReason", "value": "no_energy" },
+      { "kind": "inputCount", "item": "minecraft:cobblestone", "min": 1, "max": 1 },
+      { "kind": "outputCount", "item": "minecraft:stone", "min": 0, "max": 0 }
+    ]
+  },
+  {
+    "id": "s6-shortage-mana-abort",
+    "section": "6",
+    "title": "conditionPolicy abort drops the running recipe when its per-tick mana runs out, and the consumed input is gone",
+    "source": "docs/jp/recipes/format.md §3 稼働中に足りなくなったとき; selftest/config/diymultiblock/recipes/selftest_shortage.json. 300 mana pay for 30 ticks of 100; the mana counterpart of s6-shortage-rf-abort",
+    "machine": { "structure": "selftest_shortage" },
+    "inputs": [
+      { "item": "minecraft:gravel", "amount": 2 },
+      { "mana": 300 }
+    ],
+    "ticks": 100,
+    "steps": [
+      { "at": 80, "action": "recordNbt", "label": "after" }
+    ],
+    "expect": [
+      { "kind": "formed", "value": true },
+      { "kind": "recipeStarted", "value": true, "from": 0, "to": 20 },
+      { "kind": "recipeStarted", "value": false, "from": 65, "to": 100 },
+      { "kind": "nbtValue", "label": "after", "key": "processAgent.running", "text": "false" },
+      { "kind": "errorReason", "value": "no_mana" },
+      { "kind": "inputCount", "item": "minecraft:gravel", "min": 1, "max": 1 },
+      { "kind": "outputCount", "item": "minecraft:flint", "min": 0, "max": 0 }
+    ]
+  },
+  {
+    "id": "s6-shortage-rf-pause-control",
+    "section": "6",
+    "title": "Without conditionPolicy the recipe waits when its RF runs out and finishes once there is more",
+    "source": "docs/jp/recipes/format.md §3 稼働中に足りなくなったとき; selftest/config/diymultiblock/recipes/selftest_shortage.json. 300 RF pay for 30 ticks of 100, so progress stops at 0.3 until 700 more come at t=80",
+    "machine": { "structure": "selftest_shortage" },
+    "inputs": [
+      { "item": "minecraft:sand", "amount": 1 },
+      { "energy": 300 }
+    ],
+    "ticks": 180,
+    "steps": [
+      { "at": 80, "action": "insert", "inputs": [ { "energy": 700 } ] }
+    ],
+    "expect": [
+      { "kind": "recipeStarted", "value": true, "from": 0, "to": 20 },
+      { "kind": "progressAt", "at": 75, "min": 0.29, "max": 0.31 },
+      { "kind": "outputCount", "item": "minecraft:glass", "min": 1, "max": 1 }
+    ]
+  },
+  {
+    "id": "s6-shortage-abort-reload",
+    "section": "6",
+    "title": "An abort recipe with RF left survives a chunk reload",
+    "source": "docs/jp/recipes/format.md §3 稼働中に足りなくなったとき; selftest/config/diymultiblock/recipes/selftest_shortage.json. The port lists are empty until the first structure check after a load, which used to come up to 4 ticks late; the run would have looked out of RF meanwhile and been dropped (TEMachineController checkedSinceLoad)",
+    "machine": { "structure": "selftest_shortage" },
+    "inputs": [
+      { "item": "minecraft:cobblestone", "amount": 1 },
+      { "energy": 1500 }
+    ],
+    "ticks": 200,
+    "steps": [
+      { "at": 50, "action": "unloadReload" }
+    ],
+    "expect": [
+      { "kind": "chunkReloaded" },
+      { "kind": "outputCount", "item": "minecraft:stone", "min": 1, "max": 1 }
+    ]
+  }
+]

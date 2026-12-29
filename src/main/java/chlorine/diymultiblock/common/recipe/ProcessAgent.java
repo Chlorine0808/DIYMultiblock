@@ -194,6 +194,7 @@ public class ProcessAgent extends AbstractRecipeProcess {
             checker.setBatchSize(batch);
             recipe.accept(checker);
             if (!checker.isSatisfied()) return false;
+            if (firstTickShortage(recipe, batch, inputPorts, context) != null) return false;
 
             RecipeExecutionVisitor outChecker = new RecipeExecutionVisitor(
                 RecipeExecutionVisitor.Mode.CACHE,
@@ -205,6 +206,42 @@ public class ProcessAgent extends AbstractRecipeProcess {
             return outChecker.isSatisfied();
         } finally {
             this.reset();
+        }
+    }
+
+    /**
+     * The input a batch of this size could not pay for by the end of its first tick, once the start has taken
+     * its share; null when there is none, or when the recipe would only wait for it. Under {@code abort} such a run
+     * would eat its inputs, fail at once
+     * and start again until the inputs are gone.
+     * <p>
+     * Only for an idle agent: it plans that tick on the agent's own state, and clears it afterwards.
+     */
+    private IModularRecipeInput firstTickShortage(IModularRecipe recipe, int batch, List<IModularPort> inputPorts,
+        ConditionContext context) {
+        if (recipe.getConditionPolicy() != ConditionPolicy.ABORT) return null;
+
+        reset();
+        setMaxProgress(recipe.getDuration(context));
+        try {
+            List<SharedPorts.Need<IModularRecipeInput>> needs = new ArrayList<>();
+            for (IRecipeInput input : recipe.getInputs()) {
+                if (!(input instanceof IModularRecipeInput modular) || !input.isConsume()) continue;
+                if (!input.isPerTick()) {
+                    needs.add(new SharedPorts.Need<>(modular, batch));
+                    continue;
+                }
+                int due = dueThisTick(input.getInterval());
+                if (due <= 0) continue;
+                // The same copy the run would draw through.
+                IModularRecipeInput perTick = (IModularRecipeInput) input.copy(batch);
+                if (!perTick.process(inputPorts, due, true, context)) return perTick;
+                needs.add(new SharedPorts.Need<>(perTick, due));
+            }
+            return SharedPorts.planInputs(inputPorts, needs, context)
+                .getMissing();
+        } finally {
+            reset();
         }
     }
 
@@ -316,12 +353,16 @@ public class ProcessAgent extends AbstractRecipeProcess {
 
         // Generalized resource check for per-tick inputs/outputs. The count is how many
         // intervals this tick's work crosses, which is exactly what executeTick will draw.
+        // Nothing is drawn until every check here has passed, so a run aborted by one owes nothing.
+        IModularRecipeInput waitingFor = null;
         for (IModularRecipeInput input : perTickInputs) {
             int due = dueThisTick(input.getInterval());
             if (due > 0 && !input.process(inputPorts, due, true, context)) {
-                return mapResult(input.getFailureResult(true));
+                if (shortageAborts(input)) return abortForShortage(input);
+                if (waitingFor == null) waitingFor = input;
             }
         }
+        if (waitingFor != null) return mapResult(waitingFor.getFailureResult(true));
         for (IModularRecipeOutput output : perTickOutputs) {
             int due = dueThisTick(output.getInterval());
             if (due > 0 && !output.checkCapacity(outputPorts, due, context)) {
@@ -331,7 +372,9 @@ public class ProcessAgent extends AbstractRecipeProcess {
 
         // Then all of them together, since they draw on the same ports.
         IModularRecipeInput missing = planPerTickInputs(inputPorts, context).getMissing();
-        if (missing != null) return mapResult(missing.getFailureResult(true));
+        if (missing != null) {
+            return shortageAborts(missing) ? abortForShortage(missing) : mapResult(missing.getFailureResult(true));
+        }
         IModularRecipeOutput blocked = SharedPorts.firstWithoutRoom(outputPorts, duePerTickOutputs(), context);
         if (blocked != null) return mapResult(blocked.getFailureResult(true));
 
@@ -363,6 +406,18 @@ public class ProcessAgent extends AbstractRecipeProcess {
         if (!isRunning()) return TickResult.IDLE;
 
         return TickResult.CONTINUE;
+    }
+
+    /** Whether running short of this per-tick input ends the run. One that is not consumed is waited for. */
+    private boolean shortageAborts(IModularRecipeInput input) {
+        return input.isConsume() && currentRecipe != null
+            && currentRecipe.getConditionPolicy() == ConditionPolicy.ABORT;
+    }
+
+    /** Ends the run and still answers what ran short, so the GUI can name it. */
+    private TickResult abortForShortage(IModularRecipeInput input) {
+        abort();
+        return mapResult(input.getFailureResult(true));
     }
 
     // Execute base tick (handles conditions, progress, and actual consumption)
@@ -506,13 +561,23 @@ public class ProcessAgent extends AbstractRecipeProcess {
 
     /**
      * Why {@link #startRecipe} turned this recipe down, when energy or mana is all it lacked
-     * at the smallest batch the machine runs; null otherwise.
+     * at the smallest batch the machine runs, be it for the start or for the first tick of an
+     * {@code abort} recipe; null otherwise.
      */
     public ErrorReason diagnoseStartShortfall(IModularRecipe recipe, List<IModularPort> inputPorts,
         ConditionContext context) {
         int batchMin = 1;
         if (this.context instanceof ITieredMachine tiered) batchMin = Math.max(1, tiered.getBatchMin());
-        return ResourceShortfall.of(recipe, inputPorts, batchMin, context);
+        ErrorReason shortfall = ResourceShortfall.of(recipe, inputPorts, batchMin, context);
+        if (shortfall != null) return shortfall;
+
+        IModularRecipeInput unpaid = firstTickShortage(recipe, batchMin, inputPorts, context);
+        if (unpaid == null) return null;
+        return switch (unpaid.getPortType()) {
+            case ENERGY -> ErrorReason.NO_ENERGY;
+            case MANA -> ErrorReason.NO_MANA;
+            default -> null;
+        };
     }
 
     @Override

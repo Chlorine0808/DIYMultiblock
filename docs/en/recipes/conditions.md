@@ -25,6 +25,8 @@ Set `conditionPolicy` at the top level of the recipe (or structure):
 - `pause` (default): Pauses until conditions pass again, then resumes where it left off. Consumed inputs are not lost.
 - `abort`: Cancels the recipe. **Consumed inputs are not refunded.**
 
+A recipe's `conditionPolicy` also applies when an input it consumes with `perTick` runs out mid-run ([Recipe JSON Reference](./format.md#running-out-mid-run)). A structure's `conditionPolicy` applies only to the structure's `conditions`.
+
 ---
 
 ## 2. Three Writing Forms and Logical Operators

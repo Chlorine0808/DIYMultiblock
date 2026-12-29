@@ -41,7 +41,7 @@
 | `inputs` | 配列 | 入力一覧（[§3](#3-入出力の指定)） |
 | `outputs` | 配列 | 出力一覧（[§3](#3-入出力の指定)） |
 | `conditions` | 配列 / オブジェクト | レシピ固有の条件（[条件 (Conditions)](./conditions.md)） |
-| `conditionPolicy` | 文字列 | 稼働中にこのレシピ自身の `conditions` を満たさなくなったときの挙動（`pause` / `abort`、既定: `pause`） |
+| `conditionPolicy` | 文字列 | 稼働中にこのレシピ自身の `conditions` を満たさなくなったとき、または `perTick` で消費する入力が足りなくなったときの挙動（`pause` / `abort`、既定: `pause`） |
 | `onStart` | 文字列 / 配列 | レシピ開始後に実行する `var()` の代入（[式リファレンス](./expressions.md#機械の変数-var)） |
 | `onComplete` | 文字列 / 配列 | 出力を渡し終えた後に実行する `var()` の代入 |
 | `decorators` | 配列 | 確率・追加出力・採掘回収などの拡張（[デコレーター](./decorators.md)） |
@@ -56,7 +56,7 @@
 > [!NOTE]
 > `speedMultiplier` / `energyMultiplier` / `batchMin` / `batchMax` / `durationPolicy` は**構造 JSON 側**のキーです（レシピ側に記述しても読み込まれません）。
 >
-> `conditionPolicy` は構造 JSON とレシピの双方にあり、構造側は機械全体の稼働条件、レシピ側はそのレシピ自身の `conditions` に対して個別に適用されます。
+> `conditionPolicy` は構造 JSON とレシピの双方にあり、構造側は機械全体の稼働条件、レシピ側はそのレシピ自身の `conditions` と、`perTick` で消費する入力の不足に対して個別に適用されます。
 
 ### 優先順位
 
@@ -122,6 +122,22 @@
 | 速度と無関係（既定） | `"energy": 100` |
 | 構造の `energyMultiplier` に従う | `"energy": "100 * energy_multi"` |
 | Tier の二乗で増える | `"energy": "100 * tier ^ 2"` |
+
+#### 稼働中に足りなくなったとき
+
+`perTick` で消費する入力（エネルギー・マナ・液体・アイテムなど、種類は問いません）が稼働中に足りなくなったときの挙動は、レシピの `conditionPolicy` で決まります。
+
+| 値 | 挙動 |
+|---|---|
+| `pause`（既定） | 足りるようになるまで待ち、続きから再開します |
+| `abort` | レシピを破棄します。**開始時と稼働中に消費した分は返却されません** |
+
+- どちらの場合も、1 つでも足りない tick には、ほかの `perTick` の入力も消費しません。
+- `abort` のレシピは、開始時に消費する分と、最初の 1 tick に消費する分がそろうまで開始しません。速度倍率が高い機械では、1 tick に数回分が必要です。
+- `"consume": false` の入力や `perTick` のレッドストーン入力が足りないとき、出力の空きが無いときは、`abort` でも待ちます。
+
+> [!WARNING]
+> `abort` のレシピは、破棄された後も材料と資源がそろえば次の 1 回を開始します。供給が消費に追いつかない機械では、材料を失い続けます。
 
 ### レッドストーン入出力
 

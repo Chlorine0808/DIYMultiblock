@@ -57,7 +57,7 @@ function condRow(c, set, remove) {
 function condList(arr, after = () => { }) {
   return h('div', null, arr.map((c, j) => sortable(condRow(c, v => { arr[j] = v; after(); }, () => { arr.splice(j, 1); after(); }), arr, j, () => { after(); changed({ editor: true }); })));
 }
-function conditionsCard(r, title = t('conds'), hint = t('condsHint')) {
+function conditionsCard(r, title = t('conds'), hint = t('condsHint'), policyLabel = t('whenBrokenOrShort')) {
   const arr = r.conditions == null ? [] : Array.isArray(r.conditions) ? r.conditions : [r.conditions];
   const sync = () => { if (arr.length) r.conditions = arr; else delete r.conditions; };
   const card = h('section', { class: 'card', 'data-sec': 'conditions' }, h('h2', null, title, h('span', { class: 'hint' }, hint)));
@@ -65,7 +65,7 @@ function conditionsCard(r, title = t('conds'), hint = t('condsHint')) {
   card.append(h('div', { class: 'row' },
     h('button', { class: 'mini', onclick: () => { arr.push({ expression: '' }); sync(); changed({ editor: true }); } }, t('addCond')),
     h('button', { class: 'mini', onclick: () => { arr.push({ or: [{ expression: '' }, { expression: '' }] }); sync(); changed({ editor: true }); } }, '+ ' + t('cOr')),
-    h('span', { class: 'mute small' }, t('whenBroken')), selectField(r, 'conditionPolicy', [['', t('pauseDefault')], ['abort', 'abort']])));
+    h('span', { class: 'mute small' }, policyLabel), selectField(r, 'conditionPolicy', [['', t('pauseDefault')], ['abort', 'abort']])));
   return card;
 }
 

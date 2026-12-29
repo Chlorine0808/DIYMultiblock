@@ -283,6 +283,8 @@ Add `conditions` at the top level of a structure definition to stop the entire m
 | `pause` (default) | Resumes where it left off once conditions pass again. Consumed inputs are not lost |
 | `abort` | Cancels the recipe. **Consumed inputs are not refunded** |
 
+A structure's `conditionPolicy` does not apply when energy or another resource runs out mid-run. The [recipe's `conditionPolicy`](../recipes/format.md#running-out-mid-run) decides that.
+
 An unknown `conditionPolicy` value logs a warning and falls back to `pause`.
 
 > [!WARNING]
