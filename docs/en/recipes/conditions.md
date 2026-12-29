@@ -1,11 +1,11 @@
 # Conditions
 
-Conditions determine whether a recipe (or an entire machine) is allowed to run. Both recipe `conditions` and structure `conditions` ([Structure JSON Reference](../structures/format.md#6-machine-conditions)) use the same format.
+Conditions determine whether a recipe (or an entire machine) is allowed to run. Both recipe `conditions` and machine `conditions` ([Machine JSON Reference](../structures/format.md#6-machine-conditions)) use the same format.
 
 ## Related Documentation
 
 - [Recipe JSON Reference](./format.md)
-- [Structure JSON Reference: Machine Conditions](../structures/format.md#6-machine-conditions)
+- [Machine JSON Reference: Machine Conditions](../structures/format.md#6-machine-conditions)
 - [Expression Reference and Examples](./expressions.md)
 - [Commands, Auto-Reload, and Config Management: Pack-Specific Translations](../workflow/commands-and-reload.md#5-pack-specific-translations-advanced)
 
@@ -25,7 +25,7 @@ Set `conditionPolicy` at the top level of the recipe (or structure):
 - `pause` (default): Pauses until conditions pass again, then resumes where it left off. Consumed inputs are not lost.
 - `abort`: Cancels the recipe. **Consumed inputs are not refunded.**
 
-A recipe's `conditionPolicy` also applies when an input it consumes with `perTick` runs out mid-run ([Recipe JSON Reference](./format.md#running-out-mid-run)). A structure's `conditionPolicy` applies only to the structure's `conditions`.
+A recipe's `conditionPolicy` also applies when an input it consumes with `perTick` runs out mid-run ([Recipe JSON Reference](./format.md#running-out-mid-run)). A machine's `conditionPolicy` applies only to the machine's `conditions`.
 
 ---
 
@@ -168,8 +168,6 @@ Add `"description"` to any condition object to provide custom display text:
 - The specified text replaces the auto-generated text.
 - Starting with `@` treats the rest of the string as a lang key and translates it into the client's language. To start a literal string with `@`, write `@@`.
 - Lang keys do not take format arguments; write the complete sentence in your lang file.
-- String shorthand (`"tier >= 2"`) cannot carry `description`; use `{ "expression": "tier >= 2", "description": "..." }` instead.
-- String shorthand works only in the `condition` of a `requirement` decorator. It cannot be written in `conditions` (a recipe fails to load, and a structure drops only that condition).
 - For where to place pack lang files and how priority works, see [Commands, Auto-Reload, and Config Management](../workflow/commands-and-reload.md#5-pack-specific-translations-advanced).
 
 ---

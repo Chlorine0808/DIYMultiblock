@@ -3,14 +3,8 @@ function neiPlain(v) { const r = Math.round(v * 1000) / 1000; return String(r); 
 function neiPercent(v) { return typeof v === 'number' ? neiPlain(v * 100) + '%' : String(v); }
 function neiNumber(v) { return typeof v === 'number' ? neiPlain(v) : String(v ?? 1); }
 // World values the Mod puts into words when compared with a number (NR-13); the same words as its lang.
-const WORLD_TRUTHS = new Map([['is_day', [['昼', '昼でない'], ['Day', 'Not day']]], ['is_night', [['夜', '夜でない'], ['Night', 'Not night']]],
-['is_raining', [['雨', '雨でない'], ['Raining', 'Not raining']]], ['is_thundering', [['雷雨', '雷雨でない'], ['Thunderstorm', 'No thunderstorm']]],
-['can_see_sky', [['空が見える', '空が見えない'], ['Sky visible', 'Sky not visible']]], ['can_see_void', [['真下が奈落', '真下が奈落でない'], ['Void below', 'No void below']]]]);
-const WORLD_NUMBERS = new Map([['day', ['経過日数', 'Days elapsed']], ['total_days', ['経過日数', 'Days elapsed']], ['time', ['時刻', 'Time of day']],
-['tick', ['ワールド総 tick', 'Total world ticks']], ['moon_phase', ['月齢', 'Moon phase']], ['dimension', ['ディメンション ID', 'Dimension ID']],
-['x', ['X 座標', 'X coordinate']], ['y', ['Y 座標', 'Y coordinate']], ['z', ['Z 座標', 'Z coordinate']], ['light', ['明るさ', 'Light level']],
-['light_block', ['ブロック光', 'Block light']], ['light_sky', ['空の光', 'Sky light']], ['temp', ['バイオーム温度', 'Biome temperature']],
-['humidity', ['バイオーム湿度', 'Biome humidity']]]);
+const WORLD_TRUTHS = new Map(Object.entries(L.worldTruths));
+const WORLD_NUMBERS = new Map(Object.entries(L.worldNumbers));
 const MIRROR_OP = { '<': '>', '>': '<', '<=': '>=', '>=': '<=' };
 // The words for "<world value> <op> <number>" (either way round), or null for any other expression.
 function worldCondWords(expr) {

@@ -1,12 +1,12 @@
-# Structure JSON Reference
+# Machine JSON Reference
 
-This reference documents the JSON format for defining multiblock machine structures, performance multipliers, machine conditions, side structures, and repeating layers. Place definition files directly under `config/diymultiblock/structures/`.
+This reference documents the JSON format for defining multiblock machine structures, performance multipliers, machine conditions, modules, and repeating layers. Place definition files directly under `config/diymultiblock/structures/`.
 
 ## Related Documentation
 
 - [Machine Editor](../workflow/editor.md) — Edit structures with forms and a 3D preview
 - [Commands, Auto-Reload, and Config Management](../workflow/commands-and-reload.md) — `/dmb reload`, auto-reload, `errors.txt`, and first-launch examples
-- [Structure IO Reference](./structure-io.md) — Use the same `layers` / `mappings` syntax to treat block arrangements as recipe inputs or outputs
+- [Structure Pattern Reference](./structure-io.md) — Use the same `layers` / `mappings` syntax to treat block arrangements as recipe inputs or outputs
 - [Conditions](../recipes/conditions.md) — Condition types supported in `conditions`
 - [Expression Reference and Examples](../recipes/expressions.md) — Variables and functions usable in multipliers and machine variables
 
@@ -45,7 +45,6 @@ A structure is registered only if it passes all of the following checks. Failed 
 | `layers` | Array | Vertical layers of the structure from top to bottom. Each entry is an array of row strings, `{ "rows": [...] }`, or a repeating set |
 | `requirements` | Array / Object | Required port counts for structure formation ([§4](#4-requirements-and-external-connections)) |
 | `tintColor` | String | Machine tint color (for example, `#FF0000`) |
-| `tier` | Integer | Currently unused. The machine's tier is the lowest of its component tiers, or 1 if it has none |
 | `speedMultiplier` | Float / Expression | Processing speed multiplier (default: `1.0`; [§5](#5-performance-multipliers-and-progress-display-advanced)) |
 | `energyMultiplier` | Float / Expression | Energy consumption multiplier (default: `1.0`) |
 | `batchMin` | Integer / Expression | Minimum recipe batch size (default: `1`) |
@@ -66,13 +65,13 @@ A structure is registered only if it passes all of the following checks. Failed 
 | `variables` | Object | Machine variables and initial values ([§7](#7-machine-variables-periodic-actions-and-redstone-io-advanced)) |
 | `periodic` | Array | Variable assignments executed every N ticks ([§7](#7-machine-variables-periodic-actions-and-redstone-io-advanced)) |
 | `redstoneOutputs` | Array | Signal strengths for redstone output ports ([§7](#7-machine-variables-periodic-actions-and-redstone-io-advanced)) |
-| `tierStructures` | Array | Side structures that raise component tiers or counts ([§8](#8-tier-boosts-with-tierstructures-advanced)) |
+| `tierStructures` | Array | Modules that raise component tiers or counts ([§8](#8-tier-boosts-with-tierstructures-advanced)) |
 
 ---
 
 ## 3. Mappings and Reserved Symbols
 
-`mappings` links character symbols in `layers` to block IDs. In every format, a port is accepted only at symbols that explicitly include that port block (a single fluid port `diymultiblock:fluid_output` does not satisfy a multi fluid port `diymultiblock:fluid_output_x2`, and an item port cannot stand in for a fluid port).
+`mappings` links character symbols in `layers` to block IDs. A port is recognized only at symbols whose mapping includes that port block ID.
 
 Symbols are case-sensitive: `F` and `f` are two different symbols.
 
@@ -91,7 +90,6 @@ Symbols are case-sensitive: `F` and `f` are two different symbols.
 
 - Specify the block with `block` (or `id`).
 - `index` assigns a port number to ports placed at this symbol so recipes and `redstoneOutputs` can target them by `index`. You can also use `index` in `blocks` and tier mappings (not in string or array forms).
-- `max` count limits are not supported here and are ignored.
 
 ### Multiple Candidates
 
@@ -143,7 +141,7 @@ Assign tiers per component based on which block the player builds with. Define t
 ```
 
 - `component` names the component, and `tiers` maps each block ID to its tier value.
-- If a recipe specifies `"tier": { "glass": 2 }`, it runs only on a machine built with `minecraft:stained_glass:1` in the example above.
+- If a recipe specifies `"tiers": { "glass": 2 }`, it runs only on a machine built with `minecraft:stained_glass:1` in the example above.
 - The structure forms with any defined tier. For blueprint tier selection and survival building behavior, see [Player Guide](../gameplay/README.md#1-building-machines-and-blueprints).
 
 ### Reserved Symbols
@@ -152,11 +150,11 @@ The following three symbols are reserved and cannot be overridden in `mappings`:
 
 | Symbol | Meaning | Description | Usable in Recipe `"symbol"`? |
 | :--- | :--- | :--- | :--- |
-| `Q` | Controller | Exactly 1 is required per structure (except side structures) | ✅ |
+| `Q` | Controller | Exactly 1 is required per structure (except modules) | ✅ |
 | `_` | Air | Requires an air block | ✅ |
 | (space) | Any | Ignored during validation | ❌ Load error |
 
-Recipes can reference cells inside a structure only through `"symbol"` (`block` and `structure` IO, `per_position_probability`, `random_block_output`, `harvest_block`, and `nbt` expressions). Because space coordinates are not recorded when a structure forms, referencing a space in a recipe causes a load error.
+Because space coordinates are not recorded when a structure forms, referencing a space in a recipe's `"symbol"` or `nbt()` causes a load error.
 
 > [!WARNING]
 > **Placing a block on `_` breaks the machine.** Because `_` requires air for the structure to remain valid, outputting a block to `_` causes the next structure check to fail. (It is not a load error because reading `_` coordinates for particles or checks is valid.)
@@ -220,11 +218,7 @@ List any symbols where players may connect external pipes or cables in `external
 "batchMax": "clamp(floor(energy / 10000), 1, 8)"
 ```
 
-| Field | Evaluation Timing |
-|---|---|
-| `speedMultiplier` | Every tick while running |
-| `batchMin` / `batchMax` | When a recipe starts (determining batch size) |
-| `energyMultiplier` | Whenever a recipe reads `energy_multi` |
+For evaluation timing of each field, see [Expression Reference §6](../recipes/expressions.md#6-supported-fields-and-evaluation-timing).
 
 > [!WARNING]
 > **A multiplier cannot reference itself.** Because `speed_multi` is the evaluated result of `speedMultiplier`, `"speedMultiplier": "speed_multi * 2"` creates a circular reference. A circular factor falls back to its neutral value (`1.0` for multipliers, `1` for batch) and logs an error once in `logs/latest.log`. Referencing a different factor (such as `"speedMultiplier": "energy_multi"`) works.
@@ -251,7 +245,7 @@ The controller GUI and WAILA display recipe progress as a percentage and `elapse
 
 ## 6. Machine Conditions
 
-Add `conditions` at the top level of a structure definition to stop the entire machine regardless of the active recipe. If there is only one condition, you can write a single object instead of an array.
+Add `conditions` at the top level of a machine definition to stop the entire machine regardless of the active recipe. If there is only one condition, you can write a single object instead of an array.
 
 ```json
 {
@@ -278,14 +272,9 @@ Add `conditions` at the top level of a structure definition to stop the entire m
 
 ### When a Condition Breaks Mid-Recipe (`conditionPolicy`)
 
-| Value | Behavior |
-|---|---|
-| `pause` (default) | Resumes where it left off once conditions pass again. Consumed inputs are not lost |
-| `abort` | Cancels the recipe. **Consumed inputs are not refunded** |
+Defaults to `pause` (resumes once conditions pass again); set `abort` to cancel the recipe instead (see [Conditions](../recipes/conditions.md#1-basic-syntax-and-behavior-on-failure)). Unknown values log a warning and fall back to `pause`.
 
-A structure's `conditionPolicy` does not apply when energy or another resource runs out mid-run. The [recipe's `conditionPolicy`](../recipes/format.md#running-out-mid-run) decides that.
-
-An unknown `conditionPolicy` value logs a warning and falls back to `pause`.
+A machine's `conditionPolicy` does not apply when energy or another resource runs out mid-run. The [recipe's `conditionPolicy`](../recipes/format.md#running-out-mid-run) decides that.
 
 > [!WARNING]
 > **Unparseable conditions are dropped rather than treated as false.** Check `structures/errors.txt` or look for `"Dropping a machine condition"` in the log. The structure still registers with the remaining valid conditions.
@@ -362,7 +351,7 @@ A Redstone Input Port (`diymultiblock:redstone_input`) receives signals from all
 
 ## 8. Tier Boosts with `tierStructures` (Advanced)
 
-Building side structures around the main machine can raise a component's tier or count.
+Building modules around the main machine can raise a component's tier or count.
 
 ```json
 "tierStructures": [
@@ -381,39 +370,39 @@ Building side structures around the main machine can raise a component's tier or
 
 | Key | Default | Meaning |
 |---|---|---|
-| `name` | Required | Side structure name. Entries without `name` are skipped without error. Referenced side structures load even without a controller `Q`; placing `Q` acts as an anchor marker |
+| `name` | Required | Module name. Entries without `name` are skipped without error. Referenced modules load even without a controller `Q`; placing `Q` acts as an anchor marker |
 | `tier` | `1` | Tier granted when formed (not used in `mode: "count"`) |
 | `component` | `"structure"` | Component name whose tier increases |
-| `mode` | `"tier"` | `"tier"` raises the tier; `"count"` counts the placement spots that formed (1 per spot; the `tier` value is not added). Read either in expressions with `component_tier('component name')`. To scale the count, multiply in the expression, such as `component_tier('cooling') * 2` |
+| `mode` | `"tier"` | `"tier"` raises the tier; `"count"` counts the placement spots that formed (1 per spot; the `tier` value is not added). Read either in expressions with `tier.<component>`. To scale the count, multiply in the expression, such as `tier.cooling * 2` |
 | `offsets` | None | Placement spots relative to the main controller (multiple allowed) |
 
-The blocks and ports of a formed side structure count as part of the machine, and a recipe's `symbol` also matches cells with the same symbol in the side structure. A side structure that does not form adds none of its blocks or ports, even where part of it matched.
+The blocks and ports of a formed module count as part of the machine, and a recipe's `symbol` also matches cells with the same symbol in the module. A module that does not form adds none of its blocks or ports, even where part of it matched.
 
-A component's tier is the lowest tier among the cells with that component name. When a side structure for the same component forms, its value replaces the component's tier. The machine's tier (`tier` in expressions) is the lowest of all component tiers, and a `mode: "count"` value is also included in that minimum.
+A component's tier is the lowest tier among the cells with that component name. When a module for the same component forms, its value replaces the component's tier. The machine's tier (`tier` in expressions) is the lowest of all component tiers, and a `mode: "count"` value is also included in that minimum.
 
 ### `offsets` and Anchor Cells (`anchor`)
 
 Each entry in `offsets` uses one of two forms:
 
 - **Array `[right, up, back]`**: Position counted from the controller as seen facing the controller. Rotates automatically with the machine's facing.
-- **Object `{ "target": [right, up, back], "anchor": "C" }`**: Also chooses which symbol of the side structure sits on the spot. If that symbol appears multiple times, the first occurrence is used (top layer, front row, left column first).
+- **Object `{ "target": [right, up, back], "anchor": "C" }`**: Also chooses which symbol of the module sits on the spot. If that symbol appears multiple times, the first occurrence is used (top layer, front row, left column first).
 
-The anchor cell of the side structure is chosen in this order:
+The anchor cell of the module is chosen in this order:
 
 1. The cell of the specified `anchor` symbol.
-2. Otherwise, the side structure's `Q` cell (this `Q` is only a marker; it is not checked during formation and neither NEI nor blueprints place anything there).
+2. Otherwise, the module's `Q` cell (this `Q` is only a marker; it is not checked during formation and neither NEI nor blueprints place anything there).
 3. If there is no `Q`, the bottom-left-front corner.
 
 For example, if `coolant_tower` is defined top-to-bottom as `G`, `C`, `B` (1 block per layer), `[3, 0, 0]` places `B` 3 blocks right of `Q` so the tower starts at `Q`'s height, whereas `{ "target": [-3, 0, 0], "anchor": "C" }` places `C` 3 blocks left of `Q` so the tower starts 1 block lower.
 
 - Entries with fewer than 3 coordinates are skipped without error.
-- If `anchor` is not a single character (such as the old `[0, 1, 0]` format), loading fails and the structure is not registered. If `anchor` names a symbol absent from the side structure, it is recorded in the error list and that spot never forms.
+- If `anchor` is not a single character, loading fails. If `anchor` names a symbol absent from the module, it is recorded in the error list and that spot never forms.
 
-### Worked Examples of Counting `offsets`
+### Worked Example of Counting `offsets`
 
-Each spot specifies how many blocks right, up, and back to move from controller `Q` while facing it. The side structure's anchor cell lands on that spot. In the two examples below, the side structure is a one-block pillar `B` without `Q`, so the anchor cell is `B` itself. The main structure occupies one block around `Q` on every side, so a value of 3 leaves a one-block gap next to it.
+Each spot specifies how many blocks right, up, and back to move from controller `Q` while facing it (left is negative). The module's anchor cell lands on that spot.
 
-**L shape**: one pillar 3 blocks right and one 3 blocks back. The figure is a top view with the front at the bottom; the column headings are distances to the right.
+In the example below, a 3×3 main structure (1 block around `Q` on every side) places a one-block pillar `B` 3 blocks right and 3 blocks back, leaving a 1-block gap (top view, front at the bottom):
 
 ```text
 Right -1  0  1  2  3
@@ -425,87 +414,32 @@ Right -1  0  1  2  3
 ```
 
 ```json
-[
-  {
-    "name": "l_shaped_demo",
-    "mappings": { "C": "minecraft:iron_block" },
-    "layers": [
-      { "rows": ["CCC", "CQC", "CCC"] }
-    ],
-    "tierStructures": [
-      {
-        "name": "l_shaped_pillar",
-        "component": "booster",
-        "mode": "count",
-        "offsets": [
-          [3, 0, 0],
-          [0, 0, 3]
-        ]
-      }
-    ]
-  },
+"tierStructures": [
   {
     "name": "l_shaped_pillar",
-    "mappings": { "B": "minecraft:gold_block" },
-    "layers": [
-      { "rows": ["B"] }
+    "component": "booster",
+    "mode": "count",
+    "offsets": [
+      [3, 0, 0],
+      [0, 0, 3]
     ]
   }
 ]
 ```
 
-Because `mode` is `"count"`, `component_tier('booster')` is 2 when both spots have a pillar and 1 when only one does.
-
-**Left-right pair**: pillars 3 blocks to the left and right of `Q`. Right is positive and left is negative, so flipping the sign of the first value of the right spot gives the left spot (the Machine Editor's "+ spot" button adds the flipped spot the same way).
-
-```text
-Right -3  -2  -1   0   1   2   3
-    B   .   C   Q   C   .   B   back 0
-```
-
-```json
-[
-  {
-    "name": "twin_demo",
-    "mappings": { "C": "minecraft:iron_block" },
-    "layers": [
-      { "rows": ["CCC", "CQC", "CCC"] }
-    ],
-    "tierStructures": [
-      {
-        "name": "twin_pillar",
-        "component": "booster",
-        "mode": "count",
-        "offsets": [
-          [3, 0, 0],
-          [-3, 0, 0]
-        ]
-      }
-    ]
-  },
-  {
-    "name": "twin_pillar",
-    "mappings": { "B": "minecraft:gold_block" },
-    "layers": [
-      { "rows": ["B"] }
-    ]
-  }
-]
-```
-
-In both examples, turning the machine turns the whole picture around `Q`.
+Because `mode` is `"count"`, `tier.booster` is 2 when both spots have a pillar and 1 when only one does. For a left-right pair, flip the sign of the first coordinate (for example, `[3, 0, 0]` and `[-3, 0, 0]`; the Machine Editor's "+ Spot" button mirrors this way automatically). Turning the machine rotates the whole layout around `Q`.
 
 ### In-Game Display
 
 - **WAILA**: Formed machines display each component's tier (for example, `Tiers: booster 2, casing 3`).
-- **NEI**: Side structures without `Q` do not get their own page; instead, the main structure's page shows a slider for the component and a note such as `Tier: booster 2 if … stands at 1 of 2 spots` (`tier` mode places qualifying side structures on all `offsets`; `count` mode places the chosen count starting from the first offset). Checking uses of blocks in a side structure also opens the main machine's page.
-- **Blueprints**: The blueprint configuration screen adds a row for the component and builds/previews the selected tier's side structures.
+- **NEI**: Modules without `Q` do not get their own page; instead, the main structure's page shows a slider for the component and a note such as `Tier: booster 2 if … stands at 1 of 2 spots` (`tier` mode places qualifying modules on all `offsets`; `count` mode places the chosen count starting from the first offset). Checking uses of blocks in a module also opens the main machine's page.
+- **Blueprints**: The blueprint configuration screen adds a row for the component and builds/previews the selected tier's modules.
 
 ---
 
 ## 9. Repeating Layers (`repeat`)
 
-Adding `repeat` to a layer lets the machine form with that layer stacked anywhere from `min` to `max` times in a row. This lets you define variable-height machines such as chimneys or blast furnaces in one structure file.
+Adding `repeat` to a layer lets the machine form with that layer stacked anywhere from `min` to `max` times in a row. This lets you define variable-height machines such as chimneys or blast furnaces in one machine file.
 
 ```json
 {
@@ -546,15 +480,13 @@ A structure can have multiple repeating layers. To repeat several layers togethe
 
 - Repeating layers and repeating sets are both referred to as repeats and distinguished by `name`. Only layers referenced by repeats, sets, or `slice_count('...')` need a `name`.
 - Earlier repeats prefer larger counts first during matching.
-- If total combinations (the product of `max - min + 1` across repeats) exceed 1,024, even with a single repeat, a warning about a possible heavy load is logged to `errors.txt` (the structure still registers). This overhead continues even after the structure forms, because the machine still tests combinations from largest to smallest every 5 ticks.
-- If adjacent repeats can produce identical shapes, a warning is also logged to `errors.txt` (the structure still registers; separate them with a distinct layer in between).
+- If total combinations (the product of `max - min + 1` across repeats) exceed 1,024, or if adjacent repeats can produce identical shapes, a warning is logged to `errors.txt` (the structure still registers; separate identical-shape repeats with a distinct layer in between).
 - The following cause load errors:
   - A repeating layer or set contains controller `Q`
-  - `min < 0`, `max < min`, or `max < 1`
   - Two or more repeats share the same `name`
   - A set lacks `repeat`, is empty, contains a nested set, or contains a layer with its own `repeat`
 
 > [!NOTE]
 > - Blueprint holograms and auto-building use the layer counts chosen in the blueprint GUI. The NEI structure page shows sliders per repeat (for example, `Repeats: body x1-8`), and WAILA displays the formed counts.
-> - When referencing coordinates in Structure IO, anchor to cells before repeating layers (cells after a repeating layer shift with the layer count; symbol-based references work regardless of count).
-> - Setting `repeat` on a `tierStructures` side structure always matches at its `min` count.
+> - When referencing coordinates in structure patterns, anchor to cells before repeating layers (cells after a repeating layer shift with the layer count; symbol-based references work regardless of count).
+> - Setting `repeat` on a `tierStructures` module always matches at its `min` count.

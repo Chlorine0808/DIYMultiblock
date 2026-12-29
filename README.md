@@ -59,7 +59,7 @@ More to come!
 - [Documentation Home](https://github.com/Chlorine0808/DIYMultiblock/blob/main/docs/en/README.md)
 - [Player Guides](https://github.com/Chlorine0808/DIYMultiblock/tree/main/docs/en/gameplay)
 - [Authoring & Workflow Guides (Editor / Commands / Capture / Dump)](https://github.com/Chlorine0808/DIYMultiblock/tree/main/docs/en/workflow)
-- [Structure Reference](https://github.com/Chlorine0808/DIYMultiblock/tree/main/docs/en/structures)
+- [Machine & Structure Pattern Reference](https://github.com/Chlorine0808/DIYMultiblock/tree/main/docs/en/structures)
 - [Recipe & Expression Reference](https://github.com/Chlorine0808/DIYMultiblock/tree/main/docs/en/recipes)
 
 Report bugs on the [issue tracker](https://github.com/Chlorine0808/DIYMultiblock/issues).
@@ -67,6 +67,7 @@ Report bugs on the [issue tracker](https://github.com/Chlorine0808/DIYMultiblock
 ## Credits and license
 
 - Based on the machinery module of OmoshiroiKamo. Many thanks to **Shigure Ruiseki**, my co-developer.
+- Most of the code was written with AI assistance, though all design and implementation ideas are the author's own. All textures were hand-made by the author and refined with AI assistance. The Japanese documentation, translations, and editor text were drafted with AI and reviewed in full by the author, and the English versions were translated from them with AI assistance.
 - Licensed under the [GNU LGPL v3](https://github.com/Chlorine0808/DIYMultiblock/blob/main/LICENSE).
 - Includes code adapted from OKCore (LGPL-3.0, Shigure Ruiseki) and CyclopsCore (MIT, rubensworks). See [NOTICE](https://github.com/Chlorine0808/DIYMultiblock/blob/main/NOTICE).
 
@@ -133,7 +134,7 @@ Report bugs on the [issue tracker](https://github.com/Chlorine0808/DIYMultiblock
 - [ドキュメント一覧（トップ）](https://github.com/Chlorine0808/DIYMultiblock/blob/main/docs/jp/README.md)
 - [プレイヤー向けガイド](https://github.com/Chlorine0808/DIYMultiblock/tree/main/docs/jp/gameplay)
 - [制作・運用ガイド（エディター / コマンド / キャプチャ / ダンプ）](https://github.com/Chlorine0808/DIYMultiblock/tree/main/docs/jp/workflow)
-- [構造リファレンス](https://github.com/Chlorine0808/DIYMultiblock/tree/main/docs/jp/structures)
+- [機械・構造パターン リファレンス](https://github.com/Chlorine0808/DIYMultiblock/tree/main/docs/jp/structures)
 - [レシピ・式リファレンス](https://github.com/Chlorine0808/DIYMultiblock/tree/main/docs/jp/recipes)
 
 不具合の報告は [Issues](https://github.com/Chlorine0808/DIYMultiblock/issues) までお願いします。
@@ -141,5 +142,6 @@ Report bugs on the [issue tracker](https://github.com/Chlorine0808/DIYMultiblock
 ## クレジットとライセンス
 
 - OmoshiroiKamo の machinery モジュールをベースにしています。共同開発者の **Shigure Ruiseki** さんに深く感謝します。
+- コードの大半は AI の支援を受けて作成していますが、実装のアイデアはすべて作者によるものです。テクスチャはすべて自作したものを AI とともに改良しました。日本語のドキュメント・翻訳・エディターの文言は AI で下書きしたあとすべて作者が推敲しており、英語版はそれをもとに AI で翻訳しています。
 - ライセンスは [GNU LGPL v3](https://github.com/Chlorine0808/DIYMultiblock/blob/main/LICENSE) です。
 - OKCore（LGPL-3.0、Shigure Ruiseki）および CyclopsCore（MIT、rubensworks）のコードを一部取り込んでいます。詳しくは [NOTICE](https://github.com/Chlorine0808/DIYMultiblock/blob/main/NOTICE) を参照してください。

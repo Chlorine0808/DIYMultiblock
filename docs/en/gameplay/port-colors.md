@@ -6,7 +6,7 @@ This lets you run multiple independent material lines through a single machine.
 ## Related Documentation
 
 - [Player Guide](./README.md)
-- [Fluid and Gas Ports](./ports.md)
+- [Ports](./ports.md)
 - [Recipe JSON Reference](../recipes/format.md)
 
 ---
@@ -34,7 +34,6 @@ Only one recipe runs at a time; this is not parallel processing.
 | **Right-click with the Port Painter** | Paints with the selected color; washes off when "Wash off" is selected or on `Shift + Right-click` |
 | **Right-click in the air with the Port Painter** | Opens the color selection screen |
 
-- Right-clicking without a dye or water bucket opens the port GUI as usual.
 - Painting a port the color it already has consumes no dye.
 - The painted color appears in WAILA tooltips and is preserved when you break and replace the port.
 
@@ -44,14 +43,12 @@ Only one recipe runs at a time; this is not parallel processing.
 ### Port Painter Details
 
 - **Storing and consuming dye**: The Port Painter stores dye internally and draws from its tanks. When a tank runs low, it automatically consumes 1 matching dye from your inventory to refill.
-- **Liquid dye refilling**: The Port Painter accepts liquid dyes (`dye_white` to `dye_black`) and can be refilled by any machine or tank that fills fluid containers. The example Dye Mixer makes 200 mB of liquid dye from 1 dye and 200 mB of water.
-- **No-cost actions**: Washing off, painting a block the same color, and painting in Creative mode consume no stored dye. However, if the internal tank holds less than the amount needed for one paint action, 1 matching dye from your inventory is consumed to refill it first, even if the block is already that color. Check remaining amounts in the tooltips of the color selection screen.
+- **Liquid dye refilling**: The Port Painter accepts liquid dyes (`dye_white` to `dye_black`) and can be refilled by any machine or tank that fills fluid containers. The example Dye Mixer makes 200 mB of liquid dye from 1 dye and 200 mB of water (defined in JSON, so it does not automatically follow the config below).
+- **No-cost actions**: Washing off, painting a block the same color, and painting in Creative mode consume no stored dye.
 - **Config settings (`config/diymultiblock/general.cfg`)**:
   - `painterDyeCapacity`: Capacity per color (default `25000` mB)
   - `painterDyePerPaint`: Dye consumed per paint action (default `25` mB; `0` disables consumption)
   - `painterDyePerDyeItem`: Dye added per dye item (default `200` mB)
-
-The Dye Mixer recipes are defined in JSON and do not automatically follow config changes. Edit `recipes/dye_mixer.json` if you want them to match.
 
 ### Painting Other Blocks
 
@@ -94,4 +91,4 @@ Materials and energy in unpainted input ports are available to every color group
 - Groups are checked in evaluation order, and the first recipe whose conditions pass and whose outputs have room runs.
 - A group whose output is full is skipped (for example, if the blue output tank is full, the red group still runs).
 - If no group can run, the GUI displays the error from the first group in evaluation order that matched a recipe but could not run (such as output full).
-- Port colors and port indexing (the `index` key in structure JSON mappings) are independent and work together; port indexes are evaluated within each color group.
+- Port colors and port indexing (the `index` key in machine JSON mappings) are independent and work together; port indexes are evaluated within each color group.

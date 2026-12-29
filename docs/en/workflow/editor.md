@@ -1,8 +1,8 @@
 # Machine Editor
 
-`tools/machine-editor/index.html` is a standalone HTML file for editing structure, recipe, and structure IO JSON files with forms and a 3D preview. It runs directly in your browser without a server.
+`tools/machine-editor/index.html` is a standalone HTML file for editing machine, recipe, and structure pattern JSON files with forms and a 3D preview. It runs directly in your browser without a server.
 
-For full JSON specifications, see [Structure JSON Reference](../structures/format.md), [Structure IO Reference](../structures/structure-io.md), and [Recipe JSON Reference](../recipes/format.md).
+For full JSON specifications, see [Machine JSON Reference](../structures/format.md), [Structure Pattern Reference](../structures/structure-io.md), and [Recipe JSON Reference](../recipes/format.md).
 
 ---
 
@@ -34,7 +34,7 @@ For full JSON specifications, see [Structure JSON Reference](../structures/forma
 
 ### Creating New Files and Sample Templates
 
-Click "+ New" on the Structures tab to start from an empty 3×3×3 structure or duplicate one of the first-launch example machines. To avoid colliding with bundled examples, duplication renames the structure to `My<Name>` and each `registryName` to `my_<original>`, updating `parent` and structure IO references to match.
+Click "+ New" on the Machines tab to start from an empty 3×3×3 structure or duplicate one of the first-launch example machines. To avoid colliding with bundled examples, duplication renames the machine to `My<Name>` and each `registryName` to `my_<original>`, updating `parent` and structure pattern references to match.
 
 ### Editing Notes
 
@@ -63,7 +63,7 @@ Click `⌨` or press `?` to view this list inside the editor.
 | `Ctrl+S` | Save all changes (with diff review) |
 | `Ctrl+Z` / `Ctrl+Y` | Undo / redo (outside text fields; automatically reopens other edited items) |
 | `Ctrl+Shift+F` | Search across all files (`Ctrl+F` remains browser search) |
-| `Delete` / `Backspace` | Delete the selected structure, structure IO, or recipe (outside text fields) |
+| `Delete` / `Backspace` | Delete the selected machine, structure pattern, or recipe (outside text fields) |
 | `F2` | Focus and select the name field of the selected item (outside text fields) |
 | `Alt+↑` / `Alt+↓` | Move to the layer above or below |
 | `Alt+←` / `Alt+→`, mouse back/forward | Navigate to the previously or next opened item (without leaving the page) |

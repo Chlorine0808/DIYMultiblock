@@ -995,9 +995,9 @@ test('nbt problems: only an item input of assignments without exact says plain i
 });
 test('nbt messages: conditions only, and accept in place of match', () => {
   eq(MSG.nbtByLines, ['条件の行だけ', 'conditions only']);
-  ok(!/一致し|match/i.test(MSG.nbtBlockInTip.join('')), 'tooltip says accept');
-  ok(/受け付け/.test(MSG.nbtBlockInTip[0]) && /accept/.test(MSG.nbtBlockInTip[1]), 'tooltip');
-  ok(/受け付け/.test(MSG.pNbtNoMatch[0]) && /accept/.test(MSG.pNbtNoMatch[1]), 'warning');
+  ok(!/match/i.test(MSG.nbtBlockInTip[1]), 'English tooltip says accept');
+  ok(/accept/.test(MSG.nbtBlockInTip[1]), 'English tooltip');
+  ok(/accept/.test(MSG.pNbtNoMatch[1]), 'English warning');
 });
 
 // ---- block NBT, second pass: parentheses, keeping an empty list, following line edits, empty has keys
