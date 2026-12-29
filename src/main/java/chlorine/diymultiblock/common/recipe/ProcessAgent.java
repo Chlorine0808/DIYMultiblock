@@ -32,6 +32,7 @@ import chlorine.diymultiblock.api.recipe.io.IModularRecipeOutput;
 import chlorine.diymultiblock.api.recipe.io.IRecipeInput;
 import chlorine.diymultiblock.api.recipe.io.IRecipeOutput;
 import chlorine.diymultiblock.api.recipe.io.SharedPorts;
+import chlorine.diymultiblock.api.recipe.io.StructureOutput;
 import chlorine.diymultiblock.api.recipe.parser.InputNBTRegistry;
 import chlorine.diymultiblock.api.recipe.parser.OutputNBTRegistry;
 import chlorine.diymultiblock.api.recipe.visitor.RecipeExecutionVisitor;
@@ -580,6 +581,10 @@ public class ProcessAgent extends AbstractRecipeProcess {
         };
     }
 
+    private static boolean writesBlocks(IModularRecipeOutput output) {
+        return output instanceof BlockOutput || output instanceof StructureOutput;
+    }
+
     @Override
     protected boolean produceOutputs(List<IModularPort> outputPorts, ConditionContext live) {
         // Everything below - the success draw, the outputs, the decorators - reads the
@@ -609,20 +614,25 @@ public class ProcessAgent extends AbstractRecipeProcess {
         }
         if (SharedPorts.firstWithoutRoom(outputPorts, payout, context) != null) return false;
 
-        // 2. Last moment the blocks an output is about to overwrite are still there.
-        // produceExtraOutputs below is too late: by then a BlockOutput has replaced them.
-        if (currentRecipe != null) {
-            currentRecipe.beforeOutputsApplied(outputPorts, context);
-        }
-
-        // 3. Apply outputs
+        // 2. The ports first: what harvest_block collects below must not take the room just found for them.
         for (IRecipeOutput output : cachedOutputs) {
-            if (output instanceof IModularRecipeOutput o) {
+            if (output instanceof IModularRecipeOutput o && !writesBlocks(o)) {
                 o.apply(outputPorts, 1, context);
             }
         }
 
-        // 3. Then whatever the decorators add on top. Without this call the decorators are
+        // 3. Last moment the blocks an output is about to overwrite are still there.
+        // produceExtraOutputs below is too late: by then a BlockOutput has replaced them.
+        if (currentRecipe != null) {
+            currentRecipe.beforeOutputsApplied(outputPorts, context);
+        }
+        for (IRecipeOutput output : cachedOutputs) {
+            if (output instanceof IModularRecipeOutput o && writesBlocks(o)) {
+                o.apply(outputPorts, 1, context);
+            }
+        }
+
+        // 4. Then whatever the decorators add on top. Without this call the decorators are
         // inert: their effects sit behind processOutputs(ports, false), which nothing invokes
         // because completion pays out the cached copies rather than asking the recipe.
         if (currentRecipe != null) {

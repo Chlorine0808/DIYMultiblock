@@ -154,7 +154,7 @@ Collects drops from blocks removed or overwritten by block IO instead of deletin
 |---|---|
 | Before recipe start | Checks input and output cells; refuses to start if any block exceeds `harvestLevel` |
 | Right before removing inputs | Mines blocks removed by `consume: true` block inputs (drops are delivered on completion with other outputs, waiting if ports are full) |
-| Right before placing outputs | Mines blocks overwritten by block outputs (overflow that does not fit in ports drops into the world) |
+| Right before placing outputs | Mines blocks overwritten by block outputs (they go in after the other outputs, and overflow that does not fit in ports drops into the world) |
 
 > [!WARNING]
 > **`harvestLevel` defaults to `0` (wooden pickaxe).** Forgetting it prevents the recipe from starting if even one iron ore (level 1) is present (omitting it logs a warning on load). Because expressions are supported, `"harvestLevel": "tier"` lets higher tiers mine harder blocks.
