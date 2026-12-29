@@ -360,6 +360,7 @@ public class BlockInput extends AbstractRecipeInput implements IModularRecipeInp
         result.nbtListOps = this.nbtListOps;
         result.nbtMatchMode = this.nbtMatchMode;
         result.interval = this.interval;
+        result.index = this.index;
         result.amountExpr = ArithmeticExpression.scaled(this.amountExpr, multiplier);
         return result;
     }
@@ -378,6 +379,7 @@ public class BlockInput extends AbstractRecipeInput implements IModularRecipeInp
         nbt.setBoolean("consume", consume);
         nbt.setBoolean("optional", optional);
         nbt.setInteger("interval", interval);
+        nbt.setInteger("index", index);
 
         // Save NBTMatchMode
         nbt.setString("nbtMatchMode", nbtMatchMode.name());
@@ -397,7 +399,14 @@ public class BlockInput extends AbstractRecipeInput implements IModularRecipeInp
 
     @Override
     public void readFromNBT(NBTTagCompound nbt) {
+        String s = nbt.getString("symbol");
+        this.symbol = s.isEmpty() ? '\0' : s.charAt(0);
+        this.block = nbt.hasKey("block") ? nbt.getString("block") : null;
+        this.replace = nbt.hasKey("replace") ? nbt.getString("replace") : null;
+        this.consume = nbt.getBoolean("consume");
+        this.optional = nbt.getBoolean("optional");
         this.interval = nbt.getInteger("interval");
+        this.index = nbt.hasKey("index") ? nbt.getInteger("index") : -1;
 
         // Restore NBTMatchMode
         if (nbt.hasKey("nbtMatchMode")) {

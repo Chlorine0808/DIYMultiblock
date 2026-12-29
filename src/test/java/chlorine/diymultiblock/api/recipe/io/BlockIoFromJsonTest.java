@@ -2,12 +2,18 @@ package chlorine.diymultiblock.api.recipe.io;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import java.util.function.Consumer;
+
+import net.minecraft.nbt.NBTTagCompound;
+
 import org.junit.jupiter.api.Test;
 
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 
 import chlorine.diymultiblock.api.recipe.expression.StubMachineContext;
+import chlorine.diymultiblock.api.recipe.parser.InputNBTRegistry;
+import chlorine.diymultiblock.api.recipe.parser.OutputNBTRegistry;
 
 /**
  * Block (symbol) inputs and outputs read the same keys as the other kinds. Their fromJson read the amount with
@@ -43,6 +49,35 @@ class BlockIoFromJsonTest {
 
         assertEquals(2, output.getIndex());
         assertEquals(1, output.getInterval());
+    }
+
+    @Test
+    void theRunningCopyKeepsIndex() {
+        BlockInput input = BlockInput.fromJson(json("{ \"symbol\": \"O\", \"index\": 2, \"perTick\": true }"));
+        BlockOutput output = BlockOutput
+            .fromJson(json("{ \"symbol\": \"O\", \"block\": \"minecraft:stone\", \"index\": 2 }"));
+
+        assertEquals(2, ((BlockInput) input.copy(3)).getIndex());
+        assertEquals(2, ((BlockInput) InputNBTRegistry.read(saved(input::writeToNBT))).getIndex());
+        assertEquals(2, ((BlockOutput) OutputNBTRegistry.read(saved(output::writeToNBT))).getIndex());
+    }
+
+    @Test
+    void aSavedInputKeepsWhatItAsksFor() {
+        BlockInput input = BlockInput.fromJson(
+            json(
+                "{ \"symbol\": \"O\", \"block\": \"minecraft:dirt\", \"replace\": \"minecraft:stone\","
+                    + " \"consume\": true, \"optional\": true, \"perTick\": 5 }"));
+
+        BlockInput back = (BlockInput) InputNBTRegistry.read(saved(input::writeToNBT));
+
+        assertEquals(input.toJson(), back.toJson());
+    }
+
+    private static NBTTagCompound saved(Consumer<NBTTagCompound> io) {
+        NBTTagCompound nbt = new NBTTagCompound();
+        io.accept(nbt);
+        return nbt;
     }
 
     @Test

@@ -295,6 +295,7 @@ public class BlockOutput extends AbstractRecipeOutput implements IModularRecipeO
         }
         nbt.setBoolean("optional", optional);
         nbt.setInteger("interval", interval);
+        nbt.setInteger("index", index);
 
         // Save NBTMatchMode
         nbt.setString("nbtMatchMode", nbtMatchMode.name());
@@ -328,6 +329,7 @@ public class BlockOutput extends AbstractRecipeOutput implements IModularRecipeO
     @Override
     public void readFromNBT(NBTTagCompound nbt) {
         this.interval = nbt.getInteger("interval");
+        this.index = nbt.hasKey("index") ? nbt.getInteger("index") : -1;
         String s = nbt.getString("symbol");
         this.symbol = (s != null && !s.isEmpty()) ? s.charAt(0) : 0;
         this.block = nbt.hasKey("block") ? nbt.getString("block") : null;
