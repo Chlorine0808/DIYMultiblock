@@ -110,7 +110,6 @@ public class PortOverlayISBRH implements ISimpleBlockRenderingHandler {
         renderer.renderAllFaces = true;
         renderer.renderStandardBlockWithColorMultiplier(block, x, y, z, r, g, b);
 
-        Tessellator t = Tessellator.instance;
         for (int i = 0; i < 6; i++) {
             ForgeDirection dir = ForgeDirection.VALID_DIRECTIONS[i];
 
@@ -129,21 +128,6 @@ public class PortOverlayISBRH implements ISimpleBlockRenderingHandler {
             if (sidedTexture != null) {
                 IIcon overlayIcon = sidedTexture.getTexture(dir, 1);
                 if (overlayIcon != null) {
-                    // Use neighbor brightness for overlay
-                    int neighborBrightness = world.getLightBrightnessForSkyBlocks(ax, ay, az, 0);
-                    t.setBrightness(neighborBrightness);
-
-                    // Vanilla-style face shading
-                    float shade = switch (dir) {
-                        case DOWN -> 0.5f;
-                        case UP -> 1.0f;
-                        case NORTH, SOUTH -> 0.8f;
-                        default -> 0.6f;
-                    };
-                    // Use RGBA to preserve alpha channel for translucent overlays
-                    t.setColorRGBA_F(shade, shade, shade, 1.0f);
-                    t.setNormal(dir.offsetX, dir.offsetY, dir.offsetZ);
-
                     // Determine rotation and flip for overlay texture
                     Rotation rotation = Rotation.NORMAL;
                     Flip flip = Flip.NONE;
@@ -153,7 +137,7 @@ public class PortOverlayISBRH implements ISimpleBlockRenderingHandler {
                         flip = extFacing.getFlip();
                     }
 
-                    RenderHelpers.renderFaceCorrected(t, dir, x, y, z, overlayIcon, EPS, rotation, flip);
+                    renderOverlayFace(world, x, y, z, dir, overlayIcon, rotation, flip);
                 }
             }
         }
@@ -162,6 +146,25 @@ public class PortOverlayISBRH implements ISimpleBlockRenderingHandler {
         renderer.renderAllFaces = prevRenderAllFaces;
 
         return true;
+    }
+
+    /** Draws one untinted overlay face just off the block, lit by the neighbour it faces. */
+    private static void renderOverlayFace(IBlockAccess world, int x, int y, int z, ForgeDirection dir, IIcon icon,
+        Rotation rotation, Flip flip) {
+        Tessellator t = Tessellator.instance;
+        t.setBrightness(world.getLightBrightnessForSkyBlocks(x + dir.offsetX, y + dir.offsetY, z + dir.offsetZ, 0));
+
+        // Vanilla-style face shading
+        float shade = switch (dir) {
+            case DOWN -> 0.5f;
+            case UP -> 1.0f;
+            case NORTH, SOUTH -> 0.8f;
+            default -> 0.6f;
+        };
+        // Use RGBA to preserve alpha channel for translucent overlays
+        t.setColorRGBA_F(shade, shade, shade, 1.0f);
+        t.setNormal(dir.offsetX, dir.offsetY, dir.offsetZ);
+        RenderHelpers.renderFaceCorrected(t, dir, x, y, z, icon, EPS, rotation, flip);
     }
 
     private boolean renderMachineCasing(IBlockAccess world, int x, int y, int z, BlockMachineCasing block,
@@ -191,14 +194,17 @@ public class PortOverlayISBRH implements ISimpleBlockRenderingHandler {
         renderer.renderStandardBlockWithColorMultiplier(block, x, y, z, r, g, b);
         renderer.renderAllFaces = prevRenderAllFaces;
 
-        // Layer 2: Render overlay if design is not plain
-        String designName = block.getDesignName();
-        if (designName != null && !designName.isEmpty() && !designName.equals("plain")) {
-            // TODO: Implement overlay rendering when overlay textures are available
-            // IIcon overlayIcon = block.getOverlayIcon(designName);
-            // if (overlayIcon != null) {
-            // renderOverlay(world, x, y, z, overlayIcon, renderer);
-            // }
+        // Layer 2: The design's overlay, without tint. The breaking animation draws the block again with its
+        // own texture, and the overlay must stay out of that pass.
+        IIcon overlayIcon = block.getOverlayIcon();
+        if (overlayIcon != null && !renderer.hasOverrideBlockTexture()) {
+            for (ForgeDirection dir : ForgeDirection.VALID_DIRECTIONS) {
+                if (world.getBlock(x + dir.offsetX, y + dir.offsetY, z + dir.offsetZ)
+                    .isOpaqueCube()) {
+                    continue;
+                }
+                renderOverlayFace(world, x, y, z, dir, overlayIcon, Rotation.NORMAL, Flip.NONE);
+            }
         }
 
         return true;

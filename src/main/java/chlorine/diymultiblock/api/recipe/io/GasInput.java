@@ -57,6 +57,15 @@ public class GasInput extends AbstractModularRecipeInput {
         return port.getPortType() == IPortType.Type.GAS && port instanceof IGasHandler;
     }
 
+    /** An input that names no gas draws whatever the port gives first. */
+    @Override
+    Object claimKind(IModularPort port) {
+        if (gasName != null && !gasName.isEmpty()) return gasName;
+        GasStack first = ((IGasHandler) port).drawGas(ForgeDirection.UNKNOWN, 1, false);
+        return first != null && first.getGas() != null ? first.getGas()
+            .getName() : null;
+    }
+
     @Override
     protected long consume(IModularPort port, long remaining, boolean simulate, ConditionContext context) {
         IGasHandler gasPort = (IGasHandler) port;
@@ -152,7 +161,8 @@ public class GasInput extends AbstractModularRecipeInput {
         nbt.setString("id", "gas");
         nbt.setInteger("interval", interval);
         nbt.setBoolean("consume", consume);
-        nbt.setString("gas", gasName);
+        // setString rejects null; an unnamed (any-gas) input has no key.
+        if (gasName != null) nbt.setString("gas", gasName);
         nbt.setInteger("amount", amount);
         if (!(amountExpr instanceof ConstantExpression)) {
             nbt.setString("amountExpr", amountExpr.toString());
@@ -164,7 +174,7 @@ public class GasInput extends AbstractModularRecipeInput {
     public void readFromNBT(NBTTagCompound nbt) {
         this.interval = nbt.getInteger("interval");
         this.consume = nbt.getBoolean("consume");
-        this.gasName = nbt.getString("gas");
+        this.gasName = nbt.hasKey("gas") ? nbt.getString("gas") : null;
         this.amount = nbt.getInteger("amount");
         if (nbt.hasKey("amountExpr")) {
             this.amountExpr = ExpressionParser.parseExpression(nbt.getString("amountExpr"));

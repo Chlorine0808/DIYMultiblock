@@ -46,7 +46,7 @@ public class EssentiaOutput extends AbstractModularRecipeOutput {
         Aspect aspect = Aspect.getAspect(aspectTag);
         if (aspect == null) return;
 
-        long remaining = getRequiredAmount(context) * multiplier;
+        long remaining = Amounts.times(getRequiredAmount(context), multiplier);
 
         for (IModularPort port : ports) {
             if (port.getPortType() != IPortType.Type.ESSENTIA) continue;
@@ -70,11 +70,20 @@ public class EssentiaOutput extends AbstractModularRecipeOutput {
     }
 
     @Override
+    Object claimKind() {
+        return aspectTag;
+    }
+
+    @Override
     protected long getPortCapacity(IModularPort port) {
         if (port instanceof IAspectContainer) {
             IAspectContainer container = (IAspectContainer) port;
             Aspect aspect = Aspect.getAspect(aspectTag);
             if (aspect == null) return 0;
+
+            // A container that refuses the aspect has no room, so the output waits
+            // instead of the write bouncing and the essentia being lost.
+            if (!container.doesContainerAccept(aspect)) return 0;
 
             // Get current amount and max capacity
             int currentAmount = container.containerContains(aspect);

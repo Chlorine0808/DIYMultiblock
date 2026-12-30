@@ -33,6 +33,9 @@ public abstract class AbstractEssentiaPortTE extends AbstractTE
     @NBTPersist
     protected int maxCapacityPerAspect;
 
+    /** Set when the stored essentia changed and the client copy is out of date. */
+    private boolean contentSyncPending;
+
     public AbstractEssentiaPortTE() {
         // Capacity will be set by setTier() in onBlockPlacedBy or readCommon
         this.maxCapacityPerAspect = 64;
@@ -66,6 +69,22 @@ public abstract class AbstractEssentiaPortTE extends AbstractTE
 
     public abstract EnumIO getIOLimit();
 
+    /** True once per change of the stored essentia, then false until the next change. */
+    public boolean takeContentSync() {
+        boolean pending = contentSyncPending;
+        contentSyncPending = false;
+        return pending;
+    }
+
+    /** Pushes changed contents to the client, so goggles do not read a stale copy. */
+    @Override
+    public void doUpdate() {
+        super.doUpdate();
+        if (!worldObj.isRemote && contentSyncPending && shouldDoWorkThisTick(10) && takeContentSync()) {
+            requestRenderUpdate();
+        }
+    }
+
     @Override
     public AspectList getAspects() {
         return aspects;
@@ -74,12 +93,18 @@ public abstract class AbstractEssentiaPortTE extends AbstractTE
     @Override
     public void setAspects(AspectList aspects) {
         this.aspects = aspects;
+        contentSyncPending = true;
         markDirty();
     }
 
     @Override
     public boolean doesContainerAccept(Aspect tag) {
         return true;
+    }
+
+    /** True when at least one more unit of the aspect fits. */
+    public boolean hasRoomFor(Aspect tag) {
+        return tag != null && aspects.getAmount(tag) < maxCapacityPerAspect;
     }
 
     @Override
@@ -90,6 +115,7 @@ public abstract class AbstractEssentiaPortTE extends AbstractTE
 
         if (toAdd > 0) {
             aspects.add(tag, toAdd);
+            contentSyncPending = true;
             markDirty();
         }
 
@@ -100,6 +126,7 @@ public abstract class AbstractEssentiaPortTE extends AbstractTE
     public boolean takeFromContainer(Aspect tag, int amount) {
         if (aspects.getAmount(tag) >= amount) {
             aspects.reduce(tag, amount);
+            contentSyncPending = true;
             markDirty();
             return true;
         }
@@ -119,6 +146,7 @@ public abstract class AbstractEssentiaPortTE extends AbstractTE
                 aspects.reduce(aspect, ot.getAmount(aspect));
             }
         }
+        contentSyncPending = true;
         markDirty();
         return true;
     }
@@ -186,6 +214,15 @@ public abstract class AbstractEssentiaPortTE extends AbstractTE
 
     public int getMaxCapacityPerAspect() {
         return maxCapacityPerAspect;
+    }
+
+    /** Room for every aspect held now, each up to its own limit; an empty port counts as one aspect. */
+    public long getCapacityOfHeldAspects() {
+        int held = 0;
+        for (Aspect aspect : aspects.getAspects()) {
+            if (aspect != null && aspects.getAmount(aspect) > 0) held++;
+        }
+        return (long) maxCapacityPerAspect * Math.max(1, held);
     }
 
     /**

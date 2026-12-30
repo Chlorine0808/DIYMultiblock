@@ -59,6 +59,9 @@ public class StructureAgent {
     private LangText lastValidationError = null;
     private boolean isPhysicallyValid = false;
 
+    /** Shared by all agents; CustomStructureRegistry.registerAll resets it so a reload may log again. */
+    static final MissingStructureLog MISSING = new MissingStructureLog();
+
     private final Map<Character, List<ChunkCoordinates>> symbolPositions = new HashMap<>();
     private final Map<ChunkCoordinates, Character> posToSymbol = new HashMap<>();
 
@@ -257,6 +260,54 @@ public class StructureAgent {
 
     // ========== Structure Validation ==========
 
+    /**
+     * Whether every chunk the formed structure stands in is loaded, judged without loading any. The cells of
+     * the last check are exact: they include the side structures' cells and are saved with the machine, so they
+     * hold right after a world load too. Only with none recorded does the square around the controller that the
+     * structure sizes could reach stand in for them.
+     */
+    StructureLoadState.State loadState() {
+        World world = controller.getWorldObj();
+        boolean guess = structureBlockPositions.isEmpty();
+        return StructureLoadState.of(
+            structureBlockPositions,
+            controller.xCoord,
+            controller.zCoord,
+            guess ? reachOf(getCustomProperties()) : 0,
+            (cx, cz) -> world.blockExists((cx << 4) + 8, 64, (cz << 4) + 8));
+    }
+
+    /** A generous reach: the sum of the sizes of the structure and its side structures, and their offsets. */
+    private static int reachOf(IStructureEntry entry) {
+        if (entry == null) return 32;
+        int reach = sizeOf(entry);
+        if (entry.getTierStructures() != null) {
+            for (TierStructureRef ref : entry.getTierStructures()) {
+                IStructureEntry sub = StructureManager.getInstance()
+                    .getStructureEntry(ref.getStructureName());
+                if (sub != null) reach += sizeOf(sub);
+                for (TierStructureRef.OffsetPair pair : ref.getOffsetPairs()) {
+                    for (int v : pair.target) reach += Math.abs(v);
+                }
+            }
+        }
+        return Math.min(reach, 96);
+    }
+
+    private static int sizeOf(IStructureEntry entry) {
+        int rows = 0, width = 0;
+        List<chlorine.diymultiblock.api.structure.core.IStructureLayer> layers = entry.getLayers();
+        if (layers == null) return 16;
+        for (chlorine.diymultiblock.api.structure.core.IStructureLayer layer : layers) {
+            rows = Math.max(
+                rows,
+                layer.getRows()
+                    .size());
+            for (String row : layer.getRows()) width = Math.max(width, row.length());
+        }
+        return layers.size() + rows + width;
+    }
+
     public boolean structureCheck(String piece, int ox, int oy, int oz) {
         lastValidationError = null;
 
@@ -266,7 +317,16 @@ public class StructureAgent {
 
         IStructureDefinition<IMachineController> def = getStructureDefinition();
         if (def == null) {
-            Logger.error("StructureAgent: Structure definition is null for piece '{}'!", piece);
+            // No blueprint at all is the "insert blueprint" state, not a missing structure.
+            boolean named = customStructureName != null && !customStructureName.isEmpty();
+            if (named && MISSING.firstTime(customStructureName)) {
+                Logger.error(
+                    "StructureAgent: no structure named '{}' (JSON missing or failed to load); machines using it are unformed.",
+                    customStructureName);
+            }
+            // A formed machine must not stay formed on a blueprint that no longer exists.
+            dropFormation(oldPositions);
+            if (named) lastValidationError = LangText.key("gui.status.structure_not_found", customStructureName);
             return false;
         }
 
@@ -316,25 +376,7 @@ public class StructureAgent {
 
         } else {
             // Physical structure does NOT match.
-            isPhysicallyValid = false;
-            if (controller.isFormed()) {
-                controller.setFormed(false);
-                structureTintColor = null;
-                // Full reset if it was formed but now invalid
-                if (!controller.getWorldObj().isRemote) {
-                    sendClearPacket(oldPositions);
-                    controller.getWorldObj()
-                        .markBlockForUpdate(controller.xCoord, controller.yCoord, controller.zCoord);
-                }
-            } else {
-                // Not formed and still invalid - ensure bits are cleared if it was partially
-                // matched before
-                if (!controller.getWorldObj().isRemote && !oldPositions.isEmpty()) {
-                    sendClearPacket(oldPositions);
-                }
-            }
-
-            clearInternalData();
+            dropFormation(oldPositions);
 
             if (customStructureName != null) {
                 // Perform detailed scan to find the first error
@@ -343,6 +385,25 @@ public class StructureAgent {
         }
 
         return controller.isFormed();
+    }
+
+    /** Unforms the machine and clears what the failed or missing structure left behind. */
+    private void dropFormation(Set<ChunkCoordinates> oldPositions) {
+        isPhysicallyValid = false;
+        if (controller.isFormed()) {
+            controller.setFormed(false);
+            structureTintColor = null;
+            // Full reset if it was formed but now invalid
+            if (!controller.getWorldObj().isRemote) {
+                sendClearPacket(oldPositions);
+                controller.getWorldObj()
+                    .markBlockForUpdate(controller.xCoord, controller.yCoord, controller.zCoord);
+            }
+        } else if (!controller.getWorldObj().isRemote && !oldPositions.isEmpty()) {
+            // Not formed and still invalid - ensure bits are cleared if it was partially matched before
+            sendClearPacket(oldPositions);
+        }
+        clearInternalData();
     }
 
     private boolean checkPiece(IStructureDefinition<IMachineController> def, String piece, int ox, int oy, int oz) {
@@ -551,7 +612,11 @@ public class StructureAgent {
         int[] base = SideAnchor.baseOffset(subDef, offsetPair);
         if (base == null) return false;
 
-        return def.check(
+        // The side structure's elements record cells, symbols and ports like the main one's. A
+        // formed side structure belongs to the machine; one that matched part way must not.
+        ScanRecord before = ScanRecord
+            .capture(structureBlockPositions, symbolPositions, posToSymbol, symbolCells, controller.getPortManager());
+        boolean formed = def.check(
             controller,
             SideAnchor.sidePiece(subDef.getName()),
             controller.getWorldObj(),
@@ -563,6 +628,15 @@ public class StructureAgent {
             base[1],
             base[2],
             false);
+        if (!formed) {
+            before.restore(
+                structureBlockPositions,
+                symbolPositions,
+                posToSymbol,
+                symbolCells,
+                controller.getPortManager());
+        }
+        return formed;
     }
 
     public int getSliceCount() {
@@ -701,6 +775,10 @@ public class StructureAgent {
         // Update controller itself
         controller.getWorldObj()
             .markBlockForUpdate(controller.xCoord, controller.yCoord, controller.zCoord);
+    }
+
+    public static void resetMissingLog() {
+        MISSING.reset();
     }
 
     public LangText getLastValidationError() {

@@ -41,7 +41,6 @@ All commands are subcommands of `/diymultiblock recipe` (`/dmb recipe`) and requ
 
 - Entries are numbered with **inputs first, then outputs**.
 - Clicking a button in `show` fills the corresponding command into your chat bar.
-- Button commands start with `at <action> <version>` (for example, `at amount 4 2 `).
 
 ---
 
@@ -49,8 +48,7 @@ All commands are subcommands of `/diymultiblock recipe` (`/dmb recipe`) and requ
 
 ### Combining Entries and Supported Resource Types
 
-- Items with the same ID, metadata, and NBT, fluids and gases with the same name, and essentia and vis with the same aspect are combined into one entry. If the total exceeds `2147483647`, it is written as a string expression such as `"amount": "4000000000"`.
-- Item counts may exceed 64. Fluid and gas amounts are in mB.
+- Items with the same ID, metadata, and NBT, fluids and gases with the same name, and essentia and vis with the same aspect are combined into one entry (item counts may exceed 64).
 - Mana, gas, essentia, and vis are also read from ports. If exact amounts are hard to stage in ports, adjust them with `amount` or add them with `add`.
 - Energy is not read from ports; set it with the `energy` command.
 
@@ -79,18 +77,7 @@ Items with NBT are saved with `nbt` assignment expressions that recreate the tag
 | `ignore` (recipe JSON default; default for items without NBT) | Does not write or check NBT |
 | `none` | Accepts only items with no NBT (inputs only) |
 
-If an item contains NBT that assignment expressions cannot represent, it is captured **without** NBT and `show` marks it as `NBT (not writable)`. To match or apply enchantments and similar tags, add `nbtList` to the JSON after saving (see [Recipe JSON Reference](../recipes/format.md#4-item-nbt-and-nbtlist)).
-Unsupported NBT structures include:
-
-- Compound lists (`ench`, `StoredEnchantments`, `Items`)
-- Int arrays and byte arrays
-- Empty compounds
-- Negative numbers other than doubles (doubles inside lists are also unsupported)
-- Empty lists
-- Lists of lists
-- `NaN` and infinity
-- Keys containing `.` or `'`
-- Strings containing both `'` and `"`
+If an item contains NBT that assignment expressions cannot represent (such as compound lists like `ench`, int/byte arrays, empty tags, or keys/strings with certain special characters), it is captured **without** NBT and `show` marks it as `NBT (not writable)`. To match or apply these tags, add `nbtList` to the JSON after saving (see [Recipe JSON Reference](../recipes/format.md#4-item-nbt-and-nbtlist)).
 
 ---
 
@@ -99,14 +86,11 @@ Unsupported NBT structures include:
 Running `save` appends the recipe to `config/diymultiblock/recipes/captured/<file>.json`.
 
 - If `group` is omitted, the controller's first recipe group is used (or `default` if none is set).
-- Running `save` on a multiplayer server sends a config-mismatch warning in chat to online clients. Distribute the updated files before they log in again ([Multiplayer: Config Check](./multiplayer.md)).
-- If the target file does not exist, it is created with a `"group"` header set to the original group name.
+- For multiplayer behavior after `save`, see [Multiplayer: Config Check](./multiplayer.md).
 - If the capture file is corrupted, or its `"group"` header points to a different group, saving is refused to protect existing data.
 - Because `save` rewrites the whole file, files containing comments or other non-standard JSON are also refused. Move recipes you want to edit by hand out of `captured/`.
-- On success, chat prints the path relative to the game folder. If writing fails due to an I/O error, chat reports the failure and the server log records the full reason.
 - Recipes without a `registryName` automatically receive `captured_<file>_<n>`.
-- Saving clears the draft. Running `capture` again overwrites the current draft.
-- Each player has one draft, which is cleared on logout or server shutdown.
+- Each player has one draft, which is cleared or overwritten on `save`, another `capture`, logout, or server shutdown.
 
 ---
 
@@ -116,5 +100,5 @@ Add the following settings manually in JSON or in the Machine Editor after savin
 
 - NBT that cannot be written as assignments (such as `nbtList`)
 - Port indexes (`index`)
-- Block and structure IO inputs/outputs
+- Block and structure pattern inputs/outputs
 - Conditions, required tiers, and `priority`

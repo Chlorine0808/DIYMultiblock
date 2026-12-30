@@ -1,6 +1,6 @@
-# OK Modular / OmoshiroiKamo からの移行
+# OmoshiroiKamo からの移行
 
-この Mod は以前 **OmoshiroiKamo**の machinery モジュールでした。
+この Mod は以前 **OmoshiroiKamo** の machinery モジュールでした。
 
 ---
 
@@ -8,18 +8,18 @@
 
 | 項目 | 現在 |
 |---|---|
-| 名称 | OK Modular | DIY Multiblock! |
+| 名称 | DIY Multiblock! |
 | modid・ID ドメイン | `diymultiblock:` |
 | 設定フォルダ | `config/diymultiblock/` |
 | コマンド | `/diymultiblock`（短縮形 `/dmb`） |
 
 一部のブロックとアイテムの ID も変更されています。
 
-| 対象 | 現在のID |
+| 対象 | 現在の ID |
 |---|---|
 | ポートとコントローラー | `item_input`、`fluid_output_me` など |
 | 設計図 | `machine_blueprint` |
-| 流体ブロック | `fluid_<素材>` |
+| 液体ブロック | `fluid_<素材>` |
 
 ケーシング（`casing_plain` など）、素材（`ingot`、`plate`、`gear`、`dust`）、レンチ、ストラクチャーワンドの名前は変わっていません。液体名（`helium`、`steam` など）もそのままです。
 
@@ -27,15 +27,11 @@
 
 ## 2. JSON に残った旧 ID の自動変換
 
-構造・レシピ・構造 IO パターン・`tiers.json` に旧 ID が残っていても、新しい ID として読み込みます。
+機械・レシピ・構造パターン・`tiers.json` に旧 ID が残っていても、新しい ID として読み込みます。
 
 ### ファイルの自動書き換えとバックアップ
 
-設定フォルダ内のファイルは、初回読み込み時に自動で新しい ID へ書き換えられます。
-
-- 元のファイルは `<ファイル名>.pre-rename` として同じ場所にバックアップします。
-- 書き換えられるのは ID のみで、並び順・コメント・その他の記述はそのまま保持します。
-- ファイルに書き込めない状態であっても新しい ID として読み込み自体は行われます。
+設定フォルダ内のファイルは、初回読み込み時に旧 ID のみ自動で新しい ID へ書き換えられ、元のファイルは `<ファイル名>.pre-rename` として同じ場所にバックアップされます（並び順やコメントはそのまま保持されます）。
 
 ---
 

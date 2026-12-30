@@ -54,9 +54,21 @@ public class ModularRecipeNEIHandler extends RecipeHandlerBase {
         return NEIHandlerIds.recipe(recipeGroup);
     }
 
+    /** The machine's display name, cut to fit between the page arrows like the structure page's. */
     @Override
     public String getRecipeName() {
-        return recipeGroup;
+        return NeiIcons.fit(getRecipeTabName(), NeiGroupTitle.WIDTH);
+    }
+
+    @Override
+    public String getRecipeTabName() {
+        List<IStructureEntry> structures = new ArrayList<>();
+        for (String name : CustomStructureRegistry.getRegisteredNames()) {
+            structures.add(
+                StructureManager.getInstance()
+                    .getCustomStructure(name));
+        }
+        return NeiGroupTitle.of(recipeGroup, structures);
     }
 
     @Override

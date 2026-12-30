@@ -382,7 +382,7 @@ public class StructureJsonReader extends AbstractJsonReader<StructureJsonReader.
             JsonElement el = json.get("batchMin");
             if (el.isJsonPrimitive() && el.getAsJsonPrimitive()
                 .isNumber()) {
-                builder.setBatchMin(el.getAsInt());
+                builder.setBatchMin(el.getAsDouble());
             } else {
                 builder.setBatchMin(ExpressionsParser.parse(el));
             }
@@ -391,7 +391,9 @@ public class StructureJsonReader extends AbstractJsonReader<StructureJsonReader.
             JsonElement el = json.get("batchMax");
             if (el.isJsonPrimitive() && el.getAsJsonPrimitive()
                 .isNumber()) {
-                builder.setBatchMax(el.getAsInt());
+                // As a double, so a number past the int range is held at the top of it when
+                // evaluated rather than wrapped by getAsInt.
+                builder.setBatchMax(el.getAsDouble());
             } else {
                 builder.setBatchMax(ExpressionsParser.parse(el));
             }

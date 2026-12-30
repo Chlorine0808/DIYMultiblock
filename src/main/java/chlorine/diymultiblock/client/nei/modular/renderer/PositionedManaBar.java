@@ -12,14 +12,15 @@ import vazkii.botania.client.core.handler.HUDHandler;
 
 public class PositionedManaBar implements INEIPositionedRenderer {
 
-    public int amount;
+    /** Null when only the machine can tell it. */
+    public Long amount;
     public boolean perTick;
     public Rectangle position;
 
     /** The width {@code HUDHandler.renderManaBar} draws at. */
     private static final int BOTANIA_BAR_WIDTH = 102;
 
-    public PositionedManaBar(int amount, boolean perTick, Rectangle position) {
+    public PositionedManaBar(Long amount, boolean perTick, Rectangle position) {
         this.amount = amount;
         this.perTick = perTick;
         this.position = position;
@@ -27,7 +28,7 @@ public class PositionedManaBar implements INEIPositionedRenderer {
 
     @Override
     public void draw() {
-        if (amount <= 0) {
+        if (amount != null && amount <= 0) {
             return;
         }
 
@@ -40,12 +41,12 @@ public class PositionedManaBar implements INEIPositionedRenderer {
         GL11.glPushMatrix();
         GL11.glTranslatef(position.x, position.y, 0.0f);
         GL11.glScalef(position.width / (float) BOTANIA_BAR_WIDTH, 1.0f, 1.0f);
-        HUDHandler.renderManaBar(0, 0, 0x0000FF, 1.0F, amount, amount);
+        HUDHandler.renderManaBar(0, 0, 0x0000FF, 1.0F, 1, 1);
         GL11.glPopMatrix();
         GL11.glColor4f(1F, 1F, 1F, 1F);
 
         // Draw amount text
-        String amountStr = amount + (perTick ? " Mana/t" : " Mana");
+        String amountStr = amountText();
         float scale = 0.5f;
         int realX = position.x + position.width / 2;
         int realY = position.y - 5; // Draw above the bar
@@ -60,6 +61,10 @@ public class PositionedManaBar implements INEIPositionedRenderer {
         GL11.glDisable(GL11.GL_BLEND);
     }
 
+    private String amountText() {
+        return (amount == null ? "?" : amount.toString()) + (perTick ? " Mana/t" : " Mana");
+    }
+
     @Override
     public Rectangle getPosition() {
         return position;
@@ -68,6 +73,6 @@ public class PositionedManaBar implements INEIPositionedRenderer {
     @Override
     public void handleTooltip(List<String> currenttip) {
         currenttip.add(EnumChatFormatting.BLUE + "Mana");
-        currenttip.add(EnumChatFormatting.GRAY + Integer.toString(amount) + (perTick ? " Mana/t" : " Mana"));
+        currenttip.add(EnumChatFormatting.GRAY + amountText());
     }
 }

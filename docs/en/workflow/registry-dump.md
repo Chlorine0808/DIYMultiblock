@@ -14,7 +14,7 @@ Registry Dump writes the game's registry data and load errors to JSON files so t
 
 ## 2. Output Location and Files
 
-All files are written to `config/diymultiblock/dump/` and overwritten on each run. Display names use the game's current language setting.
+All files are written to `config/diymultiblock/dump/` and overwritten on each run. Display names use the game's current language setting, except on a dedicated server, which always writes English (`en_US`) names regardless of client language. To dump names in another language, run the command on a client (singleplayer).
 
 | File | Main Fields per Entry | Notes |
 |---|---|---|
@@ -23,7 +23,7 @@ All files are written to `config/diymultiblock/dump/` and overwritten on each ru
 | `fluids.json` | `name`, `displayName`, `mod` (registering mod), `temperature`, `gaseous` | |
 | `oredict.json` | `name`, `entries` (array of `modid:name:meta`; wildcard meta is `*`) | |
 | `biomes.json` | `name`, `id`, `temperature`, `rainfall`, `types` (BiomeDictionary tags) | |
-| `dimensions.json` | `id`, `name`, `provider` | `name` is `null` if the provider cannot be instantiated |
+| `dimensions.json` | `id`, `name`, `provider` | `name` and `provider` are left out if the provider cannot be instantiated |
 | `enchantments.json` | `id`, `name` (lang key), `displayName`, `mod`, `maxLevel` | `mod` is inferred from the jar |
 | `potions.json` | `id`, `name` (lang key), `displayName`, `mod` | Includes mod effects such as Thaumcraft warp |
 | `entities.json` | `name` (EntityList name), `displayName` (if localized), `mod`, `id` (if global ID exists), `class`, `living`, `monster`, `egg` (whether a spawn egg exists) | |
@@ -63,7 +63,6 @@ Broken entries do not abort the dump; they are skipped, logged as warnings, and 
 - Because rates are sampled, probabilities are approximate and drops rarer than 1% may be missed.
 - Sampling uses default-spawned mobs, so drops reflect default equipment and variants (such as sheep color or slime size).
 - `LivingDropsEvent` fires during sampling, so drops added by other mods' event handlers are included.
-- Mobs that cannot be instantiated or throw exceptions are skipped and counted as failures.
 
 ---
 
@@ -71,7 +70,7 @@ Broken entries do not abort the dump; they are skipped, logged as warnings, and 
 
 Running `/dmb dump icons` renders inventory icons for all item stacks, plus icons for fluids, gases, aspects, and potion effects, into a single atlas image.
 
-Rendering requires a game client. Running the command on a dedicated server, or from someone other than the client host in singleplayer, returns an error message.
+Rendering requires a game client, so this command can only be run on the client (not on a dedicated server).
 
 | File | Contents |
 |---|---|
@@ -103,14 +102,14 @@ Rendering requires a game client. Running the command on a dedicated server, or 
 |---|---|
 | `file` | Path relative to `config/diymultiblock` (using `/` separators). Required |
 | `kind` | One of `structure`, `recipe`, or `pattern` |
-| `object` | Structure name, pattern name, or the recipe's index in the file's `recipes` array. Omitted if unknown |
+| `object` | Machine name, pattern name, or the recipe's index in the file's `recipes` array. Omitted if unknown |
 | `key` | JSON key inside the object (such as `layers[1]`, `mappings.C`, `outputs[0]`). Omitted if unknown |
 | `message` | Error message |
 
 Each loader reports as much location detail as it can determine:
 
-- **Structures**: Validation errors record the file and structure name, with `key` set to `layers` or `layers[n]`. If the file itself fails to load, only `file` is recorded.
-- **Patterns (Structure IO)**: Records the file and pattern name. Where the parser can identify the field, `key` is one of `anchor`, `name`, `layers`, `shape`, `shape.type`, `shape.offset`, `mappings`, or `mappings.X`.
+- **Machines**: Validation errors record the file and machine name, with `key` set to `layers` or `layers[n]`. If the file itself fails to load, only `file` is recorded.
+- **Structure patterns**: Records the file and pattern name. Where the parser can identify the field, `key` is one of `anchor`, `name`, `layers`, `shape`, `shape.type`, `shape.offset`, `mappings`, or `mappings.X`.
 - **Recipes**: Always records the file and index. `key` is the top-level key being parsed when an exception occurred, or `outputs[n]` for invalid outputs. Files that fail JSON parsing are logged only and produce no entry.
 
 Errors that cannot be tied to a specific file appear only in `errors.txt` and the game log.

@@ -55,8 +55,21 @@ public class PacketToggleSide extends PacketBase {
     @Override
     public void actionClient(World world, EntityPlayer player) {}
 
+    /** Reach a legitimate wrench click never exceeds; a forged packet can. */
+    static final double MAX_DISTANCE = 8.0;
+
+    /** Pure part of the check, so it can be tested without a world. */
+    static boolean isPlausible(int side, double distanceSq) {
+        return side >= 0 && side < 6 && distanceSq <= MAX_DISTANCE * MAX_DISTANCE;
+    }
+
     @Override
     public void actionServer(World world, EntityPlayerMP player) {
+        // blockExists first: getTileEntity on an unloaded position would load or generate the chunk.
+        if (!world.blockExists(x, y, z)) return;
+        double dx = player.posX - (x + 0.5), dy = player.posY - (y + 0.5), dz = player.posZ - (z + 0.5);
+        if (!isPlausible(side, dx * dx + dy * dy + dz * dz)) return;
+        if (!player.canPlayerEdit(x, y, z, side, null)) return;
         TileEntity te = world.getTileEntity(x, y, z);
         if (te instanceof ISidedIO io) {
             io.toggleSide(ForgeDirection.getOrientation(side), reverse);

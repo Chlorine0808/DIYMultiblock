@@ -112,11 +112,11 @@ public class StructureEntryBuilder {
         return this;
     }
 
+    // A constant goes through the number setter, since the plain getters and serialize() read that value. Same below.
     public StructureEntryBuilder setSpeedMultiplier(IExpression expr) {
+        if (expr instanceof ConstantExpression constant) return setSpeedMultiplier(constant.evaluateDouble(null));
         this.speedMultiplierExpr = expr;
-        if (!(expr instanceof ConstantExpression)) {
-            this.dynamic = true;
-        }
+        this.dynamic = true;
         return this;
     }
 
@@ -127,38 +127,45 @@ public class StructureEntryBuilder {
     }
 
     public StructureEntryBuilder setEnergyMultiplier(IExpression expr) {
+        if (expr instanceof ConstantExpression constant) return setEnergyMultiplier(constant.evaluateDouble(null));
         this.energyMultiplierExpr = expr;
-        if (!(expr instanceof ConstantExpression)) {
-            this.dynamic = true;
-        }
+        this.dynamic = true;
         return this;
     }
 
     public StructureEntryBuilder setBatchMin(int value) {
+        return setBatchMin((double) value);
+    }
+
+    /** A number as written, which may lie past the int range; it is held inside it when read. */
+    public StructureEntryBuilder setBatchMin(double value) {
         this.batchMin = value;
         this.batchMinExpr = new ConstantExpression(value);
         return this;
     }
 
     public StructureEntryBuilder setBatchMin(IExpression expr) {
+        if (expr instanceof ConstantExpression constant) return setBatchMin(constant.evaluateDouble(null));
         this.batchMinExpr = expr;
-        if (!(expr instanceof ConstantExpression)) {
-            this.dynamic = true;
-        }
+        this.dynamic = true;
         return this;
     }
 
     public StructureEntryBuilder setBatchMax(int value) {
+        return setBatchMax((double) value);
+    }
+
+    /** A number as written, which may lie past the int range; it is held inside it when read. */
+    public StructureEntryBuilder setBatchMax(double value) {
         this.batchMax = value;
         this.batchMaxExpr = new ConstantExpression(value);
         return this;
     }
 
     public StructureEntryBuilder setBatchMax(IExpression expr) {
+        if (expr instanceof ConstantExpression constant) return setBatchMax(constant.evaluateDouble(null));
         this.batchMaxExpr = expr;
-        if (!(expr instanceof ConstantExpression)) {
-            this.dynamic = true;
-        }
+        this.dynamic = true;
         return this;
     }
 

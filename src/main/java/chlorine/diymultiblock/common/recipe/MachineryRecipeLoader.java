@@ -22,6 +22,8 @@ import chlorine.diymultiblock.api.recipe.parser.JsonKeyRenames;
 import chlorine.diymultiblock.api.recipe.parser.RecipeParserRegistry;
 import chlorine.diymultiblock.common.dump.LoadErrorEntry;
 import chlorine.diymultiblock.json.ParsingContext;
+import chlorine.diymultiblock.structure.SliceNameCheck;
+import chlorine.diymultiblock.structure.StructureManager;
 import chlorine.diymultiblock.util.Logger;
 
 /**
@@ -46,6 +48,8 @@ public class MachineryRecipeLoader {
         for (JsonObject json : recipeJsons) {
             JsonKeyRenames.upgrade(json, JsonKeyRenames.Scope.RECIPE);
         }
+
+        recipeJsons = skipBadKeys(recipeJsons);
 
         // 1. Index recipes by registryName and validate basic info
         assignRegistryNames(recipeJsons);
@@ -78,14 +82,35 @@ public class MachineryRecipeLoader {
         }
 
         // 4. Parse JSONs to recipes
+        Set<String> warned = new HashSet<>();
         for (JsonObject json : concrete) {
             IModularRecipe recipe = parseRecipe(json);
             if (recipe != null) {
                 recipes.add(recipe);
+                warnUnknownSlices(json, recipe, warned);
             }
         }
 
         return recipes;
+    }
+
+    /** Drops the recipes whose group, name, registryName, parent or abstract is not a plain value, saying so. */
+    private static List<JsonObject> skipBadKeys(List<JsonObject> recipeJsons) {
+        List<JsonObject> kept = new ArrayList<>(recipeJsons.size());
+        for (JsonObject json : recipeJsons) {
+            String key = RecipeKeyCheck.firstBadKey(json);
+            if (key == null) {
+                kept.add(json);
+                continue;
+            }
+            int index = json.has(MachineryJsonReader.SOURCE_INDEX_KEY) ? json.get(MachineryJsonReader.SOURCE_INDEX_KEY)
+                .getAsInt() : -1;
+            String message = RecipeKeyCheck
+                .message(resolveFileName(json), index + 1, key, json.get(key), "Skipping this recipe.");
+            Logger.error(message);
+            collectQuietly(message, entryFor(json, key, message));
+        }
+        return kept;
     }
 
     /**
@@ -262,6 +287,32 @@ public class MachineryRecipeLoader {
             Logger.error(errorMsg);
             collectQuietly(errorMsg, entryFor(json, currentKey, e.getMessage()));
             return null;
+        }
+    }
+
+    /**
+     * Warns about a slice_count('name') that no machine of the recipe's group can answer. The recipe loads
+     * all the same. The structures are read by now: at startup in preInit, on a reload one step earlier.
+     *
+     * @param warned what this load has said already, so the recipes of one forEach warn once
+     */
+    private static void warnUnknownSlices(JsonObject json, IModularRecipe recipe, Set<String> warned) {
+        Map<String, String> unknown = SliceNameCheck.unknownInRecipe(
+            json,
+            recipe.getRecipeGroup(),
+            StructureManager.getInstance()
+                .getCustomStructures());
+        for (Map.Entry<String, String> name : unknown.entrySet()) {
+            String detail = String.format(
+                "slice_count('%s') names no repeat of any structure in group '%s' and reads 0",
+                name.getKey(),
+                recipe.getRecipeGroup());
+            LoadErrorEntry entry = entryFor(json, name.getValue(), detail);
+            if (entry != null && !warned.add(entry.file + "|" + entry.object + "|" + detail)) continue;
+            String message = String
+                .format("Recipe '%s' in %s: %s", recipe.getRegistryName(), resolveFileName(json), detail);
+            Logger.warn(message);
+            collectQuietly(message, entry);
         }
     }
 

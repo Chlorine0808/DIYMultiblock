@@ -3,6 +3,8 @@ package chlorine.diymultiblock.api.recipe.io;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.function.IntConsumer;
+import java.util.function.IntFunction;
 
 import net.minecraft.inventory.IInventory;
 import net.minecraft.item.Item;
@@ -103,9 +105,9 @@ public class ItemInput extends AbstractModularRecipeInput {
     @Override
     public long getRequiredAmount(ConditionContext context) {
         if (countExpr != null && context != null) {
-            return (long) countExpr.evaluateDouble(context);
+            return Math.max(0, (long) countExpr.evaluateDouble(context));
         }
-        return required != null ? required.stackSize : count;
+        return Math.max(0, required != null ? required.stackSize : count);
     }
 
     @Override
@@ -126,6 +128,24 @@ public class ItemInput extends AbstractModularRecipeInput {
     @Override
     protected long consume(IModularPort port, long remaining, boolean simulate, ConditionContext context) {
         IInventory itemPort = (IInventory) port;
+        return take(
+            itemPort,
+            itemPort::getStackInSlot,
+            i -> itemPort.setInventorySlotContents(i, null),
+            remaining,
+            simulate,
+            context);
+    }
+
+    @Override
+    long claimFrom(IModularPort port, long wanted, ConditionContext context, PortClaims claims) {
+        ItemStack[] slots = claims.slots(port);
+        return take((IInventory) port, i -> slots[i], i -> slots[i] = null, wanted, false, context);
+    }
+
+    /** Takes from the slots as {@code slot} shows them, which are the port's own or a claim's copies. */
+    private long take(IInventory itemPort, IntFunction<ItemStack> slot, IntConsumer clear, long remaining,
+        boolean simulate, ConditionContext context) {
         long consumed = 0;
 
         int min = 0;
@@ -139,7 +159,7 @@ public class ItemInput extends AbstractModularRecipeInput {
         if (min < 0) return 0;
 
         for (int i = min; i <= max && remaining > 0; i++) {
-            ItemStack stack = itemPort.getStackInSlot(i);
+            ItemStack stack = slot.apply(i);
             if (stack != null && stacksMatch(stack, context)) {
                 int consume = (int) Math.min(stack.stackSize, remaining);
                 if (!simulate) {
@@ -148,7 +168,7 @@ public class ItemInput extends AbstractModularRecipeInput {
 
                     stack.stackSize -= consume;
                     if (stack.stackSize <= 0) {
-                        itemPort.setInventorySlotContents(i, null);
+                        clear.accept(i);
                     }
                 }
                 remaining -= consume;
@@ -159,23 +179,18 @@ public class ItemInput extends AbstractModularRecipeInput {
     }
 
     /**
-     * Apply NBT write operations to the ItemStack.
+     * Apply NBT write operations to the ItemStack. A stack nothing was written to keeps having no
+     * tag, so that what is left of it still stacks.
      */
     private void applyNBTModifications(ItemStack stack, ConditionContext context) {
-        if (nbtExpressions == null && nbtListOps.isEmpty()) {
-            return; // No modifications
-        }
-
-        // Ensure NBT exists
-        if (stack.getTagCompound() == null) {
-            stack.setTagCompound(new NBTTagCompound());
-        }
+        if (!writesNBT()) return;
 
         NBTTagCompound nbt = stack.getTagCompound();
-        ConditionContext ctx = context != null ? context : new ConditionContext(null, 0, 0, 0);
+        if (nbt == null) nbt = new NBTTagCompound();
 
-        // Apply expression-based NBT writes
+        // Apply expression-based NBT writes; the right-hand sides read the item as it was
         if (nbtExpressions != null) {
+            ConditionContext ctx = askingAbout((NBTTagCompound) nbt.copy(), context);
             for (IExpression expr : nbtExpressions) {
                 if (expr instanceof INBTWriteExpression nbtWriteExpr) {
                     nbtWriteExpr.applyToNBT(nbt, ctx);
@@ -187,6 +202,23 @@ public class ItemInput extends AbstractModularRecipeInput {
         if (!nbtListOps.isEmpty()) {
             NBTListOperation.applyAll(nbtListOps, nbt);
         }
+
+        stack.setTagCompound(nbt.hasNoTags() ? null : nbt);
+    }
+
+    private boolean writesNBT() {
+        if (!nbtListOps.isEmpty()) return true;
+        if (nbtExpressions == null) return false;
+        for (IExpression expr : nbtExpressions) {
+            if (expr instanceof INBTWriteExpression) return true;
+        }
+        return false;
+    }
+
+    /** The caller's context, with nbt() reading the item's tag instead of the machine. */
+    private static ConditionContext askingAbout(NBTTagCompound itemTag, ConditionContext context) {
+        ConditionContext base = context != null ? context : new ConditionContext(null, 0, 0, 0);
+        return base.withNbtSubject(itemTag);
     }
 
     protected boolean stacksMatch(ItemStack input, ConditionContext context) {
@@ -224,40 +256,21 @@ public class ItemInput extends AbstractModularRecipeInput {
     }
 
     /**
-     * Check if the ItemStack's NBT matches all NBT conditions (PARTIAL mode).
-     * This is the original checkNBTConditions logic for expression-based matching.
+     * Check if the ItemStack's NBT matches all NBT conditions (PARTIAL mode). An item without a tag
+     * is asked as an empty tag.
      */
     private boolean checkNBTConditions(ItemStack stack, ConditionContext context) {
-        if (nbtExpressions == null && nbtListOps.isEmpty()) {
-            return true; // No NBT conditions
-        }
-
         NBTTagCompound nbt = stack.getTagCompound();
-        if (nbt == null) {
-            // No NBT on item - only matches if no NBT requirements
-            return (nbtExpressions == null || nbtExpressions.isEmpty()) && nbtListOps.isEmpty();
-        }
+        if (nbt == null) nbt = new NBTTagCompound();
 
-        // Check expression-based NBT conditions
         if (nbtExpressions != null) {
-            ConditionContext ctx = context != null ? context : new ConditionContext(null, 0, 0, 0);
+            ConditionContext ctx = askingAbout(nbt, context);
             for (IExpression expr : nbtExpressions) {
-                // For condition checking, evaluate as boolean (non-zero = true)
-                if (expr.evaluate(ctx)
-                    .isZero()) {
-                    return false;
-                }
+                if (!NbtLines.holds(expr, ctx)) return false;
             }
         }
 
-        // Check NBT list conditions
-        if (!nbtListOps.isEmpty()) {
-            if (!NBTListOperation.matchesAll(nbtListOps, nbt)) {
-                return false;
-            }
-        }
-
-        return true;
+        return NBTListOperation.matchesAll(nbtListOps, nbt);
     }
 
     /**

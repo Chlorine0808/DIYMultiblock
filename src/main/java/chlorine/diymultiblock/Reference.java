@@ -5,16 +5,18 @@ public class Reference {
     public static final String MOD_ID = Tags.MOD_ID;
     public static final String MOD_NAME = Tags.MOD_NAME;
     public static final String VERSION = Tags.VERSION;
-    public static final String DEPENDENCIES = "required-after:gtnhlib@[0.11.41,);"
-        + "required-after:structurelib@[1.4.39,);"
-        + "required-after:modularui2@[2.3.79-1.7.10,);"
+    public static final String DEPENDENCIES = "required-after:gtnhlib@[0.11.60,);"
+        + "required-after:structurelib@[1.4.47,);"
+        + "required-after:modularui2@[2.3.99-1.7.10,);"
         + "after:Thaumcraft;"
         + "after:Mekanism;"
         + "after:appliedenergistics2;"
         + "after:thaumicenergistics;"
         + "after:Botania;"
-        + "required-after:NotEnoughItems@[2.8.102-GTNH,);"
-        + "after:Waila;";
+        + "required-after:NotEnoughItems@[2.8.178-GTNH,);"
+        + "after:Waila;"
+        // 1.4.25 changed ConstructableData.setMaxTier, which the NEI shape page calls.
+        + "after:blockrenderer6343@[1.4.25,);";
 
     public static final String PROXY_COMMON = Tags.MOD_GROUP + ".MachineryCommon";
     public static final String PROXY_CLIENT = Tags.MOD_GROUP + ".MachineryClient";

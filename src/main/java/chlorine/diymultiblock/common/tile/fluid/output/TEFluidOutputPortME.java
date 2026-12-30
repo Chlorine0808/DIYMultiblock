@@ -10,7 +10,6 @@ import net.minecraft.util.IIcon;
 import net.minecraftforge.common.util.ForgeDirection;
 import net.minecraftforge.fluids.FluidStack;
 
-import appeng.api.AEApi;
 import appeng.api.networking.GridFlags;
 import appeng.api.networking.IGridNode;
 import appeng.api.networking.security.BaseActionSource;
@@ -18,7 +17,6 @@ import appeng.api.networking.security.IActionHost;
 import appeng.api.networking.security.MachineSource;
 import appeng.api.storage.IMEMonitor;
 import appeng.api.storage.data.IAEFluidStack;
-import appeng.api.storage.data.IItemList;
 import appeng.api.util.AECableType;
 import appeng.api.util.DimensionalCoord;
 import appeng.me.GridAccessException;
@@ -29,11 +27,14 @@ import appeng.util.item.AEFluidStack;
 import chlorine.diymultiblock.Reference;
 import chlorine.diymultiblock.RegistryNames;
 import chlorine.diymultiblock.api.enums.EnumIO;
+import chlorine.diymultiblock.api.modular.port.IBulkOutputPort;
 import chlorine.diymultiblock.client.util.IconRegistry;
 import chlorine.diymultiblock.common.block.AbstractPortBlock;
 import chlorine.diymultiblock.common.tile.fluid.AbstractFluidPortTE;
+import chlorine.diymultiblock.common.tile.me.MeOutbox;
 import chlorine.diymultiblock.integration.waila.IWailaNBTProvider;
 import chlorine.diymultiblock.integration.waila.MeStatusLine;
+import chlorine.diymultiblock.integration.waila.MeWaitingLines;
 import chlorine.diymultiblock.util.LangHelpers;
 import chlorine.diymultiblock.util.Logger;
 
@@ -41,12 +42,11 @@ import chlorine.diymultiblock.util.Logger;
  * ME Fluid Output Port - outputs fluids directly to AE2 ME Network.
  * Extends AbstractFluidPortTE directly (not part of tier system).
  * Implements IGridProxyable for AE2 integration.
- * Flow:
- * 1. Receives fluids via IFluidHandler (from adjacent machines)
- * 2. Periodically flushes internal tank to ME cache
- * 3. Then flushes ME cache to ME Network
+ * A linked port takes a payout of any size into its outbox, which goes to the network; see {@link MeOutbox}. The tank
+ * is for the time without a link, and for whatever calls {@link #fill}.
  */
-public class TEFluidOutputPortME extends AbstractFluidPortTE implements IGridProxyable, IActionHost, IWailaNBTProvider {
+public class TEFluidOutputPortME extends AbstractFluidPortTE
+    implements IGridProxyable, IActionHost, IWailaNBTProvider, IBulkOutputPort.Fluids {
 
     private static final int TANK_CAPACITY = 16000; // 16 buckets
 
@@ -56,14 +56,43 @@ public class TEFluidOutputPortME extends AbstractFluidPortTE implements IGridPro
 
     private AENetworkProxy gridProxy;
     private BaseActionSource requestSource;
-    private final IItemList<IAEFluidStack> fluidCache = AEApi.instance()
-        .storage()
-        .createFluidList();
-
     private boolean proxyReady = false;
 
-    // Cached fluid amount for fast lookup (avoid iterating fluidCache every tick)
-    private long cachedFluidAmount = 0;
+    private final MeOutbox<FluidStack> outbox = new MeOutbox<>(new MeOutbox.Port<FluidStack>() {
+
+        @Override
+        public boolean isLinked() {
+            return isActive();
+        }
+
+        @Override
+        public long now() {
+            return worldTick();
+        }
+
+        @Override
+        public boolean sameKind(FluidStack a, FluidStack b) {
+            return a.isFluidEqual(b);
+        }
+
+        @Override
+        public long send(FluidStack kind, long amount) {
+            return sendToNetwork(kind, amount);
+        }
+
+        @Override
+        public void emptyOwnSpace() {
+            FluidStack held = tank.getFluid();
+            if (held == null || held.amount <= 0) return;
+            outbox.add(held.copy(), held.amount);
+            tank.setFluid(null);
+        }
+
+        @Override
+        public void changed() {
+            markDirty();
+        }
+    });
 
     public TEFluidOutputPortME() {
         super(TANK_CAPACITY);
@@ -160,52 +189,40 @@ public class TEFluidOutputPortME extends AbstractFluidPortTE implements IGridPro
         return requestSource;
     }
 
-    /**
-     * Move fluids from internal tank to ME cache.
-     */
-    protected void moveToCache() {
-        FluidStack fluidStack = tank.getFluid();
-        if (fluidStack != null && fluidStack.amount > 0) {
-            // Add to cache and update count
-            IAEFluidStack aeStack = AEFluidStack.create(fluidStack.copy());
-            fluidCache.add(aeStack);
-            cachedFluidAmount += fluidStack.amount;
-            tank.setFluid(null);
-        }
+    protected long worldTick() {
+        return worldObj == null ? 0 : worldObj.getTotalWorldTime();
     }
 
-    protected long getCachedAmount() {
-        return cachedFluidAmount;
+    @Override
+    public Room askRoom() {
+        return outbox.askRoom();
+    }
+
+    @Override
+    public Room lastRoom() {
+        return outbox.lastRoom();
+    }
+
+    @Override
+    public void takeFluid(FluidStack kind, long amount) {
+        outbox.add(kind.copy(), amount);
     }
 
     // ========== ME Network Transfer ==========
 
-    public void flushCachedStack() {
-        if (!isActive() || fluidCache.isEmpty()) {
-            return;
-        }
-
+    /** @return how much the network did not take */
+    protected long sendToNetwork(FluidStack kind, long amount) {
         AENetworkProxy proxy = getProxy();
         try {
             IMEMonitor<IAEFluidStack> storage = proxy.getStorage()
                 .getFluidInventory();
-
-            for (IAEFluidStack s : fluidCache) {
-                if (s.getStackSize() == 0) continue;
-
-                long before = s.getStackSize();
-                IAEFluidStack rest = Platform.poweredInsert(proxy.getEnergy(), storage, s, getRequest());
-
-                if (rest != null && rest.getStackSize() > 0) {
-                    cachedFluidAmount -= (before - rest.getStackSize());
-                    s.setStackSize(rest.getStackSize());
-                    continue;
-                }
-                cachedFluidAmount -= before;
-                s.setStackSize(0);
-            }
+            IAEFluidStack stack = AEFluidStack.create(kind);
+            stack.setStackSize(amount);
+            IAEFluidStack rest = Platform.poweredInsert(proxy.getEnergy(), storage, stack, getRequest());
+            return rest == null ? 0 : rest.getStackSize();
         } catch (final GridAccessException e) {
-            Logger.debug("ME Fluid Output Port: Grid access exception during flush");
+            Logger.debug("ME Fluid Output Port: Grid access exception during send");
+            return amount;
         }
     }
 
@@ -246,21 +263,28 @@ public class TEFluidOutputPortME extends AbstractFluidPortTE implements IGridPro
             return false;
         }
 
-        // Move fluids from tank to cache
-        moveToCache();
-
-        // Flush cache to ME network if there are cached fluids
-        if (cachedFluidAmount > 0) {
-            flushCachedStack();
-        }
+        transferToMe();
 
         return false;
     }
 
-    /** WAILA reads the link state from the server, where the grid is. */
+    void transferToMe() {
+        outbox.transfer();
+    }
+
+    /** On being mined: hand what the network takes to it, and empty the tank and outbox of the rest. */
+    public void discardContents() {
+        if (worldObj == null || worldObj.isRemote) return;
+        transferToMe();
+        tank.setFluid(null);
+        outbox.clear();
+    }
+
+    /** WAILA reads the link state and what waits from the server, where the grid is. */
     @Override
     public void getData(NBTTagCompound tag) {
         MeStatusLine.write(tag, isActive(), isPowered());
+        if (outbox.isStuck()) MeWaitingLines.writeFluids(tag, outbox);
     }
 
     @Override
@@ -274,17 +298,14 @@ public class TEFluidOutputPortME extends AbstractFluidPortTE implements IGridPro
     public void writeCommon(NBTTagCompound root) {
         super.writeCommon(root);
 
-        // Only save cached fluids that have content
-        if (cachedFluidAmount > 0) {
+        if (!outbox.isEmpty()) {
             NBTTagList fluids = new NBTTagList();
-            for (IAEFluidStack s : fluidCache) {
-                if (s.getStackSize() == 0) continue;
+            outbox.forEach((kind, amount) -> {
                 NBTTagCompound tag = new NBTTagCompound();
-                s.getFluidStack()
-                    .writeToNBT(tag);
-                tag.setLong("count", s.getStackSize());
+                kind.writeToNBT(tag);
+                tag.setLong("count", amount);
                 fluids.appendTag(tag);
-            }
+            });
             root.setTag("cachedFluids", fluids);
         }
 
@@ -298,21 +319,11 @@ public class TEFluidOutputPortME extends AbstractFluidPortTE implements IGridPro
     public void readCommon(NBTTagCompound root) {
         super.readCommon(root);
 
-        // Load cached fluids
-        fluidCache.resetStatus();
-        if (root.hasKey("cachedFluids")) {
-            NBTTagList fluids = root.getTagList("cachedFluids", 10);
-            for (int i = 0; i < fluids.tagCount(); i++) {
-                NBTTagCompound tag = fluids.getCompoundTagAt(i);
-                FluidStack stack = FluidStack.loadFluidStackFromNBT(tag);
-                if (stack != null) {
-                    IAEFluidStack aeStack = AEFluidStack.create(stack);
-                    if (aeStack != null) {
-                        aeStack.setStackSize(tag.getLong("count"));
-                        fluidCache.add(aeStack);
-                    }
-                }
-            }
+        outbox.clear();
+        NBTTagList fluids = root.getTagList("cachedFluids", 10);
+        for (int i = 0; i < fluids.tagCount(); i++) {
+            NBTTagCompound tag = fluids.getCompoundTagAt(i);
+            outbox.load(FluidStack.loadFluidStackFromNBT(tag), tag.getLong("count"));
         }
 
         // Load proxy state

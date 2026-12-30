@@ -1,15 +1,23 @@
 package chlorine.diymultiblock.selftest;
 
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.UUID;
 
 import net.minecraft.block.Block;
+import net.minecraft.item.ItemStack;
+import net.minecraft.tileentity.TileEntity;
 import net.minecraft.world.WorldServer;
 import net.minecraft.world.biome.BiomeGenBase;
 import net.minecraft.world.chunk.Chunk;
 import net.minecraft.world.storage.WorldInfo;
 import net.minecraftforge.common.util.ForgeDirection;
+import net.minecraftforge.fluids.FluidStack;
+import net.minecraftforge.fluids.IFluidContainerItem;
 
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
@@ -21,6 +29,7 @@ import chlorine.diymultiblock.common.recipe.capture.RecipeCapture;
 import chlorine.diymultiblock.common.recipe.capture.RecipeDraft;
 import chlorine.diymultiblock.common.recipe.capture.RecipeDraftManager;
 import chlorine.diymultiblock.common.recipe.capture.ResourceEntries;
+import chlorine.diymultiblock.common.tile.energy.AbstractEnergyIOPortTE;
 import chlorine.diymultiblock.selftest.judge.Observation;
 import chlorine.diymultiblock.selftest.scenario.Region;
 import chlorine.diymultiblock.selftest.scenario.ScenarioParser;
@@ -57,6 +66,9 @@ final class WorldActions {
                 }
                 break;
             }
+            case "useCanister":
+                obs.nbt.put(str(a, "label"), useCanister(site, triple(a, "pos")));
+                break;
             case "weather":
                 weather(site.world, a.has("value") ? str(a, "value") : str(a, "weather"));
                 break;
@@ -79,7 +91,10 @@ final class WorldActions {
                 machine(rig, step).clearInputs();
                 break;
             case "fillOutputs":
-                machine(rig, step).fillOutputs(str(a, "item"));
+                machine(rig, step).fillOutputs(
+                    str(a, "item"),
+                    a.has("leave") ? a.get("leave")
+                        .getAsInt() : 0);
                 break;
             case "putOutput":
                 machine(rig, step).putOutput(
@@ -119,11 +134,36 @@ final class WorldActions {
             case "putContainer":
                 PortProbe.putContainer(machine(rig, step), a);
                 break;
+            case "clickTank":
+                PortProbe.clickTank(machine(rig, step), a);
+                break;
             case "selectTank":
                 PortProbe.selectTank(machine(rig, step), a);
                 break;
             case "recordPort":
                 PortProbe.record(machine(rig, step), a, str(a, "label"), obs);
+                break;
+            case "linkMe":
+                MeProbe.link(machine(rig, step), a);
+                break;
+            case "recordMe":
+                MeProbe.record(machine(rig, step), a, str(a, "label"), obs);
+                break;
+            case "openSide": {
+                // A port set without a player has every side closed; a player opens one by placing or with the wrench.
+                AbstractEnergyIOPortTE port = energyPort(site, triple(a, "pos"));
+                port.setSideIO(ForgeDirection.valueOf(str(a, "side")), port.getIOLimit());
+                break;
+            }
+            case "recordEnergy":
+                obs.nbt.put(
+                    str(a, "label"),
+                    Collections.singletonMap(
+                        "energy",
+                        Integer.toString(energyPort(site, triple(a, "pos")).getEnergyStored())));
+                break;
+            case "recordOutputNbt":
+                obs.nbt.put(str(a, "label"), machine(rig, step).firstOutputNbt());
                 break;
             case "recordRedstone":
                 if (a.has("pos")) {
@@ -150,6 +190,26 @@ final class WorldActions {
             default:
                 throw new IllegalArgumentException("unknown action " + step.action);
         }
+    }
+
+    /** Right-clicks an empty canister straight down at the block; returns what the canister then holds. */
+    private static Map<String, String> useCanister(TestSites.Site site, int[] p) {
+        BuilderPlayer player = new BuilderPlayer(site.world);
+        player.setPositionAndRotation(site.x + p[0] + 0.5, site.y + p[1] + 1, site.z + p[2] + 0.5, 0, 90);
+        ItemStack canister = MachineRig.stack("diymultiblock:fluid_canister", 1);
+        player.inventory.setInventorySlotContents(0, canister);
+        ItemStack held = canister.getItem()
+            .onItemRightClick(canister, site.world, player);
+        FluidStack fluid = ((IFluidContainerItem) held.getItem()).getFluid(held);
+        Map<String, String> out = new HashMap<>();
+        out.put(
+            "fluid",
+            fluid == null ? "none"
+                : fluid.getFluid()
+                    .getName());
+        out.put("amount", Integer.toString(fluid == null ? 0 : fluid.amount));
+        out.put("air", site.world.isAirBlock(site.x + p[0], site.y + p[1], site.z + p[2]) ? "1" : "0");
+        return out;
     }
 
     private static void recipeCapture(MachineRig rig, JsonObject a) {
@@ -257,6 +317,7 @@ final class WorldActions {
 
     private static void recipeSave() {
         RecipeDraft draft = captured();
+        RealTimeHold.untilAutoReload();
         try {
             RecipeCapture.save(draft);
             RecipeCapture.reloadRecipes();
@@ -285,6 +346,7 @@ final class WorldActions {
     /** Types a command as the draft owner; {revision} stands for the draft's current revision. */
     private static List<String> command(WorldServer world, String line) {
         if (line.contains("{revision}")) line = line.replace("{revision}", Integer.toString(captured().getRevision()));
+        if (line.endsWith(" recipe save")) RealTimeHold.untilAutoReload();
         return CommandRunner.run(world, CAPTURE_OWNER, line);
     }
 
@@ -346,6 +408,12 @@ final class WorldActions {
             }
         }
         throw new IllegalArgumentException("unknown biome \"" + name + "\"");
+    }
+
+    private static AbstractEnergyIOPortTE energyPort(TestSites.Site site, int[] p) {
+        TileEntity te = site.world.getTileEntity(site.x + p[0], site.y + p[1], site.z + p[2]);
+        if (te instanceof AbstractEnergyIOPortTE port) return port;
+        throw new IllegalStateException("no energy port at " + Arrays.toString(p));
     }
 
     private static MachineRig machine(MachineRig rig, Step step) {

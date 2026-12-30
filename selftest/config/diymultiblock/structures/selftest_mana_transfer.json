@@ -1,0 +1,63 @@
+[
+  {
+    "name": "selftest_mana_transfer",
+    "displayName": "Selftest mana transfer",
+    "recipeGroup": [
+      "SelftestManaTransfer"
+    ],
+    "layers": [
+      {
+        "name": "top",
+        "rows": [
+          "CCC",
+          "CMC",
+          "CCC"
+        ]
+      },
+      {
+        "name": "middle",
+        "rows": [
+          "CIC",
+          "OQC",
+          "CCC"
+        ]
+      },
+      {
+        "name": "bottom",
+        "rows": [
+          "CCC",
+          "CCC",
+          "CCC"
+        ]
+      }
+    ],
+    "mappings": {
+      "C": "diymultiblock:casing_plain:0",
+      "I": {
+        "blocks": [
+          "diymultiblock:item_input:0"
+        ]
+      },
+      "O": {
+        "blocks": [
+          "diymultiblock:item_output:0"
+        ]
+      },
+      "M": {
+        "blocks": [
+          "diymultiblock:mana_input:0"
+        ]
+      }
+    },
+    "requirements": [
+      {
+        "type": "itemInput",
+        "min": 1
+      },
+      {
+        "type": "itemOutput",
+        "min": 1
+      }
+    ]
+  }
+]

@@ -76,10 +76,12 @@ public class NBTAssignmentExpression implements IAction, IExpression, INBTWriteE
             // through the numeric path below would flatten every type to double.
             targetNbt.setTag(targetKey, evalVal.asNbt());
         } else if (evalVal.isString()) {
-            targetNbt.setString(targetKey, evalVal.asString());
+            // A string is no number to add to, so only = writes it, the same as a string tag
+            if ("=".equals(operation)) targetNbt.setString(targetKey, evalVal.asString());
         } else if (evalVal.isBoolean()) {
             targetNbt.setBoolean(targetKey, evalVal.asBoolean());
-        } else if (evalVal.isNumeric()) {
+        } else if (evalVal.isNumeric() || evalVal.asNbt() instanceof NBTBase.NBTPrimitive) {
+            // nbt('b') on its own yields the tag, not its number; a string or compound tag is none
             double numValue = evalVal.asDouble();
             if (!operation.equals("=")) {
                 double current = targetNbt.hasKey(targetKey) ? targetNbt.getDouble(targetKey) : 0.0;
@@ -117,7 +119,7 @@ public class NBTAssignmentExpression implements IAction, IExpression, INBTWriteE
      */
     @Override
     public String toString() {
-        return "nbt('" + nbtKey + "') " + operation + " " + valueExpression;
+        return "nbt(" + StringLiteralExpression.quoted(nbtKey, '\'') + ") " + operation + " " + valueExpression;
     }
 
     public static NBTAssignmentExpression fromJson(JsonObject json) {

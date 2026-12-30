@@ -115,7 +115,8 @@ public interface IRecipe extends Comparable<IRecipe> {
     }
 
     /**
-     * What becomes of this recipe when its own conditions stop holding mid-run.
+     * What becomes of this recipe when its own conditions stop holding mid-run, or when it runs
+     * out of an input it consumes per tick.
      * <p>
      * Recipe conditions used to be checked only while running, and a failure always threw
      * the recipe away along with everything it had already eaten. Structures could choose

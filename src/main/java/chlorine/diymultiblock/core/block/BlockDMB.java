@@ -297,6 +297,7 @@ public class BlockDMB extends Block implements IBlockPropertyProvider, IBlock {
      */
     private void preDestroyBlock(World world, int x, int y, int z, boolean saveNBT) {
         TileEntity tile = world.getTileEntity(x, y, z);
+        beforeTileDestroyed(world, x, y, z, tile);
 
         if (shouldDropInventory(world, x, y, z) && tile instanceof IInventory inventory && !world.isRemote) {
             for (int i = 0; i < inventory.getSizeInventory(); i++) {
@@ -319,6 +320,12 @@ public class BlockDMB extends Block implements IBlockPropertyProvider, IBlock {
         }
         TileEntityNBTStorage.NAME = null;
     }
+
+    /**
+     * Server side, before the tile NBT is captured for the dropped item. It can run more than once for one
+     * break (removedByPlayer, then breakBlock), so it must leave nothing behind to do the second time.
+     */
+    protected void beforeTileDestroyed(World world, int x, int y, int z, @Nullable TileEntity tile) {}
 
     /**
      * Called before the block is broken or destroyed.

@@ -17,6 +17,9 @@ import thaumcraft.api.aspects.IAspectContainer;
 
 public class EssentiaInput extends AbstractModularRecipeInput {
 
+    /** What an input without an "amount" asks for. */
+    static final int DEFAULT_AMOUNT = 8;
+
     private String aspectTag;
 
     public EssentiaInput(String aspectTag, int amount) {
@@ -54,6 +57,11 @@ public class EssentiaInput extends AbstractModularRecipeInput {
     }
 
     @Override
+    Object claimKind(IModularPort port) {
+        return aspectTag;
+    }
+
+    @Override
     protected long consume(IModularPort port, long remaining, boolean simulate, ConditionContext context) {
         Aspect aspect = Aspect.getAspect(aspectTag);
         if (aspect == null) return 0;
@@ -87,7 +95,13 @@ public class EssentiaInput extends AbstractModularRecipeInput {
             this.amountExpr = ExpressionsParser.parse(json.get("amount"));
             if (amountExpr instanceof ConstantExpression) {
                 this.amount = (int) amountExpr.evaluateDouble(null);
+                if (amount <= 0) {
+                    throw new IllegalArgumentException("An essentia input needs an 'amount' of 1 or more: " + json);
+                }
             }
+        } else {
+            this.amount = DEFAULT_AMOUNT;
+            this.amountExpr = new ConstantExpression(DEFAULT_AMOUNT);
         }
     }
 

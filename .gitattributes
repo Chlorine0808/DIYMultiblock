@@ -42,3 +42,6 @@
 *.[pP][sS]1             text eol=crlf
 
 *[aA][uU][tT][oO][gG][eE][nN][eE][rR][aA][tT][eE][dD]* binary
+
+# Built from tools/machine-editor/src by build.js
+tools/machine-editor/index.html linguist-generated=true

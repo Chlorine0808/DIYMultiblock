@@ -20,7 +20,7 @@ public abstract class AbstractModularRecipeInput extends AbstractRecipeInput imp
 
     @Override
     public boolean process(List<IModularPort> ports, int multiplier, boolean simulate, ConditionContext context) {
-        long remaining = getRequiredAmount(context) * multiplier;
+        long remaining = Amounts.times(getRequiredAmount(context), multiplier);
         boolean actualSimulate = simulate || !consume;
 
         for (IModularPort port : ports) {
@@ -43,6 +43,42 @@ public abstract class AbstractModularRecipeInput extends AbstractRecipeInput imp
         }
 
         return remaining <= 0;
+    }
+
+    private boolean drawsFrom(IModularPort port) {
+        return port.getPortType() == getPortType()
+            && (port.getPortDirection() == IPortType.Direction.INPUT
+                || port.getPortDirection() == IPortType.Direction.BOTH)
+            && (getIndex() == -1 || port.getAssignedIndex() == getIndex())
+            && isCorrectPort(port);
+    }
+
+    /** Claims what this input would take. False when the claims before it left too little. */
+    boolean claim(List<IModularPort> ports, int multiplier, ConditionContext context, PortClaims claims) {
+        long remaining = Amounts.times(getRequiredAmount(context), multiplier);
+        for (IModularPort port : ports) {
+            if (remaining <= 0) break;
+            if (drawsFrom(port)) remaining -= claimFrom(port, remaining, context, claims);
+        }
+        return remaining <= 0;
+    }
+
+    /** All the ports hold that this input accepts. */
+    long available(List<IModularPort> ports, ConditionContext context) {
+        long total = 0;
+        for (IModularPort port : ports) {
+            if (drawsFrom(port)) total = Amounts.plus(total, consume(port, Long.MAX_VALUE, true, context));
+        }
+        return total;
+    }
+
+    long claimFrom(IModularPort port, long wanted, ConditionContext context, PortClaims claims) {
+        return claims.claim(port, claimKind(port), consume(port, Long.MAX_VALUE, true, context), wanted);
+    }
+
+    /** What this input draws from the port; inputs of different kinds do not compete there. */
+    Object claimKind(IModularPort port) {
+        return null;
     }
 
     /**

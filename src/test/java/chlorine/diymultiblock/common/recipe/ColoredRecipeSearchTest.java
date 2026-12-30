@@ -299,7 +299,7 @@ public class ColoredRecipeSearchTest {
         }
 
         @Override
-        public boolean matchesInput(List<IModularPort> inputPorts) {
+        public boolean matchesInput(List<IModularPort> inputPorts, ConditionContext context) {
             return true;
         }
 

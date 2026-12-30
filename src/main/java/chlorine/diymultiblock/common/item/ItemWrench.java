@@ -22,6 +22,7 @@ import chlorine.diymultiblock.common.network.PacketToggleSide;
 import chlorine.diymultiblock.core.item.ItemDMB;
 import chlorine.diymultiblock.core.tileentity.ISidedIO;
 import chlorine.diymultiblock.util.LangHelpers;
+import chlorine.diymultiblock.util.Logger;
 import cofh.api.item.IToolHammer;
 import cpw.mods.fml.common.Optional;
 
@@ -87,16 +88,10 @@ public class ItemWrench extends ItemDMB implements IToolHammer {
                         }
                         return false;
                     } else {
-                        if (!world.isRemote) player.addChatMessage(
-                            new ChatComponentTranslation(
-                                "Debug: Linked TE is not Controller @ " + cx + "," + cy + "," + cz));
+                        Logger.debug("Wrench: the linked block at {},{},{} is not a controller", cx, cy, cz);
                     }
                 } else {
-                    if (!world.isRemote) player.addChatMessage(
-                        new ChatComponentTranslation(
-                            "Debug: Linked pos mismatch. Dim: " + (world.provider.dimensionId == cDim)
-                                + " Self: "
-                                + (cx == x && cy == y && cz == z)));
+                    Logger.debug("Wrench: the link points at this block or another dimension");
                 }
             }
         } else {

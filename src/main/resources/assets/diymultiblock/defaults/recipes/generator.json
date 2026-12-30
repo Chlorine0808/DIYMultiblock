@@ -1,0 +1,54 @@
+{
+  "_comment": "Example recipes: Generator. An energy output paid every tick, with its amount read from the structure: tier.wall picks 32, 50, 80 or 160 RF/t. The recipe pauses while the output ports are full, so no fuel is wasted. Loading ignores \"_comment\".",
+  "group": "Generator",
+  "recipes": [
+    {
+      "registryName": "generator_base",
+      "abstract": true,
+      "duration": 1600,
+      "inputs": [],
+      "outputs": [
+        {
+          "energy": "tier.wall >= 4 ? 160 : tier.wall >= 3 ? 80 : tier.wall >= 2 ? 50 : 32",
+          "perTick": true
+        }
+      ]
+    },
+    {
+      "registryName": "generator_coal",
+      "name": "Burn Coal",
+      "parent": "generator_base",
+      "duration": 1600,
+      "inputs": [
+        {
+          "item": "minecraft:coal:0",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "registryName": "generator_charcoal",
+      "name": "Burn Charcoal",
+      "parent": "generator_base",
+      "duration": 1600,
+      "inputs": [
+        {
+          "item": "minecraft:coal:1",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "registryName": "generator_coal_block",
+      "name": "Burn a Block of Coal",
+      "parent": "generator_base",
+      "duration": 16000,
+      "inputs": [
+        {
+          "item": "minecraft:coal_block",
+          "amount": 1
+        }
+      ]
+    }
+  ]
+}

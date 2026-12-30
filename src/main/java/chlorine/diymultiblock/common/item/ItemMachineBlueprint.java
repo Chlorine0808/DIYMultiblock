@@ -1,8 +1,7 @@
 package chlorine.diymultiblock.common.item;
 
-import java.util.Collections;
 import java.util.List;
-import java.util.Map;
+import java.util.Objects;
 
 import net.minecraft.creativetab.CreativeTabs;
 import net.minecraft.entity.player.EntityPlayer;
@@ -29,7 +28,6 @@ import chlorine.diymultiblock.Reference;
 import chlorine.diymultiblock.api.structure.core.IStructureEntry;
 import chlorine.diymultiblock.common.tile.TEMachineController;
 import chlorine.diymultiblock.core.item.ItemDMB;
-import chlorine.diymultiblock.structure.BlueprintPlan;
 import chlorine.diymultiblock.structure.BuildSettings;
 import chlorine.diymultiblock.structure.CustomStructureRegistry;
 import chlorine.diymultiblock.structure.StructureManager;
@@ -63,6 +61,13 @@ public class ItemMachineBlueprint extends ItemDMB implements IGuiHolder<PlayerIn
         String name = stack.getTagCompound()
             .getString(STRUCTURE_NBT_KEY);
         return name.isEmpty() ? null : name;
+    }
+
+    /** The stack if it is still a blueprint of this structure, otherwise null. */
+    @Nullable
+    static ItemStack ifBlueprintOf(ItemStack stack, String structureName) {
+        return stack != null && stack.getItem() instanceof ItemMachineBlueprint
+            && Objects.equals(structureName, getStructureName(stack)) ? stack : null;
     }
 
     /**
@@ -191,21 +196,9 @@ public class ItemMachineBlueprint extends ItemDMB implements IGuiHolder<PlayerIn
             controller.setCustomStructureName(structureName);
         }
 
-        // Trigger StructureLib hologram display / survival build
-        Map<String, Integer> missing = Collections.emptyMap();
-        boolean survivalBuild = !world.isRemote && player.isSneaking() && !player.capabilities.isCreativeMode;
-        if (survivalBuild) {
-            Map<String, Integer> required = BlueprintMaterials.required(stack);
-            missing = BlueprintPlan.missing(required, BlueprintMaterials.carried(required, player.inventory));
-        }
-        boolean handled = ConstructableUtility.handle(stack, player, world, x, y, z, side);
-        if (survivalBuild && !missing.isEmpty()) {
-            player.addChatComponentMessage(
-                new ChatComponentText(
-                    EnumChatFormatting.YELLOW + LangHelpers
-                        .localize("message.machine_blueprint.missing", BlueprintMaterials.describe(missing))));
-        }
-        return handled;
+        // Trigger StructureLib hologram display / survival build. A survival build names what it still lacks itself,
+        // from the cells left open (MachineControllerInfoContainer.survivalConstruct).
+        return ConstructableUtility.handle(stack, player, world, x, y, z, side);
     }
 
     /**
@@ -229,13 +222,14 @@ public class ItemMachineBlueprint extends ItemDMB implements IGuiHolder<PlayerIn
     }
 
     @Override
+    @SideOnly(Side.CLIENT)
     public ModularScreen createScreen(PlayerInventoryGuiData data, ModularPanel mainPanel) {
         return new ModularScreen(Reference.MOD_ID, mainPanel);
     }
 
     @Override
     public ModularPanel buildUI(PlayerInventoryGuiData data, PanelSyncManager syncManager, UISettings settings) {
-        return BlueprintGui.build(data, syncManager);
+        return BlueprintGui.build(data, syncManager, settings);
     }
 
 }

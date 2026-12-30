@@ -1,0 +1,214 @@
+{
+  "_comment": "Example recipes: Blueprint Maker. Writing the structure's \"name\" into the customStructure tag makes the blueprint of that machine. To give your own machine a blueprint, copy one recipe, then change its registryName, name, marker item and structure name. The marker is not used up (\"consume\": false) and must differ between recipes. Loading ignores \"_comment\".",
+  "group": "BlueprintMaker",
+  "recipes": [
+    {
+      "registryName": "blueprint_base",
+      "abstract": true,
+      "duration": 100,
+      "inputs": [
+        {
+          "item": "minecraft:paper",
+          "amount": 1
+        },
+        {
+          "ore": "dyeBlue",
+          "amount": 1
+        },
+        {
+          "item": "minecraft:feather",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "registryName": "blueprint_generator",
+      "name": "Blueprint: Generator",
+      "parent": "blueprint_base",
+      "inputs": [
+        {
+          "item": "minecraft:furnace",
+          "amount": 1,
+          "consume": false
+        }
+      ],
+      "outputs": [
+        {
+          "item": "diymultiblock:machine_blueprint",
+          "amount": 1,
+          "nbt": [
+            "nbt('customStructure') = 'Generator'"
+          ]
+        }
+      ]
+    },
+    {
+      "registryName": "blueprint_assembler",
+      "name": "Blueprint: Assembler",
+      "parent": "blueprint_base",
+      "inputs": [
+        {
+          "item": "minecraft:crafting_table",
+          "amount": 1,
+          "consume": false
+        }
+      ],
+      "outputs": [
+        {
+          "item": "diymultiblock:machine_blueprint",
+          "amount": 1,
+          "nbt": [
+            "nbt('customStructure') = 'Assembler'"
+          ]
+        }
+      ]
+    },
+    {
+      "registryName": "blueprint_pressurized_crusher",
+      "name": "Blueprint: Pressurized Crusher",
+      "parent": "blueprint_base",
+      "inputs": [
+        {
+          "item": "minecraft:piston",
+          "amount": 1,
+          "consume": false
+        }
+      ],
+      "outputs": [
+        {
+          "item": "diymultiblock:machine_blueprint",
+          "amount": 1,
+          "nbt": [
+            "nbt('customStructure') = 'PressurizedCrusher'"
+          ]
+        }
+      ]
+    },
+    {
+      "registryName": "blueprint_metal_former",
+      "name": "Blueprint: Metal Former",
+      "parent": "blueprint_base",
+      "inputs": [
+        {
+          "item": "minecraft:iron_block",
+          "amount": 1,
+          "consume": false
+        }
+      ],
+      "outputs": [
+        {
+          "item": "diymultiblock:machine_blueprint",
+          "amount": 1,
+          "nbt": [
+            "nbt('customStructure') = 'MetalFormer'"
+          ]
+        }
+      ]
+    },
+    {
+      "registryName": "blueprint_ore_transformer",
+      "name": "Blueprint: Ore Transformer",
+      "parent": "blueprint_base",
+      "inputs": [
+        {
+          "item": "minecraft:iron_pickaxe",
+          "amount": 1,
+          "consume": false
+        }
+      ],
+      "outputs": [
+        {
+          "item": "diymultiblock:machine_blueprint",
+          "amount": 1,
+          "nbt": [
+            "nbt('customStructure') = 'OreTransformer'"
+          ]
+        }
+      ]
+    },
+    {
+      "registryName": "blueprint_phased_alloy_forge",
+      "name": "Blueprint: Phased Alloy Forge",
+      "parent": "blueprint_base",
+      "inputs": [
+        {
+          "item": "minecraft:brick_block",
+          "amount": 1,
+          "consume": false
+        }
+      ],
+      "outputs": [
+        {
+          "item": "diymultiblock:machine_blueprint",
+          "amount": 1,
+          "nbt": [
+            "nbt('customStructure') = 'PhasedAlloyForge'"
+          ]
+        }
+      ]
+    },
+    {
+      "registryName": "blueprint_tall_smelter",
+      "name": "Blueprint: Tall Smelter",
+      "parent": "blueprint_base",
+      "inputs": [
+        {
+          "item": "minecraft:glass",
+          "amount": 1,
+          "consume": false
+        }
+      ],
+      "outputs": [
+        {
+          "item": "diymultiblock:machine_blueprint",
+          "amount": 1,
+          "nbt": [
+            "nbt('customStructure') = 'TallSmelter'"
+          ]
+        }
+      ]
+    },
+    {
+      "registryName": "blueprint_dye_mixer",
+      "name": "Blueprint: Dye Mixer",
+      "parent": "blueprint_base",
+      "inputs": [
+        {
+          "item": "minecraft:cauldron",
+          "amount": 1,
+          "consume": false
+        }
+      ],
+      "outputs": [
+        {
+          "item": "diymultiblock:machine_blueprint",
+          "amount": 1,
+          "nbt": [
+            "nbt('customStructure') = 'DyeMixer'"
+          ]
+        }
+      ]
+    },
+    {
+      "registryName": "blueprint_spatial_shifter",
+      "name": "Blueprint: Spatial Shifter",
+      "parent": "blueprint_base",
+      "inputs": [
+        {
+          "item": "minecraft:ender_pearl",
+          "amount": 1,
+          "consume": false
+        }
+      ],
+      "outputs": [
+        {
+          "item": "diymultiblock:machine_blueprint",
+          "amount": 1,
+          "nbt": [
+            "nbt('customStructure') = 'SpatialShifter'"
+          ]
+        }
+      ]
+    }
+  ]
+}

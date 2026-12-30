@@ -17,6 +17,9 @@ import thaumcraft.api.aspects.IAspectContainer;
 
 public class VisInput extends AbstractModularRecipeInput {
 
+    /** What an input without an "amount" asks for, in centi-vis; per tick unless "perTick" says otherwise. */
+    static final int DEFAULT_AMOUNT = 10;
+
     private String aspectTag;
 
     public VisInput(String aspectTag, int amount) {
@@ -54,6 +57,11 @@ public class VisInput extends AbstractModularRecipeInput {
     }
 
     @Override
+    Object claimKind(IModularPort port) {
+        return aspectTag;
+    }
+
+    @Override
     protected long consume(IModularPort port, long remaining, boolean simulate, ConditionContext context) {
         Aspect aspect = Aspect.getAspect(aspectTag);
         if (aspect == null) return 0;
@@ -72,7 +80,7 @@ public class VisInput extends AbstractModularRecipeInput {
 
     @Override
     public void read(JsonObject json) {
-        readPerTick(json, 0);
+        readPerTick(json, json.has("amount") ? 0 : 1);
 
         if (json.has("consume")) {
             this.consume = json.get("consume")
@@ -85,7 +93,13 @@ public class VisInput extends AbstractModularRecipeInput {
             this.amountExpr = ExpressionsParser.parse(json.get("amount"));
             if (amountExpr instanceof ConstantExpression) {
                 this.amount = (int) amountExpr.evaluateDouble(null);
+                if (amount <= 0) {
+                    throw new IllegalArgumentException("A vis input needs an 'amount' of 1 or more: " + json);
+                }
             }
+        } else {
+            this.amount = DEFAULT_AMOUNT;
+            this.amountExpr = new ConstantExpression(DEFAULT_AMOUNT);
         }
     }
 

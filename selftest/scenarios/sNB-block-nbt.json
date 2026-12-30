@@ -1,0 +1,55 @@
+[
+  {
+    "id": "sNB-add-standing",
+    "section": "NB",
+    "title": "+= on a block output adds to the block standing in the cell",
+    "source": "docs/en/recipes/format.md §5 Writing Block NBT; BlockOutput#resolveNbt. selftest_block_nbt.json: each cobblestone adds 7 to the note, and gravel becomes a diamond only at 14, so a += that starts over from 0 stays at 7 and pays nothing",
+    "machine": { "structure": "selftest_block_nbt" },
+    "inputs": [
+      { "item": "minecraft:cobblestone", "amount": 2 },
+      { "item": "minecraft:gravel", "amount": 1 }
+    ],
+    "ticks": 120,
+    "expect": [
+      { "kind": "formed", "value": true },
+      { "kind": "outputCount", "item": "minecraft:diamond", "min": 1, "max": 1 }
+    ]
+  },
+  {
+    "id": "sNB-add-consumed",
+    "section": "NB",
+    "title": "+= adds to the block an input consumed at the start, also across a chunk reload",
+    "source": "BlockOutput#rememberCells, ProcessAgent#startRecipe. The note block is gone while the recipe runs, so the value is the one kept with the cached output",
+    "machine": { "structure": "selftest_block_nbt" },
+    "inputs": [
+      { "item": "minecraft:sand", "amount": 2 },
+      { "item": "minecraft:gravel", "amount": 1 }
+    ],
+    "ticks": 200,
+    "steps": [
+      { "at": 60, "action": "unloadReload" }
+    ],
+    "expect": [
+      { "kind": "formed", "value": true },
+      { "kind": "chunkReloaded" },
+      { "kind": "outputCount", "item": "minecraft:diamond", "min": 1, "max": 1 }
+    ]
+  },
+  {
+    "id": "sNB-key-absent",
+    "section": "NB",
+    "title": "A block input can ask that a key is absent, and refuses while its condition does not hold",
+    "source": "docs/en/recipes/format.md §5. The note is 0, so gravel (note == 14) must stay while clay (!has_nbt) runs",
+    "machine": { "structure": "selftest_block_nbt" },
+    "inputs": [
+      { "item": "minecraft:clay", "amount": 1 },
+      { "item": "minecraft:gravel", "amount": 1 }
+    ],
+    "ticks": 100,
+    "expect": [
+      { "kind": "formed", "value": true },
+      { "kind": "outputCount", "item": "minecraft:emerald", "min": 1, "max": 1 },
+      { "kind": "outputCount", "item": "minecraft:diamond", "min": 0, "max": 0 }
+    ]
+  }
+]

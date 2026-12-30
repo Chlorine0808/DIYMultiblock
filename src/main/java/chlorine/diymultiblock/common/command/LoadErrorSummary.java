@@ -15,19 +15,26 @@ public final class LoadErrorSummary {
     public static final int MAX_LINE = 160;
 
     private final File gameDir;
+    private final File modConfigDir;
     private final List<String> errors = new ArrayList<>();
     private final List<String> files = new ArrayList<>();
     private final List<File> errorFiles = new ArrayList<>();
 
     public LoadErrorSummary(File gameDir) {
+        this(gameDir, null);
+    }
+
+    /** {@code modConfigDir} names the files of a config folder that lies outside the game folder. */
+    public LoadErrorSummary(File gameDir, File modConfigDir) {
         this.gameDir = gameDir;
+        this.modConfigDir = modConfigDir;
     }
 
     /** Adds one folder's errors.txt and what it holds; a folder without errors is left out. */
     public LoadErrorSummary add(File errorsFile, List<String> folderErrors) {
         if (folderErrors.isEmpty()) return this;
         errors.addAll(folderErrors);
-        files.add(ShownPath.relative(gameDir, errorsFile) + " (" + folderErrors.size() + ")");
+        files.add(ShownPath.relative(gameDir, modConfigDir, errorsFile) + " (" + folderErrors.size() + ")");
         errorFiles.add(errorsFile);
         return this;
     }

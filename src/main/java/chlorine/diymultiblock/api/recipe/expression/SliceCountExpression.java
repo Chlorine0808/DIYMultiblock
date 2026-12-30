@@ -34,6 +34,6 @@ public class SliceCountExpression implements IExpression {
 
     @Override
     public String toString() {
-        return "slice_count('" + slice + "')";
+        return "slice_count(" + StringLiteralExpression.quoted(slice, '\'') + ")";
     }
 }

@@ -1,6 +1,6 @@
 [
   {
-    "_comment": "Example machine: Phased Alloy Forge. A 3x3x3 box whose P cells also take fluid ports, for recipes that mix solids with a fluid. Loading ignores \"_comment\".",
+    "_comment": "Example machine: Phased Alloy Forge. A brick furnace over cauldrons with a glass tank on each side. The two F cells under the tanks show fluid input ports, for recipes that take two fluids. The bottom layer takes ports. The machine tier is the lowest tier among the C casings. Loading ignores \"_comment\".",
     "name": "PhasedAlloyForge",
     "displayName": "Phased Alloy Forge",
     "recipeGroup": [
@@ -11,29 +11,38 @@
       {
         "name": "top",
         "rows": [
-          "CCC",
-          "CCC",
-          "CCC"
+          " RRR ",
+          "CR_RC",
+          " RRR "
         ]
       },
       {
-        "name": "middle",
+        "name": "upper",
         "rows": [
-          "PPP",
-          "P P",
-          "PQP"
+          " RRR ",
+          "GR_RG",
+          " RRR "
+        ]
+      },
+      {
+        "name": "lower",
+        "rows": [
+          " RRR ",
+          "GR_RG",
+          " RRR "
         ]
       },
       {
         "name": "bottom",
         "rows": [
-          "CCC",
-          "CCC",
-          "CCC"
+          " PEP ",
+          "FUUUF",
+          " IQO "
         ]
       }
     ],
     "mappings": {
+      "R": "minecraft:brick_block",
       "C": {
         "component": "casing",
         "tiers": {
@@ -45,11 +54,49 @@
           "diymultiblock:casing_plain:5": 6
         }
       },
+      "G": "minecraft:glass",
       "P": {
         "blocks": [
           "diymultiblock:casing_plain:*",
           "diymultiblock:item_input:*",
           "diymultiblock:item_output:*",
+          "diymultiblock:fluid_input:*",
+          "diymultiblock:energy_input:*"
+        ]
+      },
+      "E": {
+        "blocks": [
+          "diymultiblock:energy_input:*",
+          "diymultiblock:casing_plain:*",
+          "diymultiblock:item_input:*",
+          "diymultiblock:item_output:*",
+          "diymultiblock:fluid_input:*"
+        ]
+      },
+      "F": {
+        "blocks": [
+          "diymultiblock:fluid_input:*",
+          "diymultiblock:casing_plain:*",
+          "diymultiblock:item_input:*",
+          "diymultiblock:item_output:*",
+          "diymultiblock:energy_input:*"
+        ]
+      },
+      "U": "minecraft:cauldron:*",
+      "I": {
+        "blocks": [
+          "diymultiblock:item_input:*",
+          "diymultiblock:casing_plain:*",
+          "diymultiblock:item_output:*",
+          "diymultiblock:fluid_input:*",
+          "diymultiblock:energy_input:*"
+        ]
+      },
+      "O": {
+        "blocks": [
+          "diymultiblock:item_output:*",
+          "diymultiblock:casing_plain:*",
+          "diymultiblock:item_input:*",
           "diymultiblock:fluid_input:*",
           "diymultiblock:energy_input:*"
         ]

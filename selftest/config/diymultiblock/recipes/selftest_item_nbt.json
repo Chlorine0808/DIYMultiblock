@@ -1,0 +1,62 @@
+{
+  "group": "SelftestItemNbt",
+  "recipes": [
+    {
+      "registryName": "selftest_item_nbt_named",
+      "name": "Selftest item NBT: paper named Ticket to a diamond",
+      "duration": 5,
+      "inputs": [
+        { "item": "minecraft:paper", "amount": 1, "nbt": ["has_nbt('display')", "nbt('display.Name') == 'Ticket'"] }
+      ],
+      "outputs": [
+        { "item": "minecraft:diamond", "amount": 1 }
+      ]
+    },
+    {
+      "registryName": "selftest_item_nbt_absent",
+      "name": "Selftest item NBT: unnamed feather to an emerald; the machine itself saves an x",
+      "duration": 5,
+      "inputs": [
+        { "item": "minecraft:feather", "amount": 1, "nbt": ["!has_nbt('display')", "!has_nbt('x')"] }
+      ],
+      "outputs": [
+        { "item": "minecraft:emerald", "amount": 1 }
+      ]
+    },
+    {
+      "registryName": "selftest_item_nbt_uses",
+      "name": "Selftest item NBT: books to gold ingots until the stack left has been used 3 times",
+      "duration": 5,
+      "inputs": [
+        { "item": "minecraft:book", "amount": 1, "nbt": ["nbt('uses') < 3", "nbt('uses') += 1"] }
+      ],
+      "outputs": [
+        { "item": "minecraft:gold_ingot", "amount": 1 }
+      ]
+    },
+    {
+      "registryName": "selftest_item_nbt_condition_only",
+      "name": "Selftest item NBT: flint and coal to an emerald, asking the flint but writing nothing",
+      "duration": 5,
+      "inputs": [
+        { "item": "minecraft:flint", "amount": 1, "nbt": ["!has_nbt('owner')"] },
+        { "item": "minecraft:coal", "amount": 1 }
+      ],
+      "outputs": [
+        { "item": "minecraft:emerald", "amount": 1 }
+      ]
+    },
+    {
+      "registryName": "selftest_item_nbt_untagged",
+      "name": "Selftest item NBT: flint without any tag and clay to a diamond",
+      "duration": 5,
+      "inputs": [
+        { "item": "minecraft:flint", "amount": 1, "nbtMatch": "none" },
+        { "item": "minecraft:clay", "amount": 1 }
+      ],
+      "outputs": [
+        { "item": "minecraft:diamond", "amount": 1 }
+      ]
+    }
+  ]
+}

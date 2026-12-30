@@ -1,6 +1,6 @@
 [
   {
-    "_comment": "Example machine: Ore Transformer. Recipes take blocks from and put blocks into the O cells on top. O accepts air and the ores and blocks the recipes use, so the machine stays formed whatever stands there. Loading ignores \"_comment\".",
+    "_comment": "Example machine: Ore Transformer. Recipes take blocks from and put blocks into the three X cells under the iron bars. X accepts air and the ores and blocks the recipes use, so the machine stays formed whatever stands there. The bottom layer takes ports. The machine tier is the lowest tier among the C casings. Loading ignores \"_comment\".",
     "name": "OreTransformer",
     "displayName": "Ore Transformer",
     "recipeGroup": [
@@ -11,25 +11,25 @@
       {
         "name": "top",
         "rows": [
-          "COC",
-          "COC",
-          "COC"
+          "     ",
+          "CbbbC",
+          "     "
         ]
       },
       {
         "name": "middle",
         "rows": [
-          "PPP",
-          "P P",
-          "PQP"
+          "     ",
+          "CXXXC",
+          "     "
         ]
       },
       {
         "name": "bottom",
         "rows": [
-          "CCC",
-          "CCC",
-          "CCC"
+          "PPEPP",
+          "PPPPP",
+          "IPQPO"
         ]
       }
     ],
@@ -45,15 +45,8 @@
           "diymultiblock:casing_plain:5": 6
         }
       },
-      "P": {
-        "blocks": [
-          "diymultiblock:casing_plain:*",
-          "diymultiblock:item_input:*",
-          "diymultiblock:item_output:*",
-          "diymultiblock:energy_input:*"
-        ]
-      },
-      "O": {
+      "b": "minecraft:iron_bars",
+      "X": {
         "blocks": [
           "air",
           "minecraft:iron_ore",
@@ -68,6 +61,38 @@
           "minecraft:glass",
           "minecraft:stained_glass:*",
           "minecraft:glowstone"
+        ]
+      },
+      "P": {
+        "blocks": [
+          "diymultiblock:casing_plain:*",
+          "diymultiblock:item_input:*",
+          "diymultiblock:item_output:*",
+          "diymultiblock:energy_input:*"
+        ]
+      },
+      "E": {
+        "blocks": [
+          "diymultiblock:energy_input:*",
+          "diymultiblock:casing_plain:*",
+          "diymultiblock:item_input:*",
+          "diymultiblock:item_output:*"
+        ]
+      },
+      "I": {
+        "blocks": [
+          "diymultiblock:item_input:*",
+          "diymultiblock:casing_plain:*",
+          "diymultiblock:item_output:*",
+          "diymultiblock:energy_input:*"
+        ]
+      },
+      "O": {
+        "blocks": [
+          "diymultiblock:item_output:*",
+          "diymultiblock:casing_plain:*",
+          "diymultiblock:item_input:*",
+          "diymultiblock:energy_input:*"
         ]
       }
     },

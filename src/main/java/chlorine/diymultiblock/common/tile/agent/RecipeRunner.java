@@ -15,6 +15,7 @@ import chlorine.diymultiblock.api.text.LangText;
 import chlorine.diymultiblock.common.recipe.ColoredRecipeSearch;
 import chlorine.diymultiblock.common.recipe.ProcessAgent;
 import chlorine.diymultiblock.common.recipe.RecipeLoader;
+import chlorine.diymultiblock.common.recipe.ResourceShortfall;
 import chlorine.diymultiblock.common.tile.ProcessErrorState;
 
 /**
@@ -28,6 +29,12 @@ public class RecipeRunner {
 
     /** The longest an idle machine waits between searches, in ticks. */
     public static final int MAX_IDLE_INTERVAL = 20;
+
+    /**
+     * Ticks without progress before a running machine looks stopped. Power that only trickles in stops the recipe
+     * for a few ticks at a time, and the front must not flicker with it.
+     */
+    public static final int STALLED_LOOK_DELAY = 20;
 
     /** What the runner needs from the machine it drives. */
     public interface Host {
@@ -60,23 +67,33 @@ public class RecipeRunner {
     /** Where recipes are looked up. */
     public interface RecipeFinder {
 
-        IModularRecipe findMatch(String[] groups, List<IModularPort> inputs, Predicate<IModularRecipe> canStart);
+        IModularRecipe findMatch(String[] groups, List<IModularPort> inputs, ConditionContext context,
+            Predicate<IModularRecipe> canStart);
 
         int getRecipeVersion();
+
+        /** Every recipe of these groups, for telling why none of them matched. */
+        List<IModularRecipe> getRecipes(String[] groups);
 
         RecipeFinder LOADER = new RecipeFinder() {
 
             @Override
-            public IModularRecipe findMatch(String[] groups, List<IModularPort> inputs,
+            public IModularRecipe findMatch(String[] groups, List<IModularPort> inputs, ConditionContext context,
                 Predicate<IModularRecipe> canStart) {
                 return RecipeLoader.getInstance()
-                    .findMatch(groups, inputs, canStart);
+                    .findMatch(groups, inputs, context, canStart);
             }
 
             @Override
             public int getRecipeVersion() {
                 return RecipeLoader.getInstance()
                     .getRecipeVersion();
+            }
+
+            @Override
+            public List<IModularRecipe> getRecipes(String[] groups) {
+                return RecipeLoader.getInstance()
+                    .getRecipes(groups);
             }
         };
     }
@@ -92,8 +109,9 @@ public class RecipeRunner {
     private int cachedRecipeVersion = -1;
     // Whether this run has looked ahead. A miss is not retried: completion searches anyway.
     private boolean lookedAhead = false;
-    // Previous working state, for the render update
-    private boolean wasWorking = false;
+    // Whether the front shows the machine as working, and the ticks since it last made progress
+    private boolean working = false;
+    private int stalledTicks = 0;
     // Idle backoff: ticks between searches, doubling while nothing starts, and ticks left
     private int idleInterval = 1;
     private int idleWait = 0;
@@ -154,6 +172,7 @@ public class RecipeRunner {
                 // Output succeeded, try to start next recipe immediately
                 startNextRecipe();
             }
+            showProgress(processAgent.isRunning());
             return;
         }
 
@@ -193,6 +212,7 @@ public class RecipeRunner {
                     host.getRecipeGroups()
                         .toArray(new String[0]),
                     host.getContextualInputPorts(),
+                    lookAheadContext,
                     r -> r.canStart(lookAheadContext));
                 cachedRecipeVersion = finder.getRecipeVersion();
             }
@@ -205,6 +225,7 @@ public class RecipeRunner {
                     startNextRecipe();
                 }
             }
+            showProgress(result == ProcessAgent.TickResult.CONTINUE || result == ProcessAgent.TickResult.READY_OUTPUT);
             return;
         }
 
@@ -222,12 +243,30 @@ public class RecipeRunner {
             }
         }
 
-        // Update render if working state changed
-        boolean currentlyWorking = processAgent.isRunning();
-        if (currentlyWorking != wasWorking) {
-            wasWorking = currentlyWorking;
-            host.onWorkingChanged();
+        stalledTicks = 0;
+        setWorking(processAgent.isRunning());
+    }
+
+    /** Whether the front should show the machine as working: a recipe is in progress and not stuck. */
+    public boolean isWorking() {
+        return working;
+    }
+
+    private void showProgress(boolean progressed) {
+        // Between two recipes nothing runs; the idle path decides on the next tick.
+        if (!processAgent.isRunning() && !processAgent.isWaitingForOutput()) return;
+        if (progressed) {
+            stalledTicks = 0;
+            setWorking(true);
+        } else if (working && ++stalledTicks >= STALLED_LOOK_DELAY) {
+            setWorking(false);
         }
+    }
+
+    private void setWorking(boolean now) {
+        if (now == working) return;
+        working = now;
+        host.onWorkingChanged();
     }
 
     /** @return whether a recipe started */
@@ -250,10 +289,11 @@ public class RecipeRunner {
         ColoredRecipeSearch.Selection selection = ColoredRecipeSearch.search(
             PortColorGrouping.group(host.getContextualInputPorts(), host.getContextualOutputPorts()),
             inputs -> {
-                if (lookAhead != null && lookAhead.matchesInput(inputs) && lookAhead.canStart(searchContext)) {
+                if (lookAhead != null && lookAhead.matchesInput(inputs, searchContext)
+                    && lookAhead.canStart(searchContext)) {
                     return lookAhead;
                 }
-                return finder.findMatch(groupNames, inputs, r -> r.canStart(searchContext));
+                return finder.findMatch(groupNames, inputs, searchContext, r -> r.canStart(searchContext));
             });
 
         if (selection.isRunnable()) {
@@ -267,7 +307,11 @@ public class RecipeRunner {
                 // Not a missing input. Saying so would send the player to the wrong hatch.
                 errors.set(ErrorReason.CONDITION_NOT_MET, processAgent.getConditionFailure());
             } else {
-                errors.set(ErrorReason.NO_INPUT);
+                // The search counts energy and mana as inputs, so a machine without power
+                // landed here too and sent the player to a full input hatch.
+                ErrorReason shortfall = processAgent
+                    .diagnoseStartShortfall(selection.getRecipe(), selection.getInputs(), context);
+                errors.set(shortfall != null ? shortfall : ErrorReason.NO_INPUT);
             }
             return false;
         }
@@ -289,11 +333,27 @@ public class RecipeRunner {
 
         errors.set(ErrorReason.NO_MATCHING_RECIPE);
 
-        // Check if it's actually NO_INPUT
-        if (processAgent.diagnoseIdle(host.getContextualInputPorts()) == ProcessAgent.TickResult.NO_INPUT) {
+        // Energy and mana take part in the match, so an unpowered machine also ends up here.
+        ErrorReason shortfall = shortOnlyOfEnergyOrMana(groupNames, searchContext);
+        if (shortfall != null) {
+            errors.set(shortfall);
+        } else if (processAgent.diagnoseIdle(host.getContextualInputPorts()) == ProcessAgent.TickResult.NO_INPUT) {
             errors.set(ErrorReason.INPUT_MISSING);
         }
         return false;
+    }
+
+    /**
+     * What the first recipe lacking only energy or mana lacks, among those whose conditions
+     * hold; null when there is none. Searches the whole port list, as {@code diagnoseIdle} does.
+     */
+    private ErrorReason shortOnlyOfEnergyOrMana(String[] groupNames, ConditionContext context) {
+        List<IModularPort> inputs = host.getContextualInputPorts();
+        for (IModularRecipe recipe : finder.getRecipes(groupNames)) {
+            ErrorReason shortfall = ResourceShortfall.of(recipe, inputs, 1, context);
+            if (shortfall != null && recipe.canStart(context)) return shortfall;
+        }
+        return null;
     }
 
     /**

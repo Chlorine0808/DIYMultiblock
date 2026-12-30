@@ -10,7 +10,7 @@
         {
           "type": "structure",
           "pattern": "shifter_empty",
-          "symbol": "D"
+          "symbol": "A"
         },
         {
           "item": "minecraft:obsidian",
@@ -33,7 +33,7 @@
         {
           "type": "structure",
           "pattern": "shifter_core",
-          "symbol": "D"
+          "symbol": "A"
         }
       ]
     },
@@ -48,7 +48,7 @@
         {
           "type": "structure",
           "pattern": "shifter_core",
-          "symbol": "D"
+          "symbol": "A"
         },
         {
           "energy": 512,
@@ -59,7 +59,7 @@
         {
           "type": "structure",
           "pattern": "shifter_core_charged",
-          "symbol": "D"
+          "symbol": "A"
         }
       ]
     },
@@ -74,7 +74,7 @@
         {
           "type": "structure",
           "pattern": "shifter_core_charged",
-          "symbol": "D",
+          "symbol": "A",
           "consume": true
         },
         {
@@ -97,7 +97,7 @@
         {
           "type": "structure",
           "pattern": "shifter_iron_bed",
-          "symbol": "D",
+          "symbol": "A",
           "consume": true
         },
         {
@@ -120,7 +120,12 @@
         {
           "symbol": "D",
           "block": "minecraft:stone",
-          "amount": 9
+          "amount": 8
+        },
+        {
+          "symbol": "A",
+          "block": "minecraft:stone",
+          "amount": 1
         },
         {
           "item": "minecraft:ender_pearl",
@@ -144,7 +149,13 @@
           "symbol": "D",
           "replace": "minecraft:stone",
           "block": "minecraft:cobblestone",
-          "amount": 9
+          "amount": 8
+        },
+        {
+          "symbol": "A",
+          "replace": "minecraft:stone",
+          "block": "minecraft:cobblestone",
+          "amount": 1
         }
       ]
     }

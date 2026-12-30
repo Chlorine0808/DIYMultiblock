@@ -9,6 +9,9 @@ import ic2.api.energy.tile.IEnergySink;
 
 public class IC2EnergySink implements EnergyIO {
 
+    /** Keeps a double's rounding error from being charged as another RF. */
+    private static final double ROUNDING_ERROR = 1e-6;
+
     private final TileEntity tile;
     private final ForgeDirection side;
 
@@ -19,17 +22,23 @@ public class IC2EnergySink implements EnergyIO {
 
     @Override
     public int insert(int amount, boolean simulate) {
-        if (!(tile instanceof IEnergySink sink)) {
+        if (!(tile instanceof IEnergySink sink) || !canConnect()) {
             return 0;
         }
-        double euAmount = (double) amount / MachineryConfig.rftToEU;
-        double leftover = euAmount;
-
-        if (!simulate) {
-            leftover = sink.injectEnergy(side, euAmount, 0);
+        // IC2's storages swallow a whole packet once they have any room, so only what they ask for is offered.
+        int offered = (int) Math.min(amount, sink.getDemandedEnergy() * MachineryConfig.rftToEU);
+        if (offered <= 0) {
+            return 0;
         }
-
-        return (int) Math.round(leftover * MachineryConfig.rftToEU);
+        if (simulate) {
+            return offered;
+        }
+        double eu = (double) offered / MachineryConfig.rftToEU;
+        // injectEnergy returns what did NOT fit.
+        double placed = eu - sink.injectEnergy(side, eu, 0);
+        // A part of an RF counts as a whole one, so the rounding never makes energy.
+        int used = (int) Math.ceil(placed * MachineryConfig.rftToEU - ROUNDING_ERROR);
+        return Math.max(0, Math.min(offered, used));
     }
 
     @Override

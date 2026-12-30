@@ -147,6 +147,17 @@
           "shear": true
         }
       ]
+    },
+    {
+      "registryName": "selftest_harvest_last_slot",
+      "name": "Selftest Harvest: overwrite the three stone cells and pay a diamond",
+      "duration": 20,
+      "inputs": [ { "item": "minecraft:clay_ball", "amount": 1 } ],
+      "outputs": [
+        { "symbol": "H", "replace": "minecraft:stone", "block": "minecraft:gold_block", "amount": 3 },
+        { "item": "minecraft:diamond", "amount": 1 }
+      ],
+      "decorators": [ { "type": "harvest_block", "harvestLevel": 0 } ]
     }
   ]
 }

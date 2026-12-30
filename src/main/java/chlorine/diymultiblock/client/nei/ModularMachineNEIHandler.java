@@ -1,5 +1,6 @@
 package chlorine.diymultiblock.client.nei;
 
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
@@ -91,10 +92,10 @@ public class ModularMachineNEIHandler extends MultiblockHandler {
     private static void registerSliders(CustomStructureConstructable constructable, IStructureEntry entry) {
         ConstructableData data = new ConstructableData();
         int blockTiers = StructurePreviewPlan.maxBlockTier(entry);
-        if (blockTiers > 1) data.setMaxTier(blockTiers, "");
+        if (blockTiers > 1) data.setMaxTier(blockTiers, Collections.emptySet());
         for (Map.Entry<String, Integer> channel : StructurePreviewPlan.channels(entry)
             .entrySet()) {
-            data.setMaxTier(channel.getValue(), channel.getKey());
+            data.setMaxTier(channel.getValue(), Collections.singleton(channel.getKey()));
         }
         if (!data.hasData()) return;
         Object2ObjectMap<IConstructable, ConstructableData> map = new Object2ObjectOpenHashMap<>();
@@ -306,9 +307,6 @@ public class ModularMachineNEIHandler extends MultiblockHandler {
         super.drawBackground(recipe);
     }
 
-    /** Room for the title between NEI's page arrows. */
-    private static final int TITLE_WIDTH = 130;
-
     /** Width the lines wrap at, clear of the candidate slots on the right. */
     private static final int LINE_WIDTH = 145;
 
@@ -343,7 +341,7 @@ public class ModularMachineNEIHandler extends MultiblockHandler {
     /** The display name, cut to fit between the page arrows, so the page says which machine it shows (MR1). */
     @Override
     public String getRecipeName() {
-        return NeiIcons.fit(getRecipeTabName(), TITLE_WIDTH);
+        return NeiIcons.fit(getRecipeTabName(), NeiGroupTitle.WIDTH);
     }
 
     @Override

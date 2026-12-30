@@ -67,11 +67,16 @@ public class WandSelectionManager {
             this.dimensionId = dimensionId;
         }
 
-        public int getBlockCount() {
-            int sizeX = Math.abs(pos2.posX - pos1.posX) + 1;
-            int sizeY = Math.abs(pos2.posY - pos1.posY) + 1;
-            int sizeZ = Math.abs(pos2.posZ - pos1.posZ) + 1;
-            return sizeX * sizeY * sizeZ;
+        public long getBlockCount() {
+            return volume(pos1.posX, pos1.posY, pos1.posZ, pos2.posX, pos2.posY, pos2.posZ);
         }
+    }
+
+    /** Blocks in the box between two corners, counted in long so a huge box cannot wrap past the limit. */
+    public static long volume(int x1, int y1, int z1, int x2, int y2, int z2) {
+        long sizeX = Math.abs((long) x2 - x1) + 1;
+        long sizeY = Math.abs((long) y2 - y1) + 1;
+        long sizeZ = Math.abs((long) z2 - z1) + 1;
+        return sizeX * sizeY * sizeZ;
     }
 }

@@ -43,6 +43,7 @@ import chlorine.diymultiblock.core.tileentity.AbstractTE;
 import chlorine.diymultiblock.core.tileentity.ISidedIO;
 import chlorine.diymultiblock.integration.waila.WailaUtils;
 import chlorine.diymultiblock.util.LangHelpers;
+import chlorine.diymultiblock.util.Mods;
 import mcp.mobius.waila.api.IWailaConfigHandler;
 import mcp.mobius.waila.api.IWailaDataAccessor;
 
@@ -332,7 +333,9 @@ public abstract class AbstractPortBlock<T extends AbstractTE> extends AbstractTi
             if (te instanceof AbstractFluidPortTE portTE) ioLimit = portTE.getIOLimit();
             else if (te instanceof AbstractEnergyIOPortTE portTE) ioLimit = portTE.getIOLimit();
             else if (te instanceof AbstractItemIOPortTE portTE) ioLimit = portTE.getIOLimit();
-            else if (te instanceof AbstractGasPortTE portTE) ioLimit = portTE.getIOLimit();
+            // The instanceof loads AbstractGasPortTE, which implements a Mekanism interface, so it
+            // must not run where Mekanism is absent (NoClassDefFoundError for every other port type).
+            else if (Mods.Mekanism.isLoaded() && te instanceof AbstractGasPortTE portTE) ioLimit = portTE.getIOLimit();
 
             if (ioLimit != EnumIO.NONE) {
                 // Reset all to NONE first

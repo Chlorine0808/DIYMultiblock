@@ -1,0 +1,23 @@
+[
+  {
+    "name": "selftest_me_output",
+    "displayName": "Selftest ME output",
+    "recipeGroup": ["SelftestMeOutput"],
+    "layers": [
+      { "name": "top",    "rows": ["CCC", "CCC", "CCC"] },
+      { "name": "middle", "rows": ["CIC", "OQF", "CCC"] },
+      { "name": "bottom", "rows": ["CCC", "CCC", "CCC"] }
+    ],
+    "mappings": {
+      "C": "diymultiblock:casing_plain:0",
+      "I": { "blocks": ["diymultiblock:item_input:0"] },
+      "O": { "blocks": ["diymultiblock:item_output_me:0"] },
+      "F": { "blocks": ["diymultiblock:fluid_output_me:0"] }
+    },
+    "requirements": [
+      { "type": "itemInput", "min": 1 },
+      { "type": "itemOutput", "min": 1 },
+      { "type": "fluidOutput", "min": 1 }
+    ]
+  }
+]

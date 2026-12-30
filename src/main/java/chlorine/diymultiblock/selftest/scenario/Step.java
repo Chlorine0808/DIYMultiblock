@@ -12,6 +12,7 @@ public final class Step {
     public static final Set<String> ACTIONS = new HashSet<String>(
         Arrays.asList(
             "setBlock",
+            "useCanister",
             "fill",
             "weather",
             "time",
@@ -34,8 +35,14 @@ public final class Step {
             "command",
             "paint",
             "putContainer",
+            "clickTank",
             "recordPort",
-            "selectTank"));
+            "selectTank",
+            "openSide",
+            "recordEnergy",
+            "recordOutputNbt",
+            "linkMe",
+            "recordMe"));
 
     public final int at;
     public final String action;

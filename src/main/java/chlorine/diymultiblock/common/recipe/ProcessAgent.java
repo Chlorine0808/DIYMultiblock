@@ -1,11 +1,15 @@
 package chlorine.diymultiblock.common.recipe;
 
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.nbt.NBTTagList;
+import net.minecraft.util.ChunkCoordinates;
 import net.minecraftforge.common.util.Constants;
 
 import chlorine.diymultiblock.api.condition.ConditionContext;
@@ -18,13 +22,17 @@ import chlorine.diymultiblock.api.recipe.core.IModularRecipe;
 import chlorine.diymultiblock.api.recipe.core.ITieredMachine;
 import chlorine.diymultiblock.api.recipe.core.MachinePerformance;
 import chlorine.diymultiblock.api.recipe.core.RecipeTickResult;
+import chlorine.diymultiblock.api.recipe.error.ErrorReason;
 import chlorine.diymultiblock.api.recipe.expression.VariableActions;
 import chlorine.diymultiblock.api.recipe.expression.VariableAssignment;
 import chlorine.diymultiblock.api.recipe.io.BlockInput;
+import chlorine.diymultiblock.api.recipe.io.BlockOutput;
 import chlorine.diymultiblock.api.recipe.io.IModularRecipeInput;
 import chlorine.diymultiblock.api.recipe.io.IModularRecipeOutput;
 import chlorine.diymultiblock.api.recipe.io.IRecipeInput;
 import chlorine.diymultiblock.api.recipe.io.IRecipeOutput;
+import chlorine.diymultiblock.api.recipe.io.SharedPorts;
+import chlorine.diymultiblock.api.recipe.io.StructureOutput;
 import chlorine.diymultiblock.api.recipe.parser.InputNBTRegistry;
 import chlorine.diymultiblock.api.recipe.parser.OutputNBTRegistry;
 import chlorine.diymultiblock.api.recipe.visitor.RecipeExecutionVisitor;
@@ -32,6 +40,7 @@ import chlorine.diymultiblock.api.structure.core.ConditionPolicy;
 import chlorine.diymultiblock.api.structure.core.IStructureEntry;
 import chlorine.diymultiblock.api.text.LangText;
 import chlorine.diymultiblock.common.tile.MachineConditionGate;
+import chlorine.diymultiblock.util.Logger;
 
 public class ProcessAgent extends AbstractRecipeProcess {
 
@@ -100,36 +109,8 @@ public class ProcessAgent extends AbstractRecipeProcess {
             batchMax = Math.max(batchMin, tiered.getBatchMax());
         }
 
-        int selectedBatch = -1;
-        for (int b = batchMax; b >= batchMin; b--) {
-            // Check inputs for this batch size
-            RecipeExecutionVisitor checker = new RecipeExecutionVisitor(
-                RecipeExecutionVisitor.Mode.CHECK,
-                inputPorts,
-                this,
-                context);
-            checker.setBatchSize(b);
-            recipe.accept(checker);
-
-            if (checker.isSatisfied()) {
-                // Check if output ports have capacity for this batch size
-                RecipeExecutionVisitor outChecker = new RecipeExecutionVisitor(
-                    RecipeExecutionVisitor.Mode.CACHE,
-                    outputPorts,
-                    this,
-                    context);
-                outChecker.setBatchSize(b);
-                recipe.accept(outChecker);
-
-                if (outChecker.isSatisfied()) {
-                    selectedBatch = b;
-                    break;
-                }
-            }
-            // Clear current process state if check failed (energyPerTick etc might have
-            // been modified by visitors)
-            this.reset();
-        }
+        int selectedBatch = BatchSearch
+            .largest(batchMin, batchMax, b -> batchFits(recipe, b, inputPorts, outputPorts, context));
 
         if (selectedBatch == -1) return false;
 
@@ -150,6 +131,13 @@ public class ProcessAgent extends AbstractRecipeProcess {
         // remembers what they were. What it collects is held until the cache below is built.
         List<IRecipeOutput> collected = recipe.beforeInputsConsumed(context);
 
+        // The same moment matters to an output that adds to a block's NBT: a consuming input
+        // takes the block, and the value it adds to, with it.
+        Map<ChunkCoordinates, NBTTagCompound> cells = new HashMap<>();
+        for (IRecipeOutput output : recipe.getOutputs()) {
+            if (output instanceof BlockOutput block) cells.putAll(block.readCells(this.context));
+        }
+
         // Consume and setup state (Specific to ProcessAgent)
         RecipeExecutionVisitor consumeVisitor = new RecipeExecutionVisitor(
             RecipeExecutionVisitor.Mode.CONSUME,
@@ -158,6 +146,7 @@ public class ProcessAgent extends AbstractRecipeProcess {
             context);
         consumeVisitor.setBatchSize(currentBatchSize);
         recipe.accept(consumeVisitor);
+        consumeVisitor.drawInputs();
 
         clearCaches();
 
@@ -169,6 +158,14 @@ public class ProcessAgent extends AbstractRecipeProcess {
             context);
         cacheVisitor.setBatchSize(currentBatchSize);
         recipe.accept(cacheVisitor);
+        if (!cells.isEmpty()) {
+            for (IRecipeOutput output : cachedOutputs) {
+                if (output instanceof BlockOutput block) block.rememberCells(cells);
+            }
+            for (IRecipeOutput output : perTickOutputs) {
+                if (output instanceof BlockOutput block) block.rememberCells(cells);
+            }
+        }
         for (IRecipeOutput output : collected) {
             addCachedOutput(output);
         }
@@ -181,6 +178,72 @@ public class ProcessAgent extends AbstractRecipeProcess {
         runVariableActions(recipe.getStartActions(), context);
 
         return true;
+    }
+
+    /**
+     * Whether the inputs are there and the outputs have room for a batch of this size. The
+     * visitors leave cached outputs behind, so the state is cleared after each probe either way.
+     */
+    private boolean batchFits(IModularRecipe recipe, int batch, List<IModularPort> inputPorts,
+        List<IModularPort> outputPorts, ConditionContext context) {
+        try {
+            RecipeExecutionVisitor checker = new RecipeExecutionVisitor(
+                RecipeExecutionVisitor.Mode.CHECK,
+                inputPorts,
+                this,
+                context);
+            checker.setBatchSize(batch);
+            recipe.accept(checker);
+            if (!checker.isSatisfied()) return false;
+            if (firstTickShortage(recipe, batch, inputPorts, context) != null) return false;
+
+            RecipeExecutionVisitor outChecker = new RecipeExecutionVisitor(
+                RecipeExecutionVisitor.Mode.CACHE,
+                outputPorts,
+                this,
+                context);
+            outChecker.setBatchSize(batch);
+            recipe.accept(outChecker);
+            return outChecker.isSatisfied();
+        } finally {
+            this.reset();
+        }
+    }
+
+    /**
+     * The input a batch of this size could not pay for by the end of its first tick, once the start has taken
+     * its share; null when there is none, or when the recipe would only wait for it. Under {@code abort} such a run
+     * would eat its inputs, fail at once
+     * and start again until the inputs are gone.
+     * <p>
+     * Only for an idle agent: it plans that tick on the agent's own state, and clears it afterwards.
+     */
+    private IModularRecipeInput firstTickShortage(IModularRecipe recipe, int batch, List<IModularPort> inputPorts,
+        ConditionContext context) {
+        if (recipe.getConditionPolicy() != ConditionPolicy.ABORT) return null;
+
+        reset();
+        setMaxProgress(recipe.getDuration(context));
+        try {
+            List<SharedPorts.Need<IModularRecipeInput>> needs = new ArrayList<>();
+            for (IRecipeInput input : recipe.getInputs()) {
+                if (!(input instanceof IModularRecipeInput modular) || !input.isConsume()) continue;
+                if (!input.isPerTick()) {
+                    needs.add(new SharedPorts.Need<>(modular, batch));
+                    continue;
+                }
+                int due = dueThisTick(input.getInterval());
+                if (due <= 0) continue;
+                // The same copy the run would draw through.
+                IModularRecipeInput perTick = (IModularRecipeInput) input.copy(batch);
+                if (!perTick.process(inputPorts, due, true, context)) return perTick;
+                needs.add(new SharedPorts.Need<>(perTick, due));
+            }
+            return SharedPorts.planInputs(inputPorts, needs, context)
+                .getMissing();
+        } finally {
+            reset();
+        }
     }
 
     /** Once per item of the batch, the way a batch of n is n runs everywhere else. */
@@ -291,18 +354,30 @@ public class ProcessAgent extends AbstractRecipeProcess {
 
         // Generalized resource check for per-tick inputs/outputs. The count is how many
         // intervals this tick's work crosses, which is exactly what executeTick will draw.
+        // Nothing is drawn until every check here has passed, so a run aborted by one owes nothing.
+        IModularRecipeInput waitingFor = null;
         for (IModularRecipeInput input : perTickInputs) {
             int due = dueThisTick(input.getInterval());
             if (due > 0 && !input.process(inputPorts, due, true, context)) {
-                return mapResult(input.getFailureResult(true));
+                if (shortageAborts(input)) return abortForShortage(input);
+                if (waitingFor == null) waitingFor = input;
             }
         }
+        if (waitingFor != null) return mapResult(waitingFor.getFailureResult(true));
         for (IModularRecipeOutput output : perTickOutputs) {
             int due = dueThisTick(output.getInterval());
             if (due > 0 && !output.checkCapacity(outputPorts, due, context)) {
                 return mapResult(output.getFailureResult(true));
             }
         }
+
+        // Then all of them together, since they draw on the same ports.
+        IModularRecipeInput missing = planPerTickInputs(inputPorts, context).getMissing();
+        if (missing != null) {
+            return shortageAborts(missing) ? abortForShortage(missing) : mapResult(missing.getFailureResult(true));
+        }
+        IModularRecipeOutput blocked = SharedPorts.firstWithoutRoom(outputPorts, duePerTickOutputs(), context);
+        if (blocked != null) return mapResult(blocked.getFailureResult(true));
 
         // Continuous condition check for non-consuming inputs
         if (currentRecipe != null) {
@@ -332,6 +407,18 @@ public class ProcessAgent extends AbstractRecipeProcess {
         if (!isRunning()) return TickResult.IDLE;
 
         return TickResult.CONTINUE;
+    }
+
+    /** Whether running short of this per-tick input ends the run. One that is not consumed is waited for. */
+    private boolean shortageAborts(IModularRecipeInput input) {
+        return input.isConsume() && currentRecipe != null
+            && currentRecipe.getConditionPolicy() == ConditionPolicy.ABORT;
+    }
+
+    /** Ends the run and still answers what ran short, so the GUI can name it. */
+    private TickResult abortForShortage(IModularRecipeInput input) {
+        abort();
+        return mapResult(input.getFailureResult(true));
     }
 
     // Execute base tick (handles conditions, progress, and actual consumption)
@@ -367,10 +454,7 @@ public class ProcessAgent extends AbstractRecipeProcess {
         }
 
         // Process generalized per-tick inputs
-        for (IModularRecipeInput input : perTickInputs) {
-            int due = dueThisTick(input.getInterval());
-            if (due > 0) input.process(inputPorts, due, false, context);
-        }
+        planPerTickInputs(inputPorts, context).draw(inputPorts, context);
 
         // Process generalized per-tick outputs
         for (IModularRecipeOutput output : perTickOutputs) {
@@ -392,6 +476,24 @@ public class ProcessAgent extends AbstractRecipeProcess {
         if (workProgress >= maxProgress) {
             handleCompletion();
         }
+    }
+
+    private SharedPorts.InputPlan planPerTickInputs(List<IModularPort> ports, ConditionContext context) {
+        List<SharedPorts.Need<IModularRecipeInput>> needs = new ArrayList<>();
+        for (IModularRecipeInput input : perTickInputs) {
+            int due = dueThisTick(input.getInterval());
+            if (due > 0) needs.add(new SharedPorts.Need<>(input, due));
+        }
+        return SharedPorts.planInputs(ports, needs, context);
+    }
+
+    private List<SharedPorts.Need<IModularRecipeOutput>> duePerTickOutputs() {
+        List<SharedPorts.Need<IModularRecipeOutput>> needs = new ArrayList<>();
+        for (IModularRecipeOutput output : perTickOutputs) {
+            int due = dueThisTick(output.getInterval());
+            if (due > 0) needs.add(new SharedPorts.Need<>(output, due));
+        }
+        return needs;
     }
 
     /**
@@ -458,6 +560,31 @@ public class ProcessAgent extends AbstractRecipeProcess {
         return TickResult.IDLE;
     }
 
+    /**
+     * Why {@link #startRecipe} turned this recipe down, when energy or mana is all it lacked
+     * at the smallest batch the machine runs, be it for the start or for the first tick of an
+     * {@code abort} recipe; null otherwise.
+     */
+    public ErrorReason diagnoseStartShortfall(IModularRecipe recipe, List<IModularPort> inputPorts,
+        ConditionContext context) {
+        int batchMin = 1;
+        if (this.context instanceof ITieredMachine tiered) batchMin = Math.max(1, tiered.getBatchMin());
+        ErrorReason shortfall = ResourceShortfall.of(recipe, inputPorts, batchMin, context);
+        if (shortfall != null) return shortfall;
+
+        IModularRecipeInput unpaid = firstTickShortage(recipe, batchMin, inputPorts, context);
+        if (unpaid == null) return null;
+        return switch (unpaid.getPortType()) {
+            case ENERGY -> ErrorReason.NO_ENERGY;
+            case MANA -> ErrorReason.NO_MANA;
+            default -> null;
+        };
+    }
+
+    private static boolean writesBlocks(IModularRecipeOutput output) {
+        return output instanceof BlockOutput || output instanceof StructureOutput;
+    }
+
     @Override
     protected boolean produceOutputs(List<IModularPort> outputPorts, ConditionContext live) {
         // Everything below - the success draw, the outputs, the decorators - reads the
@@ -475,29 +602,37 @@ public class ProcessAgent extends AbstractRecipeProcess {
             return true;
         }
 
-        // 1. Check capacity for all
+        // 1. Check capacity for all, each and then together
+        List<SharedPorts.Need<IModularRecipeOutput>> payout = new ArrayList<>();
         for (IRecipeOutput output : cachedOutputs) {
             if (output instanceof IModularRecipeOutput o) {
                 if (!o.checkCapacity(outputPorts, 1, context)) {
                     return false;
                 }
+                payout.add(new SharedPorts.Need<>(o, 1));
             }
         }
+        if (SharedPorts.firstWithoutRoom(outputPorts, payout, context) != null) return false;
 
-        // 2. Last moment the blocks an output is about to overwrite are still there.
-        // produceExtraOutputs below is too late: by then a BlockOutput has replaced them.
-        if (currentRecipe != null) {
-            currentRecipe.beforeOutputsApplied(outputPorts, context);
-        }
-
-        // 3. Apply outputs
+        // 2. The ports first: what harvest_block collects below must not take the room just found for them.
         for (IRecipeOutput output : cachedOutputs) {
-            if (output instanceof IModularRecipeOutput o) {
+            if (output instanceof IModularRecipeOutput o && !writesBlocks(o)) {
                 o.apply(outputPorts, 1, context);
             }
         }
 
-        // 3. Then whatever the decorators add on top. Without this call the decorators are
+        // 3. Last moment the blocks an output is about to overwrite are still there.
+        // produceExtraOutputs below is too late: by then a BlockOutput has replaced them.
+        if (currentRecipe != null) {
+            currentRecipe.beforeOutputsApplied(outputPorts, context);
+        }
+        for (IRecipeOutput output : cachedOutputs) {
+            if (output instanceof IModularRecipeOutput o && writesBlocks(o)) {
+                o.apply(outputPorts, 1, context);
+            }
+        }
+
+        // 4. Then whatever the decorators add on top. Without this call the decorators are
         // inert: their effects sit behind processOutputs(ports, false), which nothing invokes
         // because completion pays out the cached copies rather than asking the recipe.
         if (currentRecipe != null) {
@@ -773,6 +908,11 @@ public class ProcessAgent extends AbstractRecipeProcess {
                     .getRecipeByRegistryName(currentRecipeName);
             }
             if (this.currentRecipe == null) {
+                ChunkCoordinates at = context == null ? null : context.getControllerPos();
+                Logger.warn(
+                    "Dropping the saved run of the machine at {}: its recipe '{}' no longer exists",
+                    at == null ? "unknown position" : at.posX + "," + at.posY + "," + at.posZ,
+                    currentRecipeName);
                 this.running = false;
                 this.waitingForOutput = false;
                 this.currentRecipeName = null;

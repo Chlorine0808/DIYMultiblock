@@ -1,19 +1,19 @@
 # 式リファレンス＆実用例集
 
-DIY Multiblock! の式パーサー（`ExpressionParser`）で使用できる演算子・変数・関数・評価タイミングと、代表的な実用例をまとめたリファレンスです。式はレシピの `amount`・`duration`・条件・デコレーター・NBT、構造の性能係数・稼働条件・変数・レッドストーン出力、構造 IO の `chance` / `weights` など幅広く使用できます。
+DIY Multiblock! の式パーサー（`ExpressionParser`）で使用できる演算子・変数・関数・評価タイミングと、代表的な実用例をまとめたリファレンスです。式はレシピの `amount`・`duration`・条件・デコレーター・NBT、機械の性能係数・稼働条件・変数・レッドストーン出力、構造パターンの `chance` / `weights` など幅広く使用できます。
 
 ## 関連ドキュメント
 
 - [レシピ JSON リファレンス](./format.md)
 - [条件 (Conditions)](./conditions.md)
 - [デコレーター (Decorators)](./decorators.md)
-- [構造 JSON リファレンス](../structures/format.md)
+- [機械 JSON リファレンス](../structures/format.md)
 
 ---
 
 ## 1. 代表的な実用例
 
-まずはよく使われるパターンから式のイメージを掴めます。
+まずは、よく使われるパターンから式の書き方を紹介します。
 
 ### Tier や充填率で数量をスケールさせる
 
@@ -51,7 +51,7 @@ DIY Multiblock! の式パーサー（`ExpressionParser`）で使用できる演�
 > [!NOTE]
 > **上限と下限は式の中で明示的に保証してください。** `min(...)` で上限を、`max(1, ...)` で下限を設けると、極端な状態でも 0 や巨大な値になる事故を防げます。
 
-### ワールド環境・月齢・確率・作業量
+### ワールド環境・月齢・確率・仕事量
 
 ```json
 {
@@ -64,7 +64,7 @@ DIY Multiblock! の式パーサー（`ExpressionParser`）で使用できる演�
 - 昼夜切替: `time >= 0 && time < 12000 ? 5 : 1`
 - 周期変化: `1 + floor(sin(day * 0.1) * 3)`（天候自体の判定は[条件](./conditions.md)の方が簡潔）
 - 確率出力: `{ "item": "rare_drop", "amount": "chance(0.1 + tier * 0.05) ? 1 : 0" }`（レシピ全体の成否や追加出力は[デコレーター](./decorators.md)を推奨）
-- 動的作業量: `{ "duration": "max(20, floor(200 / (1.0 + tier * 0.2)))" }`（既定は開始時 1 回評価、毎 tick 再評価は構造側で `"durationPolicy": "perTick"`）
+- 動的仕事量: `{ "duration": "max(20, floor(200 / (1.0 + tier * 0.2)))" }`（既定は開始時 1 回評価、毎 tick 再評価は機械側で `"durationPolicy": "perTick"`）
 
 ### ブロック NBT を段階的に進める
 
@@ -79,20 +79,9 @@ DIY Multiblock! の式パーサー（`ExpressionParser`）で使用できる演�
 
 読み取り側は `nbt('C', 'stage')` のように記号を指定し、書き込み側（出力自身の NBT）には記号を指定しません。
 
-### 状態を持ち、外へレッドストーン信号を出す機械
+### 機械変数で状態を持つ
 
-稼働中に加熱し、停止中は自然冷却され、100 以上で停止し、80 を超えるとレッドストーン信号を出力する構造側の例です。
-
-```json
-"variables": { "heat": 0 },
-"periodic": [
-  { "interval": 20, "actions": ["var('heat') = max(0, var('heat') + (is_running ? 4 : -2))"] }
-],
-"conditions": [ { "expression": "var('heat') < 100" } ],
-"redstoneOutputs": [ { "signal": "var('heat') > 80 ? 15 : 0" } ]
-```
-
-完了回数を数え、10 回に 1 回出力を増やすレシピ側の例です（`runs` も構造の `variables` で事前に宣言します）。
+完了回数を数え、10 回に 1 回出力を増やすレシピ側の例です（`runs` は機械の `variables` で事前に宣言します。加熱・冷却やレッドストーン出力の例は [機械 JSON リファレンス §7](../structures/format.md#7-機械の変数定期実行レッドストーン入出力-高度な説明) を参照）。
 
 ```json
 "onComplete": "var('runs') += 1",
@@ -115,7 +104,7 @@ DIY Multiblock! の式パーサー（`ExpressionParser`）で使用できる演�
 
 ### 累乗・指数タワーの結合規則
 
-`^`（`**`）と `^^` は**右結合**で、優先順位は `*` `/` より高く、単項マイナスより低くなっています。
+`^`（`**`）と `^^` は**右結合**で、優先順位は `*` `/` や単項マイナスより高くなっています。
 
 | 式 | 解釈 | 値 |
 | :--- | :--- | :--- |
@@ -132,7 +121,7 @@ DIY Multiblock! の式パーサー（`ExpressionParser`）で使用できる演�
 ## 3. 組み込み変数（ワールド・定数）
 
 > [!TIP]
-> ゲーム内で**環境スキャナー**を持って空中を右クリックすると、現在位置でのワールド変数がチャットに表示され、バイオーム名と ID も確認できます。チャット末尾の **[ファイルに保存]** または `/dmb scan save`（OP 専用）で `config/diymultiblock/scans/environment_<n>.txt` へ書き出せます。
+> ゲーム内で**スキャナー**を持って空中を右クリックすると、現在位置でのワールド変数がチャットに表示され、バイオーム名と ID も確認できます。チャット末尾の **[ファイルに保存]** または `/dmb scan save`（OP 専用）で `config/diymultiblock/scans/environment_<n>.txt` へ書き出せます。
 
 ### 時間・暦
 
@@ -143,8 +132,8 @@ DIY Multiblock! の式パーサー（`ExpressionParser`）で使用できる演�
 
 ### 座標・ディメンション
 
-- `x` / `y` / `z`: 式を評価している位置の座標（通常はコントローラー位置。`offset` 条件内ではオフセット先、構造 IO の `mappings` 内では該当セル）
-- `cell_x` / `cell_y` / `cell_z`: アンカーからそのセルまでのオフセット（構造 IO の `mappings` 内でのみ有効、それ以外は 0）
+- `x` / `y` / `z`: 式を評価している位置の座標（通常はコントローラー位置。`offset` 条件内ではオフセット先、構造パターンの `mappings` 内では該当セル）
+- `cell_x` / `cell_y` / `cell_z`: アンカーからそのセルまでのオフセット（構造パターンの `mappings` 内でのみ有効、それ以外は 0）
 - `dimension`: 現在のディメンション ID（オーバーワールド = 0、ネザー = -1、エンド = 1）
 
 ### 天候・環境・光・空間
@@ -160,7 +149,7 @@ DIY Multiblock! の式パーサー（`ExpressionParser`）で使用できる演�
 - `recipe_tick`: 現在のレシピ開始からの経過 tick
 - `progress_tick`: 現在のレシピ進捗の生 tick 値
 - `redstone_signal`: コントローラー本体が受けているレッドストーン信号強度（0〜15）
-- `random_seed`: レシピ評価セッションの評価シード
+- `seed` / `random_seed`: レシピ評価セッションの評価シード
 - `world_seed`: ワールドシード
 - `facing`: 機械の向き（0: 下、1: 上、2: 北、3: 南、4: 西、5: 東）
 - `pi`: 円周率（約 3.14159）、`e`: ネイピア数（約 2.71828）
@@ -179,6 +168,8 @@ DIY Multiblock! の式パーサー（`ExpressionParser`）で使用できる演�
 | `K_max` / `K_capacity` / `total_K_max` / `total_K_capacity` | 容量 |
 | `K_f` / `K_free` / `K_space` | 空き容量 |
 | `K_p` / `K_percent` | 充填率（0.0〜1.0） |
+
+エッセンシアとビスのポートは、アスペクトごとに Tier の容量まで入ります。そのため `essentia_max` と `vis_max` は、ポートごとの「1 種類分の容量 × 入っているアスペクトの数」の合計です。空のポートは 1 種類として数えます。
 
 搬入側と搬出側が分かれる資源種（`item` / `fluid` / `gas`）では方向付きも使えます（`energy` / `mana` / `essentia` / `vis` は単一プールのため方向なし）。
 
@@ -214,12 +205,12 @@ fluid_f_out("lava")   item_f_in("minecraft:coal")
 - `is_running`: レシピ稼働中か（1 または 0。レッドストーン信号や機械条件で停止中は 0）
 - `is_waiting`: 出力先満杯で待機中か（1 または 0）
 - `redstone`: レッドストーン出力ポートが出力している最大強度（0〜15）
-- `redstone_input`: レッドストーン入力ポートが受信している最大強度（0〜15。直前の値を返すため、ポート自身の出力式から参照しても循環しません）
+- `redstone_input`: レッドストーン入力ポートが受信している最大強度（0〜15。直前の tick の値を返すため、`redstoneOutputs` の式から参照しても循環しません）
 - `timeplaced` / `timecontinue`: 設置からの累積時間 / 連続稼働時間（tick）
 - `batch` / `batch_size` / `current_batch`: 現在のバッチサイズ（数量には自動適用されるため、式の中で掛けないでください）
 - `speed_multi` / `speed_multiplier` / `multiplier_speed`: 速度倍率
 - `energy_multi` / `energy_multiplier` / `multiplier_energy`: エネルギー倍率
-- `slice_count` / `slice_count('名前')`: 構造の繰り返し層の形成段数（合計 / 名前指定。未定義や繰り返しなしは 0）
+- `slice_count` / `slice_count('名前')`: 構造の繰り返し層の形成段数（合計 / 名前指定。未定義や繰り返しなしは 0）。グループを使うどの構造にもない名前を書くと、0 のまま `errors.txt` に警告が出ます（レシピは登録されます）
 
 ---
 
@@ -241,7 +232,7 @@ fluid_f_out("lava")   item_f_in("minecraft:coal")
 ### 乱数・ノイズ
 
 - `random()`: 0 以上 1 未満の乱数
-- `noise(scale)`: 0 以上 1 未満のノイズ場（近接座標ほど近い値。0.5 付近に偏る。詳細は [構造 IO](../structures/structure-io.md#noisescale-で塊を作る)）
+- `noise(scale)`: 0 以上 1 未満のノイズ場（近接座標ほど近い値。0.5 付近に偏ります。詳細は [構造パターン](../structures/structure-io.md#noisescale-で塊を作る)）
 - `chance(x)`: 確率 `x`（0.0〜1.0）で 1、それ以外で 0
 
 > [!IMPORTANT]
@@ -249,7 +240,7 @@ fluid_f_out("lava")   item_f_in("minecraft:coal")
 
 ### 周囲を調べる関数
 
-- `can_see_sky(filter...)` / `can_see_void(filter...)`: 透過扱いとするブロック ID を渡せます。特別なキーワード `"strict"`（指定 ID のみ透過、既定の光透過ブロックを無効化）と `"transparent"`（既定動作の明示）も使用可能。いずれもコントローラーの 1 マス上 / 1 マス下から探索します。
+- `can_see_sky(filter...)` / `can_see_void(filter...)`: 透過扱いとするブロック ID を渡せます。特別なキーワード `"strict"`（指定 ID のみ透過、既定の光透過ブロックを無効化）と `"transparent"`（既定動作の明示）も使用できます。いずれもコントローラーの 1 マス上 / 1 マス下から探索します。
 - `count_blocks(distance, filter...)`: コントローラー周囲の立方体範囲内にある指定ブロック数（コントローラー自身は除外、フィルター省略時は空気以外の全ブロック、`distance` 上限 16、未ロードチャンクは対象外）。
 
 > [!IMPORTANT]
@@ -257,23 +248,22 @@ fluid_f_out("lava")   item_f_in("minecraft:coal")
 
 ### 機械の変数 (`var`)
 
-- `var('name')`: 機械が構造の `variables`（[構造 JSON リファレンス](../structures/format.md#7-機械の変数定期実行レッドストーン入出力-高度な説明)）で宣言した変数の値を取得します。
+- `var('name')`: 機械の `variables`（[機械 JSON リファレンス](../structures/format.md#7-機械の変数定期実行レッドストーン入出力-高度な説明)）で宣言した変数の値を取得します。
 - `var('name') = 値`（`+=` `-=` `*=` `/=` も可）: 変数へ代入します。代入できるのはレシピの `onStart`・`onComplete` と構造の `periodic` の 3 箇所のみです（参照は式が書ける全箇所から可能）。書き込みはサーバー側でのみ実行されます。
 
-- 変数名は文字列リテラル 1 個（英小文字・数字・`_`、先頭は英字）。
-- 構造で未宣言の名前は 0 を返し、代入も無視されます。
+- 変数名は文字列リテラル 1 個（英小文字・数字・`_`、先頭は英字）。未宣言の名前は 0 を返し、代入も無視されます。
 - 値は数値のみで、`NaN`・無限大になる代入や `/=` の 0 除算は無視されます。
-- 変数はワールド保存・再読み込みをまたいで保持されますが、**構造が崩れると消去され、再形成時は初期値に戻ります**。
+- 変数の初期化・保存・解体時の挙動は [機械 JSON リファレンス §7](../structures/format.md#7-機械の変数定期実行レッドストーン入出力-高度な説明) を参照してください。
 
 ### NBT へのアクセス
 
-- `nbt('key')` / `nbt('symbol', 'key')`: 機械本体（または構造内の指定記号位置の TileEntity）の NBT を取得します（階層パスはドット区切り、例: `nbt('S', 'a.b.c')`）。
+- `nbt('key')` / `nbt('symbol', 'key')`: 機械本体（または構造内の指定記号位置の TileEntity）の NBT を取得します（階層パスはドット区切り、例: `nbt('S', 'a.b.c')`）。ただし、アイテム入力の `nbt` の行の中では、記号なしの `nbt('key')` と `has_nbt('key')` はスロットのアイテムの NBT を読みます（[アイテムの NBT を調べる](./format.md#アイテムの-nbt-を調べる)）。ブロック入力の `nbt` の行の中では、対象ブロックの NBT を読みます（[ブロックの NBT を調べる](./format.md#ブロックの-nbt-を調べる)）。記号付きは、どちらの行の中でも構造内の記号位置を読みます。
 - `has_nbt('key')` / `has_nbt('symbol', 'key')`: キーの存在を判定します。
-- **書き込み（代入）**: `nbt('customData.level') = 7` や `nbt('display.Name') = 'Excalibur'` のように左辺に記述します（演算子は `=` `+=` `-=` `*=` `/=`、途中の compound は自動生成）。記号経由の代入（`nbt('S', 'x') = 1`）は不可で、書き込み先は式を記述した入出力自身のみです。
+- **書き込み（代入）**: `nbt('customData.level') = 7` や `nbt('display.Name') = 'Excalibur'` のように左辺に記述します（演算子は `=` `+=` `-=` `*=` `/=`、途中の compound は自動生成）。右辺の値が文字列や compound の場合、`=` 以外は何も書き込みません。記号経由の代入（`nbt('S', 'x') = 1`）は不可で、書き込み先は式を記述した入出力自身のみです。
 
 #### 型サフィックス
 
-数値に型サフィックスを付けると NBT タグ型を明示できます（省略時は `double`）。`long` は数字の `1` との混同を避けるため大文字 `L` のみです。
+数値に型サフィックスを付けると NBT タグ型を明示できます（省略時は `double`）。`long` は数字の `1` との混同を避けるため大文字 `L` のみです。型サフィックスが効くのは `=` だけです。`+=` `-=` `*=` `/=` は、元の値や右辺の型によらず、常に `double` として書き込みます。
 
 | サフィックス | 型 | 例 |
 |---|---|---|
@@ -311,7 +301,7 @@ fluid_f_out("lava")   item_f_in("minecraft:coal")
 >
 > 一方、資源残量（`energy`・`energy_p` 等）と機械変数（`var('...')`）は評価時点の現在値を使用します。ただし出力数量は開始時かつ `onStart` 実行前に確定するため、そこに書いた `var()` は `onStart` 更新前の値を参照します。
 >
-> なお、構造の性能係数（`speedMultiplier` 等）は他の機械プロパティを参照できますが、**自分自身は参照できません**。
+> なお、機械の性能係数（`speedMultiplier` 等）は他の機械プロパティを参照できますが、**自分自身は参照できません**。
 
 ---
 
@@ -327,12 +317,12 @@ fluid_f_out("lava")   item_f_in("minecraft:coal")
 
 | `type` | 必須キー | 意味 |
 |---|---|---|
-| `constant` | `value`（数値） | 定数 |
+| `constant` | `value`（数値） | 定数。有限の数に限り、`NaN`・`Infinity` や `double` に収まらない数（`1e400` など）は読み込みエラー |
 | `string_literal` | `value`（文字列） | 文字列（関数引数用） |
 | `machine_property` | `property` | 機械プロパティ 1 つ（`tier` / `energy` など） |
 | `world_property` | `property` | ワールドプロパティ 1 つ（`tick` / `moon_phase` など） |
 | `component_tier` | `component` | 部品の Tier（`"glass"` など） |
-| `arithmetic` | `operation`（`+` `-` `*` `/` `%`）`left` `right` | 四則演算 |
+| `arithmetic` | `operation`（`+` `-` `*` `/` `%`）`left` `right` | 算術演算 |
 | `map_range` | `input` `minIn` `maxIn` `minOut` `maxOut`（任意で `clamp`） | 値の範囲を別範囲へ線形変換 |
 | `nbt` | `key`（任意で `default` `symbol`） | NBT の値（`default` は未取得時の既定値） |
 | `nbt_assignment` | `key` `value`（任意で `op`、既定 `"="`） | NBT への書き込み |
@@ -355,9 +345,7 @@ fluid_f_out("lava")   item_f_in("minecraft:coal")
 
 ### よくある間違い
 
-- **文字列の引用符**: JSON 内で式は `"amount": "tier * 2"` のように文字列で記述します。
-- **大文字・小文字と全角文字**: 変数名はすべて小文字（`Tier` ではなく `tier`）、演算子・変数名には半角文字を使用してください。
-- **ゼロ除算**: 充填率や残量で割る式は空のときにゼロ除算になるため、`energy_p > 0 ? floor(1000 / energy_p) : 0` のように分母を確認してください。
+- **ゼロ除算**: `/` と `%` の右辺が 0 のとき、結果はエラーにならず 0 になります。充填率や残量で割る式は空のときにゼロ除算になるため、`energy_p > 0 ? floor(1000 / energy_p) : 0` のように分母を確認してください。
 - **`duration` に `speed_multi` を書く**: 速度倍率はエンジンが毎 tick 適用するため、**式に書くと二重に掛かります**（エネルギーは逆で、`energy` に `energy_multi` を記述するのが正しい使い方です）。
 
 式のパースエラーは `logs/latest.log` に出力されます。
@@ -369,4 +357,4 @@ fluid_f_out("lava")   item_f_in("minecraft:coal")
 
 ### パフォーマンス
 
-式は毎 tick 評価される場合があるため、極端に複雑な式は避けてください。周囲走査関数は結果を最大 20 tick キャッシュしますが、引数の異なる呼び出しは個別に評価されるため、広範囲の `count_blocks` を引数を変えて多数並べるほど負荷が高くなります。
+式は毎 tick 評価される場合があるため、極端に複雑な式は避けてください。周囲走査関数は引数の異なる呼び出しごとに個別に評価されるため、広範囲の `count_blocks` を引数を変えて多数並べるほど負荷が高くなります。

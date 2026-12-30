@@ -44,12 +44,15 @@ public class ConditionContext {
     private final Map<String, EvaluationValue> resultCache = new HashMap<>();
     private NBTTagCompound workingNBT;
 
+    /** What nbt() with no symbol reads, or null to read the TileEntity at this position. */
+    private final NBTTagCompound nbtSubject;
+
     public ConditionContext(World world, int x, int y, int z, IRecipeContext recipeContext, long evaluationSeed) {
-        this(world, x, y, z, recipeContext, evaluationSeed, evaluationSeed, null, null);
+        this(world, x, y, z, recipeContext, evaluationSeed, evaluationSeed, null, null, null);
     }
 
     private ConditionContext(World world, int x, int y, int z, IRecipeContext recipeContext, long evaluationSeed,
-        long placementSeed, int[] cell, MachinePerformance performance) {
+        long placementSeed, int[] cell, MachinePerformance performance, NBTTagCompound nbtSubject) {
         this.world = world;
         this.x = x;
         this.y = y;
@@ -59,6 +62,7 @@ public class ConditionContext {
         this.placementSeed = placementSeed;
         this.cell = cell;
         this.performance = performance;
+        this.nbtSubject = nbtSubject;
     }
 
     /**
@@ -97,7 +101,8 @@ public class ConditionContext {
             seed,
             runSeed,
             new int[] { cellX, cellY, cellZ },
-            performance);
+            performance,
+            null);
     }
 
     /**
@@ -106,7 +111,40 @@ public class ConditionContext {
      * Stored resources are still read live. Passing null reads everything live.
      */
     public ConditionContext withPerformance(MachinePerformance performance) {
-        return new ConditionContext(world, x, y, z, recipeContext, evaluationSeed, placementSeed, cell, performance);
+        return new ConditionContext(
+            world,
+            x,
+            y,
+            z,
+            recipeContext,
+            evaluationSeed,
+            placementSeed,
+            cell,
+            performance,
+            nbtSubject);
+    }
+
+    /**
+     * The same context, whose nbt() with no symbol reads {@code subject} instead of the machine.
+     * A symbol still reads the structure. {@link #forCell} drops it: a cell asks about its own block.
+     */
+    public ConditionContext withNbtSubject(NBTTagCompound subject) {
+        return new ConditionContext(
+            world,
+            x,
+            y,
+            z,
+            recipeContext,
+            evaluationSeed,
+            placementSeed,
+            cell,
+            performance,
+            subject);
+    }
+
+    /** What nbt() with no symbol reads, or null when it reads the TileEntity at this position. */
+    public NBTTagCompound getNbtSubject() {
+        return nbtSubject;
     }
 
     /** The performance captured at recipe start, or null when the machine is read live. */
@@ -200,7 +238,8 @@ public class ConditionContext {
             SeedMixer.forDraw(evaluationSeed, index),
             placementSeed,
             cell,
-            performance);
+            performance,
+            nbtSubject);
     }
 
     /**
@@ -218,7 +257,8 @@ public class ConditionContext {
             SeedMixer.forDecorator(evaluationSeed, depth),
             placementSeed,
             cell,
-            performance);
+            performance,
+            nbtSubject);
     }
 
     /**

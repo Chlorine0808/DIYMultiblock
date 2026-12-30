@@ -99,6 +99,15 @@ public abstract class AbstractVisPortTE extends AbstractTE implements IVisitable
         return maxVisPerAspect;
     }
 
+    /** Room for every aspect held now, each up to its own limit; an empty port counts as one aspect. */
+    public long getCapacityOfHeldAspects() {
+        int held = 0;
+        for (Aspect aspect : visStored.getAspects()) {
+            if (aspect != null && visStored.getAmount(aspect) > 0) held++;
+        }
+        return (long) maxVisPerAspect * Math.max(1, held);
+    }
+
     public AspectList getAllVis() {
         return visStored;
     }

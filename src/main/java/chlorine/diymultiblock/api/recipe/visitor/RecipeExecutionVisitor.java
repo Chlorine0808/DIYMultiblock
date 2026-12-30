@@ -1,5 +1,6 @@
 package chlorine.diymultiblock.api.recipe.visitor;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import chlorine.diymultiblock.api.condition.ConditionContext;
@@ -9,6 +10,7 @@ import chlorine.diymultiblock.api.recipe.io.BlockOutput;
 import chlorine.diymultiblock.api.recipe.io.IModularRecipeInput;
 import chlorine.diymultiblock.api.recipe.io.IModularRecipeOutput;
 import chlorine.diymultiblock.api.recipe.io.IRecipeOutput;
+import chlorine.diymultiblock.api.recipe.io.SharedPorts;
 
 /**
  * Visitor that handles the actual execution of a recipe.
@@ -29,6 +31,8 @@ public class RecipeExecutionVisitor implements IRecipeVisitor {
     private final ConditionContext context;
     private int batchSize = 1;
     private boolean satisfied = true;
+    /** The inputs drawn once at the start, which have to be there all together. */
+    private final List<SharedPorts.Need<IModularRecipeInput>> startInputs = new ArrayList<>();
 
     public RecipeExecutionVisitor(Mode mode, List<IModularPort> ports, AbstractRecipeProcess agent,
         ConditionContext context) {
@@ -47,7 +51,14 @@ public class RecipeExecutionVisitor implements IRecipeVisitor {
     }
 
     public boolean isSatisfied() {
-        return satisfied;
+        return satisfied && SharedPorts.planInputs(ports, startInputs, context)
+            .getMissing() == null;
+    }
+
+    /** Draws what a {@link Mode#CONSUME} visit gathered. Nothing has left the ports before this. */
+    public void drawInputs() {
+        SharedPorts.planInputs(ports, startInputs, context)
+            .draw(ports, context);
     }
 
     // --- Modular Inputs ---
@@ -57,11 +68,12 @@ public class RecipeExecutionVisitor implements IRecipeVisitor {
         if (mode == Mode.CHECK) {
             // Check even if per-tick, to ensure initial availability
             if (!input.process(ports, batchSize, true, context)) satisfied = false;
+            if (!input.isPerTick()) startInputs.add(new SharedPorts.Need<>(input, batchSize));
         } else if (mode == Mode.CONSUME) {
             if (input.isPerTick()) {
                 agent.addPerTickInput((IModularRecipeInput) input.copy(batchSize));
             } else {
-                input.process(ports, batchSize, false, context);
+                startInputs.add(new SharedPorts.Need<>(input, batchSize));
             }
         }
     }

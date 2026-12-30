@@ -14,6 +14,7 @@ import chlorine.diymultiblock.config.MachineryConfig;
 import chlorine.diymultiblock.core.energy.EnergyTransfer;
 import chlorine.diymultiblock.core.persist.nbt.NBTPersist;
 import cpw.mods.fml.common.Optional;
+import mekanism.api.MekanismConfig;
 import mekanism.api.lasers.ILaserReceptor;
 
 /**
@@ -111,13 +112,14 @@ public class TEEnergyInputPort extends AbstractEnergyIOPortTE implements ILaserR
         return energyStorage.receiveEnergy(amount, simulate);
     }
 
+    /** Takes the joules of a Mekanism laser as RF, at the ratio Mekanism's own machines give RF out at. */
     @Override
     @Optional.Method(modid = "Mekanism")
     public void receiveLaserEnergy(double amount, ForgeDirection side) {
         if (!isRedstoneActive() || !canInput(side)) {
             return;
         }
-        this.receiveEnergy(side, (int) amount, false);
+        this.receiveEnergy(side, (int) (amount * MekanismConfig.general.TO_TE), false);
     }
 
     @Override

@@ -5,6 +5,7 @@ import net.minecraft.util.ChatComponentText;
 import net.minecraft.util.EnumChatFormatting;
 
 import com.mojang.brigadier.Command;
+import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 
 import chlorine.diymultiblock.DIYMultiblock;
@@ -23,6 +24,14 @@ public class CommandModularReload extends ModCommand {
     @Override
     public int getRequiredPermissionLevel() {
         return 2;
+    }
+
+    /** Operators; on a world with an owner (LAN included) the owner alone, and only with cheats. */
+    @Override
+    public LiteralArgumentBuilder<ICommandSender> make() {
+        return LiteralArgumentBuilder.<ICommandSender>literal(getCommandName())
+            .requires(LoadErrorReport::mayReload)
+            .executes(this);
     }
 
     @Override

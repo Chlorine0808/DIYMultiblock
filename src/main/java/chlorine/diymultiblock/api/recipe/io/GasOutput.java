@@ -1,5 +1,6 @@
 package chlorine.diymultiblock.api.recipe.io;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import net.minecraft.nbt.NBTTagCompound;
@@ -49,7 +50,7 @@ public class GasOutput extends AbstractModularRecipeOutput {
         Gas gas = GasRegistry.getGas(gasName);
         if (gas == null) return;
 
-        long remaining = getRequiredAmount(context) * multiplier;
+        long remaining = Amounts.times(getRequiredAmount(context), multiplier);
 
         for (IModularPort port : ports) {
             if (port.getPortType() != IPortType.Type.GAS) continue;
@@ -74,6 +75,32 @@ public class GasOutput extends AbstractModularRecipeOutput {
     }
 
     @Override
+    long claimFrom(IModularPort port, long wanted, ConditionContext context, PortClaims claims) {
+        Gas gas = gasName == null ? null : GasRegistry.getGas(gasName);
+        if (gas == null) return wanted;
+        List<PortClaims.Tank> tanks = claims.tanks(port);
+        if (tanks == null) {
+            tanks = claims.setTanks(port, new ArrayList<>());
+            GasTankInfo[] infos = ((IGasHandler) port).getTankInfo(ForgeDirection.UNKNOWN);
+            if (infos == null || infos.length == 0) {
+                // A machine of another mod lists no tanks; what it would take is all we can know.
+                long room = simulatedRoom(port, gas);
+                if (room > 0) tanks.add(new PortClaims.Tank(null, 0, room));
+            } else {
+                for (GasTankInfo info : infos) {
+                    boolean holds = info.gas != null;
+                    tanks.add(
+                        new PortClaims.Tank(
+                            holds ? info.gas.getGas() : null,
+                            holds ? info.gas.amount : 0,
+                            info.capacity));
+                }
+            }
+        }
+        return PortClaims.pour(tanks, gas, wanted);
+    }
+
+    @Override
     protected long getPortCapacity(IModularPort port) {
         IGasHandler gasPort = (IGasHandler) port;
         GasTankInfo[] tankInfo = gasPort.getTankInfo(ForgeDirection.UNKNOWN);
@@ -89,7 +116,19 @@ public class GasOutput extends AbstractModularRecipeOutput {
             }
             return totalAvailable;
         }
-        return 0;
+        Gas gas = gasName == null ? null : GasRegistry.getGas(gasName);
+        return gas == null ? 0 : simulatedRoom(port, gas);
+    }
+
+    /** How much of the gas the port would take, by a receive that changes nothing. */
+    private static long simulatedRoom(IModularPort port, Gas gas) {
+        try {
+            return Math.max(
+                0,
+                ((IGasHandler) port).receiveGas(ForgeDirection.UNKNOWN, new GasStack(gas, Integer.MAX_VALUE), false));
+        } catch (RuntimeException e) {
+            return 0;
+        }
     }
 
     @Override

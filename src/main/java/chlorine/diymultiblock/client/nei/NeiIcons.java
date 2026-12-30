@@ -6,22 +6,18 @@ import java.util.Map;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.FontRenderer;
-import net.minecraft.client.gui.Gui;
 import net.minecraft.item.ItemStack;
-import net.minecraft.util.ResourceLocation;
 
 import org.lwjgl.BufferUtils;
 import org.lwjgl.opengl.GL11;
 
-import chlorine.diymultiblock.Reference;
 import chlorine.diymultiblock.json.ItemJson;
 import codechicken.lib.gui.GuiDraw;
 import codechicken.nei.guihook.GuiContainerManager;
 
-/** Small drawing helpers for the NEI recipe page: scaled items, the globe and tiny text. */
+/** Small drawing helpers for the NEI recipe page: scaled items and tiny text. */
 public final class NeiIcons {
 
-    private static final ResourceLocation GLOBE = new ResourceLocation(Reference.MOD_ID, "textures/gui/nei/globe.png");
     private static final Map<String, ItemStack> RESOLVED = new HashMap<>();
     private static final FloatBuffer MATRIX = BufferUtils.createFloatBuffer(16);
     private static final long START_YAW = 45;
@@ -55,14 +51,6 @@ public final class NeiIcons {
         GL11.glPopMatrix();
         GL11.glDisable(GL11.GL_LIGHTING);
         GL11.glColor4f(1, 1, 1, 1);
-    }
-
-    public static void drawGlobe(int x, int y, int size) {
-        Minecraft.getMinecraft().renderEngine.bindTexture(GLOBE);
-        GL11.glColor4f(1, 1, 1, 1);
-        GL11.glEnable(GL11.GL_BLEND);
-        Gui.func_146110_a(x, y, 0, 0, size, size, size, size);
-        GL11.glDisable(GL11.GL_BLEND);
     }
 
     /** Badge-sized text whose bottom-right corner sits at (right, bottom), as a stack size does (NR-6). */

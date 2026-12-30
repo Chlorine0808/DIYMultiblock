@@ -131,6 +131,26 @@ public class RequirementDecoratorTest {
     }
 
     @Test
+    @DisplayName("【回帰防止】condition が偽ならレシピを開始しない")
+    public void testConditionが偽なら開始しない() {
+        // The engine asks canStart, not isConditionMet, before it takes the inputs. The base
+        // class passed canStart straight to the inner recipe, so a false condition still let
+        // the run start and consume its inputs, then stopped it on the next tick.
+        IModularRecipe recipe = decorate("{ \"type\": \"requirement\", \"condition\": \"1 > 2\" }");
+
+        assertFalse(recipe.isConditionMet(null), "premise: the condition is false");
+        assertFalse(recipe.canStart(null), "a false condition must refuse the start");
+    }
+
+    @Test
+    @DisplayName("condition が真ならレシピを開始できる")
+    public void testConditionが真なら開始できる() {
+        IModularRecipe recipe = decorate("{ \"type\": \"requirement\", \"condition\": \"1 < 2\" }");
+
+        assertTrue(recipe.canStart(null));
+    }
+
+    @Test
     @DisplayName("condition と requirements は併用できる")
     public void testConditionとRequirementsを併用できる() {
         IModularRecipe recipe = decorate(

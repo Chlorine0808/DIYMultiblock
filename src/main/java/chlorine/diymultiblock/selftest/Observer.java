@@ -111,6 +111,10 @@ final class Observer {
             countPorts(rig, false, obs.outputItems);
             countPorts(rig, true, obs.inputItems);
             obs.componentTiers.putAll(c.getComponentTiers());
+            obs.carriedItems.putAll(rig.carried());
+            if (rig.builder != null) obs.builderChat.addAll(rig.builder.clicks);
+            ErrorReason reason = c.getLastProcessErrorReason();
+            obs.errorReason = reason == null ? null : reason.getId();
             obs.validationError = GameTranslator.resolve(
                 c.getStructureAgent()
                     .getLastValidationError());

@@ -71,6 +71,8 @@ import chlorine.diymultiblock.integration.waila.ProgressLine;
 import chlorine.diymultiblock.integration.waila.TierLine;
 import chlorine.diymultiblock.structure.StructureManager;
 import chlorine.diymultiblock.util.Logger;
+import cpw.mods.fml.relauncher.Side;
+import cpw.mods.fml.relauncher.SideOnly;
 
 /**
  * Corresponds to the 'Q' symbol in structure definitions.
@@ -85,6 +87,13 @@ public class TEMachineController extends AbstractTE implements IWailaNBTProvider
     @NBTPersist
     protected boolean isFormed = false;
     private transient boolean lastIsFormed = false;
+    /** The last check was put off because a chunk of the structure is not loaded. */
+    private transient boolean structureHeld = false;
+    /** Ports are not saved, so until the first check after a load the port lists are empty. */
+    private transient boolean checkedSinceLoad = false;
+    private transient int unsureHolds = 0;
+    /** Holds on a guess, in 5-tick steps, before checking anyway; a guess must not freeze a machine for good. */
+    private static final int MAX_UNSURE_HOLDS = 40;
 
     // ========== Blueprint Inventory ==========
     public static final int BLUEPRINT_SLOT = 0;
@@ -217,6 +226,8 @@ public class TEMachineController extends AbstractTE implements IWailaNBTProvider
         }
 
         if (!isValid) {
+            // The cells are only known while the machine is formed; silence looked like a broken wrench
+            if (!isFormed) player.addChatMessage(new ChatComponentTranslation("chat.diymultiblock.port_not_formed"));
             return false;
         }
 
@@ -410,6 +421,8 @@ public class TEMachineController extends AbstractTE implements IWailaNBTProvider
 
     // Last process error reason for GUI display
     private final ProcessErrorState processError = new ProcessErrorState();
+    /** Client side: whether the front shows the working texture. */
+    private boolean looksWorking = false;
     private final RecipeRunner recipeRunner = new RecipeRunner(
         new RunnerHost(),
         processAgent,
@@ -513,12 +526,25 @@ public class TEMachineController extends AbstractTE implements IWailaNBTProvider
     }
 
     /**
+     * Whether another controller has taken this one's place. The world ticks the tiles of an unloaded chunk once
+     * more before it drops them, so when the chunk is loaded again within that tick both would run, and this one
+     * would draw inputs from the live ports into a run nobody keeps.
+     */
+    private boolean isLeftOver() {
+        if (worldObj == null || worldObj.isRemote) return false;
+        TileEntity here = worldObj.getTileEntity(xCoord, yCoord, zCoord);
+        return here != null && here != this;
+    }
+
+    /**
      * Main update loop.
      * Blueprint is required for the controller to operate.
      * Uses StructureLib for structure validation when blueprint is set.
      */
     @Override
     public void doUpdate() {
+        if (isLeftOver()) return;
+
         // Resend tint packet on load/restore
         if (needsTintResend && worldObj != null && !worldObj.isRemote) {
             structureAgent.sendTintPacket();
@@ -559,11 +585,20 @@ public class TEMachineController extends AbstractTE implements IWailaNBTProvider
             return;
         }
 
-        if (shouldDoWorkThisTick(5) || !isFormed) {
-            // See StructureOffsets for why the tier cannot index this table directly.
-            int[] offset = StructureOffsets.forTier(getOffSet(), getTier());
-            structureCheck(getStructurePieceName(), offset[0], offset[1], offset[2]);
+        // Checked on the first tick after a load too: a run ticked against no ports would look out of energy,
+        // and an abort recipe would be thrown away.
+        if (shouldDoWorkThisTick(5) || !isFormed || !checkedSinceLoad) {
+            checkedSinceLoad = true;
+            structureHeld = isFormed && holdForUnloadedChunks();
+            if (!structureHeld) {
+                // See StructureOffsets for why the tier cannot index this table directly.
+                int[] offset = StructureOffsets.forTier(getOffSet(), getTier());
+                structureCheck(getStructurePieceName(), offset[0], offset[1], offset[2]);
+            }
         }
+        // A part of the structure is in an unloaded chunk: the check would unform the machine and clear its
+        // variables, so keep the last state and let nothing run until the chunk is back.
+        if (structureHeld && isFormed) return;
 
         // Before the pause and the machine conditions: a condition such as var('heat') < 100 must
         // keep cooling while it holds the machine stopped, or it never lets go.
@@ -626,11 +661,9 @@ public class TEMachineController extends AbstractTE implements IWailaNBTProvider
 
         setProcessError(ErrorReason.CONDITION_NOT_MET, verdict.getFailedText());
 
-        // The one place this mod aborts a recipe that may already have eaten its inputs.
         // abort() resets the process without giving anything back, and that is what the
         // policy means - the alternative, PAUSE, is the default precisely because it does
-        // not. Elsewhere abort() is only reached once it is known that nothing was consumed
-        // (see the isOnlyNonConsumingRecipe checks in RecipeRunner).
+        // not. A recipe's own ABORT is carried out by ProcessAgent#tick.
         if (entry.getConditionPolicy() == ConditionPolicy.ABORT) {
             processAgent.abort();
         }
@@ -694,6 +727,7 @@ public class TEMachineController extends AbstractTE implements IWailaNBTProvider
     }
 
     @Override
+    @SideOnly(Side.CLIENT)
     public ModularScreen createScreen(PosGuiData data, ModularPanel mainPanel) {
         return new ModularScreen(Reference.MOD_ID, mainPanel);
     }
@@ -818,6 +852,10 @@ public class TEMachineController extends AbstractTE implements IWailaNBTProvider
         NBTTagCompound agentNbt = new NBTTagCompound();
         processAgent.writeToNBT(agentNbt);
         nbt.setTag("processAgent", agentNbt);
+        // For the client's texture. The runner is not asked while the machine is unformed, so its answer can be old.
+        nbt.setBoolean(
+            "looksWorking",
+            recipeRunner.isWorking() && (processAgent.isRunning() || processAgent.isWaitingForOutput()));
         // Save ExtendedFacing
         nbt.setByte("extendedFacing", (byte) extendedFacing.ordinal());
         // Save External Port Configs. Without this the wrench appears to work and
@@ -869,6 +907,8 @@ public class TEMachineController extends AbstractTE implements IWailaNBTProvider
         if (nbt.hasKey("processAgent")) {
             processAgent.readFromNBT(nbt.getCompoundTag("processAgent"));
         }
+        boolean lookedWorking = looksWorking;
+        looksWorking = nbt.getBoolean("looksWorking");
         // Load ExtendedFacing
         ExtendedFacing previousFacing = this.extendedFacing;
         if (nbt.hasKey("extendedFacing")) {
@@ -884,7 +924,8 @@ public class TEMachineController extends AbstractTE implements IWailaNBTProvider
         // Last, because updateStructureFromBlueprint above may un-form the machine, which clears them.
         variables.readFromNBT(nbt);
 
-        if (worldObj != null && worldObj.isRemote && !Objects.equals(previousFacing, extendedFacing)) {
+        if (worldObj != null && worldObj.isRemote
+            && (!Objects.equals(previousFacing, extendedFacing) || lookedWorking != looksWorking)) {
             worldObj.markBlockRangeForRenderUpdate(xCoord, yCoord, zCoord, xCoord, yCoord, zCoord);
         }
     }
@@ -1083,6 +1124,18 @@ public class TEMachineController extends AbstractTE implements IWailaNBTProvider
         return false;
     }
 
+    private boolean holdForUnloadedChunks() {
+        switch (structureAgent.loadState()) {
+            case UNLOADED:
+                return true;
+            case MAYBE_UNLOADED:
+                return ++unsureHolds <= MAX_UNSURE_HOLDS;
+            default:
+                unsureHolds = 0;
+                return false;
+        }
+    }
+
     public boolean isFormed() {
         return isFormed;
     }
@@ -1200,8 +1253,7 @@ public class TEMachineController extends AbstractTE implements IWailaNBTProvider
             if (block instanceof BlockMachineController) {
                 BlockMachineController controllerBlock = (BlockMachineController) block;
                 // Change overlay based on working state
-                boolean isWorking = processAgent != null && processAgent.isRunning();
-                return isWorking ? controllerBlock.getOverlayIconActive() : controllerBlock.getOverlayIcon();
+                return looksWorking ? controllerBlock.getOverlayIconActive() : controllerBlock.getOverlayIcon();
             }
         }
         return null; // Base pass handled by ISBRH using standard block render

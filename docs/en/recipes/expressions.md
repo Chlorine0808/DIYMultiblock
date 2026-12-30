@@ -1,13 +1,13 @@
 # Expression Reference and Examples
 
-This reference covers the operators, variables, functions, evaluation timing, and practical examples supported by DIY Multiblock!'s expression parser (`ExpressionParser`). Expressions work across recipe `amount`, `duration`, conditions, decorators, and NBT; structure performance multipliers, machine conditions, variables, and redstone outputs; and structure IO `chance` and `weights`.
+This reference covers the operators, variables, functions, evaluation timing, and practical examples supported by DIY Multiblock!'s expression parser (`ExpressionParser`). Expressions work across recipe `amount`, `duration`, conditions, decorators, and NBT; machine performance multipliers, conditions, variables, and redstone outputs; and structure pattern `chance` and `weights`.
 
 ## Related Documentation
 
 - [Recipe JSON Reference](./format.md)
 - [Conditions](./conditions.md)
 - [Decorators](./decorators.md)
-- [Structure JSON Reference](../structures/format.md)
+- [Machine JSON Reference](../structures/format.md)
 
 ---
 
@@ -79,20 +79,9 @@ This outputs 1,000 mB at 0% energy fill and 1,500 mB at 100% fill. Writing `"amo
 
 Pass the symbol when reading (`nbt('C', 'stage')`), and omit it when writing to the output's own NBT.
 
-### Stateful Machine Emitting Redstone
+### Tracking State with Machine Variables
 
-This structure heats up while running, cools down when idle, stops at `100` or above, and emits redstone above `80`:
-
-```json
-"variables": { "heat": 0 },
-"periodic": [
-  { "interval": 20, "actions": ["var('heat') = max(0, var('heat') + (is_running ? 4 : -2))"] }
-],
-"conditions": [ { "expression": "var('heat') < 100" } ],
-"redstoneOutputs": [ { "signal": "var('heat') > 80 ? 15 : 0" } ]
-```
-
-This recipe counts completions and grants a bonus every 10th run (declare `runs` in the structure's `variables` first):
+This recipe counts completions and grants a bonus every 10th run (declare `runs` in the machine's `variables` first; for heating/cooling and redstone output examples, see [Machine JSON Reference §7](../structures/format.md#7-machine-variables-periodic-actions-and-redstone-io-advanced)):
 
 ```json
 "onComplete": "var('runs') += 1",
@@ -115,7 +104,7 @@ Comparison expressions (such as `day > 100`) evaluate to `1` (true) or `0` (fals
 
 ### Associativity of Power and Power Tower
 
-`^` (`**`) and `^^` are **right-associative**, with higher precedence than `*` and `/`, and lower precedence than unary minus:
+`^` (`**`) and `^^` are **right-associative**, with higher precedence than `*`, `/`, and unary minus:
 
 | Expression | Parsed As | Value |
 | :--- | :--- | :--- |
@@ -143,8 +132,8 @@ Comparison expressions (such as `day > 100`) evaluate to `1` (true) or `0` (fals
 
 ### Coordinates and Dimension
 
-- `x` / `y` / `z`: Coordinates where the expression evaluates (usually the controller; shifted inside `offset` conditions; the cell position inside structure IO `mappings`)
-- `cell_x` / `cell_y` / `cell_z`: Offset from the anchor to the cell (valid only inside structure IO `mappings`; `0` elsewhere)
+- `x` / `y` / `z`: Coordinates where the expression evaluates (usually the controller; shifted inside `offset` conditions; the cell position inside structure pattern `mappings`)
+- `cell_x` / `cell_y` / `cell_z`: Offset from the anchor to the cell (valid only inside structure pattern `mappings`; `0` elsewhere)
 - `dimension`: Dimension ID (Overworld = `0`, Nether = `-1`, End = `1`)
 
 ### Weather, Environment, Light, and Space
@@ -160,7 +149,7 @@ Comparison expressions (such as `day > 100`) evaluate to `1` (true) or `0` (fals
 - `recipe_tick`: Ticks elapsed since the current recipe started
 - `progress_tick`: Raw tick progress of the current recipe
 - `redstone_signal`: Redstone signal strength received directly by the controller (`0–15`)
-- `random_seed`: Evaluation seed for the current recipe session
+- `seed` / `random_seed`: Evaluation seed for the current recipe session
 - `world_seed`: World seed
 - `facing`: Machine facing (`0`: down, `1`: up, `2`: north, `3`: south, `4`: west, `5`: east)
 - `pi`: π (~3.14159), `e`: Euler's number (~2.71828)
@@ -179,6 +168,8 @@ Replace `K` with `item`, `fluid`, `gas`, `energy`, `mana`, `essentia`, or `vis`:
 | `K_max` / `K_capacity` / `total_K_max` / `total_K_capacity` | Capacity |
 | `K_f` / `K_free` / `K_space` | Free capacity |
 | `K_p` / `K_percent` | Fill ratio (`0.0–1.0`) |
+
+Essentia and vis ports hold each aspect up to its tier's capacity. `essentia_max` and `vis_max` are therefore the sum, over the ports, of the capacity for one aspect times the number of aspects held. An empty port counts as one aspect.
 
 Resource types with separate input and output sides (`item`, `fluid`, `gas`) also support directional forms (`energy`, `mana`, `essentia`, and `vis` share a single pool and have no directional forms):
 
@@ -219,7 +210,7 @@ fluid_f_out("lava")   item_f_in("minecraft:coal")
 - `batch` / `batch_size` / `current_batch`: Current batch size (applied to amounts automatically; do not multiply by it)
 - `speed_multi` / `speed_multiplier` / `multiplier_speed`: Speed multiplier
 - `energy_multi` / `energy_multiplier` / `multiplier_energy`: Energy multiplier
-- `slice_count` / `slice_count('name')`: Formed count of repeating layers (total or by name; `0` if undefined or no repeats)
+- `slice_count` / `slice_count('name')`: Formed count of repeating layers (total or by name; `0` if undefined or no repeats). If no structure running the group defines that name, it still evaluates to `0` and logs a warning to `errors.txt` (the recipe still registers)
 
 ---
 
@@ -241,7 +232,7 @@ Out-of-domain inputs (negative `sqrt`, `|x| > 1` for `asin`/`acos`, `x <= 0` or 
 ### Randomness and Noise
 
 - `random()`: Random number from `0` (inclusive) to `1` (exclusive)
-- `noise(scale)`: Smooth noise field in `[0, 1)` where nearby coordinates get similar values (clusters around `0.5`; see [Structure IO](../structures/structure-io.md#making-clumps-with-noisescale))
+- `noise(scale)`: Smooth noise field in `[0, 1)` where nearby coordinates get similar values (clusters around `0.5`; see [Structure Pattern Reference](../structures/structure-io.md#making-clumps-with-noisescale))
 - `chance(x)`: Returns `1` with probability `x` (`0.0–1.0`), otherwise `0`
 
 > [!IMPORTANT]
@@ -257,23 +248,22 @@ Out-of-domain inputs (negative `sqrt`, `|x| > 1` for `asin`/`acos`, `x <= 0` or 
 
 ### Machine Variables (`var`)
 
-- `var('name')`: Reads a variable declared in the structure's `variables` ([Structure JSON Reference](../structures/format.md#7-machine-variables-periodic-actions-and-redstone-io-advanced)).
+- `var('name')`: Reads a variable declared in the machine's `variables` ([Machine JSON Reference](../structures/format.md#7-machine-variables-periodic-actions-and-redstone-io-advanced)).
 - `var('name') = value` (`+=`, `-=`, `*=`, `/=` supported): Assigns to a variable. Assignments work only in recipe `onStart`, recipe `onComplete`, and structure `periodic` (reading works anywhere expressions are allowed). Writes execute on the server side only.
 
-- Variable names must be a single string literal using lowercase letters, digits, and `_`, starting with a letter.
-- Undeclared names return `0` and ignore assignments.
+- Variable names must be a single string literal using lowercase letters, digits, and `_`, starting with a letter. Undeclared names return `0` and ignore assignments.
 - Values are numeric only; assignments producing `NaN` or infinity, or dividing by `0` with `/=`, are ignored.
-- Variables persist across world saves and reloads, **but are cleared when the structure breaks and reset to initial values when reformed**.
+- For variable initialization, persistence, and reset lifecycle, see [Machine JSON Reference §7](../structures/format.md#7-machine-variables-periodic-actions-and-redstone-io-advanced).
 
 ### NBT Access
 
-- `nbt('key')` / `nbt('symbol', 'key')`: Reads NBT from the machine itself (or the TileEntity at a structure symbol). Use dots for nested paths (for example, `nbt('S', 'a.b.c')`).
+- `nbt('key')` / `nbt('symbol', 'key')`: Reads NBT from the machine itself (or the TileEntity at a structure symbol). Use dots for nested paths (for example, `nbt('S', 'a.b.c')`). Inside the `nbt` lines of an item input, however, `nbt('key')` and `has_nbt('key')` without a symbol read the NBT of the item in the slot ([Checking Item NBT](./format.md#checking-item-nbt)). Inside the `nbt` lines of a block input, they read the NBT of the target block ([Checking Block NBT](./format.md#checking-block-nbt)). With a symbol, they read the structure position in both.
 - `has_nbt('key')` / `has_nbt('symbol', 'key')`: Checks whether the key exists.
-- **Writing (assignment)**: Write on the left side, such as `nbt('customData.level') = 7` or `nbt('display.Name') = 'Excalibur'` (`=`, `+=`, `-=`, `*=`, `/=`; intermediate compounds are created automatically). Writing through a symbol (`nbt('S', 'x') = 1`) is not allowed; writes target only the input or output carrying the expression.
+- **Writing (assignment)**: Write on the left side, such as `nbt('customData.level') = 7` or `nbt('display.Name') = 'Excalibur'` (`=`, `+=`, `-=`, `*=`, `/=`; intermediate compounds are created automatically). If the right-hand value is a string or a compound, operators other than `=` write nothing. Writing through a symbol (`nbt('S', 'x') = 1`) is not allowed; writes target only the input or output carrying the expression.
 
 #### Type Suffixes
 
-Add a suffix to numeric literals to specify the NBT tag type (defaults to `double`). Use uppercase `L` for `long` to avoid confusion with the digit `1`:
+Add a suffix to numeric literals to specify the NBT tag type (defaults to `double`). Use uppercase `L` for `long` to avoid confusion with the digit `1`. A suffix applies only to `=`: `+=`, `-=`, `*=`, and `/=` always write a `double`, regardless of the existing value's type or the right-hand side's type:
 
 | Suffix | Type | Example |
 |---|---|---|
@@ -327,7 +317,7 @@ Expressions can also be written as JSON objects. String form is recommended for 
 
 | `type` | Required Keys | Meaning |
 |---|---|---|
-| `constant` | `value` (number) | Constant number |
+| `constant` | `value` (number) | Constant number. Must be finite: `NaN`, `Infinity`, and numbers too large for a `double` (such as `1e400`) cause a load error |
 | `string_literal` | `value` (string) | String literal (for function arguments) |
 | `machine_property` | `property` | Single machine property (`tier`, `energy`, etc.) |
 | `world_property` | `property` | Single world property (`tick`, `moon_phase`, etc.) |
@@ -355,9 +345,7 @@ Expressions can also be written as JSON objects. String form is recommended for 
 
 ### Common Mistakes
 
-- **Quoting expressions**: In JSON, write expressions as strings, such as `"amount": "tier * 2"`.
-- **Case and characters**: All variable names are lowercase (`tier`, not `Tier`), and operators and names must use standard ASCII characters.
-- **Division by zero**: When dividing by a fill ratio or stored amount, guard against zero: `energy_p > 0 ? floor(1000 / energy_p) : 0`.
+- **Division by zero**: Dividing or taking a remainder by `0` (`/` or `%`) returns `0` rather than throwing an error. When dividing by a fill ratio or stored amount, guard against zero: `energy_p > 0 ? floor(1000 / energy_p) : 0`.
 - **Writing `speed_multi` in `duration`**: Because the engine applies the speed multiplier every tick, **writing it in `duration` applies it twice**. (Energy works the opposite way: writing `energy_multi` in `energy` is intentional.)
 
 Expression parse errors are logged in `logs/latest.log`.
@@ -369,4 +357,4 @@ Expression parse errors are logged in `logs/latest.log`.
 
 ### Performance
 
-Because expressions may evaluate every tick, avoid overly complex expressions. World-scanning functions cache results for up to 20 ticks, but calls with different arguments evaluate separately, so stacking many wide-radius `count_blocks` calls with different arguments increases tick cost.
+Because expressions may evaluate every tick, avoid overly complex expressions. World-scanning calls with different arguments evaluate separately, so stacking many wide-radius `count_blocks` calls with different arguments increases tick cost.

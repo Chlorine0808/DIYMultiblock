@@ -173,4 +173,20 @@ public class ItemOutputAmountTest {
         restored.readFromNBT(nbt);
         assertEquals(5, restored.getRequiredAmount(emptyContext()));
     }
+
+    /** A stack saves its size as a byte: a run paying out 300 came back from a reload with 44. */
+    @Test
+    @DisplayName("127 個と int の上限を超える量も NBT 往復で保たれる")
+    public void testLargeAmountsSurviveNbt() {
+        for (int draws : new int[] { 100, 2_000_000_000 }) {
+            ItemOutput output = read("{ \"item\": \"minecraft:gold_nugget\", \"amount\": 3 }");
+            output.resolveAmount(emptyContext(), draws);
+            NBTTagCompound nbt = new NBTTagCompound();
+            output.writeToNBT(nbt);
+
+            ItemOutput restored = new ItemOutput((net.minecraft.item.ItemStack) null);
+            restored.readFromNBT(nbt);
+            assertEquals(3L * draws, restored.getRequiredAmount(emptyContext()));
+        }
+    }
 }

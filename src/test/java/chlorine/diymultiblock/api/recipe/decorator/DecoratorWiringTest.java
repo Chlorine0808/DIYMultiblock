@@ -120,7 +120,8 @@ public class DecoratorWiringTest {
         // 出力側。適用より**前**でなければ、上書きされた後を採ることになる。
         String produce = JavaSource.methodBody(source, "protected boolean produceOutputs(");
         int before = produce.indexOf("beforeOutputsApplied");
-        int apply = produce.indexOf("o.apply(outputPorts");
+        // 最初の適用はポートへの出力で、ブロックを書くのは後の方。
+        int apply = produce.lastIndexOf("o.apply(outputPorts");
         assertTrue(before >= 0, "produceOutputs が beforeOutputsApplied を呼んでいない");
         assertTrue(apply >= 0, "produceOutputs の適用が見つからない。このテストの前提が崩れている");
         assertTrue(before < apply, "beforeOutputsApplied が適用より後にある。上書き後のブロックを採ることになる");

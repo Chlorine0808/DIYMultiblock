@@ -163,6 +163,14 @@ public class VisionFunctionExpression implements IExpression {
 
     @Override
     public String toString() {
-        return (direction == Direction.SKY ? "can_see_sky" : "can_see_void") + "()";
+        StringBuilder text = new StringBuilder(direction == Direction.SKY ? "can_see_sky" : "can_see_void").append('(');
+        if (arguments != null) {
+            for (int i = 0; i < arguments.size(); i++) {
+                if (i > 0) text.append(", ");
+                text.append(arguments.get(i));
+            }
+        }
+        return text.append(')')
+            .toString();
     }
 }

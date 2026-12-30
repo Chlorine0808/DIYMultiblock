@@ -2,6 +2,9 @@ package chlorine.diymultiblock.api.condition;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.IntFunction;
+
+import net.minecraftforge.common.DimensionManager;
 
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
@@ -14,6 +17,8 @@ import chlorine.diymultiblock.api.text.LangText;
  * Condition that checks the current dimension ID.
  */
 public class DimensionCondition implements ICondition {
+
+    private static IntFunction<String> namer;
 
     private final List<Integer> allowedDimensions;
 
@@ -32,7 +37,31 @@ public class DimensionCondition implements ICondition {
 
     @Override
     public LangText describe() {
-        return LangText.key("diymultiblock.condition.dimension", allowedDimensions.toString());
+        List<String> names = new ArrayList<>();
+        for (int id : allowedDimensions) names.add(nameOf(id));
+        return LangText.key("diymultiblock.condition.dimension", String.join(", ", names));
+    }
+
+    /** Puts a display namer in front of Forge's names (NEI's NEIdimensions.json); null restores Forge's. */
+    public static void setNamer(IntFunction<String> namer) {
+        DimensionCondition.namer = namer;
+    }
+
+    /** The namer's name, else Forge's, else "Dim N". */
+    public static String nameOf(int id) {
+        String name = namer != null ? namer.apply(id) : null;
+        if (name == null) name = forgeName(id);
+        return name != null ? name : "Dim " + id;
+    }
+
+    private static String forgeName(int id) {
+        try {
+            if (!DimensionManager.isDimensionRegistered(id)) return null;
+            return DimensionManager.createProviderFor(id)
+                .getDimensionName();
+        } catch (RuntimeException | LinkageError e) {
+            return null;
+        }
     }
 
     @Override

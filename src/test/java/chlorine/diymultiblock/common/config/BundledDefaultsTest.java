@@ -43,8 +43,11 @@ import chlorine.diymultiblock.api.structure.core.IStructureEntry;
 import chlorine.diymultiblock.api.structure.io.StructureJsonReader;
 import chlorine.diymultiblock.api.structure.visitor.StructureValidationVisitor;
 import chlorine.diymultiblock.common.fluid.EnumFluidMaterial;
+import chlorine.diymultiblock.common.init.MachineryRecipes;
 import chlorine.diymultiblock.common.item.EnumMaterial;
+import chlorine.diymultiblock.common.item.ItemMachineBlueprint;
 import chlorine.diymultiblock.common.recipe.MachineryRecipeLoader;
+import chlorine.diymultiblock.common.recipe.RecipeForEach;
 import chlorine.diymultiblock.config.MachineryConfig;
 import chlorine.diymultiblock.structure.pattern.StructurePatternLoader;
 import chlorine.diymultiblock.testsupport.JavaSource;
@@ -114,7 +117,17 @@ class BundledDefaultsTest {
         return all;
     }
 
-    /** Recipes as MachineryJsonReader hands them to the loader: group stamped onto each recipe. */
+    /**
+     * The ore dictionary a forEach example runs over. The unit tests have no registry, so a fixed list stands in;
+     * dustTin is missing on purpose, so that the skip of a material without a dust is exercised too.
+     */
+    private static final List<String> ORE_NAMES = java.util.Arrays
+        .asList("ingotIron", "ingotGold", "ingotTin", "dustIron", "dustGold");
+
+    /**
+     * Recipes as MachineryJsonReader hands them to the loader: group stamped onto each recipe. A forEach recipe is
+     * replaced by what it expands to over {@link #ORE_NAMES}, so the checks below see the recipes the game runs.
+     */
     private static List<JsonObject> recipeJsons() {
         List<JsonObject> recipes = new ArrayList<>();
         for (String file : DefaultConfigWriter.MANIFEST.get(DefaultConfigWriter.RECIPES)) {
@@ -125,10 +138,27 @@ class BundledDefaultsTest {
             for (JsonElement element : array) {
                 JsonObject recipe = element.getAsJsonObject();
                 if (!recipe.has("group")) recipe.addProperty("group", group);
-                recipes.add(recipe);
+                if (RecipeForEach.has(recipe)) {
+                    RecipeForEach.Result expanded = RecipeForEach.expand(recipe, () -> ORE_NAMES);
+                    assertEquals(new ArrayList<>(), expanded.errors, recipe.get("registryName") + " does not expand");
+                    recipes.addAll(expanded.recipes);
+                } else recipes.add(recipe);
             }
         }
         return recipes;
+    }
+
+    /** The forEach example in the Crusher: one recipe per ingot with a dust, none for a material without one. */
+    @Test
+    void theCrusherForEachExampleExpandsPerMaterial() {
+        List<String> names = recipeJsons().stream()
+            .map(
+                r -> r.get("registryName")
+                    .getAsString())
+            .filter(n -> n.startsWith("crusher_ingot_to_dust_"))
+            .sorted()
+            .collect(Collectors.toList());
+        assertEquals(java.util.Arrays.asList("crusher_ingot_to_dust_Gold", "crusher_ingot_to_dust_Iron"), names);
     }
 
     private static boolean isAbstract(JsonObject recipe) {
@@ -362,6 +392,8 @@ class BundledDefaultsTest {
     }
 
     private static boolean placesWithoutReplacing(JsonObject recipe) {
+        // A child may take its outputs from its parent.
+        if (!recipe.has("outputs")) return false;
         for (JsonElement o : recipe.getAsJsonArray("outputs")) {
             JsonObject out = o.getAsJsonObject();
             if (out.has("symbol") && out.has("block") && !out.has("replace")) return true;
@@ -423,6 +455,49 @@ class BundledDefaultsTest {
     }
 
     /**
+     * A controller runs only with a blueprint naming its structure, and survival has no other source of one than the
+     * Blueprint Maker. Its own blueprint comes from a crafting table, so it must run without energy: the Generator's
+     * blueprint is made in it.
+     */
+    @Test
+    void everyMachineHasABlueprintRecipe() {
+        Set<String> made = new TreeSet<>();
+        for (JsonObject recipe : recipeJsons()) {
+            if (isAbstract(recipe) || !"BlueprintMaker".equals(group(recipe))) continue;
+            String nbt = recipe.getAsJsonArray("outputs")
+                .get(0)
+                .getAsJsonObject()
+                .getAsJsonArray("nbt")
+                .get(0)
+                .getAsString();
+            Matcher m = Pattern.compile("nbt\\('" + ItemMachineBlueprint.STRUCTURE_NBT_KEY + "'\\) = '(\\w+)'")
+                .matcher(nbt);
+            assertTrue(m.matches(), recipe.get("registryName") + " writes " + nbt);
+            assertTrue(made.add(m.group(1)), "two recipes make the blueprint of " + m.group(1));
+        }
+        Set<String> machines = new TreeSet<>(structures().keySet());
+        assertTrue(machines.remove(MachineryRecipes.FIRST_MACHINE), "no " + MachineryRecipes.FIRST_MACHINE);
+        assertEquals(machines, made);
+    }
+
+    @Test
+    void theBlueprintMakerNeedsNoEnergyAndOneTierOnePort() {
+        int slots = MachineryConfig.getItemPortSlots(1);
+        for (IModularRecipe recipe : MachineryRecipeLoader.load(recipeJsons())) {
+            if (!"BlueprintMaker".equals(recipe.getRecipeGroup())) continue;
+            assertTrue(
+                recipe.getInputs()
+                    .stream()
+                    .allMatch(i -> i instanceof ItemInput),
+                recipe.getRegistryName() + " takes more than items");
+            assertTrue(
+                recipe.getInputs()
+                    .size() <= slots,
+                recipe.getRegistryName() + " does not fit a tier 1 port");
+        }
+    }
+
+    /**
      * A block one recipe places in a cell must not be eaten by another recipe of the same group
      * from that cell. The machine starts the next recipe at once, so the player never sees the
      * block: the Ore Transformer turned its iron block straight into plates.
@@ -461,8 +536,7 @@ class BundledDefaultsTest {
 
     /**
      * Condition types with no bundled example, each with the reason. {@code block_below} is
-     * kept only for old packs, and under every bundled controller sits the machine's own
-     * casing, so an example would always pass. {@code nand} / {@code nor} / {@code xor} are
+     * kept only for old packs; new ones write {@code offset}. {@code nand} / {@code nor} / {@code xor} are
      * {@code and} / {@code or} / {@code not} written another way.
      */
     private static final Set<String> CONDITIONS_WITHOUT_EXAMPLE = new HashSet<>(
@@ -629,10 +703,11 @@ class BundledDefaultsTest {
     void diymultiblockIdsExist() {
         Set<String> blocks = new HashSet<>();
         for (RegistryNames object : RegistryNames.values()) blocks.add(object.name);
-        for (String design : new String[] { "plain", "reinforced", "vented", "circuitry" }) {
+        for (String design : new String[] { "plain", "reinforced", "vented", "circuitry", "heatproof", "rune" }) {
             blocks.add("casing_" + design);
         }
-        Set<String> items = new HashSet<>(java.util.Arrays.asList("wrench", "structure_wand", "fluid_canister"));
+        Set<String> items = new HashSet<>(
+            java.util.Arrays.asList("wrench", "structure_wand", "fluid_canister", "machine_blueprint"));
         Set<String> parts = new HashSet<>(java.util.Arrays.asList("ingot", "plate", "gear", "dust"));
         Pattern id = Pattern.compile("\"diymultiblock:([a-z_]+)(?::(\\d+|\\*))?\"");
 

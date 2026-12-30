@@ -1,0 +1,62 @@
+{
+  "group": "SelftestBlockNbt",
+  "recipes": [
+    {
+      "registryName": "selftest_block_nbt_standing",
+      "name": "Selftest block NBT: add 7 to the note block standing in N",
+      "duration": 5,
+      "inputs": [
+        { "item": "minecraft:cobblestone", "amount": 1 }
+      ],
+      "outputs": [
+        {
+          "symbol": "N",
+          "replace": "minecraft:noteblock",
+          "block": "minecraft:noteblock",
+          "nbt": ["nbt('note') += 7"]
+        }
+      ]
+    },
+    {
+      "registryName": "selftest_block_nbt_consumed",
+      "name": "Selftest block NBT: take the note block at the start and place one 7 higher",
+      "duration": 30,
+      "inputs": [
+        { "item": "minecraft:sand", "amount": 1 },
+        { "symbol": "N", "block": "minecraft:noteblock", "consume": true }
+      ],
+      "outputs": [
+        {
+          "symbol": "N",
+          "block": "minecraft:noteblock",
+          "optional": true,
+          "nbt": ["nbt('note') += 7"]
+        }
+      ]
+    },
+    {
+      "registryName": "selftest_block_nbt_read",
+      "name": "Selftest block NBT: gravel to a diamond, only while the note is 14",
+      "duration": 5,
+      "inputs": [
+        { "item": "minecraft:gravel", "amount": 1 },
+        { "symbol": "N", "block": "minecraft:noteblock", "nbt": ["has_nbt('note')", "nbt('note') == 14"] }
+      ],
+      "outputs": [
+        { "item": "minecraft:diamond", "amount": 1 }
+      ]
+    },
+    {
+      "registryName": "selftest_block_nbt_absent",
+      "name": "Selftest block NBT: clay to an emerald, only without the key nothing",
+      "duration": 5,
+      "inputs": [
+        { "item": "minecraft:clay", "amount": 1 },
+        { "symbol": "N", "block": "minecraft:noteblock", "nbt": ["!has_nbt('nothing')"] }
+      ],
+      "outputs": [
+        { "item": "minecraft:emerald", "amount": 1 }
+      ]
+    }
+  ]
+}

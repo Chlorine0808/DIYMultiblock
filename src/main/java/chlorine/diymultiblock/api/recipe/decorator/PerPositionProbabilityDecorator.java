@@ -105,6 +105,10 @@ public class PerPositionProbabilityDecorator extends RecipeDecorator {
      */
     public static IModularRecipe fromJson(IModularRecipe recipe, JsonObject json) {
         IExpression chance = ExpressionsParser.parse(json.get("chance"));
+        if (chance == null) {
+            throw new IllegalArgumentException(
+                "per_position_probability needs a \"chance\" (a number or an expression), but it is missing or null.");
+        }
         char symbol = StructureSymbols.requireAddressable(
             json.get("symbol")
                 .getAsString()

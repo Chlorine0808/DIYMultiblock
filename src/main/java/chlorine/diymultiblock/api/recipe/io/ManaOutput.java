@@ -9,6 +9,7 @@ import com.google.gson.JsonObject;
 import chlorine.diymultiblock.api.condition.ConditionContext;
 import chlorine.diymultiblock.api.modular.IModularPort;
 import chlorine.diymultiblock.api.modular.IPortType;
+import chlorine.diymultiblock.api.modular.port.IManaPort;
 import chlorine.diymultiblock.api.recipe.core.RecipeTickResult;
 import chlorine.diymultiblock.api.recipe.expression.ArithmeticExpression;
 import chlorine.diymultiblock.api.recipe.expression.ConstantExpression;
@@ -47,7 +48,7 @@ public class ManaOutput extends AbstractModularRecipeOutput {
     @Override
     public void apply(List<IModularPort> ports, int multiplier, ConditionContext context) {
         long req = amountExpr != null ? (long) amountExpr.evaluateDouble(context) : amount;
-        long remaining = req * multiplier;
+        long remaining = Amounts.times(req, multiplier);
 
         for (IModularPort port : ports) {
             if (port.getPortType() != IPortType.Type.MANA) continue;
@@ -65,7 +66,8 @@ public class ManaOutput extends AbstractModularRecipeOutput {
 
             if (space > 0) {
                 int toAdd = (int) Math.min(remaining, (long) space);
-                manaPort.recieveMana(toAdd);
+                if (port instanceof IManaPort own) own.moveMana(toAdd);
+                else manaPort.recieveMana(toAdd);
                 remaining -= toAdd;
             }
             if (remaining <= 0) break;

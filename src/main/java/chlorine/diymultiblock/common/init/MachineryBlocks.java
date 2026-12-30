@@ -36,6 +36,8 @@ public enum MachineryBlocks {
     CASING_REINFORCED(BlockMachineCasing.create("reinforced")),
     CASING_VENTED(BlockMachineCasing.create("vented")),
     CASING_CIRCUITRY(BlockMachineCasing.create("circuitry")),
+    CASING_HEATPROOF(BlockMachineCasing.create("heatproof")),
+    CASING_RUNE(BlockMachineCasing.create("rune")),
     MACHINE_CONTROLLER(BlockMachineController.create()),
     ITEM_INPUT_PORT(BlockItemInputPort.create()),
     ITEM_OUTPUT_PORT(BlockItemOutputPort.create()),

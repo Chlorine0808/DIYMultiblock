@@ -23,6 +23,9 @@ public final class NeiDimensionIcons {
 
     public static final String FILE_NAME = "NEIdimensions.json";
 
+    /** Stands for a dimension with no icon of its own. A map would read as a biome beside a name alone. */
+    public static final String UNKNOWN = "minecraft:ender_eye";
+
     private final Map<Integer, String> icons = new HashMap<>();
     private final Map<Integer, String> names = new HashMap<>();
 
@@ -72,13 +75,18 @@ public final class NeiDimensionIcons {
         }
     }
 
-    /** {@code modid:name:meta}, or null for a dimension with no icon (drawn as a globe). */
+    /** {@code modid:name:meta}, or null for a dimension with no icon (drawn as {@link #UNKNOWN}). */
     public String icon(int dimension) {
         return icons.get(dimension);
     }
 
     public String name(int dimension) {
         return name(dimension, null);
+    }
+
+    /** The file's own name for a dimension, else null. */
+    public String fileName(int dimension) {
+        return names.get(dimension);
     }
 
     /** The file's name, else {@code fallback}'s (Forge's name for the dimension), else "Dim N". */

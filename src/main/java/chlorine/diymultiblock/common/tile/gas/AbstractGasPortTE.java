@@ -41,6 +41,8 @@ import chlorine.diymultiblock.core.gas.IGasHandler;
 import chlorine.diymultiblock.core.gas.SmartGasTank;
 import chlorine.diymultiblock.core.persist.nbt.NBTPersist;
 import chlorine.diymultiblock.core.tileentity.AbstractTE;
+import cpw.mods.fml.relauncher.Side;
+import cpw.mods.fml.relauncher.SideOnly;
 import mekanism.api.gas.Gas;
 import mekanism.api.gas.GasStack;
 import mekanism.api.gas.ITubeConnection;
@@ -303,6 +305,7 @@ public abstract class AbstractGasPortTE extends AbstractTE
     }
 
     @Override
+    @SideOnly(Side.CLIENT)
     public ModularScreen createScreen(PosGuiData data, ModularPanel mainPanel) {
         return new ModularScreen(Reference.MOD_ID, mainPanel);
     }

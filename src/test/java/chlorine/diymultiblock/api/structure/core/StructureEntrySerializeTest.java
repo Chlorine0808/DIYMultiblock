@@ -9,9 +9,11 @@ import org.junit.jupiter.api.Test;
 
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
+import com.google.gson.JsonPrimitive;
 
 import chlorine.diymultiblock.api.condition.ConditionContext;
 import chlorine.diymultiblock.api.condition.ICondition;
+import chlorine.diymultiblock.api.recipe.expression.ExpressionsParser;
 import chlorine.diymultiblock.api.text.LangText;
 
 /**
@@ -132,6 +134,42 @@ public class StructureEntrySerializeTest {
             json.get("batchMin")
                 .getAsInt());
         assertFalse(json.has("batchMax"), "batchMax は既定値なので出てはいけない（batchMin の値が漏れていた）");
+    }
+
+    /**
+     * TC5: {@code "batchMax": "2000000000"} parses to a constant expression, which set only the expression. The plain
+     * value stayed at 1, so getBatchMax() said 1 and serialize() - which writes a constant from the plain value -
+     * dropped the key; a migrated or exported file lost its batch ceiling.
+     */
+    @Test
+    @DisplayName("A modifier written as a quoted number is kept as that number")
+    public void testQuotedNumberModifiersSurviveSerialize() {
+        IStructureEntry entry = new StructureEntryBuilder().setName("test")
+            .setBatchMax(ExpressionsParser.parse(new JsonPrimitive("2000000000")))
+            .setBatchMin(ExpressionsParser.parse(new JsonPrimitive("2")))
+            .setSpeedMultiplier(ExpressionsParser.parse(new JsonPrimitive("2.5")))
+            .setEnergyMultiplier(ExpressionsParser.parse(new JsonPrimitive("0.5")))
+            .build();
+
+        assertEquals(2_000_000_000, entry.getBatchMax());
+        assertEquals(2, entry.getBatchMin());
+        JsonObject json = entry.serialize();
+        assertEquals(
+            2_000_000_000L,
+            json.get("batchMax")
+                .getAsLong());
+        assertEquals(
+            2,
+            json.get("batchMin")
+                .getAsInt());
+        assertEquals(
+            2.5,
+            json.get("speedMultiplier")
+                .getAsDouble());
+        assertEquals(
+            0.5,
+            json.get("energyMultiplier")
+                .getAsDouble());
     }
 
     // ========== 機械の稼働条件（B8） ==========

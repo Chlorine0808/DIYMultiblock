@@ -7,7 +7,7 @@ Decorators add extra behavior during or at the end of a recipe, such as success 
 - [Recipe JSON Reference](./format.md)
 - [Conditions](./conditions.md)
 - [Expression Reference and Examples](./expressions.md)
-- [Structure IO Reference](../structures/structure-io.md)
+- [Structure Pattern Reference](../structures/structure-io.md)
 
 ---
 
@@ -47,7 +47,8 @@ Decorators add extra behavior during or at the end of a recipe, such as success 
 
 - In `weighted_random`, omitting `rolls` defaults to `1`, and omitting `weight` defaults to `1`.
 - Total weights in one `outputs` list (`weighted_random` or `random_block_output`) are capped at `2147483647` (weights `<= 0` are excluded).
-- In `per_position_probability`, `output` needs its own `symbol`. In `bonus_block_output`, each entry in `outputs` needs both its own `symbol` and `"type": "block"`; omitting it prevents the recipe from loading.
+- In `per_position_probability`, `output` needs its own `symbol`. In `bonus_block_output`, each entry in `outputs` needs both its own `symbol` and `"type": "block"`; omitting `"type": "block"` prevents the recipe from loading.
+- In `per_position_probability` and `bonus_block_output`, `chance` is required; omitting it or setting it to `null` causes a load error.
 - `chance` accepts expressions as well as numbers (for example, `"chance": "0.1 + tier * 0.05"`). Machine stats such as `tier` are fixed at recipe start, so modifying the structure mid-run does not change the chance ([Expression Reference](./expressions.md#6-supported-fields-and-evaluation-timing)).
 
 ---
@@ -111,7 +112,6 @@ Picks `count` cells of a symbol and places one block on each cell by weighted dr
 - The machine picks `count` candidates and rolls independently on each cell among **only the outputs valid for that cell**, so one run can produce a mix of blocks.
 - Omitting `count` places on every candidate cell (useful for painting a whole floor by weight). If `count` exceeds candidate count, all candidates are filled.
 - Entries in `outputs` may include `symbol`, but a mismatch with the decorator's `symbol` causes a load error.
-- The legacy `selections` key still loads with a warning ([Recipe JSON Reference](./format.md)).
 
 ### Picking One Block Type per Run (Using `weighted_random` Instead)
 
@@ -127,7 +127,7 @@ To pick **only one block type for the entire run** rather than rolling per cell,
 }
 ```
 
-If the chosen output cannot be placed (for example, no cell matches `replace`), nothing is placed and no reroll occurs. `structure` outputs also work in `weighted_random` (to roll a different pattern per placement spot, use `alternatives` in Structure IO instead).
+If the chosen output cannot be placed (for example, no cell matches `replace`), nothing is placed and no reroll occurs. `structure` outputs also work in `weighted_random` (to roll a different pattern per placement spot, use `alternatives` in the structure pattern instead).
 
 ---
 
@@ -154,7 +154,7 @@ Collects drops from blocks removed or overwritten by block IO instead of deletin
 |---|---|
 | Before recipe start | Checks input and output cells; refuses to start if any block exceeds `harvestLevel` |
 | Right before removing inputs | Mines blocks removed by `consume: true` block inputs (drops are delivered on completion with other outputs, waiting if ports are full) |
-| Right before placing outputs | Mines blocks overwritten by block outputs (overflow that does not fit in ports drops into the world) |
+| Right before placing outputs | Mines blocks overwritten by block outputs (they go in after the other outputs, and overflow that does not fit in ports drops into the world) |
 
 > [!WARNING]
 > **`harvestLevel` defaults to `0` (wooden pickaxe).** Forgetting it prevents the recipe from starting if even one iron ore (level 1) is present (omitting it logs a warning on load). Because expressions are supported, `"harvestLevel": "tier"` lets higher tiers mine harder blocks.
@@ -182,7 +182,7 @@ Specifies `condition` (an additional condition), `requirements` (catalysts), or 
 
 - Each entry in `requirements` uses input syntax and is **not consumed**. It is checked at start and every tick while running; if missing, the recipe stops.
 - You can achieve the same effect with `"inputs": [ { "item": "minecraft:redstone", "amount": 10, "consume": false } ]`. Using `requirement` lets you share catalysts on a `parent` recipe (note that if a child defines its own `decorators`, it replaces the parent's `decorators`).
-- This is unrelated to structure JSON `requirements` (which specify required port counts).
+- This is unrelated to machine JSON `requirements` (which specify required port counts).
 
 ---
 

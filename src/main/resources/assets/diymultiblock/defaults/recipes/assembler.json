@@ -102,6 +102,56 @@
       ]
     },
     {
+      "registryName": "assembler_casing_heatproof",
+      "name": "Heatproof Machine Casing",
+      "parent": "assembler_base",
+      "tiers": {
+        "casing": 1
+      },
+      "priority": 1,
+      "inputs": [
+        {
+          "item": "diymultiblock:casing_plain:0",
+          "amount": 4
+        },
+        {
+          "item": "minecraft:netherbrick",
+          "amount": 4
+        }
+      ],
+      "outputs": [
+        {
+          "item": "diymultiblock:casing_heatproof:0",
+          "amount": 4
+        }
+      ]
+    },
+    {
+      "registryName": "assembler_casing_rune",
+      "name": "Rune Machine Casing",
+      "parent": "assembler_base",
+      "tiers": {
+        "casing": 1
+      },
+      "priority": 1,
+      "inputs": [
+        {
+          "item": "diymultiblock:casing_plain:0",
+          "amount": 4
+        },
+        {
+          "item": "minecraft:dye:4",
+          "amount": 4
+        }
+      ],
+      "outputs": [
+        {
+          "item": "diymultiblock:casing_rune:0",
+          "amount": 4
+        }
+      ]
+    },
+    {
       "registryName": "assembler_fluid_input_0",
       "name": "Fluid Input Port",
       "parent": "assembler_base",

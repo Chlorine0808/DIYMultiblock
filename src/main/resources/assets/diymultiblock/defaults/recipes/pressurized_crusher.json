@@ -466,6 +466,33 @@
           "expression": "is_night == 1"
         }
       ]
+    },
+    {
+      "_comment": "forEach: one recipe per ore dictionary name that matches ingot*. {m} is the part after \"ingot\" (Iron, Copper, ...), so every ingot is crushed into the dust of the same material. A material with no dust is skipped.",
+      "registryName": "crusher_ingot_to_dust",
+      "name": "Ingot to Dust ({m})",
+      "duration": 60,
+      "forEach": {
+        "m": {
+          "material": "ingot*"
+        }
+      },
+      "inputs": [
+        {
+          "ore": "ingot{m}",
+          "amount": 1
+        },
+        {
+          "energy": 24,
+          "perTick": true
+        }
+      ],
+      "outputs": [
+        {
+          "ore": "dust{m}",
+          "amount": 1
+        }
+      ]
     }
   ]
 }

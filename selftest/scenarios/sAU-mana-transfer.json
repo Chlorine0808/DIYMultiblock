@@ -1,0 +1,45 @@
+[
+  {
+    "id": "sAU-mana-past-transfer-rate",
+    "section": "AU",
+    "title": "A recipe that uses more mana than a port moves at once pays all of it",
+    "source": "run/audit_2026-12-17.md AU7. selftest/config/diymultiblock/recipes/selftest_mana_transfer.json: one cobblestone and 3,000 mana make one stone; the tier-1 mana input moves 1,000 at a time. With 5,000 mana the first run leaves 2,000, too little for a second. The port used to take only 1,000 a run, so both cobblestones turned into stone",
+    "machine": {
+      "structure": "selftest_mana_transfer"
+    },
+    "inputs": [
+      {
+        "item": "minecraft:cobblestone",
+        "amount": 2
+      },
+      {
+        "mana": 5000
+      }
+    ],
+    "ticks": 200,
+    "expect": [
+      {
+        "kind": "formed",
+        "value": true
+      },
+      {
+        "kind": "recipeStarted",
+        "value": true,
+        "from": 0,
+        "to": 40
+      },
+      {
+        "kind": "outputCount",
+        "item": "minecraft:stone",
+        "min": 1,
+        "max": 1
+      },
+      {
+        "kind": "inputCount",
+        "item": "minecraft:cobblestone",
+        "min": 1,
+        "max": 1
+      }
+    ]
+  }
+]

@@ -15,11 +15,21 @@ public class ItemFunctionExpression implements IExpression {
         SLOT_EMPTY
     }
 
+    private final String functionName;
     private final FunctionType type;
+    /** The direction the name itself fixes, as item_slot_in does; null when the arguments choose. */
+    private final IPortType.Direction fixedDirection;
     private final List<IExpression> arguments;
 
-    public ItemFunctionExpression(FunctionType type, List<IExpression> arguments) {
+    /**
+     * @param functionName   the name the call was written with, so that it is written back the same way
+     * @param fixedDirection the direction the name fixes, or null to read it from the arguments
+     */
+    public ItemFunctionExpression(String functionName, FunctionType type, IPortType.Direction fixedDirection,
+        List<IExpression> arguments) {
+        this.functionName = functionName;
         this.type = type;
+        this.fixedDirection = fixedDirection;
         this.arguments = arguments;
     }
 
@@ -31,24 +41,7 @@ public class ItemFunctionExpression implements IExpression {
             return EvaluationValue.ZERO;
         }
 
-        IPortType.Direction direction = IPortType.Direction.BOTH;
-        String filter = null;
-
-        for (IExpression arg : arguments) {
-            String val = arg.evaluate(context)
-                .asString();
-            if (val == null || val.isEmpty()) continue;
-
-            if (val.equalsIgnoreCase("input")) {
-                direction = IPortType.Direction.INPUT;
-            } else if (val.equalsIgnoreCase("output")) {
-                direction = IPortType.Direction.OUTPUT;
-            } else if (val.equalsIgnoreCase("both")) {
-                direction = IPortType.Direction.BOTH;
-            } else {
-                filter = val;
-            }
-        }
+        IPortType.Direction direction = fixedDirection != null ? fixedDirection : directionFromArguments(context);
 
         var state = context.getRecipeContext()
             .getMachineState();
@@ -62,9 +55,33 @@ public class ItemFunctionExpression implements IExpression {
         }
     }
 
+    /** The last of input / output / both among the arguments; anything else is ignored. */
+    private IPortType.Direction directionFromArguments(ConditionContext context) {
+        IPortType.Direction direction = IPortType.Direction.BOTH;
+        for (IExpression arg : arguments) {
+            String val = arg.evaluate(context)
+                .asString();
+            if (val == null || val.isEmpty()) continue;
+
+            if (val.equalsIgnoreCase("input")) {
+                direction = IPortType.Direction.INPUT;
+            } else if (val.equalsIgnoreCase("output")) {
+                direction = IPortType.Direction.OUTPUT;
+            } else if (val.equalsIgnoreCase("both")) {
+                direction = IPortType.Direction.BOTH;
+            }
+        }
+        return direction;
+    }
+
     @Override
     public String toString() {
-        return "item_" + type.name()
-            .toLowerCase() + "()";
+        StringBuilder text = new StringBuilder(functionName).append('(');
+        for (int i = 0; i < arguments.size(); i++) {
+            if (i > 0) text.append(", ");
+            text.append(arguments.get(i));
+        }
+        return text.append(')')
+            .toString();
     }
 }

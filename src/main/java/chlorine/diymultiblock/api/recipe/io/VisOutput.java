@@ -46,7 +46,7 @@ public class VisOutput extends AbstractModularRecipeOutput {
         Aspect aspect = Aspect.getAspect(aspectTag);
         if (aspect == null) return;
 
-        long remaining = getRequiredAmount(context) * multiplier;
+        long remaining = Amounts.times(getRequiredAmount(context), multiplier);
 
         for (IModularPort port : ports) {
             if (port.getPortType() != IPortType.Type.VIS) continue;
@@ -68,6 +68,11 @@ public class VisOutput extends AbstractModularRecipeOutput {
     @Override
     protected boolean isCorrectPort(IModularPort port) {
         return port.getPortType() == IPortType.Type.VIS && port instanceof IAspectContainer;
+    }
+
+    @Override
+    Object claimKind() {
+        return aspectTag;
     }
 
     @Override

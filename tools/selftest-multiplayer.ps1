@@ -80,7 +80,8 @@ while (-not (Test-Path $ready)) {
 $readyAt = Get-Date
 Write-Host ("server ready after {0:N0} s; starting the client" -f ($readyAt - $started).TotalSeconds)
 
-$client = Start-Process -FilePath (Join-Path $repo "gradlew.bat") -ArgumentList @("runClient", "-Pselftest.client") `
+# The server runs from the jar this build would rewrite, so a file saved since then must not be picked up.
+$client = Start-Process -FilePath (Join-Path $repo "gradlew.bat") -ArgumentList @("runClient", "-Pselftest.client", "-x", "processResources", "-x", "compileJava") `
     -NoNewWindow -PassThru -RedirectStandardOutput $clientLog -RedirectStandardError "$clientLog.err"
 
 $clientDone = $null

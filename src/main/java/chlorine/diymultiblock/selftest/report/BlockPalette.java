@@ -37,6 +37,8 @@ final class BlockPalette {
         FIXED.put("diymultiblock:casing_reinforced", "#4c5560");
         FIXED.put("diymultiblock:casing_vented", "#b9a37a");
         FIXED.put("diymultiblock:casing_circuitry", "#2e8b6e");
+        FIXED.put("diymultiblock:casing_heatproof", "#8a4b32");
+        FIXED.put("diymultiblock:casing_rune", "#5a4fa0");
         FIXED.put("diymultiblock:machine_controller", "#d33b3b");
         FIXED.put("diymultiblock:item_input", "#3b78d3");
         FIXED.put("diymultiblock:item_output", "#e08a2c");

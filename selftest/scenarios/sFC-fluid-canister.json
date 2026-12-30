@@ -1,0 +1,39 @@
+[
+  {
+    "id": "sFC-pick-up-source",
+    "section": "FC",
+    "title": "An empty canister picks up a water or lava source, just placed or settled, as a bucket does",
+    "source": "ItemFluidCanister class comment (can be used like a bucket to place/pick up fluids); reported in game 2026-12-30",
+    "ticks": 110,
+    "steps": [
+      { "at": 0, "action": "fill", "from": [0, 0, -1], "to": [10, 1, 1], "block": "minecraft:stone" },
+      { "at": 0, "action": "setBlock", "pos": [1, 1, 0], "block": "minecraft:flowing_lava" },
+      { "at": 0, "action": "setBlock", "pos": [3, 1, 0], "block": "minecraft:flowing_lava" },
+      { "at": 0, "action": "setBlock", "pos": [5, 1, 0], "block": "minecraft:lava" },
+      { "at": 0, "action": "setBlock", "pos": [7, 1, 0], "block": "minecraft:flowing_water" },
+      { "at": 0, "action": "setBlock", "pos": [9, 1, 0], "block": "minecraft:flowing_water" },
+      { "at": 0, "action": "useCanister", "pos": [1, 1, 0], "label": "fresh_lava" },
+      { "at": 0, "action": "useCanister", "pos": [5, 1, 0], "label": "still_lava" },
+      { "at": 0, "action": "useCanister", "pos": [7, 1, 0], "label": "fresh_water" },
+      { "at": 100, "action": "useCanister", "pos": [3, 1, 0], "label": "settled_lava" },
+      { "at": 100, "action": "useCanister", "pos": [9, 1, 0], "label": "settled_water" }
+    ],
+    "expect": [
+      { "kind": "nbtValue", "label": "fresh_lava", "key": "fluid", "text": "lava" },
+      { "kind": "nbtValue", "label": "fresh_lava", "key": "amount", "value": 1000 },
+      { "kind": "nbtValue", "label": "fresh_lava", "key": "air", "value": 1 },
+      { "kind": "nbtValue", "label": "settled_lava", "key": "fluid", "text": "lava" },
+      { "kind": "nbtValue", "label": "settled_lava", "key": "amount", "value": 1000 },
+      { "kind": "nbtValue", "label": "settled_lava", "key": "air", "value": 1 },
+      { "kind": "nbtValue", "label": "still_lava", "key": "fluid", "text": "lava" },
+      { "kind": "nbtValue", "label": "still_lava", "key": "amount", "value": 1000 },
+      { "kind": "nbtValue", "label": "still_lava", "key": "air", "value": 1 },
+      { "kind": "nbtValue", "label": "fresh_water", "key": "fluid", "text": "water" },
+      { "kind": "nbtValue", "label": "fresh_water", "key": "amount", "value": 1000 },
+      { "kind": "nbtValue", "label": "fresh_water", "key": "air", "value": 1 },
+      { "kind": "nbtValue", "label": "settled_water", "key": "fluid", "text": "water" },
+      { "kind": "nbtValue", "label": "settled_water", "key": "amount", "value": 1000 },
+      { "kind": "nbtValue", "label": "settled_water", "key": "air", "value": 1 }
+    ]
+  }
+]

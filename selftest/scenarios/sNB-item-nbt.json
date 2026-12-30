@@ -1,0 +1,74 @@
+[
+  {
+    "id": "sNB-item-name",
+    "section": "NB",
+    "title": "An item input takes only the stack whose NBT meets its lines",
+    "source": "docs/en/recipes/format.md Checking Item NBT; ItemInput#checkNBTConditions. Three papers go in, named Other, plain and named Ticket, and only Ticket may be taken; a line that is never refused takes all three, and one that reads the machine takes none",
+    "machine": { "structure": "selftest_item_nbt" },
+    "inputs": [
+      { "item": "minecraft:paper", "amount": 1, "name": "Other" },
+      { "item": "minecraft:paper", "amount": 1 },
+      { "item": "minecraft:paper", "amount": 1, "name": "Ticket" }
+    ],
+    "ticks": 120,
+    "expect": [
+      { "kind": "formed", "value": true },
+      { "kind": "outputCount", "item": "minecraft:diamond", "min": 1, "max": 1 },
+      { "kind": "inputCount", "item": "minecraft:paper", "min": 2, "max": 2 }
+    ]
+  },
+  {
+    "id": "sNB-item-key-absent",
+    "section": "NB",
+    "title": "!has_nbt takes an item without NBT, refuses one with the key, and does not ask the machine",
+    "source": "docs/en/recipes/format.md Checking Item NBT; ConditionContext#withNbtSubject. Every TileEntity saves x, so !has_nbt('x') holds only when the item is asked. The named feather goes in first and must stay",
+    "machine": { "structure": "selftest_item_nbt" },
+    "inputs": [
+      { "item": "minecraft:feather", "amount": 1, "name": "Named" },
+      { "item": "minecraft:feather", "amount": 2 }
+    ],
+    "ticks": 120,
+    "expect": [
+      { "kind": "formed", "value": true },
+      { "kind": "outputCount", "item": "minecraft:emerald", "min": 2, "max": 2 },
+      { "kind": "inputCount", "item": "minecraft:feather", "min": 1, "max": 1 }
+    ]
+  },
+  {
+    "id": "sNB-item-uses",
+    "section": "NB",
+    "title": "A number on the item is compared and raised: 5 books stop after 3 uses",
+    "source": "docs/en/recipes/format.md Checking Item NBT; ItemInput#applyNBTModifications. Each run writes uses += 1 to the stack left in the slot, so nbt('uses') < 3 holds for 0, 1 and 2 and then refuses the last 2 books",
+    "machine": { "structure": "selftest_item_nbt" },
+    "inputs": [
+      { "item": "minecraft:book", "amount": 5 }
+    ],
+    "ticks": 160,
+    "expect": [
+      { "kind": "formed", "value": true },
+      { "kind": "outputCount", "item": "minecraft:gold_ingot", "min": 3, "max": 3 },
+      { "kind": "inputCount", "item": "minecraft:book", "min": 2, "max": 2 }
+    ]
+  },
+  {
+    "id": "sNB-item-no-empty-tag",
+    "section": "NB",
+    "title": "A condition that writes nothing leaves no tag on the rest of the stack",
+    "source": "ItemInput#applyNBTModifications. The first recipe asks !has_nbt('owner') of 2 flint and takes 1; clay then starts a recipe with nbtMatch none, which takes the other flint only if it has no tag at all, not even an empty one",
+    "machine": { "structure": "selftest_item_nbt" },
+    "inputs": [
+      { "item": "minecraft:flint", "amount": 2 },
+      { "item": "minecraft:coal", "amount": 1 }
+    ],
+    "ticks": 140,
+    "steps": [
+      { "at": 60, "action": "insert", "inputs": [ { "item": "minecraft:clay", "amount": 1 } ] }
+    ],
+    "expect": [
+      { "kind": "formed", "value": true },
+      { "kind": "outputCount", "item": "minecraft:emerald", "min": 1, "max": 1 },
+      { "kind": "outputCount", "item": "minecraft:diamond", "min": 1, "max": 1 },
+      { "kind": "inputCount", "item": "minecraft:flint", "min": 0, "max": 0 }
+    ]
+  }
+]

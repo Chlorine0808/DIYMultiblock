@@ -155,9 +155,12 @@ public class ExpressionParser {
                     return cond.isMet(context) ? EvaluationValue.TRUE : EvaluationValue.FALSE;
                 }
 
+                // Bracketed, because a comparison is written bare and binds looser than the
+                // arithmetic around it: (a < b) + 1 written as (a < b + 1) reads back as
+                // a < (b + 1), and nbt('k') = a < b does not read back at all.
                 @Override
                 public String toString() {
-                    return cond.toString();
+                    return "(" + cond + ")";
                 }
             };
         }
@@ -463,7 +466,11 @@ public class ExpressionParser {
                 nextChar();
                 return new NbtLiteralExpression(NBTTypeInference.parseValue(withSuffix), withSuffix);
             }
-            return new ConstantExpression(Double.parseDouble(literal));
+            double value = Double.parseDouble(literal);
+            if (!Double.isFinite(value)) {
+                throw error("A number has to be finite, but the " + literal.length() + "-digit number is too large");
+            }
+            return new ConstantExpression(value);
         } else if ((ch >= 'a' && ch <= 'z') || (ch >= 'A' && ch <= 'Z')) { // variables, functions, or NBT paths
             // Parse first segment
             List<String> pathSegments = new ArrayList<>();

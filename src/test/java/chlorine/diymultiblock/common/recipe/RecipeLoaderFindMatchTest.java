@@ -15,7 +15,9 @@ import chlorine.diymultiblock.api.condition.ICondition;
 import chlorine.diymultiblock.api.modular.IModularPort;
 import chlorine.diymultiblock.api.recipe.core.IModularRecipe;
 import chlorine.diymultiblock.api.recipe.core.ModularRecipe;
+import chlorine.diymultiblock.api.recipe.io.EnergyInput;
 import chlorine.diymultiblock.api.text.LangText;
+import chlorine.diymultiblock.testsupport.TunableMachine;
 
 /**
  * The machine searched for the first recipe whose inputs were there and stopped, without
@@ -70,7 +72,7 @@ class RecipeLoaderFindMatchTest {
         loader.addRecipe(GROUP, plain);
         ConditionContext context = new ConditionContext(null, 0, 0, 0);
 
-        IModularRecipe found = loader.findMatch(new String[] { GROUP }, NO_PORTS, r -> r.canStart(context));
+        IModularRecipe found = loader.findMatch(new String[] { GROUP }, NO_PORTS, context, r -> r.canStart(context));
 
         assertSame(plain, found);
     }
@@ -83,8 +85,35 @@ class RecipeLoaderFindMatchTest {
         loader.addRecipe(GROUP, refusing);
         ConditionContext context = new ConditionContext(null, 0, 0, 0);
 
-        IModularRecipe found = loader.findMatch(new String[] { GROUP }, NO_PORTS, r -> r.canStart(context));
+        IModularRecipe found = loader.findMatch(new String[] { GROUP }, NO_PORTS, context, r -> r.canStart(context));
 
         assertSame(refusing, found);
+    }
+
+    /**
+     * An amount written as an expression read as 0 in the search, so the recipe matched a machine
+     * that held none of it, came first every tick and was refused every tick (FX3, 2026-12-26).
+     */
+    @Test
+    void anExpressionAmountTheMachineLacksLetsTheNextOneRun() {
+        JsonObject energy = new JsonObject();
+        energy.addProperty("energy", "tier * 100");
+        IModularRecipe lacking = ModularRecipe.builder()
+            .registryName("lacking")
+            .recipeGroup(GROUP)
+            .name("lacking")
+            .duration(100)
+            .priority(1)
+            .addInput(EnergyInput.fromJson(energy))
+            .build();
+        IModularRecipe plain = recipe("plain", 0, null);
+        RecipeLoader loader = RecipeLoader.getInstance();
+        loader.addRecipe(GROUP, lacking);
+        loader.addRecipe(GROUP, plain);
+        ConditionContext context = new TunableMachine().context();
+
+        IModularRecipe found = loader.findMatch(new String[] { GROUP }, NO_PORTS, context, r -> r.canStart(context));
+
+        assertSame(plain, found);
     }
 }

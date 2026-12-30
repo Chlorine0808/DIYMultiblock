@@ -176,7 +176,7 @@
       },
       {
         "kind": "conditionFailure",
-        "contains": "Allowed dimensions: [-1]"
+        "contains": "Allowed dimensions: Nether"
       }
     ]
   },

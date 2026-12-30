@@ -173,26 +173,46 @@ public class ExpressionRegistry {
             (args, parser) -> new VisionFunctionExpression(VisionFunctionExpression.Direction.VOID, args));
 
         // Item Slot Functions
+        // Each keeps the name and the arguments it was written with: a running recipe saves the
+        // call as text, and a name or an argument left out of that text is gone on reload.
         registerFunction(
             "item_slot",
-            (args, parser) -> new ItemFunctionExpression(ItemFunctionExpression.FunctionType.SLOT_COUNT, args));
-        registerFunction("item_slot_in", (args, parser) -> {
-            // Directional slot count: use ItemFunctionExpression with direction argument
-            return new ItemFunctionExpression(
+            (args, parser) -> new ItemFunctionExpression(
+                "item_slot",
                 ItemFunctionExpression.FunctionType.SLOT_COUNT,
-                Arrays.asList(new StringLiteralExpression("input")));
-        });
-        registerFunction("item_slot_out", (args, parser) -> {
-            return new ItemFunctionExpression(
+                null,
+                args));
+        registerFunction(
+            "item_slot_in",
+            (args, parser) -> new ItemFunctionExpression(
+                "item_slot_in",
                 ItemFunctionExpression.FunctionType.SLOT_COUNT,
-                Arrays.asList(new StringLiteralExpression("output")));
-        });
+                Direction.INPUT,
+                args));
+        registerFunction(
+            "item_slot_out",
+            (args, parser) -> new ItemFunctionExpression(
+                "item_slot_out",
+                ItemFunctionExpression.FunctionType.SLOT_COUNT,
+                Direction.OUTPUT,
+                args));
         registerFunction(
             "item_slot_empty",
-            (args, parser) -> new ItemFunctionExpression(ItemFunctionExpression.FunctionType.SLOT_EMPTY, args));
+            (args, parser) -> new ItemFunctionExpression(
+                "item_slot_empty",
+                ItemFunctionExpression.FunctionType.SLOT_EMPTY,
+                null,
+                args));
 
         // Environmental Functions
-        registerFunction("count_blocks", (args, parser) -> new CountBlocksFunctionExpression(args));
+        // The distance is required: without one there is no cube to count, and the call only ever
+        // answered 0.
+        registerFunction("count_blocks", (args, parser) -> {
+            if (args.isEmpty()) {
+                throw parser.error("count_blocks() requires a distance, e.g. count_blocks(2, 'minecraft:stone')");
+            }
+            return new CountBlocksFunctionExpression(args);
+        });
     }
 
     private static void registerResourceFunction(String name, Type kind, Direction direction, Mode mode) {
@@ -268,6 +288,11 @@ public class ExpressionRegistry {
             return strExpr.getStringValue();
         }
         throw parser.error(what + " must be a string literal, e.g. nbt('energy')");
+    }
+
+    /** Every registered function name, sorted. */
+    public static List<String> functionNames() {
+        return new ArrayList<>(new TreeSet<>(FUNCTION_REGISTRY.keySet()));
     }
 
     public static void registerVariable(String name, Function<String, IExpression> factory) {

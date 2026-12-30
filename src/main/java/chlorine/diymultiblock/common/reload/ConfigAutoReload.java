@@ -36,8 +36,15 @@ public final class ConfigAutoReload {
 
     private static final Pattern FORMATTING_CODE = Pattern.compile("(?i)§[0-9a-fk-or]");
 
+    private static int runs;
+
     private final ChangeBatch pending = new ChangeBatch(QUIET_MILLIS);
     private ConfigWatcher watcher;
+
+    /** How many automatic reloads have run, failed ones included; the selftest waits for one after it writes a file. */
+    public static int runs() {
+        return runs;
+    }
 
     /** Starts watching {@code dir} and listening to the server tick; does nothing when auto-reload is off. */
     public void start(Path dir) {
@@ -81,6 +88,7 @@ public final class ConfigAutoReload {
         MachineryModule module = DIYMultiblock.machinery;
         MinecraftServer server = MinecraftServer.getServer();
         if (module == null || server == null) return;
+        runs++;
         String files = changed.isEmpty() ? "?" : ConfigChangeFilter.summary(changed);
         String message;
         boolean hasErrors = false;
@@ -107,7 +115,7 @@ public final class ConfigAutoReload {
             EntityPlayerMP player = (EntityPlayerMP) o;
             if (receivesAnnouncement(
                 MachineryConfig.autoReloadAnnounceToAll,
-                player.canCommandSenderUseCommand(2, "reload"),
+                LoadErrorReport.mayRead(player),
                 LoadErrorReport.isWorldOwner(player))) {
                 IChatComponent line = new ChatComponentText(message);
                 if (hasErrors && LoadErrorReport.mayRead(player)) line.appendText(" ")

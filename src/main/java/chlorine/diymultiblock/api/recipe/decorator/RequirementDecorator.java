@@ -66,6 +66,16 @@ public class RequirementDecorator extends RecipeDecorator {
     }
 
     /**
+     * The condition holds at the start as well. The engine asks this, not
+     * {@link #isConditionMet}, before it takes the inputs.
+     */
+    @Override
+    public boolean canStart(ConditionContext context) {
+        if (extraCondition != null && !extraCondition.isMet(context)) return false;
+        return internal.canStart(context);
+    }
+
+    /**
      * The recipe's own inputs plus this decorator's requirements.
      * <p>
      * The requirements are non-consuming, so appending them here is enough: every
@@ -87,11 +97,11 @@ public class RequirementDecorator extends RecipeDecorator {
      * start refused it, and a plain recipe behind it never ran.
      */
     @Override
-    public boolean matchesInput(List<IModularPort> inputPorts) {
-        if (!internal.matchesInput(inputPorts)) return false;
+    public boolean matchesInput(List<IModularPort> inputPorts, ConditionContext context) {
+        if (!internal.matchesInput(inputPorts, context)) return false;
         for (IRecipeInput requirement : requirements) {
             if (requirement instanceof IModularRecipeInput modular
-                && !modular.process(portsOfType(inputPorts, modular.getPortType()), true)) {
+                && !modular.process(portsOfType(inputPorts, modular.getPortType()), true, context)) {
                 return false;
             }
         }

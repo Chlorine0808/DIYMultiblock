@@ -16,6 +16,12 @@ public final class Observation {
     public Map<String, Integer> outputItems = new HashMap<>();
     public Map<String, Integer> inputItems = new HashMap<>();
     public Map<String, Integer> droppedItems = new HashMap<>();
+    /** What the survival builder holds once the build is done, by item id. */
+    public Map<String, Integer> carriedItems = new HashMap<>();
+    /** What a survival build said to its builder, one list per click; empty when nothing was built in survival. */
+    public List<List<String>> builderChat = new ArrayList<>();
+    /** The status id the controller ended on, as gui.status.<id> names it; null without a machine. */
+    public String errorReason;
     /** Label to key to value. */
     public Map<String, Map<String, String>> nbt = new HashMap<>();
     public boolean chunkReloaded;

@@ -10,12 +10,11 @@ Every command works with either `/diymultiblock` or the short form `/dmb`.
 
 | Command | Permission | Description |
 |---|---|---|
-| `/dmb reload` | OP (level 2) | Reloads structures, recipes, tier config, structure IO patterns, and pack lang files |
-| `/dmb errors` | OP (singleplayer host even without cheats) | Displays the first 5 load errors from the latest load and the paths to `errors.txt` |
-| `/dmb list` | OP (level 2) | Lists registered custom structures (structure name, display name, recipe group, and definition status) |
+| `/dmb reload` | OP (level 2)* | Reloads machines, recipes, tier config, structure patterns, and pack lang files |
+| `/dmb errors` | OP (level 2)* | Displays the first 5 load errors from the latest load and the paths to `errors.txt` |
+| `/dmb list` | OP (level 2) | Lists registered custom machines (machine name, display name, recipe group, and definition status) |
 | `/dmb wand save <name>` | OP (level 2) | Scans the area selected with the Structure Wand and saves it as `structures/<name>.json` |
-| `/dmb hand` | Everyone (level 0) | Prints the held item's ID, metadata, count, and NBT to chat |
-| `/dmb nbt hand` | Everyone (level 0) | Prints the same information as `/dmb hand` |
+| `/dmb hand` / `/dmb nbt hand` | Everyone (level 0) | Prints the held item's ID, metadata, count, and NBT to chat |
 | `/dmb nbt hand save` | OP (level 2) | Saves the held item's NBT to a file |
 | `/dmb nbt look` | OP (level 2) | Prints the ID, metadata, coordinates, and TileEntity NBT of the block you are looking at (within 5 blocks) |
 | `/dmb scan save` | OP (level 2) | Saves the latest Scanner reading to `config/diymultiblock/scans/` |
@@ -27,13 +26,13 @@ Every command works with either `/diymultiblock` or the short form `/dmb`.
 
 ## 2. Automatic Reload
 
-While a world or server is running, the game watches all folders under `config/diymultiblock/`. Whenever a `.json` file changes (whether edited manually or saved from the Machine Editor), the mod automatically runs the same reload as `/dmb reload` after 0.5 seconds of quiet.
+While a world or server is running, the game watches all folders under `config/diymultiblock/`. Whenever a `.json` file changes (whether edited manually or saved from the Machine Editor), the mod automatically runs the same reload as `/dmb reload` after 0.5 seconds of inactivity.
 
 - Saving multiple files at once triggers a single combined reload.
 - Changes under `dump/` and non-`.json` files are ignored.
 - The reload runs on the server thread and updates `dump/load_errors.json` at the same time.
 
-In singleplayer, reload results apply directly to NEI. In multiplayer, the server does not send config files to clients; instead, online clients whose configs no longer match receive a chat warning (see [Multiplayer: Config Check](./multiplayer.md)).
+In singleplayer, reload results apply directly to NEI. For multiplayer behavior, see [Multiplayer: Config Check](./multiplayer.md).
 
 ### Auto-Reload Settings
 
@@ -49,7 +48,7 @@ Configure auto-reload behavior in `config/diymultiblock/general.cfg`.
 
 ## 3. Checking Load Errors
 
-Structures, recipes, and structure IO patterns that fail to load are written to an `errors.txt` file inside each respective folder:
+Machines, recipes, and structure patterns that fail to load are written to an `errors.txt` file inside each respective folder:
 
 - `config/diymultiblock/structures/errors.txt`
 - `config/diymultiblock/recipes/errors.txt`
@@ -64,7 +63,7 @@ When an operator logs in, or after `/dmb reload` (or auto-reload) finishes, the 
 Click `[List]` or run `/dmb errors` to print the first 5 errors (one per line), the remaining count, and the path to each `errors.txt` file with its error count.
 
 - In singleplayer, click a file path in chat to open it directly.
-- Receiving notifications and running `/dmb errors` require operator permission (a singleplayer host can use them even with cheats disabled).
+- In singleplayer (including worlds opened to LAN), only the world host receives notifications and can run `/dmb errors` and `/dmb reload`, regardless of cheat settings.
 - For full stack traces of syntax errors or load exceptions, check `logs/latest.log`.
 
 ---

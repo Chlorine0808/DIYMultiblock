@@ -1,11 +1,11 @@
 # Conditions
 
-Conditions determine whether a recipe (or an entire machine) is allowed to run. Both recipe `conditions` and structure `conditions` ([Structure JSON Reference](../structures/format.md#6-machine-conditions)) use the same format.
+Conditions determine whether a recipe (or an entire machine) is allowed to run. Both recipe `conditions` and machine `conditions` ([Machine JSON Reference](../structures/format.md#6-machine-conditions)) use the same format.
 
 ## Related Documentation
 
 - [Recipe JSON Reference](./format.md)
-- [Structure JSON Reference: Machine Conditions](../structures/format.md#6-machine-conditions)
+- [Machine JSON Reference: Machine Conditions](../structures/format.md#6-machine-conditions)
 - [Expression Reference and Examples](./expressions.md)
 - [Commands, Auto-Reload, and Config Management: Pack-Specific Translations](../workflow/commands-and-reload.md#5-pack-specific-translations-advanced)
 
@@ -24,6 +24,8 @@ Set `conditionPolicy` at the top level of the recipe (or structure):
 
 - `pause` (default): Pauses until conditions pass again, then resumes where it left off. Consumed inputs are not lost.
 - `abort`: Cancels the recipe. **Consumed inputs are not refunded.**
+
+A recipe's `conditionPolicy` also applies when an input it consumes with `perTick` runs out mid-run ([Recipe JSON Reference](./format.md#running-out-mid-run)). A machine's `conditionPolicy` applies only to the machine's `conditions`.
 
 ---
 
@@ -85,7 +87,7 @@ When `type` is omitted, the parser infers it from the keys present.
 
 ### Type-Specific Properties
 
-- **`dimension`**: Use `ids` (array of integers) to allow multiple dimensions. NEI shows an icon per dimension; place `config/diymultiblock/NEIdimensions.json` to customize dimension icons:
+- **`dimension`**: Use `ids` (array of integers) to allow multiple dimensions. NEI shows an icon per dimension; place `config/diymultiblock/NEIdimensions.json` to customize dimension icons (a dimension without an icon shows an Eye of Ender):
   ```json
   { "dimensions": [ { "id": 7, "name": "Twilight", "catalystItem": "modid:item:0", "catalystMeta": 0 } ] }
   ```
@@ -166,7 +168,6 @@ Add `"description"` to any condition object to provide custom display text:
 - The specified text replaces the auto-generated text.
 - Starting with `@` treats the rest of the string as a lang key and translates it into the client's language. To start a literal string with `@`, write `@@`.
 - Lang keys do not take format arguments; write the complete sentence in your lang file.
-- String shorthand (`"tier >= 2"`) cannot carry `description`; use `{ "expression": "tier >= 2", "description": "..." }` instead.
 - For where to place pack lang files and how priority works, see [Commands, Auto-Reload, and Config Management](../workflow/commands-and-reload.md#5-pack-specific-translations-advanced).
 
 ---
@@ -175,4 +176,4 @@ Add `"description"` to any condition object to provide custom display text:
 
 - **Load errors**: A recipe with an unparseable condition fails to load and is recorded in `recipes/errors.txt` and the Machine Editor's error list. (By contrast, structure `conditions` drop only the unparseable condition and still register the structure.)
 - **World-scan caching**: Conditions are checked every tick while running, but world-scanning functions (`count_blocks`, `can_see_sky`, `can_see_void`) cache results for up to 20 ticks, so surrounding block changes can take up to 1 second to register.
-- **Idle search backoff**: While an idle machine finds no runnable recipe, it doubles its search interval from 1 tick up to 20 ticks (1 second). Changes to ports or the structure trigger an immediate recheck, though under some conditions starting after inserting items can take up to 1 second.
+- **Idle search backoff**: While an idle machine finds no runnable recipe, it doubles its search interval from 1 tick up to 20 ticks (1 second). Changes to ports or the structure trigger an immediate recheck, though in some cases starting after inserting items can take up to 1 second.

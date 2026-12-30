@@ -20,6 +20,7 @@ import chlorine.diymultiblock.client.util.IconRegistry;
 import chlorine.diymultiblock.common.item.AbstractPortItemBlock;
 import chlorine.diymultiblock.common.tile.fluid.output.TEFluidOutputPortME;
 import chlorine.diymultiblock.integration.waila.MeStatusLine;
+import chlorine.diymultiblock.integration.waila.MeWaitingLines;
 import mcp.mobius.waila.api.IWailaConfigHandler;
 import mcp.mobius.waila.api.IWailaDataAccessor;
 
@@ -65,12 +66,11 @@ public class BlockFluidOutputPortME extends AbstractPortBlock<TEFluidOutputPortM
     }
 
     @Override
-    public void breakBlock(World world, int x, int y, int z, Block block, int meta) {
-        TileEntity tileEntity = world.getTileEntity(x, y, z);
-        if (tileEntity instanceof TEFluidOutputPortME me) {
-            me.flushCachedStack();
+    protected void beforeTileDestroyed(World world, int x, int y, int z, TileEntity tile) {
+        // Whatever the network cannot take is lost: a port that kept its fluid would be a free tank.
+        if (tile instanceof TEFluidOutputPortME me) {
+            me.discardContents();
         }
-        super.breakBlock(world, x, y, z, block, meta);
     }
 
     @Override
@@ -87,6 +87,7 @@ public class BlockFluidOutputPortME extends AbstractPortBlock<TEFluidOutputPortM
             NBTTagCompound server = accessor.getNBTData();
             String color = MeStatusLine.online(server) ? "§a" : "§c";
             tooltip.add(color + StatCollector.translateToLocal(MeStatusLine.langKey(server)));
+            tooltip.addAll(MeWaitingLines.lines(server));
         }
     }
 

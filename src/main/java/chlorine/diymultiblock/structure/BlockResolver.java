@@ -166,15 +166,20 @@ public class BlockResolver {
             // - Logic: check any meta
             // - Visual: display as meta 0
             IStructureElement<T> logic = ofBlockAnyMeta(result.block, 0);
-            IStructureElement<T> visual = ofBlock(result.block, 0);
+            IStructureElement<T> visual = placeable(result.block, 0);
             return new HybridStructureElement<>(logic, visual);
         } else {
             // For specific meta:
             // Use HybridStructureElement to ensure NEI's StructureHacks processes via
             // fallbacks() path, which correctly applies tinting.
-            IStructureElement<T> element = ofBlock(result.block, result.meta);
+            IStructureElement<T> element = placeable(result.block, result.meta);
             return new HybridStructureElement<>(element, element);
         }
+    }
+
+    private static <T> IStructureElement<T> placeable(Block block, int meta) {
+        IStructureElement<T> element = ofBlock(block, meta);
+        return PlacingItem.isSpecial(block) ? new SpecialPlacementElement<>(element, block, meta) : element;
     }
 
     /**

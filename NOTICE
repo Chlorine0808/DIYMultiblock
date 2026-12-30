@@ -38,3 +38,11 @@ CyclopsCore
   LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
   OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
   THE SOFTWARE.
+
+CoFHLib
+  https://github.com/CoFH/CoFHLib-1.7.10-Legacy
+  Copyright (c) 2012-2017 Cult of the Full Hub / Team CoFH / CoFH
+  All rights reserved. The Redstone Flux API (cofh.api.energy) is included in
+  the jar unmodified, under the CoFH "Don't Be a Jerk" License, which allows
+  copying portions of the code for use in other projects. It is not covered by
+  the license of DIY Multiblock!.

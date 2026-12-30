@@ -48,7 +48,8 @@ public final class LoadErrorReport {
         List<String> structures = new ArrayList<>();
         for (StructureException e : StructureErrorCollector.getInstance()
             .getErrors()) structures.add(e.getFormattedMessage());
-        return new LoadErrorSummary(gameDir()).add(new File(root, "structures/" + ErrorsFile.NAME), structures)
+        return new LoadErrorSummary(gameDir(), configDir)
+            .add(new File(root, "structures/" + ErrorsFile.NAME), structures)
             .add(new File(StructurePatternLoader.resolveDir(root), ErrorsFile.NAME), patterns)
             .add(
                 new File(root, "recipes/" + ErrorsFile.NAME),
@@ -56,9 +57,31 @@ public final class LoadErrorReport {
                     .getErrors());
     }
 
-    /** Operators read load errors; so does the player of a single player world, cheats on or off. */
+    /** Operators read load errors; in a world with an owner (single player, LAN or not) only the owner does. */
     public static boolean mayRead(ICommandSender sender) {
-        return sender.canCommandSenderUseCommand(2, Reference.MOD_ID) || isWorldOwner(sender);
+        return decide(sender, false);
+    }
+
+    /** {@code /dmb reload}: as {@link #mayRead}, and the sender must hold operator rights. */
+    public static boolean mayReload(ICommandSender sender) {
+        return decide(sender, true);
+    }
+
+    private static boolean decide(ICommandSender sender, boolean needsOperator) {
+        boolean operator = sender.canCommandSenderUseCommand(2, Reference.MOD_ID);
+        MinecraftServer server = MinecraftServer.getServer();
+        if (server == null) return operator;
+        boolean dedicated = server.isDedicatedServer();
+        if (!(sender instanceof EntityPlayer)) {
+            // A command block of a LAN guest counts as an operator; with an owner only the server itself passes.
+            boolean isServer = sender == server;
+            return needsOperator ? LoadErrorAudience.mayReloadFromNonPlayer(dedicated, isServer, operator)
+                : LoadErrorAudience.mayReadFromNonPlayer(dedicated, isServer, operator);
+        }
+        String owner = server.getServerOwner();
+        String name = sender.getCommandSenderName();
+        return needsOperator ? LoadErrorAudience.mayReload(dedicated, owner, name, operator)
+            : LoadErrorAudience.mayRead(dedicated, owner, name, operator);
     }
 
     /** The player who started a single player world; a guest of a world opened to LAN is not. */

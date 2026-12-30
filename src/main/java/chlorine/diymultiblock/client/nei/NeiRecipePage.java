@@ -16,7 +16,6 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.StatCollector;
-import net.minecraftforge.common.DimensionManager;
 import net.minecraftforge.fluids.FluidStack;
 
 import org.lwjgl.opengl.GL11;
@@ -119,15 +118,13 @@ public final class NeiRecipePage {
     private static final class Line {
 
         final ItemStack icon;
-        final boolean globe;
         final String text;
         final int color;
         final List<String> tooltip = new ArrayList<>();
         int y;
 
-        Line(ItemStack icon, boolean globe, String text, int color) {
+        Line(ItemStack icon, String text, int color) {
             this.icon = icon;
-            this.globe = globe;
             this.text = text;
             this.color = color;
         }
@@ -147,6 +144,8 @@ public final class NeiRecipePage {
     private final List<String> energyOut = new ArrayList<>();
     private INEIPositionedRenderer manaIn;
     private INEIPositionedRenderer manaOut;
+    private final List<String> manaInNotes = new ArrayList<>();
+    private final List<String> manaOutNotes = new ArrayList<>();
     private String name;
     private String shownName;
     private String workValue;
@@ -240,6 +239,8 @@ public final class NeiRecipePage {
         energyOut.clear();
         manaIn = null;
         manaOut = null;
+        manaInNotes.clear();
+        manaOutNotes.clear();
         inputStacks.clear();
         outputStacks.clear();
         tanks.clear();
@@ -325,6 +326,9 @@ public final class NeiRecipePage {
         spec.outputs = new RecipePageLayout.Side(outCells);
         spec.outputs.energyBar = !energyOut.isEmpty();
         spec.outputs.manaBar = manaOutWanted;
+        for (Slot slot : slots) {
+            if (slot.output && slot.part instanceof LayoutPartItem) spec.neiButtons = true;
+        }
         spec.nameWidth = NeiIcons.width(name);
         spec.tierControlsWidth = tierShown ? tierControlsWidth() : 0;
         spec.machineIcons = machines.size();
@@ -342,10 +346,18 @@ public final class NeiRecipePage {
         shownName = NeiIcons.fit(name, layout.name.width);
 
         if (manaInput != null && layout.inputs.manaBarAt != null) {
-            manaIn = NEIRendererFactory.createManaRenderer(manaInput, null, new Rectangle(layout.inputs.manaBarAt));
+            Long amount = amount(manaInput.getAmountExpression(), manaInput.getRequiredAmount(), preview, manaInNotes);
+            manaIn = NEIRendererFactory
+                .createManaBar(amount, manaInput.isPerTick(), new Rectangle(layout.inputs.manaBarAt));
         }
         if (manaOutput != null && layout.outputs.manaBarAt != null) {
-            manaOut = NEIRendererFactory.createManaRenderer(null, manaOutput, new Rectangle(layout.outputs.manaBarAt));
+            Long amount = amount(
+                manaOutput.getAmountExpression(),
+                manaOutput.getRequiredAmount(),
+                preview,
+                manaOutNotes);
+            manaOut = NEIRendererFactory
+                .createManaBar(amount, manaOutput.isPerTick(), new Rectangle(layout.outputs.manaBarAt));
         }
         place();
 
@@ -392,7 +404,7 @@ public final class NeiRecipePage {
         } else if (in instanceof FluidInput fluid) {
             part = fluidPart(fluid.getFluid(), amount, notes);
         } else {
-            part = LayoutPartFactory.create(in);
+            part = LayoutPartFactory.create(amount == null ? in : NeiAmounts.with(in, amount));
         }
         return slotOrLine(part, notes, amount, catalyst, false, ioLines);
     }
@@ -411,7 +423,7 @@ public final class NeiRecipePage {
         } else if (out instanceof FluidOutput fluid) {
             part = fluidPart(fluid.getFluid(), amount, notes);
         } else {
-            part = LayoutPartFactory.create(out);
+            part = LayoutPartFactory.create(amount == null ? out : NeiAmounts.with(out, amount));
         }
         return slotOrLine(part, notes, amount, false, true, ioLines);
     }
@@ -421,7 +433,7 @@ public final class NeiRecipePage {
         List<Line> ioLines) {
         if (part == null) return null;
         if (part instanceof LayoutPartRenderer renderer && renderer.getRenderer() instanceof PositionedText text) {
-            Line line = new Line(NeiIcons.stack("minecraft:redstone"), false, text.getText(), TEXT);
+            Line line = new Line(NeiIcons.stack("minecraft:redstone"), text.getText(), TEXT);
             line.tooltip.add(text.getText());
             ioLines.add(line);
             return null;
@@ -430,8 +442,14 @@ public final class NeiRecipePage {
         slot.catalyst = catalyst;
         slot.output = output;
         if (amount == null) slot.amountText = "?";
-        if (!(part instanceof LayoutPartItem) && !(part instanceof LayoutPartFluid)) slot.tooltip.addAll(notes);
+        if (!holdsNotes(part)) slot.tooltip.addAll(notes);
         return slot;
+    }
+
+    /** Whether the part was built with the notes in its own tooltip; essentia shown as an item was not. */
+    private static boolean holdsNotes(RecipeLayoutPart<?> part) {
+        return part instanceof LayoutPartFluid
+            || part instanceof LayoutPartItem item && item.getStack() instanceof PositionedStackAdv;
     }
 
     private Slot picture(String pattern, String text, boolean output) {
@@ -511,12 +529,12 @@ public final class NeiRecipePage {
     private void buildInfo(NeiTierPreview preview, List<Line> ioLines) {
         // Energy leads the information lines (NR-2)
         for (String energy : energyIn) {
-            Line line = new Line(null, false, energy, TEXT);
+            Line line = new Line(null, energy, TEXT);
             line.tooltip.add(EnumChatFormatting.RED + StatCollector.translateToLocal("diymultiblock.nei.energy_in"));
             lines.add(line);
         }
         for (String energy : energyOut) {
-            Line line = new Line(null, false, energy, TEXT);
+            Line line = new Line(null, energy, TEXT);
             line.tooltip.add(EnumChatFormatting.RED + StatCollector.translateToLocal("diymultiblock.nei.energy_out"));
             lines.add(line);
         }
@@ -527,7 +545,6 @@ public final class NeiRecipePage {
             String component = translated.startsWith("diymultiblock.component.") ? required.getKey() : translated;
             Line line = new Line(
                 NeiIcons.stack("minecraft:anvil"),
-                false,
                 StatCollector.translateToLocalFormatted("diymultiblock.nei.info.tier", component, required.getValue()),
                 TEXT);
             line.tooltip.add(
@@ -553,7 +570,7 @@ public final class NeiRecipePage {
                 if (description.getKey()
                     .equals("diymultiblock.nei.decorator.requirement.catalysts")) continue;
                 String text = format(description);
-                Line line = new Line(NeiIcons.stack("minecraft:book"), false, text, TEXT);
+                Line line = new Line(NeiIcons.stack("minecraft:book"), text, TEXT);
                 line.tooltip.add(text);
                 lines.add(line);
             }
@@ -564,10 +581,13 @@ public final class NeiRecipePage {
         if (condition instanceof DimensionCondition dimension) {
             List<Integer> ids = dimension.getAllowedDimensions();
             List<String> names = new ArrayList<>();
-            for (int id : ids) names.add(dimensions.name(id, NeiRecipePage::forgeDimensionName));
+            for (int id : ids) names.add(DimensionCondition.nameOf(id));
             String icon = ids.isEmpty() ? null : dimensions.icon(ids.get(0));
             ItemStack stack = NeiIcons.stack(icon);
-            Line line = new Line(stack, stack == null, String.join(", ", names), TEXT);
+            Line line = new Line(
+                stack != null ? stack : NeiIcons.stack(NeiDimensionIcons.UNKNOWN),
+                String.join(", ", names),
+                TEXT);
             line.tooltip.add(
                 GameTranslator.resolve(LangText.key("diymultiblock.condition.dimension", String.join(", ", names))));
             return line;
@@ -575,23 +595,12 @@ public final class NeiRecipePage {
         Boolean met = preview.isMet(condition);
         int color = met == null ? TEXT : met ? MET : UNMET;
         String text = GameTranslator.resolve(condition.describe());
-        Line line = new Line(NeiIcons.stack(conditionIcon(condition)), false, text, color);
+        Line line = new Line(NeiIcons.stack(conditionIcon(condition)), text, color);
         line.tooltip.add(text);
         if (met != null) {
             line.tooltip.add(grey(met ? "diymultiblock.nei.condition_met" : "diymultiblock.nei.condition_unmet", tier));
         }
         return line;
-    }
-
-    /** Forge's own name for a dimension this client has registered, else null. */
-    private static String forgeDimensionName(int id) {
-        try {
-            if (!DimensionManager.isDimensionRegistered(id)) return null;
-            return DimensionManager.createProviderFor(id)
-                .getDimensionName();
-        } catch (RuntimeException e) {
-            return null;
-        }
     }
 
     private static String conditionIcon(ICondition condition) {
@@ -642,8 +651,7 @@ public final class NeiRecipePage {
             NeiIcons.drawItem(machineIcon(machines.get(i)), at.x, at.y, at.width);
         }
         for (Line line : lines) {
-            if (line.globe) NeiIcons.drawGlobe(0, line.y, LINE_ICON);
-            else if (line.icon != null) NeiIcons.drawItem(line.icon, 0, line.y, LINE_ICON);
+            if (line.icon != null) NeiIcons.drawItem(line.icon, 0, line.y, LINE_ICON);
         }
         if (tierShown) {
             drawButton(tierDown);
@@ -762,9 +770,15 @@ public final class NeiRecipePage {
         if (contains(layout.inputs.energyBarAt, mouse)) tip.addAll(energyIn);
         if (contains(layout.outputs.energyBarAt, mouse)) tip.addAll(energyOut);
         if (manaIn != null && manaIn.getPosition()
-            .contains(mouse)) manaIn.handleTooltip(tip);
+            .contains(mouse)) {
+            manaIn.handleTooltip(tip);
+            tip.addAll(manaInNotes);
+        }
         if (manaOut != null && manaOut.getPosition()
-            .contains(mouse)) manaOut.handleTooltip(tip);
+            .contains(mouse)) {
+            manaOut.handleTooltip(tip);
+            tip.addAll(manaOutNotes);
+        }
         for (Line line : lines) {
             if (mouse.y >= line.y && mouse.y < line.y + RecipePageLayout.LINE_HEIGHT) tip.addAll(line.tooltip);
         }
@@ -859,7 +873,12 @@ public final class NeiRecipePage {
     private static NeiDimensionIcons dimensions;
 
     private static NeiDimensionIcons dimensionIcons() {
-        if (dimensions == null) dimensions = NeiDimensionIcons.load(MachineryModule.getConfigDir());
+        if (dimensions == null) {
+            NeiDimensionIcons loaded = NeiDimensionIcons.load(MachineryModule.getConfigDir());
+            // Names from NEIdimensions.json also reach a dimension nested in "or" or "not"
+            DimensionCondition.setNamer(loaded::fileName);
+            dimensions = loaded;
+        }
         return dimensions;
     }
 

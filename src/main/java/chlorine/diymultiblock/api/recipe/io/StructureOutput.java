@@ -151,7 +151,7 @@ public class StructureOutput extends AbstractRecipeOutput implements IModularRec
     public boolean checkCapacity(IRecipeContext context, int multiplier, ConditionContext condContext) {
         if (optional) return true;
 
-        int required = Amounts.toInt(getRequiredAmount(condContext) * multiplier);
+        int required = Amounts.toInt(Amounts.times(getRequiredAmount(condContext), multiplier));
         return anchors(context, required, condContext).size() >= required;
     }
 
@@ -175,7 +175,7 @@ public class StructureOutput extends AbstractRecipeOutput implements IModularRec
 
         for (Placement placement : anchors(
             context,
-            Amounts.toInt(getRequiredAmount(condContext) * multiplier),
+            Amounts.toInt(Amounts.times(getRequiredAmount(condContext), multiplier)),
             condContext)) {
             int[] anchorCell = placement.cell;
             // An anchor that does not resolve to a block has nowhere to put the pattern.

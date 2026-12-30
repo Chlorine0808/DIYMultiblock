@@ -54,10 +54,18 @@ class ConfigWatcherTest {
     void aFolderCreatedAfterTheStartIsWatchedToo() throws Exception {
         try (ConfigWatcher watcher = ConfigWatcher.start(dir, changes::add)) {
             Files.createDirectories(dir.resolve("structures/more"));
-            // The new folders are registered when their creation is reported; a file written before that is missed.
             Thread.sleep(500);
             write("structures/more/s.json");
             assertTrue(seen("structures/more/s.json"));
+        }
+    }
+
+    /** Nested folders filled right away: each one lands while its parent is being registered. */
+    @Test
+    void filesWrittenWhileTheirFoldersAreBeingRegisteredAreAllReported() throws Exception {
+        try (ConfigWatcher watcher = ConfigWatcher.start(dir, changes::add)) {
+            for (int i = 0; i < 200; i++) write("a" + i + "/b/c/s.json");
+            for (int i = 0; i < 200; i++) assertTrue(seen("a" + i + "/b/c/s.json"), "a" + i);
         }
     }
 

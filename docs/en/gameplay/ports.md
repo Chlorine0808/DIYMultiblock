@@ -1,12 +1,12 @@
-# Fluid and Gas Ports
+# Ports
 
-This guide explains the container slots on fluid and gas ports, and how multi-fluid and multi-gas ports store multiple substances in one block.
+This guide explains the container slots on fluid and gas ports, AE2 ME output ports, and how multi-fluid and multi-gas ports store multiple substances in one block.
 
 ## Related Documentation
 
 - [Player Guide](./README.md)
 - [Port Colors](./port-colors.md)
-- [Structure JSON Reference](../structures/format.md)
+- [Machine JSON Reference](../structures/format.md)
 
 ---
 
@@ -23,36 +23,46 @@ On the left side of every fluid and gas port GUI, two container slots sit vertic
 
 - **All-or-nothing transfer**: A container transfers its entire contents or nothing. An input port waits until its tank has room for the whole container, and an output port waits until its tank holds enough to fill one container.
 - **One-way handling**: Input ports only empty containers, and output ports only fill them. Placing a full container in an output port's Container Input slot, or an empty container in an input port's Container Input slot, leaves it untouched.
-- **Direct clicks in the GUI**: Clicking a tank directly with a container on your cursor follows the same rules on both single and multi ports, transferring as much as fits.
-- **Waiting for output space**: Processing pauses if Container Output is full or holds a different item.
+- **Direct clicks in the GUI**: Clicking a tank with a container on your cursor transfers directly on any single/multi or input/output port (buckets and similar all-or-nothing containers transfer a full unit; canisters and cells transfer as much as possible).
 
 ### Supported Containers
 
 - **Fluid ports**: Buckets and other Forge-registered fluid containers, plus cells and tanks implementing `IFluidContainerItem`.
 - **Gas ports**: Fluid Canisters, Mekanism gas tanks, and other `IGasItem` containers.
-- **ME Fluid Output Port**: Has no container slots; fluids output directly to the ME network.
-- **Legacy compatibility**: Gas ports saved before Container Output existed move their stored item into Container Input.
 
 ---
 
-## 2. Multi Fluid and Multi Gas Ports
+## 2. ME Output Ports (AE2 Integration)
+
+- **ME Fluid Output Port**: Has no container slots; fluids output directly to the ME network. While the ME network is down (no power or disconnected cable), the fluid stays in the tank, and once the tank is full, the machine waits. Breaking the port loses any fluid the network could not accept.
+- **ME Item Output Port**: A right-click opens the same GUI as the item output port, where you can see and take what is in its slots. While the ME network is down, the items stay in the slots, and once the slots are full, the machine waits. WAILA shows the ME link state and the slot contents (the first 8 entries).
+- **How much an ME output port takes at once**: While linked to an ME network, the port takes an output of any size in one go, whatever its slots or tank hold, and sends it to the network. Whatever cannot be sent because the ME storage is full or the network is short of power waits inside the port (WAILA shows it, and it is saved with the world). Until that is gone, the port takes no further output and the machine waits for output space.
+- **Breaking an ME item output port while items wait in it**: Up to 512 stacks drop on the spot, and the rest stays in the port's item. Placing that port again brings it back.
+
+---
+
+## 3. Multi-Fluid and Multi-Gas Ports
 
 A multi port holds multiple independent tanks inside a single block (one substance per tank).
 
-### Capacity, Block IDs, and Structure Definitions
+### Capacity, Block IDs, and Machine Definitions
 
 - Block IDs depend on the tank count `<N>`: `diymultiblock:fluid_input_x<N>`, `diymultiblock:fluid_output_x<N>`, `diymultiblock:gas_input_x<N>`, and `diymultiblock:gas_output_x<N>` (gas variants exist only when Mekanism is installed).
 - Metadata represents the tier, like other ports. Each tank has the same capacity as a single port of that tier (for example, Tier 3 with 4 tanks holds `4 × 16,000 mB`).
-- Map them in structure JSON like regular ports (for example, `"F": { "blocks": ["diymultiblock:fluid_input_x4:*"] }`). They count as regular fluid or gas ports for `fluidInput`, `fluidOutput`, `gasInput`, and `gasOutput` in `requirements`.
+- Mapped and counted in machine JSON just like regular fluid or gas ports (see [Machine JSON Reference](../structures/format.md)).
 
 ### Filling and Draining Rules
 
 - **Insertion and recipes**: Incoming fluid or gas tops up tanks that already hold the same substance first, then uses an empty tank. One substance may span multiple tanks. Recipe inputs draw from every tank holding that substance; a gas input without a `gas` name consumes from the first non-empty tank.
-- **Selecting an output tank**: Click a tank in an output port's GUI to select which tank fills containers; the selected tank gets a gold border. If no tank is selected or the selected tank is empty, the port uses the first non-empty tank. Mekanism tubes also extract from the selected tank, while fluid pipes extract from the first non-empty tank.
+- **Selecting an output tank**: Click a tank in an output port's GUI to select which tank fills containers; the selected tank gets a gold border. If no tank is selected or the selected tank is empty, the port uses the first non-empty tank. Mekanism tubes and regular fluid pipes also extract from the selected tank (pipes requesting a specific fluid extract from that fluid's tank).
+
+### Crafting
+
+Multi ports are crafted shapelessly from single ports of the same tier. The smallest tank count in `multiPortTankCounts` takes that many single ports; each larger one takes the port of the next smaller count plus a single port for each extra tank (with the defaults, a 4-tank port is a 2-tank port and 2 single ports). A step that would need more than 9 ingredients has no recipe.
 
 ---
 
-## 3. Configuration
+## 4. Configuration
 
 Set `multiPortTankCounts` in `config/diymultiblock/general.cfg` to a comma-separated list of tank counts to generate.
 

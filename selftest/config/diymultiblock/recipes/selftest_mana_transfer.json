@@ -1,0 +1,25 @@
+{
+  "group": "SelftestManaTransfer",
+  "recipes": [
+    {
+      "registryName": "selftest_mana_transfer_3000",
+      "name": "Selftest mana transfer: cobblestone and 3,000 mana, more than a tier-1 port moves at once, to stone",
+      "duration": 5,
+      "inputs": [
+        {
+          "item": "minecraft:cobblestone",
+          "amount": 1
+        },
+        {
+          "mana": 3000
+        }
+      ],
+      "outputs": [
+        {
+          "item": "minecraft:stone",
+          "amount": 1
+        }
+      ]
+    }
+  ]
+}

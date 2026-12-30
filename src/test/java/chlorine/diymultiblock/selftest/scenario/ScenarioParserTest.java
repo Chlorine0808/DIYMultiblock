@@ -44,6 +44,14 @@ class ScenarioParserTest {
     }
 
     @Test
+    @DisplayName("singleplayerOnly is read, and off unless set")
+    void readsSingleplayerOnly() {
+        List<Scenario> all = parse("[" + scen("a", "") + "," + scen("b", ",\"singleplayerOnly\":true") + "]");
+        assertFalse(all.get(0).singleplayerOnly);
+        assertTrue(all.get(1).singleplayerOnly);
+    }
+
+    @Test
     void stepsAreSortedByTick() {
         String steps = ",\"steps\":[{\"at\":30,\"action\":\"weather\"},{\"at\":0,\"action\":\"fill\"},"
             + "{\"at\":10,\"action\":\"biome\",\"x\":1}]";
@@ -305,6 +313,15 @@ class ScenarioParserTest {
             Scenario s = parse(json).get(0);
             assertNotNull(s.parseError, extra);
         }
+    }
+
+    @Test
+    @DisplayName("fillOutputs takes a non-negative leave")
+    void fillOutputsLeaveCannotBeNegative() {
+        String good = ",\"steps\":[{\"at\":0,\"action\":\"fillOutputs\",\"item\":\"minecraft:dirt\",\"leave\":1}]";
+        assertNull(parse("[" + scen("a", good) + "]").get(0).parseError);
+        String bad = ",\"steps\":[{\"at\":0,\"action\":\"fillOutputs\",\"item\":\"minecraft:dirt\",\"leave\":-1}]";
+        assertNotNull(parse("[" + scen("a", bad) + "]").get(0).parseError);
     }
 
     @Test
