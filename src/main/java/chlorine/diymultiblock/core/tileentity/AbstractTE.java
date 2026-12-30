@@ -21,6 +21,7 @@ import chlorine.diymultiblock.core.helper.BlockStateHelpers;
 import chlorine.diymultiblock.core.persist.nbt.NBTPersist;
 import chlorine.diymultiblock.integration.waila.IWailaTileInfoProvider;
 import chlorine.diymultiblock.util.LangHelpers;
+import cpw.mods.fml.common.Optional;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Delegate;
@@ -349,6 +350,7 @@ public abstract class AbstractTE extends TileEntityDMB implements TileEntityDMB.
     }
 
     @Override
+    @Optional.Method(modid = "Waila")
     public void getWailaInfo(List<String> tooltip, ItemStack itemStack, IWailaDataAccessor accessor,
         IWailaConfigHandler config) {
 
