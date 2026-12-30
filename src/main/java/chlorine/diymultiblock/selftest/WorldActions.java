@@ -317,6 +317,7 @@ final class WorldActions {
 
     private static void recipeSave() {
         RecipeDraft draft = captured();
+        RealTimeHold.untilAutoReload();
         try {
             RecipeCapture.save(draft);
             RecipeCapture.reloadRecipes();
@@ -345,6 +346,7 @@ final class WorldActions {
     /** Types a command as the draft owner; {revision} stands for the draft's current revision. */
     private static List<String> command(WorldServer world, String line) {
         if (line.contains("{revision}")) line = line.replace("{revision}", Integer.toString(captured().getRevision()));
+        if (line.endsWith(" recipe save")) RealTimeHold.untilAutoReload();
         return CommandRunner.run(world, CAPTURE_OWNER, line);
     }
 

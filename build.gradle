@@ -58,9 +58,11 @@ test {
         .withPathSensitivity(PathSensitivity.RELATIVE)
 }
 
-// In-game selftest: ./gradlew runServer -Pselftest [-Pselftest.only=3.5] [-Pselftest.port=25572]
+// In-game selftest: ./gradlew runServer -Pselftest [-Pselftest.only=3.5] [-Pselftest.port=25572] [-Pselftest.realtime]
 // Runs in run/selftest (never run/server, which holds the developer's own server config), builds the
 // scenarios from selftest/scenarios, writes run/selftest/report/index.html and stops the server.
+// The ticks follow each other without a wait; -Pselftest.realtime keeps the game's 20 a second.
+// node tools/compare-selftest.js <report A> <report B> lists the scenarios two reports disagree on.
 def selftestRunDir = file('run/selftest')
 def selftestPort = (project.findProperty('selftest.port') ?: '25571').toString()
 def selftestClient = project.hasProperty('selftest.client') && project.property('selftest.client').toString() != 'false'
@@ -102,6 +104,8 @@ tasks.register('prepareSelftest') {
             'spawn-npcs=false',
             'generate-structures=false',
             'view-distance=4',
+            // ServerUtilities' watchdog would take the selftest's tick loop for one endless tick.
+            'max-tick-time=-1',
             'motd=DIY Multiblock! selftest',
         ].join('\n') + '\n', 'UTF-8')
     }
@@ -119,6 +123,7 @@ if (project.hasProperty('neiShots') && project.property('neiShots').toString() !
 if (project.hasProperty('selftest') && project.property('selftest').toString() != 'false') {
     def repoDir = projectDir.absolutePath
     def only = project.findProperty('selftest.only')
+    def selftestRealTime = project.hasProperty('selftest.realtime') && project.property('selftest.realtime').toString() != 'false'
     tasks.named('runServer') {
         dependsOn 'prepareSelftest'
         workingDir = selftestRunDir
@@ -129,6 +134,7 @@ if (project.hasProperty('selftest') && project.property('selftest').toString() !
         systemProperty 'diymultiblock.selftest.annotations', new File(repoDir, 'selftest/annotations.json').absolutePath
         if (only != null) systemProperty 'diymultiblock.selftest.only', only.toString()
         if (selftestClient) systemProperty 'diymultiblock.selftest.client', 'true'
+        if (selftestRealTime) systemProperty 'diymultiblock.selftest.realtime', 'true'
         args '--port', selftestPort
     }
 }

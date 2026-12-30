@@ -78,7 +78,7 @@ final class TestSites {
     }
 
     /** Chunk saves finish on the File IO thread; a load before that reads the region file's older copy. */
-    private static void awaitChunkWrites() {
+    static void awaitChunkWrites() {
         try {
             ThreadedFileIOBase.threadedIOInstance.waitForFinish();
         } catch (InterruptedException e) {

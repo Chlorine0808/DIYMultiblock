@@ -14,10 +14,14 @@ import chlorine.diymultiblock.selftest.judge.ScenarioResult;
 import chlorine.diymultiblock.selftest.report.Annotations;
 import chlorine.diymultiblock.selftest.report.ReportHtml;
 import chlorine.diymultiblock.selftest.report.RunInfo;
+import cpw.mods.fml.common.eventhandler.EventPriority;
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 import cpw.mods.fml.common.gameevent.TickEvent;
 
-/** Advances the RunSchedule once per server tick; when done it writes the report and stops the server. */
+/**
+ * Advances the RunSchedule once per server tick; when done it writes the report and stops the server. Unless
+ * -Pselftest.realtime is given it also drives the ticks, without the wait between them.
+ */
 public final class SelfTestTicker {
 
     private final MinecraftServer server;
@@ -26,7 +30,10 @@ public final class SelfTestTicker {
     private final File reportDir;
     private final String startedAt, branch, commit;
     private final List<String> notes;
-    private boolean finished;
+    private final boolean realTime = RunPace.realTime();
+    private final TickLoop loop = new TickLoop(TickLoop.REAL);
+    private long startedNanos;
+    private boolean started, finished, multiplayer;
 
     SelfTestTicker(MinecraftServer server, RunSchedule schedule, Annotations annotations, File reportDir,
         String startedAt, String branch, String commit, List<String> notes) {
@@ -43,6 +50,12 @@ public final class SelfTestTicker {
     @SubscribeEvent
     public void onServerTick(TickEvent.ServerTickEvent e) {
         if (finished || e.phase != TickEvent.Phase.END) return;
+        // The tick that starts the loop is left alone, so every scenario step is in a tick of the loop's.
+        if (!realTime && !loop.isActive()) return;
+        if (!started) {
+            started = true;
+            startedNanos = System.nanoTime();
+        }
         boolean more = false;
         try {
             more = schedule.tick();
@@ -55,8 +68,21 @@ public final class SelfTestTicker {
         }
     }
 
+    /**
+     * Takes over from MinecraftServer.run() for the rest of the run. Last of the END listeners, so the outer tick has
+     * nothing left to do by then. The multiplayer check keeps to the clock: a real client is on the other side.
+     */
+    @SubscribeEvent(priority = EventPriority.LOWEST)
+    public void driveTicks(TickEvent.ServerTickEvent e) {
+        if (realTime || e.phase != TickEvent.Phase.END) return;
+        loop.run(server::isServerRunning, () -> multiplayer || RealTimeHold.AUTO_RELOAD.holds(), server::tick);
+    }
+
     private void finish() {
         finished = true;
+        String pace = RunPace.describe(realTime, schedule.elapsed(), (System.nanoTime() - startedNanos) / 1_000_000L);
+        notes.add(pace);
+        server.logInfo("SELFTEST PACE " + pace);
         List<ScenarioResult> results;
         try {
             results = new ArrayList<>(schedule.results());
@@ -67,6 +93,7 @@ public final class SelfTestTicker {
             return;
         }
         if (MultiplayerStage.requested()) {
+            multiplayer = true;
             try {
                 new MultiplayerStage(server, reportDir, notes, more -> {
                     results.addAll(more);

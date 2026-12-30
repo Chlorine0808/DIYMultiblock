@@ -88,6 +88,8 @@ final class LiveDriver implements ScenarioDriver {
     @Override
     public void tearDown(Scenario s) {
         if (site != null) sites.release(site);
+        // The File IO thread writes at most 100 chunks a second unless waited for; back-to-back ticks unload more.
+        TestSites.awaitChunkWrites();
         site = null;
         rig = null;
         obs = null;
