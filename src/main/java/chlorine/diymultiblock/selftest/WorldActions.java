@@ -2,17 +2,22 @@ package chlorine.diymultiblock.selftest;
 
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.UUID;
 
 import net.minecraft.block.Block;
+import net.minecraft.item.ItemStack;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.world.WorldServer;
 import net.minecraft.world.biome.BiomeGenBase;
 import net.minecraft.world.chunk.Chunk;
 import net.minecraft.world.storage.WorldInfo;
 import net.minecraftforge.common.util.ForgeDirection;
+import net.minecraftforge.fluids.FluidStack;
+import net.minecraftforge.fluids.IFluidContainerItem;
 
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
@@ -61,6 +66,9 @@ final class WorldActions {
                 }
                 break;
             }
+            case "useCanister":
+                obs.nbt.put(str(a, "label"), useCanister(site, triple(a, "pos")));
+                break;
             case "weather":
                 weather(site.world, a.has("value") ? str(a, "value") : str(a, "weather"));
                 break;
@@ -182,6 +190,26 @@ final class WorldActions {
             default:
                 throw new IllegalArgumentException("unknown action " + step.action);
         }
+    }
+
+    /** Right-clicks an empty canister straight down at the block; returns what the canister then holds. */
+    private static Map<String, String> useCanister(TestSites.Site site, int[] p) {
+        BuilderPlayer player = new BuilderPlayer(site.world);
+        player.setPositionAndRotation(site.x + p[0] + 0.5, site.y + p[1] + 1, site.z + p[2] + 0.5, 0, 90);
+        ItemStack canister = MachineRig.stack("diymultiblock:fluid_canister", 1);
+        player.inventory.setInventorySlotContents(0, canister);
+        ItemStack held = canister.getItem()
+            .onItemRightClick(canister, site.world, player);
+        FluidStack fluid = ((IFluidContainerItem) held.getItem()).getFluid(held);
+        Map<String, String> out = new HashMap<>();
+        out.put(
+            "fluid",
+            fluid == null ? "none"
+                : fluid.getFluid()
+                    .getName());
+        out.put("amount", Integer.toString(fluid == null ? 0 : fluid.amount));
+        out.put("air", site.world.isAirBlock(site.x + p[0], site.y + p[1], site.z + p[2]) ? "1" : "0");
+        return out;
     }
 
     private static void recipeCapture(MachineRig rig, JsonObject a) {

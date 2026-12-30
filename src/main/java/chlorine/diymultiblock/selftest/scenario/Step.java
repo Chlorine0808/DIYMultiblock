@@ -12,6 +12,7 @@ public final class Step {
     public static final Set<String> ACTIONS = new HashSet<String>(
         Arrays.asList(
             "setBlock",
+            "useCanister",
             "fill",
             "weather",
             "time",
