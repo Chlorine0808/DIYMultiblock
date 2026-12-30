@@ -72,6 +72,8 @@ dependencies {
 
     testRuntimeOnly 'org.joml:joml:1.10.8'
     testRuntimeOnly 'com.mojang:brigadier:1.0.18'
+    // Loading a port class builds its GUI textures, and ModularUI2 needs fastutil for that. GTNHLib brings it in game.
+    testRuntimeOnly 'it.unimi.dsi:fastutil:8.5.18'
     testRuntimeOnly("com.github.GTNewHorizons:ModularUI:1.3.4:dev")
     testImplementation(rfg.deobf("com.github.Thorfusion:Mekanism-Community-Edition:9.10.46:DEV"))
     testImplementation('thaumcraft:Thaumcraft:1.7.10-4.2.3.5:dev')
