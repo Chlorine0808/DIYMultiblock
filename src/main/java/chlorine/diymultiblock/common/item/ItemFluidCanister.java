@@ -167,7 +167,7 @@ public class ItemFluidCanister extends ItemDMB implements IFluidContainerItem, I
 
             Block block = world.getBlock(x, y, z);
             int meta = world.getBlockMetadata(x, y, z);
-            Fluid fluid = FluidRegistry.lookupFluidForBlock(block);
+            Fluid fluid = fluidOf(block);
 
             if (fluid == null) return stack;
 
@@ -254,6 +254,13 @@ public class ItemFluidCanister extends ItemDMB implements IFluidContainerItem, I
             world.playSoundAtEntity(player, "game.neutral.swim.splash", 0.5F, 1.0F);
             return true;
         }
+    }
+
+    /** Forge links water and lava to their still blocks only; a source is the flowing block until it settles. */
+    private static Fluid fluidOf(Block block) {
+        if (block == Blocks.flowing_water) return FluidRegistry.WATER;
+        if (block == Blocks.flowing_lava) return FluidRegistry.LAVA;
+        return FluidRegistry.lookupFluidForBlock(block);
     }
 
     private boolean tryPlaceContainedFluid(World world, int x, int y, int z, Fluid fluid) {
