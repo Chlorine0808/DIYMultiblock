@@ -10,8 +10,6 @@ import com.gtnewhorizon.gtnhlib.client.model.loading.ModelRegistry;
 import com.gtnewhorizon.gtnhlib.config.ConfigException;
 
 import chlorine.diymultiblock.client.nei.NEIConfig;
-import chlorine.diymultiblock.client.nei.NeiShots;
-import chlorine.diymultiblock.client.selftest.MultiplayerClient;
 import chlorine.diymultiblock.common.command.ModCommands;
 import chlorine.diymultiblock.common.config.DefaultConfigWriter;
 import chlorine.diymultiblock.common.dump.RegistryDump;
@@ -20,12 +18,10 @@ import chlorine.diymultiblock.common.reload.ConfigAutoReload;
 import chlorine.diymultiblock.config.MachineryConfig;
 import chlorine.diymultiblock.config.WorldGenConfig;
 import chlorine.diymultiblock.integration.waila.BlockProvider;
-import chlorine.diymultiblock.selftest.LogCapture;
-import chlorine.diymultiblock.selftest.SelfTest;
+import chlorine.diymultiblock.selftest.DevTools;
 import chlorine.diymultiblock.util.Logger;
 import chlorine.diymultiblock.util.MinecraftHelpers;
 import chlorine.diymultiblock.util.Mods;
-import cpw.mods.fml.common.FMLCommonHandler;
 import cpw.mods.fml.common.Loader;
 import cpw.mods.fml.common.Mod;
 import cpw.mods.fml.common.Mod.EventHandler;
@@ -53,6 +49,9 @@ import cpw.mods.fml.common.event.FMLServerStoppedEvent;
     dependencies = Reference.DEPENDENCIES,
     guiFactory = Reference.GUI_FACTORY)
 public class DIYMultiblock {
+
+    /** Whether the selftest and the NEI screenshots are here; build.gradle leaves them out of the released jar. */
+    static final boolean DEV_TOOLS = hasDevTools();
 
     static {
         // Registering the config files creates config/diymultiblock/, so look first.
@@ -88,31 +87,27 @@ public class DIYMultiblock {
     @EventHandler
     public void preInit(FMLPreInitializationEvent event) {
         // Capture first: the module's preInit already reads the recipe files and logs their warnings.
-        SelfTest.onPreInit();
+        if (DEV_TOOLS) DevTools.preInit();
         machinery.preInit(event);
         proxy.registerEventHooks();
         if (MinecraftHelpers.isClientSide()) {
-            if (MultiplayerClient.enabled()) registerMultiplayerClient();
             ModelRegistry.registerModid(Reference.MOD_ID);
             if (Mods.NotEnoughItems.isLoaded()) {
                 NEIConfig config = new NEIConfig();
                 MinecraftForge.EVENT_BUS.register(config);
                 config.loadConfig();
-                if (NeiShots.enabled()) FMLCommonHandler.instance()
-                    .bus()
-                    .register(new NeiShots());
             }
+            if (DEV_TOOLS) DevTools.clientPreInit(Mods.NotEnoughItems.isLoaded());
         }
     }
 
-    /** The client half of {@code runServer -Pselftest -Pselftest.client}; it counts its own packet errors too. */
-    private static void registerMultiplayerClient() {
-        LogCapture.install();
-        MultiplayerClient client = new MultiplayerClient();
-        FMLCommonHandler.instance()
-            .bus()
-            .register(client);
-        MinecraftForge.EVENT_BUS.register(client);
+    private static boolean hasDevTools() {
+        try {
+            Class.forName("chlorine.diymultiblock.selftest.DevTools", false, DIYMultiblock.class.getClassLoader());
+            return true;
+        } catch (ClassNotFoundException e) {
+            return false;
+        }
     }
 
     @EventHandler
@@ -161,7 +156,7 @@ public class DIYMultiblock {
                 MachineryModule.getConfigDir()
                     .toPath());
         }
-        SelfTest.onServerStarted(MinecraftServer.getServer());
+        if (DEV_TOOLS) DevTools.serverStarted(MinecraftServer.getServer());
     }
 
     @EventHandler

@@ -30,6 +30,16 @@ tasks.named('jar', Jar) {
     }
     // The licences of the adapted code ask for their notices in every copy.
     from('LICENSE', 'NOTICE')
+
+    // The selftest and the NEI screenshots are not for players. The dev runs start from this jar, so a run that
+    // uses them keeps them.
+    def devRun = ['selftest', 'selftest.client', 'neiShots'].any {
+        project.hasProperty(it) && project.property(it).toString() != 'false'
+    }
+    if (!devRun) {
+        exclude 'chlorine/diymultiblock/selftest/**', 'chlorine/diymultiblock/client/selftest/**',
+            'chlorine/diymultiblock/client/nei/NeiShots*'
+    }
 }
 
 test {
