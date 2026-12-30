@@ -204,6 +204,7 @@ List any symbols where players may connect external pipes or cables in `external
 | `bothOnly` | Pins the symbol to both input and output |
 
 - `inputOnly`, `outputOnly`, and `bothOnly` are **separate lists** from `externalPorts`. To allow external connections while pinning direction, include the symbol in both lists.
+- Do not set several blocks of one shared storage as external ports ([Known Bugs](../README.md#known-bugs)).
 
 ---
 

@@ -41,6 +41,16 @@ When creating your first machines and recipes, start with the browser-based **Ma
 
 ---
 
+## Known Bugs
+
+### A recipe can start without enough inputs
+
+When two or more external ports are blocks of one storage that shares its contents, the contents are counted once per port. For example, with two blocks of a connected battery holding 500 RF in total set as external ports, the machine sees 1000 RF, and a recipe that uses 1000 RF starts on only 500 RF. Items, fluids, and other resources behave the same way.
+
+Until fixed, connect each storage through only one external port.
+
+---
+
 ## File Layout and Encoding
 
 Place all configuration and definition files under `config/diymultiblock/`.
