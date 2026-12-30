@@ -4,7 +4,7 @@
 
 **Build your own multiblock machines — custom shapes, recipes, and behavior!**
 
-A Minecraft 1.7.10 multiblock mod where you define every machine yourself.
+A 1.7.10 multiblock mod where you can create any machine you want!
 
 ## What it does
 
@@ -28,7 +28,7 @@ Most machines run on RF. The examples include a coal-burning Generator, so you c
 ### Integrations
 
 - WAILA
-- BlockRenderer6343 (1.4.25 or later)
+- BlockRenderer6343
 - Thaumcraft
 - AE2
 - Thaumic Energistics
@@ -46,9 +46,9 @@ More to come!
 |---|---|---|
 | GTNHLib | 0.11.60 | [CurseForge](https://www.curseforge.com/minecraft/mc-mods/gtnhlib) / [Modrinth](https://modrinth.com/mod/gtnhlib) |
 | StructureLib | 1.4.47 | [GitHub Releases](https://github.com/GTNewHorizons/StructureLib/releases) |
-| ModularUI2 | 2.3.99-1.7.10 | [CurseForge](https://www.curseforge.com/minecraft/mc-mods/modularui) / [Modrinth](https://modrinth.com/mod/modularui) — pick a file ending in `-1.7.10` |
-| NotEnoughItems (GTNH) | 2.8.178-GTNH | [GitHub Releases](https://github.com/GTNewHorizons/NotEnoughItems/releases) — the GTNH fork, not the original NEI (also requires CodeChickenCore 1.4.24 or later) |
-| UniMixins | — | [GitHub Releases](https://github.com/LegacyModdingMC/UniMixins/releases) — required by GTNHLib and ModularUI2 |
+| ModularUI2 | 2.3.99-1.7.10 | [CurseForge](https://www.curseforge.com/minecraft/mc-mods/modularui) / [Modrinth](https://modrinth.com/mod/modularui) |
+| NotEnoughItems (GTNH) | 2.8.178-GTNH | [GitHub Releases](https://github.com/GTNewHorizons/NotEnoughItems/releases) |
+| UniMixins | — | [GitHub Releases](https://github.com/LegacyModdingMC/UniMixins/releases) |
 
 ## Moving from OmoshiroiKamo's machinery
 
@@ -103,7 +103,7 @@ Report bugs on the [issue tracker](https://github.com/Chlorine0808/DIYMultiblock
 ### 連携 Mod
 
 - WAILA
-- BlockRenderer6343（1.4.25 以上）
+- BlockRenderer6343
 - Thaumcraft
 - AE2
 - Thaumic Energistics
@@ -113,7 +113,7 @@ Report bugs on the [issue tracker](https://github.com/Chlorine0808/DIYMultiblock
 - CoFH
 - Botania
 
-今後も追加予定です！
+今後も追加予定！
 
 ## 前提 Mod
 
@@ -121,9 +121,9 @@ Report bugs on the [issue tracker](https://github.com/Chlorine0808/DIYMultiblock
 |---|---|---|
 | GTNHLib | 0.11.60 | [CurseForge](https://www.curseforge.com/minecraft/mc-mods/gtnhlib) / [Modrinth](https://modrinth.com/mod/gtnhlib) |
 | StructureLib | 1.4.47 | [GitHub Releases](https://github.com/GTNewHorizons/StructureLib/releases) |
-| ModularUI2 | 2.3.99-1.7.10 | [CurseForge](https://www.curseforge.com/minecraft/mc-mods/modularui) / [Modrinth](https://modrinth.com/mod/modularui)（ファイル名が `-1.7.10` で終わるものを選択） |
-| NotEnoughItems (GTNH) | 2.8.178-GTNH | [GitHub Releases](https://github.com/GTNewHorizons/NotEnoughItems/releases)（本家 NEI ではなく GTNH 版。CodeChickenCore 1.4.24 以上も必要） |
-| UniMixins | — | [GitHub Releases](https://github.com/LegacyModdingMC/UniMixins/releases)（GTNHLib と ModularUI2 の前提） |
+| ModularUI2 | 2.3.99-1.7.10 | [CurseForge](https://www.curseforge.com/minecraft/mc-mods/modularui) / [Modrinth](https://modrinth.com/mod/modularui) |
+| NotEnoughItems (GTNH) | 2.8.178-GTNH | [GitHub Releases](https://github.com/GTNewHorizons/NotEnoughItems/releases) |
+| UniMixins | — | [GitHub Releases](https://github.com/LegacyModdingMC/UniMixins/releases) |
 
 ## OmoshiroiKamo の machinery からの移行
 
